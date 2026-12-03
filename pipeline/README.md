@@ -116,6 +116,20 @@ pipeline/.venv/bin/python pipeline/tools/meninges_shells.py   # → public/meshe
 pipeline/.venv/bin/python scripts/audit-meninges.py           # verifies 0 shell intersections, thickness ranges, and dura match <= 1 mm
 ```
 
+## 8. Snapped & grown pial vessels (AG-20 / A-4)
+
+Requires `public/meshes/gross/pial-unified.glb` (AG-19). Extracts 1D centerlines
+and local radii from the 246 gross artery/vein meshes, snaps segments within
+≤ 6 mm of the cortex onto the pial surface (with sulcal sinking and elastic
+relaxation), optionally grows fine pial arterioles/venules via Space Colonization
++ Murray's Law (`pial_vessels_grow.py`), and enforces 0 self-intersections:
+
+```bash
+pipeline/.venv/bin/python pipeline/tools/vessel_snap.py --with-grown   # → public/meshes/gross/vessels-snapped.glb (gitignored)
+pipeline/.venv/bin/python pipeline/tools/pial_vessels_grow.py          # standalone grown pial network → public/meshes/gross/pial-vessels-grown.glb
+pipeline/.venv/bin/python scripts/audit-vessels.py                     # verifies >=95% adherence <=0.5mm, 0 self-intersections, <=1.5x faces
+```
+
 ## Standalone preview (no app build)
 
 ```bash
