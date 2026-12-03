@@ -20,6 +20,7 @@ Ushbu loyiha **faqat notijorat, ta'lim va ilmiy tadqiqot maqsadlari** uchun mo'l
 | `bstem` | Brainstem subdivisions & nuclei / Miya ustuni bo'limlari va yadrolari | 38 (22 Allen + 16 AAN, + 3 guruh) | Allen Human Reference Atlas – 3D 2020 (Ding et al.) + Harvard AAN Atlas v2.0 (Edlow & Kinney 2023) | **CC BY 4.0** (Allen) + **CC0 1.0** (AAN) | https://doi.org/10.5061/dryad.zw3r228d2 |
 | `suit` | Cerebellar lobules (SUIT) / Miyacha bo'lakchalari (SUIT) | 32 (+ 4 guruh) | Diedrichsen et al. 2009/2011 probabilistic cerebellar atlas (SUIT) | **CC BY-NC 3.0** | https://github.com/DiedrichsenLab/cerebellar_atlases |
 | *Real slices* (`public/sections/real/`) | BigBrain histological cross-sections / BigBrain real gistologik kesimlari | 21 kesim (`.webp`) | BigBrain 100 µm MNI ICBM152 2009b sym (Amunts et al. 2013) | **CC BY-NC-SA 4.0** | https://doi.org/10.1126/science.1235381 |
+| *OR Head* (`public/or/head.glb`, `public/or/skin/*`) | Surgical patient head & eyes / Jarrohlik bemor boshi va ko'zlari | 1 GLB (3 tugun) + 4 PBR tekstura | MakeHuman / MPFB2 base mesh (`base.obj`) + procedural skin/eye PBR | **CC0 1.0 Universal** | https://github.com/makehumancommunity/mpfb2 |
 
 ---
 
@@ -102,6 +103,12 @@ Ushbu qatlam ikki ochiq manbani birlashtiradi:
 - **Sitata (Citation):** Amunts K, Lepage C, Borgeat L, et al. *BigBrain: An Ultrahigh-Resolution 3D Human Brain Model.* Science. 2013;340(6139):1472–1475. https://doi.org/10.1126/science.1235381
 - **Litsenziya (Licence):** [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - **O'zgarishlar (Modifications):** `pipeline/tools/real_slices.py` orqali 21 ta anatomik kesim tekisligida qiya kesib olingan va kontrast moslashtirilib `.webp` tasvirlarga o'tkazilgan.
+
+### 11. Surgical Patient Head & Skin PBR (`public/or/head.glb`, `public/or/skin/*`)
+- **Manba (Source):** MakeHuman / MPFB2 bundled human base mesh (`src/mpfb/data/3dobjs/base.obj`: head/neck `body`, `helper-l-eye`, `helper-r-eye`), MakeHuman Community.
+- **Litsenziya (Licence):** [Creative Commons CC0 1.0 Universal (Public Domain Dedication)](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md) (`LICENSE.md` C–D bo'limlariga muvofiq barcha aktivlar va ularning hosila eksportlari CC0).
+- **URL:** https://github.com/makehumancommunity/mpfb2
+- **O'zgarishlar (Modifications):** `pipeline/tools/head_fit.py` orqali bosh+bo'yin va ko'zlar ajratib olingan, Neuro Atlas bosh suyagiga (`SKULL_IDS`, 15 suyak, sahna mm) anatomik yumshoq to'qima qalinligi xaritasi (De Greef 2006; Stephan & Simpson 2008; Hori 1972) bilan non-rigid moslashtirilgan, 1 marta bo'lingan (subdivided) va protsedural CC0 PBR teri/ko'z teksturalari bilan `.glb` ga eksport qilingan.
 
 ---
 

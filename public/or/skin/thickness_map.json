@@ -1,0 +1,115 @@
+{
+  "coordinateSpace": "three-scene-mm (-mni_x, mni_z, mni_y)",
+  "cranialCentreMm": [
+    -0.96,
+    -3.4,
+    -17.49
+  ],
+  "headFractionsRef": "src/or/anatomy/headLayers.ts",
+  "references": [
+    "10.1016/j.forsciint.2006.02.034",
+    "10.1111/j.1556-4029.2008.00852.x",
+    "10.1111/1523-1747.ep12540633"
+  ],
+  "sites": {
+    "vertex": {
+      "skinRadiusMm": 105.98,
+      "skullRadiusMm": 98.21,
+      "thicknessMm": 7.77,
+      "headLayersMm": {
+        "skin": 3.11,
+        "fat": 2.18,
+        "galea": 1.71,
+        "pericranium": 0.54
+      }
+    },
+    "kocher_right": {
+      "skinRadiusMm": 107.19,
+      "skullRadiusMm": 96.86,
+      "thicknessMm": 10.33,
+      "headLayersMm": {
+        "skin": 4.13,
+        "fat": 2.89,
+        "galea": 2.27,
+        "pericranium": 0.72
+      }
+    },
+    "kocher_left": {
+      "skinRadiusMm": 107.21,
+      "skullRadiusMm": 96.85,
+      "thicknessMm": 10.36,
+      "headLayersMm": {
+        "skin": 4.14,
+        "fat": 2.9,
+        "galea": 2.28,
+        "pericranium": 0.73
+      }
+    },
+    "pterion_right": {
+      "skinRadiusMm": 94.13,
+      "skullRadiusMm": 85.78,
+      "thicknessMm": 8.35,
+      "headLayersMm": {
+        "skin": 3.34,
+        "fat": 2.34,
+        "galea": 1.84,
+        "pericranium": 0.58
+      }
+    },
+    "pterion_left": {
+      "skinRadiusMm": 95.37,
+      "skullRadiusMm": 85.38,
+      "thicknessMm": 9.99,
+      "headLayersMm": {
+        "skin": 4.0,
+        "fat": 2.8,
+        "galea": 2.2,
+        "pericranium": 0.7
+      }
+    },
+    "glabella": {
+      "skinRadiusMm": 115.89,
+      "skullRadiusMm": 103.67,
+      "thicknessMm": 12.22,
+      "headLayersMm": {
+        "skin": 4.89,
+        "fat": 3.42,
+        "galea": 2.69,
+        "pericranium": 0.86
+      }
+    },
+    "inion": {
+      "skinRadiusMm": 112.26,
+      "skullRadiusMm": 103.68,
+      "thicknessMm": 8.58,
+      "headLayersMm": {
+        "skin": 3.43,
+        "fat": 2.4,
+        "galea": 1.89,
+        "pericranium": 0.6
+      }
+    },
+    "temporal_right": {
+      "skinRadiusMm": 92.13,
+      "skullRadiusMm": 83.26,
+      "thicknessMm": 8.87,
+      "headLayersMm": {
+        "skin": 3.55,
+        "fat": 2.48,
+        "galea": 1.95,
+        "pericranium": 0.62
+      }
+    },
+    "temporal_left": {
+      "skinRadiusMm": 92.3,
+      "skullRadiusMm": 80.93,
+      "thicknessMm": 11.38,
+      "headLayersMm": {
+        "skin": 4.55,
+        "fat": 3.19,
+        "galea": 2.5,
+        "pericranium": 0.8
+      }
+    }
+  }
+}
