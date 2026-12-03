@@ -104,6 +104,18 @@ pipeline/.venv/bin/python pipeline/tools/pial_surface.py   # → public/meshes/g
 pipeline/.venv/bin/python scripts/audit-pial.py            # verifies watertightness, volume (±3%), Hausdorff (HD95/HD99/HD100), and 100% labels
 ```
 
+## 7. Nested meninges shells (AG-21 / A-3)
+
+Requires `public/meshes/gross/pial-unified.glb` (AG-19). Builds four strictly
+nested, non-intersecting shells (`pia`, `csf`, `arachnoid`, `dura`) matched to
+the existing atlas dura under the cranial vault (≤ 1 mm) and literature layer
+thicknesses (`src/or/anatomy/layers.ts`):
+
+```bash
+pipeline/.venv/bin/python pipeline/tools/meninges_shells.py   # → public/meshes/gross/meninges-{pia,csf,arachnoid,dura}.glb (gitignored)
+pipeline/.venv/bin/python scripts/audit-meninges.py           # verifies 0 shell intersections, thickness ranges, and dura match <= 1 mm
+```
+
 ## Standalone preview (no app build)
 
 ```bash
