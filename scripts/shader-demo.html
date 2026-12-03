@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Neuro Atlas — Wet Tissue Shader Demo (AG-23)</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+      }
+      body.dark {
+        background: #0c0e13;
+        color: #e8ecf2;
+      }
+      body.light {
+        background: #eef1f5;
+        color: #18202c;
+      }
+      #canvas-wrap {
+        position: fixed;
+        inset: 0;
+      }
+      #hud {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        pointer-events: none;
+        z-index: 10;
+      }
+      .pill {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(128, 140, 160, 0.25);
+      }
+      body.dark .pill {
+        background: rgba(18, 22, 30, 0.78);
+      }
+      body.light .pill {
+        background: rgba(255, 255, 255, 0.84);
+      }
+      .pill button,
+      .pill select {
+        font: inherit;
+        color: inherit;
+        background: rgba(128, 140, 160, 0.18);
+        border: 1px solid rgba(128, 140, 160, 0.28);
+        border-radius: 6px;
+        padding: 2px 8px;
+        cursor: pointer;
+      }
+      .pill input[type='range'] {
+        width: 74px;
+        vertical-align: middle;
+      }
+      #labels {
+        position: fixed;
+        bottom: 14px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: space-around;
+        padding: 0 24px;
+        pointer-events: none;
+        z-index: 10;
+      }
+      .tag {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      body.dark .tag {
+        background: rgba(18, 22, 30, 0.8);
+        color: #dfe6f0;
+      }
+      body.light .tag {
+        background: rgba(255, 255, 255, 0.88);
+        color: #1d2633;
+      }
+    </style>
+  </head>
+  <body class="dark">
+    <div id="canvas-wrap"></div>
+    <div id="hud">
+      <div class="pill">
+        <span>AG-23 Wet Tissue</span>
+        <select id="presetSel">
+          <option value="all">All 5 presets</option>
+          <option value="cortex">cortex</option>
+          <option value="pia">pia</option>
+          <option value="vessel">vessel</option>
+          <option value="dura">dura</option>
+          <option value="skin">skin</option>
+        </select>
+        <button id="themeBtn" type="button">Theme: Dark</button>
+        <button id="clipBtn" type="button">Clip: Off</button>
+        <label>Wet <input id="wetRng" type="range" min="0" max="1" step="0.05" value="1" /></label>
+        <label>Perf <input id="perfRng" type="range" min="-1" max="1" step="0.1" value="0" /></label>
+      </div>
+      <div class="pill" id="fpsPill">FPS: --</div>
+    </div>
+    <div id="labels"></div>
+
+    <script type="module">
+      import * as T from 'three'
+      import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+      import {
+        createWetTissueMaterial,
+        setWetTissueHydration,
+        setWetTissuePerfusion,
+        updateWetTissueTime,
+        WET_TISSUE_PRESETS,
+      } from '/src/or/anatomy/wetTissue.ts'
+
+      const params = new URLSearchParams(location.search)
+      let currentTheme = params.get('theme') === 'light' ? 'light' : 'dark'
+      let currentPreset = params.get('preset') || 'all'
+      let clipOn = params.get('clip') === '1'
+
+      const wrap = document.getElementById('canvas-wrap')
+      const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+      renderer.setSize(window.innerWidth, window.innerHeight)
+      renderer.toneMapping = T.ACESFilmicToneMapping
+      renderer.toneMappingExposure = 0.88
+      renderer.localClippingEnabled = true
+      wrap.appendChild(renderer.domElement)
+
+      const scene = new T.Scene()
+      const pmrem = new T.PMREMGenerator(renderer)
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+      scene.environmentIntensity = 0.45
+      pmrem.dispose()
+
+      const camera = new T.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 200)
+      camera.position.set(0, 1.8, 12.2)
+      camera.lookAt(0, 0, 0)
+
+      // Focused surgical overhead lamp + warm rim + subtle cool fill so SSS terminator and wet highlights read clearly.
+      const keyLight = new T.DirectionalLight(0xfff6ea, 1.75)
+      keyLight.position.set(4.5, 7.5, 5.5)
+      scene.add(keyLight)
+
+      const backLight = new T.DirectionalLight(0xffb898, 0.95)
+      backLight.position.set(-5.5, 1.5, -6.5)
+      scene.add(backLight)
+
+      const fillLight = new T.PointLight(0xb8d4ff, 0.55, 40)
+      fillLight.position.set(-5.0, -2.5, 5.0)
+      scene.add(fillLight)
+
+      const hemiLight = new T.HemisphereLight(0xdce6f5, 0x261816, 0.25)
+      scene.add(hemiLight)
+
+      // Shared clipping plane array — passed once to materials and never reassigned (AI.md rule 2.4).
+      const clipPlane = new T.Plane(new T.Vector3(0, -1, 0.25).normalize(), 100)
+      const sharedPlanes = [clipPlane]
+
+      // Sculpted organic gyral sphere (simulates cortical sulci/gyri for realistic specular & SSS).
+      function makeGyralGeometry(radius = 0.92, detail = 64) {
+        const geo = new T.SphereGeometry(radius, detail, detail)
+        const pos = geo.attributes.position
+        const v = new T.Vector3()
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i)
+          const n = v.clone().normalize()
+          const gyri =
+            Math.sin(n.x * 8.5 + Math.cos(n.y * 6.0) * 1.4) * Math.cos(n.z * 7.5 + n.y * 4.0) * 0.085 +
+            Math.sin(n.y * 12.0 - n.x * 5.0) * 0.032
+          v.copy(n).multiplyScalar(radius + gyri)
+          pos.setXYZ(i, v.x, v.y, v.z)
+        }
+        geo.computeVertexNormals()
+        return geo
+      }
+
+      // Gently rippled fibrous sheet/dome for dura.
+      function makeDuraGeometry(radius = 0.92) {
+        const geo = new T.SphereGeometry(radius, 56, 56)
+        const pos = geo.attributes.position
+        const v = new T.Vector3()
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i)
+          const n = v.clone().normalize()
+          const ridge = Math.sin(n.x * 16.0 + n.y * 6.0) * 0.015 + Math.cos(n.z * 10.0) * 0.02
+          v.copy(n).multiplyScalar(radius + ridge)
+          pos.setXYZ(i, v.x, v.y, v.z)
+        }
+        geo.computeVertexNormals()
+        return geo
+      }
+
+      const ORDER = ['cortex', 'pia', 'vessel', 'dura', 'skin']
+      const LABELS = {
+        cortex: 'Cortex (po‘stloq)',
+        pia: 'Pia (over cortex)',
+        vessel: 'Vessel (artery/vein)',
+        dura: 'Dura (qattiq parda)',
+        skin: 'Skin (teri)',
+      }
+
+      const specimens = new Map()
+      const materials = []
+      const root = new T.Group()
+      scene.add(root)
+
+      // Demo meshes are ~1 unit radius (vs ~100 mm in MNI), so scale micro-relief frequency accordingly.
+      const DEMO_MICRO_MULT = 18
+
+      for (const preset of ORDER) {
+        const group = new T.Group()
+        group.name = preset
+
+        if (preset === 'cortex') {
+          const mat = createWetTissueMaterial('cortex', { clippingPlanes: sharedPlanes, microScaleMultiplier: DEMO_MICRO_MULT })
+          materials.push(mat)
+          group.add(new T.Mesh(makeGyralGeometry(0.92, 64), mat))
+        } else if (preset === 'pia') {
+          // Show pia membrane stretched over a matte cortical core so its wet sheen & transparency are obvious.
+          const coreMat = createWetTissueMaterial('cortex', {
+            clippingPlanes: sharedPlanes,
+            wetness: 0.25,
+            microScaleMultiplier: DEMO_MICRO_MULT,
+          })
+          const piaMat = createWetTissueMaterial('pia', { clippingPlanes: sharedPlanes, microScaleMultiplier: DEMO_MICRO_MULT })
+          materials.push(coreMat, piaMat)
+          group.add(new T.Mesh(makeGyralGeometry(0.89, 56), coreMat))
+          group.add(new T.Mesh(makeGyralGeometry(0.935, 56), piaMat))
+        } else if (preset === 'vessel') {
+          const artMat = createWetTissueMaterial('vessel', {
+            vesselKind: 'artery',
+            clippingPlanes: sharedPlanes,
+            microScaleMultiplier: DEMO_MICRO_MULT,
+          })
+          const veinMat = createWetTissueMaterial('vessel', {
+            vesselKind: 'vein',
+            clippingPlanes: sharedPlanes,
+            microScaleMultiplier: DEMO_MICRO_MULT,
+          })
+          materials.push(artMat, veinMat)
+          const artMesh = new T.Mesh(new T.TorusKnotGeometry(0.56, 0.16, 128, 24, 2, 3), artMat)
+          artMesh.position.set(0, 0.12, 0.08)
+          const veinMesh = new T.Mesh(new T.TorusGeometry(0.68, 0.11, 24, 64), veinMat)
+          veinMesh.rotation.set(0.75, 0.55, 0)
+          veinMesh.position.set(0, -0.18, -0.12)
+          group.add(artMesh, veinMesh)
+        } else if (preset === 'dura') {
+          const mat = createWetTissueMaterial('dura', { clippingPlanes: sharedPlanes, microScaleMultiplier: DEMO_MICRO_MULT })
+          materials.push(mat)
+          group.add(new T.Mesh(makeDuraGeometry(0.92), mat))
+        } else if (preset === 'skin') {
+          const mat = createWetTissueMaterial('skin', { clippingPlanes: sharedPlanes, microScaleMultiplier: DEMO_MICRO_MULT })
+          materials.push(mat)
+          group.add(new T.Mesh(new T.SphereGeometry(0.92, 64, 64), mat))
+        }
+
+        specimens.set(preset, group)
+        root.add(group)
+      }
+
+      function applyTheme(theme) {
+        currentTheme = theme === 'light' ? 'light' : 'dark'
+        document.body.className = currentTheme
+        scene.background = new T.Color(currentTheme === 'light' ? 0xeef1f5 : 0x0c0e13)
+        document.getElementById('themeBtn').textContent = `Theme: ${currentTheme === 'light' ? 'Light' : 'Dark'}`
+      }
+
+      function applyClip(on) {
+        clipOn = !!on
+        clipPlane.constant = clipOn ? 0.12 : 100
+        document.getElementById('clipBtn').textContent = `Clip: ${clipOn ? 'On' : 'Off'}`
+      }
+
+      function applyPresetLayout(preset) {
+        currentPreset = preset
+        document.getElementById('presetSel').value = preset
+        const labelsEl = document.getElementById('labels')
+        labelsEl.innerHTML = ''
+        if (preset === 'all') {
+          const spacing = 2.32
+          const startX = -((ORDER.length - 1) * spacing) / 2
+          ORDER.forEach((p, idx) => {
+            const g = specimens.get(p)
+            g.visible = true
+            g.position.set(startX + idx * spacing, 0, 0)
+            g.scale.setScalar(1)
+            const tag = document.createElement('div')
+            tag.className = 'tag'
+            tag.textContent = LABELS[p]
+            labelsEl.appendChild(tag)
+          })
+          camera.position.set(0, 1.35, 11.4)
+          camera.lookAt(0, -0.05, 0)
+        } else {
+          ORDER.forEach((p) => {
+            const g = specimens.get(p)
+            g.visible = p === preset
+            g.position.set(0, 0, 0)
+            g.scale.setScalar(1.55)
+          })
+          const tag = document.createElement('div')
+          tag.className = 'tag'
+          tag.textContent = LABELS[preset] || preset
+          labelsEl.appendChild(tag)
+          camera.position.set(0, 0.55, 5.2)
+          camera.lookAt(0, 0, 0)
+        }
+      }
+
+      applyTheme(currentTheme)
+      applyClip(clipOn)
+      applyPresetLayout(currentPreset)
+
+      document.getElementById('presetSel').addEventListener('change', (e) => applyPresetLayout(e.target.value))
+      document.getElementById('themeBtn').addEventListener('click', () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark'))
+      document.getElementById('clipBtn').addEventListener('click', () => applyClip(!clipOn))
+      document.getElementById('wetRng').addEventListener('input', (e) => {
+        const scale = parseFloat(e.target.value)
+        for (const m of materials) {
+          const base = WET_TISSUE_PRESETS[m.userData.wetPreset].wetness
+          setWetTissueHydration(m, base * scale)
+        }
+      })
+      document.getElementById('perfRng').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value)
+        for (const m of materials) setWetTissuePerfusion(m, val)
+      })
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight
+        camera.updateProjectionMatrix()
+        renderer.setSize(window.innerWidth, window.innerHeight)
+      })
+
+      let startMs = performance.now()
+      let fpsFrames = 0
+      let fpsWindowStart = startMs
+      let lastFps = 0
+      let autoRotate = params.get('spin') !== '0'
+
+      function renderOnce(nowMs) {
+        const t = (nowMs - startMs) * 0.001
+        for (const m of materials) updateWetTissueTime(m, t)
+        if (autoRotate) {
+          for (const g of specimens.values()) g.rotation.y = t * 0.45
+        }
+        renderer.render(scene, camera)
+      }
+
+      function animate(nowMs) {
+        requestAnimationFrame(animate)
+        renderOnce(nowMs)
+        fpsFrames++
+        if (nowMs - fpsWindowStart >= 500) {
+          lastFps = (fpsFrames * 1000) / (nowMs - fpsWindowStart)
+          document.getElementById('fpsPill').textContent = `FPS: ${lastFps.toFixed(1)}`
+          fpsFrames = 0
+          fpsWindowStart = nowMs
+        }
+      }
+      requestAnimationFrame(animate)
+
+      // Inspection & automated benchmark hook for scripts/shot-shader.mjs.
+      window.__shaderDemo = {
+        setTheme: applyTheme,
+        setPreset: applyPresetLayout,
+        setClip: applyClip,
+        setSpin(on) {
+          autoRotate = !!on
+        },
+        setRotation(y) {
+          for (const g of specimens.values()) g.rotation.y = y
+          renderer.render(scene, camera)
+        },
+        verifyInvariants() {
+          const clearcoatZero = materials.every((m) => m.clearcoat === 0)
+          const clippingPreserved = materials.every((m) => m.clippingPlanes === sharedPlanes)
+          const presetsCovered = ORDER.every((p) => specimens.has(p))
+          return { clearcoatZero, clippingPreserved, presetsCovered, materialCount: materials.length }
+        },
+        measureFrames(count = 60) {
+          return new Promise((resolve) => {
+            const times = []
+            let prev = performance.now()
+            let left = count
+            function step(now) {
+              times.push(now - prev)
+              prev = now
+              left--
+              if (left > 0) requestAnimationFrame(step)
+              else {
+                const sorted = [...times].sort((a, b) => a - b)
+                const avg = times.reduce((a, b) => a + b, 0) / times.length
+                const p95 = sorted[Math.floor(sorted.length * 0.95)]
+                resolve({ frames: count, avgMs: +avg.toFixed(2), p95Ms: +p95.toFixed(2), fps: +(1000 / avg).toFixed(1) })
+              }
+            }
+            requestAnimationFrame((t0) => {
+              prev = t0
+              requestAnimationFrame(step)
+            })
+          })
+        },
+      }
+    </script>
+  </body>
+</html>
