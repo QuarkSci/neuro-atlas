@@ -15,6 +15,7 @@ import { useTool } from './tools/useTool'
 import { LayerStack } from './anatomy/layerStack'
 import { DuraOpening } from './anatomy/duraOpen'
 import { HeadLayers } from './anatomy/headLayers'
+import { RealAnatomy } from './anatomy/realMeshes'
 
 /** Atlas fields the room overrides while it is on (restored exactly on the way out). */
 const FORCED = { explode: 0, peel: 0, isolate: false, cutaway: false, autoRotate: false, sidebar: false } as const
@@ -46,6 +47,7 @@ interface Session {
   anatomy: LayerStack | null
   dura: DuraOpening | null
   head: HeadLayers | null
+  real: RealAnatomy | null
   unsub: (() => void)[]
 }
 
@@ -62,6 +64,8 @@ export const activeRoom = () => session?.room ?? null
 export const activeAnatomy = () => session?.anatomy ?? null
 export const activeDura = () => session?.dura ?? null
 export const activeHead = () => session?.head ?? null
+/** The realistic pial surface and vessels (A-1, A-4) of the live session. */
+export const activeReal = () => session?.real ?? null
 
 const UP = new T.Vector3(0, 0, 1)
 
@@ -115,6 +119,7 @@ export function enterOR(): boolean {
     anatomy: null,
     dura: null,
     head: null,
+    real: null,
     unsub: [],
   }
   s.tools = new ToolEngine(scene, room)
@@ -137,6 +142,12 @@ export function enterOR(): boolean {
   } catch (e) {
     console.warn('[anatomy] scalp layers unavailable:', (e as Error).message)
   }
+  // Realistic stand-ins (A-1 pial surface, A-3 pia, A-4 vessels): loaded after the room opens, the atlas meshes show until then.
+  s.real = new RealAnatomy(scene)
+  scene.scene.add(s.real.group)
+  s.real.ready.then(() => {
+    if (session === s && s.real?.piaGeometry) s.anatomy?.attachPia(s.real.piaGeometry)
+  })
   session = s
 
   useAtlas.setState({ ...FORCED })
@@ -222,6 +233,7 @@ export function exitOR() {
   s.dbs.dispose()
   s.dura?.dispose()
   s.head?.dispose()
+  s.real?.dispose()
   s.anatomy?.dispose()
   s.tools.dispose()
   useTool.setState({ tool: 'off', lock: false, depth: 0 })
@@ -365,4 +377,5 @@ if (import.meta.env.DEV)
     anatomy: () => session?.anatomy,
     dura: () => session?.dura,
     head: () => session?.head,
+    real: () => session?.real,
   }
