@@ -548,13 +548,13 @@ Belgilar: ⏳ kutmoqda · 🔨 ishlanmoqda · 👀 tekshiruvga tayyor (branch) �
 | SX-5 | Kuzatiladigan qalam (6DoF marker) | Claude Code | ⏳ (AG-13) | sx/main |
 | SX-6 | OP-2 DBS | Claude Code | ✅ mantiq 2026-11-24 (`9cf7fb6`): `src/or/dbs/` AC–PC, traektoriya xavfi, MER, stim, baho, sessiya; `shot-dbs` 22 ✓. Ma'lumot `DbsData` sifatida inyeksiya — AG-16 shu shaklda yozsin (`src/or/dbs/logic.ts`); UI/3D yo'q | sx/main |
 | SX-7 | Mikroskop + pterional | Claude Code | ⏳ (keyin) | sx/main |
-| RL-A | Realizm A: anatomiya suyakdan miyagacha (A-0 audit → A-1 yaxlit po'stloq → A-3 meninges/likvor → A-4 tomirlar → A-2/A-5/A-6) — `docs/REALISM.md` | Claude Code (+ subagentlar) | ⏳ reja tasdiqlandi 2026-11-24; A-0 dan boshlanadi | sx/main |
-| RL-B | Realizm B: odam boshi (qatlamli teri, kesim, real yuz/soch) — `docs/REALISM.md` | Claude Code | ⏳ (B-2 AG-22 dan keyin) | sx/main |
-| AG-19 | Tadqiqot (cortex-surface) + QURISH: `pial_surface.py` (A-1 yaxlit po'stloq) — `docs/REALISM.md` | Antigravity | ⏳ | ag/AG-19 (origin/sx/main dan) |
-| AG-20 | Tadqiqot (pial tomirlar) + QURISH: `vessel_snap.py`, `pial_vessels_grow.py` (A-4) | Antigravity | ⏳ (A-1 dan keyin) | ag/AG-20 (origin/sx/main dan) |
-| AG-21 | Tadqiqot (qatlam qalinliklari) + QURISH: `meninges_shells.py`, `src/or/anatomy/layers.ts` (A-3) | Antigravity | ⏳ | ag/AG-21 (origin/sx/main dan) |
-| AG-22 | Tadqiqot (CC0 bosh assetlari) + QURISH: `head_fit.py` → `public/or/head.glb` (B-2) | Antigravity | ⏳ | ag/AG-22 (origin/sx/main dan) |
-| AG-23 | Tadqiqot (ho'l to'qima shaderi) + QURISH: `src/or/anatomy/wetTissue.ts` + demo sahifa (A-5) | Antigravity | ⏳ | ag/AG-23 (origin/sx/main dan) |
+| RL-A | Realizm A: anatomiya suyakdan miyagacha (A-0 → A-1 → A-3 → A-4 → A-5/A-2/A-6) — `docs/REALISM.md` 6.1 | Claude Code (+ subagentlar) | 🔨 A-0 ✅, vaqtinchalik qatlam dvigateli + dura ochish ✅ (2026-11-25). **KEYINGI: AG-19/21/20 ni tekshirish → A-1, A-3, A-4 ulash** | sx/main |
+| RL-B | Realizm B: odam boshi (B-1 qatlamli teri ✅, B-2 real yuz/soch, B-3 qoplamalar) — `docs/REALISM.md` | Claude Code | 🔨 B-1 ✅ 2026-11-25; B-2 AG-22 dan keyin | sx/main |
+| AG-19 | Tadqiqot (cortex-surface) + QURISH: `pial_surface.py` (A-1 yaxlit po'stloq) | Antigravity | 👀 2026-11-25 keldi, tekshirilmagan (HD100 ❌, HD95/99 ✅ — qaror kerak) | ag/AG-19 |
+| AG-20 | Tadqiqot (pial tomirlar) + QURISH: `vessel_snap.py`, `pial_vessels_grow.py` (A-4) | Antigravity | 👀 2026-11-25 keldi, tekshirilmagan (≤ 0.5 mm 98.5 %; asos master) | ag/AG-20 |
+| AG-21 | Tadqiqot (qatlam qalinliklari) + QURISH: `meninges_shells.py`, `src/or/anatomy/layers.ts` (A-3) | Antigravity | 👀 2026-11-25 keldi, tekshirilmagan (asos master) | ag/AG-21 |
+| AG-22 | Tadqiqot (CC0 bosh assetlari) + QURISH: `head_fit.py` → `public/or/head.glb` (B-2) | Antigravity | ⏳ **AGY navbatida** (prompt: REALISM 6.3) | ag/AG-22 (origin/sx/main dan) |
+| AG-23 | Tadqiqot (ho'l to'qima shaderi) + QURISH: `src/or/anatomy/wetTissue.ts` + demo sahifa (A-5) | Antigravity | ⏳ **AGY navbatida** (prompt: REALISM 6.3) | ag/AG-23 (origin/sx/main dan) |
 
 **Jurnal** (yangisi pastda; har yozuv: sana · kim · nima):
 - 2026-11-21 · Claude · AI panel AI-1…AI-5 tayyor; Gemini tuzatishlari (`827e81d`, `9b18a8f`); haqiqiy kalit bilan muammo ochiq.
@@ -593,3 +593,4 @@ Belgilar: ⏳ kutmoqda · 🔨 ishlanmoqda · 👀 tekshiruvga tayyor (branch) �
 - 2026-11-24 · Claude · Realizm rejasi (`docs/REALISM.md`): foydalanuvchi talabi — suyak/parda ostida havo (arachnoid, likvor, pia yo'q; tomirlar va miya muallaq), bosh/qo'l/stol realistik emas. Qaror: aralash agentlar (kod — Claude, tadqiqot/asset — AGY), hozir A (anatomiya) va B (bosh), sifat — tibbiy video, Mac ≥ 30 FPS; yondashuv: atlas tuzilmasi + ochiq real sirt + protsedural PBR (litsenziya toza va real). Yangi vazifalar RL-A, RL-B, AG-19…AG-22. Kuzatuv: meninges 4 mesh (dura 6.09 mm da suyak tagida), po'stloq 55 bo'lak, tomirlar 246 mesh.
 - 2026-11-24 · Claude · Foydalanuvchi: AGY ga boshidan faqat tadqiqot berilgan, u o'zi real narsa qurib ko'rsin. REALISM.md yangilandi: AG-19…AG-23 endi "tadqiqot + QURISH" (pipeline vositalari va sof modullar: pial_surface.py, vessel_snap.py, meninges_shells.py, head_fit.py, wetTissue.ts), har birida qabul skripti. Sahnaga ulashni Claude qiladi.
 - 2026-11-25 · Claude · AG-4, AG-8, AG-13 (faqat hujjat) tekshirildi: 6 DOI Crossref, havolalar; foydalanuvchi roziligi bilan master ga birlashtirildi.
+- 2026-12-03 · Claude · Realizm paketi: REALISM.md 6-bo'lim — bosqichlar jadvali (CC/AGY, holat), KEYINGI qadam (AG-19/21/20 tekshiruvi → A-1/A-3/A-4), CC va AGY uchun primary promptlar (6.2, 6.3).
