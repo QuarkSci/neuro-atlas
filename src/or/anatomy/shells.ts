@@ -1,14 +1,15 @@
 import * as T from 'three'
 import type { MeshBVH } from 'three-mesh-bvh'
 import { pairSurfaces } from '../drill/boneWorld'
+import { CRANIAL_LAYER_BY_ID } from './layers'
 
 type Geo = T.BufferGeometry & { boundsTree?: MeshBVH }
 
 /**
- * PROVISIONAL thicknesses, mm (docs/REALISM.md 1: TAXMINIY). AG-21's `src/or/anatomy/layers.ts` (Sourced values) replaces them; until
- * then every use is marked provisional. Dura 0.3–1, arachnoid 0.1–0.2; the CSF takes whatever is left up to the cortex.
+ * Membrane thicknesses, mm: the nominal values of AG-21 (`layers.ts`, sourced: dura 0.6 — Protasoni 2011, Kinaci 2020; arachnoid 0.15 —
+ * Saboori 2015). The CSF takes whatever is left down to the pia, so the chain closes with no air (epidural and subdural spaces are potential).
  */
-export const PROVISIONAL_MM = { dura: 0.6, arachnoid: 0.2 } as const
+export const MEMBRANE_MM = { dura: CRANIAL_LAYER_BY_ID.dura.nominalMm.value, arachnoid: CRANIAL_LAYER_BY_ID.arachnoid.nominalMm.value } as const
 
 /** See `SHELLS.csf`. */
 export const CSF_INSET_MM = 1
@@ -107,16 +108,17 @@ export function chainAt(grid: ShellGrid, idx: number): Chain | null {
   if (!(inn > 0) || !(cx > 0)) return null
   const gap = inn - cx
   if (gap < 0.04) return null
-  const td = Math.min(PROVISIONAL_MM.dura, gap * 0.6)
-  const ta = Math.min(PROVISIONAL_MM.arachnoid, gap * 0.2)
+  const td = Math.min(MEMBRANE_MM.dura, gap * 0.6)
+  const ta = Math.min(MEMBRANE_MM.arachnoid, gap * 0.2)
   return { boneInner: inn, duraInner: inn - td, arachInner: inn - td - ta, cortex: cx }
 }
 
 /**
  * Closed-looking membrane volume: an outer sheet and an inner sheet (inner winding flipped), radii `rOuter(idx)` / `rInner(idx)`.
- * Cells without a chain are skipped, so the shell stops where the grid has no data. Seams wrap in theta.
+ * Cells without a chain are skipped, so the shell stops where the grid has no data. Seams wrap in theta. `outerOnly`: the outer sheet alone
+ * (the CSF over a real pia surface, `LayerStack.attachPia`).
  */
-export function shellGeometry(grid: ShellGrid, rOuter: (c: Chain) => number, rInner: (c: Chain) => number): T.BufferGeometry {
+export function shellGeometry(grid: ShellGrid, rOuter: (c: Chain) => number, rInner: (c: Chain) => number, outerOnly = false): T.BufferGeometry {
   const { nTheta: nT, nPhi: nP } = grid
   const pos: number[] = []
   const index: number[] = []
@@ -142,7 +144,7 @@ export function shellGeometry(grid: ShellGrid, rOuter: (c: Chain) => number, rIn
         b = j * nT + k1,
         c = (j + 1) * nT + k,
         e = (j + 1) * nT + k1
-      for (let s = 0; s < 2; s++) {
+      for (let s = 0; s < (outerOnly ? 1 : 2); s++) {
         const ia = vid[a * 2 + s],
           ib = vid[b * 2 + s],
           ic = vid[c * 2 + s],

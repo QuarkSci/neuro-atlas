@@ -6,7 +6,7 @@ both gitignored. The per-source catalogues (`data/*.json`) and the merged
 anything here. Re-run only when adding structures or on a fresh machine.
 
 ```bash
-python3 -m venv pipeline/.venv && pipeline/.venv/bin/pip install numpy nibabel scikit-image trimesh fast-simplification siibra
+python3 -m venv pipeline/.venv && pipeline/.venv/bin/pip install numpy nibabel scikit-image trimesh fast-simplification pymeshlab rtree siibra
 ```
 
 ## 1. BodyParts3D → gross anatomy (379 parts)
@@ -90,6 +90,44 @@ pipeline/.venv/bin/python pipeline/subcortical_to_glb.py suit
 
 ```bash
 pipeline/.venv/bin/python pipeline/build_catalogue.py   # data/*.json → src/data/parts.json (1672 parts, 9 layers)
+```
+
+## 6. Unified watertight pial surface (AG-19 / A-1)
+
+Unifies the 55 gross `telencephalon` meshes (BodyParts3D, CC BY-SA 2.1 JP) into a
+single watertight pial surface via 0.5 mm 3-axis ray-parity voxelization, Marching
+Cubes, shrinkage-free Taubin smoothing, and topology-preserving quadric decimation
+(`pymeshlab`, ≤ 600k faces), plus per-vertex nearest-gyrus labels:
+
+```bash
+pipeline/.venv/bin/python pipeline/tools/pial_surface.py   # → public/meshes/gross/pial-unified.glb (gitignored) + data/gross_pial_labels.json
+pipeline/.venv/bin/python scripts/audit-pial.py            # verifies watertightness, volume (±3%), Hausdorff (HD95/HD99/HD100), and 100% labels
+```
+
+## 7. Nested meninges shells (AG-21 / A-3)
+
+Requires `public/meshes/gross/pial-unified.glb` (AG-19). Builds four strictly
+nested, non-intersecting shells (`pia`, `csf`, `arachnoid`, `dura`) matched to
+the existing atlas dura under the cranial vault (≤ 1 mm) and literature layer
+thicknesses (`src/or/anatomy/layers.ts`):
+
+```bash
+pipeline/.venv/bin/python pipeline/tools/meninges_shells.py   # → public/meshes/gross/meninges-{pia,csf,arachnoid,dura}.glb (gitignored)
+pipeline/.venv/bin/python scripts/audit-meninges.py           # verifies 0 shell intersections, thickness ranges, and dura match <= 1 mm
+```
+
+## 8. Snapped & grown pial vessels (AG-20 / A-4)
+
+Requires `public/meshes/gross/pial-unified.glb` (AG-19). Extracts 1D centerlines
+and local radii from the 246 gross artery/vein meshes, snaps segments within
+≤ 6 mm of the cortex onto the pial surface (with sulcal sinking and elastic
+relaxation), optionally grows fine pial arterioles/venules via Space Colonization
++ Murray's Law (`pial_vessels_grow.py`), and enforces 0 self-intersections:
+
+```bash
+pipeline/.venv/bin/python pipeline/tools/vessel_snap.py --with-grown   # → public/meshes/gross/vessels-snapped.glb (gitignored)
+pipeline/.venv/bin/python pipeline/tools/pial_vessels_grow.py          # standalone grown pial network → public/meshes/gross/pial-vessels-grown.glb
+pipeline/.venv/bin/python scripts/audit-vessels.py                     # verifies >=95% adherence <=0.5mm, 0 self-intersections, <=1.5x faces
 ```
 
 ## Standalone preview (no app build)
