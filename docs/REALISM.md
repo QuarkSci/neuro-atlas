@@ -92,7 +92,7 @@ Har bir paket: screenshot (qora + yorug'), kadr byudjeti o'lchovi, referens bila
 - Real teri/yuz assetlari uchun CC0 sifati noaniq: bo'lmasa B-2 protsedural (displacement + PBR) bilan boshlanadi.
 - Bu hujjatdagi qalinliklar TAXMINIY; klinik aniqlik talab qilinadigan joyda AG-21 manbasisiz ishlatilmaydi.
 
-## 6. Holat, bosqichlar va keyingi qadam (yangilandi 2026-12-03)
+## 6. Holat, bosqichlar va keyingi qadam (yangilandi 2026-12-11)
 
 ### 6.1 Bosqichlar xaritasi (kim, holat)
 
@@ -102,22 +102,26 @@ Har bir paket: screenshot (qora + yorug'), kadr byudjeti o'lchovi, referens bila
 | 1 | **A-0** audit + qabul asbobi `scripts/audit-anatomy.mjs` | CC | ✅ 2026-11-25 (`5f7eb56`) | HISTORY "RL-A A-0", `docs/audit/anatomy-a0*.json/png` |
 | 2 | **Qatlam dvigateli** (vaqtinchalik): `src/or/anatomy/` shells, `LayerStack`, likvor shaderi, `DuraOpening`, `LayersPanel` | CC | ✅ 2026-11-25 (`783f63c`) | to'lmagan bo'shliq 65.4 % → 4.0 % (yoriqsiz 1.68 %); `shot-layers` 15 ✓ |
 | 3 | **B-1** qatlamli bosh terisi, kesma, retraktor; EVD `incision` ga ulangan | CC | ✅ 2026-11-25 (`38cd34b`) | `HeadLayers`; `shot-head` 15 ✓ |
-| — | **AG-19** tadqiqot + `pial_surface.py` (A-1 yaxlit po'stloq) | AGY | 👀 branch keldi, **tekshirilmagan** | 500k yuz, watertight, hajm +0.16 %, yorliqlar 100 %; **HD100 ❌** (HD95/99 ✅) — qaror kerak |
-| — | **AG-20** tadqiqot + `vessel_snap.py`, `pial_vessels_grow.py` (A-4) | AGY | 👀 branch keldi, **tekshirilmagan** | ≤ 0.5 mm: 4.2 % → 98.5 %, o'z-o'zini kesish 0, 271k yuz. Asosi `master` (`48e4eb1`), `sx/main` emas |
-| — | **AG-21** tadqiqot + `meninges_shells.py`, `src/or/anatomy/layers.ts` (A-3) | AGY | 👀 branch keldi, **tekshirilmagan** | qobiqlar kesishmaydi, likvor median 1.34 mm, dura vs mavjud 0.46 mm. Asosi `master` |
-| — | **AG-22** real bosh/yuz (CC0/CC BY) + `head_fit.py` (B-2) | AGY | ⏳ boshlanmagan | REALISM 3-bo'lim jadvali |
+| — | **AG-19** tadqiqot + `pial_surface.py` (A-1 yaxlit po'stloq) | AGY | ✅ 2026-12-11 tekshirildi, birlashtirildi | 500k yuz, watertight, hajm +0.16 %, yorliqlar 100 %; HD95/99 ✅, HD100 3.217 mm — ko'rinish meshi sifatida qabul qilindi |
+| — | **AG-20** tadqiqot + `vessel_snap.py`, `pial_vessels_grow.py` (A-4) | AGY | ✅ 2026-12-11 birlashtirildi | AGY auditi 98.5 % (≤ 0.5 mm) qayta chiqdi; mustaqil audit buni tasdiqlamadi (muallaq 12.3 %) |
+| — | **AG-21** tadqiqot + `meninges_shells.py`, `layers.ts` (A-3) | AGY | ✅ 2026-12-11 birlashtirildi | pia va qalinliklar ulandi; dura/araxnoid/likvor mesh'lari ishlatilmaydi (subdural oraliq median 0.9, p90 6.4 mm) |
+| — | **AG-22** real bosh/yuz (CC0) + `head_fit.py` (B-2) | AGY | 👀 branch keldi (`88ec194`), **tekshirilmagan** | `rl-head` sessiyasi bilan ustma-ust — bittasini tanlash kerak |
 | — | **AG-23** ho'l to'qima shaderi `wetTissue.ts` + demo (A-5) | AGY | ⏳ boshlanmagan | REALISM 3-bo'lim jadvali |
-| 4 | **AG-19/20/21 ni tekshirish** (AI.md 6.2) va `sx/main` ga `--no-ff` | CC | ⏭ **KEYINGI** | qabul: `audit-anatomy.mjs` + AGY ning o'z audit skriptlari |
-| 5 | **A-1 ulash:** `pial-unified.glb` ko'rinish uchun, tanlash 55 gyrus bo'yicha qoladi (`gross_pial_labels.json`); LOD | CC | ⏳ (4 dan keyin) | `audit-pick` diff 0 |
-| 6 | **A-3 haqiqiy qobiqlar:** AG-21 `meninges-*.glb` + `layers.ts` → `LayerStack` vaqtinchalik qobiqlari o'rniga; `HeadLayers` ulushlari `layers.ts` dan | CC | ⏳ | `audit-anatomy --strict`: bo'shliq ≤ 1 %, kirish 0 |
-| 7 | **A-4 ulash:** `vessels-snapped.glb` (+ o'stirilgan) atlas tomirlari o'rnida (OR rejimida), arterial pulsatsiya | CC | ⏳ | `audit-anatomy --strict`: tomirlar ≥ 95 % |
+| 4 | **AG-19/20/21 ni tekshirish** va `sx/main` ga `--no-ff` | CC | ✅ 2026-12-11 | 9 DOI Crossref ✓, AGY auditlari qayta yugurildi |
+| 5 | **A-1 ulash:** yaxlit pial sirt, tanlash 55 gyrusda | CC | ✅ 2026-12-11 | `realMeshes.ts`; `audit-pick` diff 0; LOD yo'q |
+| 6 | **A-3:** likvor pia gacha, qalinliklar `layers.ts` dan | CC | 🔨 qisman | bo'shliq 1.43 % ✗ (maqsad ≤ 1 %), kirish 1 ✗ |
+| 7 | **A-4 ulash:** po'stloqqa yopishgan tomirlar | CC | 🔨 qisman | muallaq 12.3 % ✗ (maqsad ≤ 5 %); pulsatsiya yo'q |
 | 8 | **A-5:** AG-23 `wetTissue` presetlari sahnaga; **FPS o'lchovi Mac Chrome da** (≥ 30) | CC | ⏳ (AG-23 dan keyin) | foydalanuvchi o'z brauzerida tasdiqlaydi |
 | 9 | **B-2:** AG-22 `head.glb` (teri PBR, soch, ko'z), `HeadLayers` bilan moslash; keyin **B-3** (qoplamalar, Mayfield, belgi) | CC | ⏳ (AG-22 dan keyin) | |
 | 10 | **A-2** real egatlar (AG-19 tavsiyasi), **A-6** likvor oqishi, pulsatsiya, brain shift | CC | ⏳ oxirida | |
 | 11 | **C** (qo'l, asboblar) va **D** (stol, xona) — rejasi shu hujjatga qo'shiladi | CC + AGY | ⏳ keyin | foydalanuvchi ochadi |
 
-**Ochiq qarorlar (foydalanuvchi):** (a) AG-19 HD100 ❌ — HD95/HD99 yetarlimi (tavsiya: ha, ko'rinish meshi; tanlash eski 55 mesh bilan), yoki AGY qayta ishlaydimi;
-(b) `public/meshes/gross/*.glb` (gitignore) — CC o'z worktree'sida pipeline'ni qayta yuguradi (`pipeline/README.md` retsepti) yoki `../neuro-atlas-ag/public/meshes/gross/` dan nusxa oladi.
+**Parallel sessiyalar (CC, 2026-12-03 ochilgan, `review/AG-19` dan):** `rl-head` (bosh/teri; `claude/rl-head-fab10b`, port 3022 — yarim ish, commit yo'q),
+`rl-hands` (jarroh qo'llari; `claude/rl-hands-a95dbd`, 3023), `rl-open` (lokal qatlamma-qatlam ochish; `claude/rl-open-6e9607`, 3024) — oxirgi ikkitasida
+fayl o'zgarishi yo'q. 2026-12-11 holatida uchalasi to'xtagan. `sx/main` ga ularni faqat asosiy sessiya tekshirib birlashtiradi.
+
+**Ochiq qarorlar (foydalanuvchi):** (a) bosh uchun AG-22 yoki `rl-head`; (b) to'xtagan uch sessiyani davom ettirish.
+`public/meshes` hamma worktree uchun umumiy symlink (`../neuro-atlas/public/meshes`); pipeline'lar 2026-12-11 da qayta yugurilgan.
 
 **Sinalmagan (hamma bosqich uchun umumiy):** Mac Chrome da FPS va kadr byudjeti hali o'lchanmagan (headless dasturiy GL); vaqtinchalik qobiqlar va bosh terisi qalinliklari TAXMINIY (AG-21 kelgach almashadi).
 
@@ -129,7 +133,7 @@ branch sx/main, port 3021. Javoblar o'zbekcha, kod izohlari inglizcha. Avval qis
 
 O'QING: docs/REALISM.md (6-bo'lim — holat jadvali va KEYINGI qadam), AI.md 6.1–6.2 va 9 (taxta), docs/HISTORY.md oxirgi 3 bo'lim
 ("RL-A A-0", "RL-A 2-qadam", "RL-B B-1"), CLAUDE.md. docs/SURGERY.md — faqat kerak bo'lsa.
-HOLAT: A-0 audit ✅, qatlam dvigateli (vaqtinchalik dura/araxnoid/likvor, dura ochish) ✅, B-1 qatlamli teri + kesma ✅. AGY dan AG-19, AG-20, AG-21
+HOLAT: A-0 ✅, B-1 ✅, AG-19/20/21 birlashtirilgan, A-1 ✅, A-3 va A-4 qisman (audit-anatomy --strict 1/4). AG-22 keldi — TEKSHIRILMAGAN.
 branchlari keldi — TEKSHIRILMAGAN. AG-22, AG-23 hali yo'q.
 KEYINGI QADAM (REALISM 6.1, 4-qator): AG-19 → AG-21 → AG-20 ni AI.md 6.2 bo'yicha tekshiring (qamrov — faqat "Tegadigan fayllar"; kod o'qish; AGY audit
 skriptlarini qayta yuguring; 3–5 DOI Crossref), foydalanuvchiga xulosa, rozilik bilan sx/main ga --no-ff. AG-20/21 asosi master (48e4eb1) — birlashtirishda
