@@ -66,8 +66,8 @@ GitHub: QuarkSci/neuro-atlas (akkaunt **QuarkSci**, git user `MuhammadYusuf-scie
 
 **Yagona hujjat: `docs/REALISM.md` 6-bo'lim** — bosqichlar jadvali (CC / AGY, holat), KEYINGI qadam va ikki primary prompt:
 6.2 Claude Code (`../neuro-atlas-sx`, port 3021), 6.3 Antigravity (`../neuro-atlas-ag`, port 3020, branch `origin/sx/main` dan).
-Holat: A-0 audit ✅, vaqtinchalik qatlam dvigateli + dura ochish ✅, B-1 qatlamli teri + kesma ✅ (2026-11-25). AG-19/20/21 keldi — tekshirilmagan.
-**KEYINGI (CC):** AG-19 → AG-21 → AG-20 tekshiruvi (AI.md 6.2) → A-1, A-3, A-4 ulash; qabul `scripts/audit-anatomy.mjs --strict`.
+Holat: A-0 ✅, B-1 ✅, AG-19/20/21 birlashtirilgan, A-1 ✅, A-3/A-4 qisman (`audit-anatomy --strict` 1/4) — 2026-12-11.
+**KEYINGI (CC):** bosh uchun AG-22 yoki `rl-head` tanlovi; `rl-*` sessiyalarini tekshirib birlashtirish; A-3/A-4 qoldiqlari.
 **KEYINGI (AGY):** AG-23 (ho'l to'qima shaderi) va AG-22 (real bosh/yuz), parallel.
 
 ## KEYINGI SESSIYA — shu yerdan boshlang (2026-11-22, ikki agent: Claude + Antigravity)
