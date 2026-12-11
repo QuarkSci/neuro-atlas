@@ -103,6 +103,11 @@ Ushbu qatlam ikki ochiq manbani birlashtiradi:
 - **Litsenziya (Licence):** [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - **O'zgarishlar (Modifications):** `pipeline/tools/real_slices.py` orqali 21 ta anatomik kesim tekisligida qiya kesib olingan va kontrast moslashtirilib `.webp` tasvirlarga o'tkazilgan.
 
+### 11. Jarroh qo'li va bilagi (`public/or/hands/right-hand.{json,bin}`, RL-C1)
+- **Manba (Source):** MakeHuman bazaviy mesh `hm08` (`makehuman/data/3dobjs/base.obj`) va standart skelet/vaznlar (`makehuman/data/rigs/default.mhskel`, `default_weights.mhw`), https://github.com/makehumancommunity/makehuman (commit: master, 2026-12-03 olingan).
+- **Litsenziya (Licence):** [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). MakeHuman `LICENSE.md` C bo'limi, so'zma-so'z: "These assets have been released under CC0 1.0 Universal." (asosiy mesh, proksilar, targetlar, teksturalar, kiyimlar, pozalar); `base.obj` sarlavhasida: "This asset was explicitly released as CC0 in september 2020." Dastur kodi (AGPL) ishlatilmagan, faqat CC0 assetlar.
+- **O'zgarishlar (Modifications):** `pipeline/tools/surgeon_hand.py` o'ng qo'l va bilakning distal qismini kesib oladi, qo'l koordinata sistemasiga o'tkazadi, 185 mm uzunlikka masshtablaydi, Catmull-Clark bilan bir marta bo'ladi (vaznlar bilan) va 17 suyakli skelet bilan binar faylga yozadi. Chap qo'l — ko'zgu tasviri (ish vaqtida). Qo'lqop materiali — protsedurali (`src/or/hands3d/glove.ts`).
+
 ---
 
 ## Third-Party Software & Decoders / Uchinchi tomon dasturlari

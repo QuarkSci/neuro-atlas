@@ -5,6 +5,7 @@ import type { OperatingRoom } from '../room'
 import { buildTool } from './models'
 import { handTool } from './handBridge'
 import { DrillRig } from '../drill/rig'
+import { SurgeonHands } from '../hands3d/SurgeonHands'
 import { EMPTY, useTool, type Kind, type Readout, type ToolEvent } from './useTool'
 
 /** Tip closer than this to a vessel or nerve surface = contact (a collision event), mm. */
@@ -67,6 +68,9 @@ export class ToolEngine {
   /** Hooks for the EVD link: every query of a catheter tip, and drill events. */
   onSample: ((tip: T.Vector3, dir: T.Vector3, skinMm: number) => void) | null = null
   onDrillEvent: ((e: import('../drill/types').DrillEvent) => void) | null = null
+  /** RL-C1: the surgeon's gloved hands that hold the instrument (src/or/hands3d). */
+  hands: SurgeonHands | null = null
+  private modelHidden = false
   private tip = new T.Vector3()
   private dir = new T.Vector3(0, 0, -1)
   private have = false
@@ -92,6 +96,17 @@ export class ToolEngine {
     this.scalp = room.scalpMesh.geometry as Geo
     if (!this.scalp.boundsTree) (this.scalp as unknown as { computeBoundsTree: () => void }).computeBoundsTree()
     this.refreshTargets()
+    try {
+      this.hands = new SurgeonHands(scene, room, { model: this.model, distanceTo: (id, p) => this.distanceTo(id, p), isInside: (id, p) => this.isInside(id, p), hideModel: (h) => this.hideModel(h) })
+    } catch (e) {
+      console.warn('[hands3d] unavailable:', (e as Error).message)
+    }
+  }
+
+  /** The hands draw their own instrument (scalpel, forceps, …): the engine's model is hidden while they do. */
+  hideModel(hidden: boolean) {
+    this.modelHidden = hidden
+    if (this.tool) this.tool.visible = this.have && !hidden
   }
 
   /** Fresh bone: rebuild the patch and the session (the drill stays the tool). */
@@ -121,6 +136,7 @@ export class ToolEngine {
       this.tool = null
     }
     handTool.active = kind !== 'off'
+    this.hands?.setTool(kind)
     if (kind === 'off') {
       this.detach()
       this.have = false
@@ -136,7 +152,7 @@ export class ToolEngine {
         console.warn(e) // skull not loaded: the drill model still moves, it just cuts nothing
       }
     }
-    this.tool.visible = this.have
+    this.tool.visible = this.have && !this.modelHidden
     this.model.add(this.tool)
     this.t0 = performance.now()
     this.trace.length = 0
@@ -154,11 +170,12 @@ export class ToolEngine {
     this.dir.copy(dir).normalize()
     this.have = true
     if (!this.tool) return
-    this.tool.visible = true
+    this.tool.visible = !this.modelHidden
     this.tool.position.copy(tip)
     this.tool.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), this.dir.clone().negate())
     this.drill?.aim(tip, this.dir)
     this.query()
+    this.hands?.follow(tip, this.dir)
     this.scene.redraw()
   }
 
@@ -378,6 +395,8 @@ export class ToolEngine {
 
   dispose() {
     this.setTool('off')
+    this.hands?.dispose()
+    this.hands = null
     this.model.removeFromParent()
   }
 }
