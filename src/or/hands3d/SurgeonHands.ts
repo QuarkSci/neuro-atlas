@@ -53,6 +53,8 @@ interface Slot {
   phi: number
   slide: number
   phiFresh: boolean
+  /** Tip position of the last full roll search. */
+  searched: T.Vector3
   /** Hand-frame landmark points of the current pose, for the clearance test. */
   landmarks: T.Vector3[]
   poseKey: string
@@ -89,7 +91,7 @@ export class SurgeonHands {
   private room: OperatingRoom
   private scene: BrainScene
   private engine: HandsEngine
-  private instCache = new Map<InstrumentId, Instrument | null>()
+  private instCache = new Map<string, Instrument | null>()
   readonly metrics = new HandMetrics()
   private lastSkill = 0
   private rawWrist = new Map<Slot, T.Vector3>()
@@ -161,6 +163,7 @@ export class SurgeonHands {
       phi: 0,
       slide: 0,
       phiFresh: true,
+      searched: new T.Vector3(),
       landmarks: [],
       poseKey: '',
       blend: 0,
@@ -199,9 +202,11 @@ export class SurgeonHands {
     return st.held === 'auto' ? this.tool : st.held
   }
 
-  private getInst(id: InstrumentId) {
-    if (!this.instCache.has(id)) this.instCache.set(id, buildInstrument(id))
-    return this.instCache.get(id)!
+  /** One model per physical hand and instrument, so both hands may hold the same kind. */
+  private getInst(id: InstrumentId, side: 'right' | 'left') {
+    const key = `${side}:${id}` as const
+    if (!this.instCache.has(key)) this.instCache.set(key, buildInstrument(id))
+    return this.instCache.get(key)!
   }
 
   /** Re-pick instruments / hands (`full`) and place everything. */
@@ -220,6 +225,11 @@ export class SurgeonHands {
       ] as const) {
         slot.shoulder.copy(sh[side])
         slot.other.copy(sh[side === 'right' ? 'left' : 'right'])
+      }
+      // Both old instruments leave the scene first: a rebuilt hand forgets what it held.
+      for (const slot of [S.dom, S.sec]) {
+        slot.inst?.group.removeFromParent()
+        slot.inst = null
       }
       this.assign(S.dom, dom, domSide)
       this.assign(S.sec, dom && st.second !== 'none' ? (st.second as InstrumentId) : null, secSide)
@@ -254,16 +264,12 @@ export class SurgeonHands {
     if (slot.side !== side) {
       this.rebuildHand(slot, side)
     }
-    if (slot.inst) {
-      slot.inst.group.removeFromParent()
-      slot.inst = null
-    }
     slot.id = id
     slot.poseKey = ''
     slot.hand.root.visible = !!id
     slot.sleeve.mesh.visible = !!id
     if (id) {
-      const inst = this.getInst(id)
+      const inst = this.getInst(id, slot.side)
       if (inst) {
         slot.inst = inst
         this.group.add(inst.group)
@@ -512,9 +518,14 @@ export class SurgeonHands {
     const M = (phi: number) => (slide: number) => this.handMatrix(slot.tip, tq, phi, slide, H, new T.Vector3())
     if (search) {
       let best = { cost: 1e9, phi: 0, slide: 0 }
+      // The full turn is searched after a change of grip or a big move; a small move only tries the neighbouring rolls
+      // (the full search costs ~5000 distance queries, too much for every pointer move).
       const N = 24
-      for (let i = 0; i < N; i++) {
-        const phi = (i / N) * Math.PI * 2
+      const step = (Math.PI * 2) / N
+      const full = slot.phiFresh || slot.searched.distanceTo(slot.tip) > 25
+      if (full) slot.searched.copy(slot.tip)
+      const phis = full ? Array.from({ length: N }, (_, i) => i * step) : [slot.phi, slot.phi + step, slot.phi - step]
+      for (const phi of phis) {
         const s = this.slideNeeded(slot, M(phi), maxSlide)
         const ang = this.wristAngle(slot, M(phi)(s))
         const cost = ang * ang + (s / 30) ** 2 * 0.6 + (this.clearOfSelf(slot, M(phi)(s)) ? 0 : 4)

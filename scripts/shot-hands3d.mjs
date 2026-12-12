@@ -172,6 +172,17 @@ try {
       }
     }
   }
+  // Changing hands must not leave the previous instrument behind.
+  for (const dominant of ['right', 'left', 'right']) await setup('scalpel', { dominant })
+  await setup('bipolar', { dominant: 'right' })
+  const held = await page.evaluate(() =>
+    window.__orMode
+      .tools()
+      .hands.group.children.map((c) => c.name)
+      .filter((n) => n.startsWith('held-'))
+      .sort(),
+  )
+  check(held.join() === 'held-bipolar,held-suction', `after switching hands only the held instruments stay: ${held.join(', ')}`)
   // Squeezed forceps and suction with the vent open.
   if (shots && (!only.length || only.includes('bipolar'))) {
     const geo = await setup('bipolar', { squeeze: true })
@@ -193,15 +204,23 @@ try {
     })
     await shot('panel')
   }
-  // Frame cost: CPU time of one placement.
-  const cost = await page.evaluate(() => {
-    const eng = window.__orMode.tools()
-    const V = window.__scene.camera.position.constructor
-    const t0 = performance.now()
-    for (let i = 0; i < 60; i++) eng.setInput(eng.hands.tip.clone().add(new V(i * 0.05, 0, 0)), eng.hands.dir)
-    return (performance.now() - t0) / 60
-  })
-  console.log(`  ToolEngine.setInput with hands: ${cost.toFixed(2)} ms/move (headless CPU; Mac FPS not measured)`)
+  // Frame cost: CPU time of one instrument move, with and without the hands.
+  const cost = () =>
+    page.evaluate(() => {
+      const eng = window.__orMode.tools()
+      const V = window.__scene.camera.position.constructor
+      const tip = eng.hands.tip.clone()
+      const dir = eng.hands.dir.clone()
+      const t0 = performance.now()
+      for (let i = 0; i < 60; i++) eng.setInput(tip.clone().add(new V((i % 10) * 0.3, 0, 0)), dir)
+      return (performance.now() - t0) / 60
+    })
+  await setup('drill', {})
+  const withHands = await cost()
+  await page.evaluate(() => window.__hands3d.getState().set({ on: false }))
+  await sleep(400)
+  const without = await cost()
+  console.log(`  ToolEngine.setInput: ${withHands.toFixed(2)} ms/move with hands, ${without.toFixed(2)} ms without (headless CPU; Mac FPS not measured)`)
   fs.writeFileSync(`${out}/audit.json`, JSON.stringify(report, null, 1))
 } catch (e) {
   console.error(e)
