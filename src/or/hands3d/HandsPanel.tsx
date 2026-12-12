@@ -124,8 +124,8 @@ export function HandsPanel() {
           )}
           {st.skill && st.skill.seconds > 1 && (
             <p className="or-scale">
-              {t.skill}: {t.path} {st.skill.tipPathMm.toFixed(0)} mm · {t.smooth} {st.skill.ldj === null ? '—' : st.skill.ldj.toFixed(1)} · {t.tremor} {st.skill.tremorRmsMm.toFixed(2)} mm · {t.other}{' '}
-              {st.skill.otherStillPct.toFixed(0)}% · {t.wrist} {st.skill.maxWristDeg.toFixed(0)}°
+              {t.skill}: {t.path} {st.skill.tipPathMm.toFixed(0)} mm · {t.smooth} {st.skill.ldj === null ? '—' : st.skill.ldj.toFixed(1)} · {t.tremor}{' '}
+              {st.skill.tremorRmsMm.toFixed(2)} mm · {t.other} {st.skill.otherStillPct.toFixed(0)}% · {t.wrist} {st.skill.maxWristDeg.toFixed(0)}°
             </p>
           )}
           <p className="or-scale">{t.note}</p>

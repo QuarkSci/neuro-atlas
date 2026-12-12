@@ -60,7 +60,11 @@ export class Sleeve {
   /** `cuff`: where the glove cuff ends (sleeve starts), `fwd`: forearm direction elbow → wrist, `elbow`, `shoulder`: world mm. */
   update(cuff: T.Vector3, fwd: T.Vector3, elbow: T.Vector3, shoulder: T.Vector3, cuffR: number) {
     const back = fwd.clone().negate()
-    const curve = new T.CatmullRomCurve3([cuff.clone(), cuff.clone().addScaledVector(back, 30), elbow.clone().lerp(cuff, 0.12), elbow.clone(), elbow.clone().lerp(shoulder, 0.14), shoulder.clone()], false, 'centripetal')
+    const curve = new T.CatmullRomCurve3(
+      [cuff.clone(), cuff.clone().addScaledVector(back, 30), elbow.clone().lerp(cuff, 0.12), elbow.clone(), elbow.clone().lerp(shoulder, 0.14), shoulder.clone()],
+      false,
+      'centripetal',
+    )
     const pts = curve.getSpacedPoints(RINGS - 1)
     const total = curve.getLength()
     const tang = new T.Vector3(),

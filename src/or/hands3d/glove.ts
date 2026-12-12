@@ -21,7 +21,7 @@ export interface FadeCone {
   min: { value: number }
 }
 
-export const fade: FadeCone = { cam: new T.Vector3(), tip: new T.Vector3(), core: { value: 0 }, edge: { value: 1 }, min: { value: 0.2 } }
+export const fade: FadeCone = { cam: new T.Vector3(), tip: new T.Vector3(), core: { value: 0 }, edge: { value: 1 }, min: { value: 0.16 } }
 
 const PERTURB = /* glsl */ `
 vec3 hPerturb(vec3 sp, vec3 sn, vec2 dH, float fd) {
@@ -58,7 +58,9 @@ function addFade(shader: { uniforms: Record<string, T.IUniform>; vertexShader: s
   shader.uniforms.uFadeCore = fade.core
   shader.uniforms.uFadeEdge = fade.edge
   shader.uniforms.uFadeMin = fade.min
-  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
+    .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;')
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\n${FADE_PARS}`)
 }
 
@@ -75,7 +77,17 @@ export interface GloveUniforms {
 
 export type GloveMaterial = T.MeshPhysicalMaterial & { userData: { glove: GloveUniforms } }
 export function gloveMaterial(): GloveMaterial {
-  const m = new T.MeshPhysicalMaterial({ color: '#efe3cb', roughness: 0.44, metalness: 0, clearcoat: 0, sheen: 0.55, sheenRoughness: 0.55, sheenColor: new T.Color('#f4e9d2'), ior: 1.42, specularIntensity: 0.6 })
+  const m = new T.MeshPhysicalMaterial({
+    color: '#efe3cb',
+    roughness: 0.44,
+    metalness: 0,
+    clearcoat: 0,
+    sheen: 0.55,
+    sheenRoughness: 0.55,
+    sheenColor: new T.Color('#f4e9d2'),
+    ior: 1.42,
+    specularIntensity: 0.6,
+  })
   const u: GloveUniforms = {
     uWet: { value: 0 },
     uBlood: { value: 0 },
@@ -148,7 +160,9 @@ export function gownMaterial(): T.MeshStandardMaterial {
   const m = new T.MeshStandardMaterial({ color: '#3f7f99', roughness: 0.88, metalness: 0, side: T.DoubleSide })
   m.onBeforeCompile = (s) => {
     addFade(s)
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 gp; varying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = gp;')
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec3 gp; varying vec3 vRest;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = gp;')
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vRest;\n${PERTURB}`)
       .replace(
@@ -167,9 +181,16 @@ export function gownMaterial(): T.MeshStandardMaterial {
   return m
 }
 
-/** Switch the line-of-sight fade on (microscope view) or off. */
+/**
+ * Switch the line-of-sight fade on (microscope view: a ghost of the hands around the axis camera → tip) or off.
+ * `needsUpdate` matters: an opaque program forces alpha = 1, so flipping `transparent` alone does nothing.
+ */
 export function setFade(on: boolean, mats: T.Material[]) {
-  fade.core.value = on ? 16 : 0
-  fade.edge.value = 26
-  for (const m of mats) m.transparent = on
+  fade.core.value = on ? 32 : 0
+  fade.edge.value = 55
+  for (const m of mats)
+    if (m.transparent !== on) {
+      m.transparent = on
+      m.needsUpdate = true
+    }
 }

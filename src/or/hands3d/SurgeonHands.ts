@@ -30,7 +30,10 @@ interface GripSet {
 }
 const GRIPS = grips as unknown as Record<string, GripSet>
 
-const SHOULDER = { x: 185, up: 360, back: 380 }
+/** Room offset of the surgeon-view eye from the scalp centre, as in orMode.presetPose('surgeon'). */
+const EYE = new T.Vector3(330, 400, -420)
+/** Shoulders from the eye: half the shoulder width, below, and behind. */
+const SHOULDER = { x: 185, down: 240, back: 70 }
 const CLEAR_MM = 3
 const MAX_SLIDE: Partial<Record<InstrumentId, number>> = { catheter: 90, probe: 40, drill: 40 }
 const Y = new T.Vector3(0, 1, 0)
@@ -117,10 +120,21 @@ export class SurgeonHands {
   // ── Setup ────────────────────────────────────────────────────────────
 
   private shoulders() {
+    // The "surgeon" camera is the surgeon's eyes (orMode.presetPose): the shoulders hang under and beside it, so the arms
+    // come in from the bottom corners of that view and neither sleeve stands between the eyes and the field.
     const hc = this.room.toRoom(this.room.scalp.centre)
-    const at = (sx: number) => this.room.toScene(hc.clone().add(new T.Vector3(sx * SHOULDER.x, SHOULDER.up, -SHOULDER.back)))
-    // The surgeon stands at the head of the table facing the feet (room +z): his right hand is on room −x.
-    return { right: at(-1), left: at(1) }
+    const eye = hc.clone().add(EYE)
+    const ahead = EYE.clone().setY(0).negate().normalize()
+    const right = ahead.clone().cross(Y)
+    const at = (sx: number) =>
+      this.room.toScene(
+        eye
+          .clone()
+          .addScaledVector(right, sx * SHOULDER.x)
+          .addScaledVector(ahead, -SHOULDER.back)
+          .add(new T.Vector3(0, -SHOULDER.down, 0)),
+      )
+    return { right: at(1), left: at(-1) }
   }
 
   private makeSlot(side: 'right' | 'left', sh: { right: T.Vector3; left: T.Vector3 }): Slot {
@@ -132,6 +146,7 @@ export class SurgeonHands {
     bead.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), hand.armDir)
     bead.position.copy(hand.cuffAt)
     hand.bones.get('forearm')!.add(bead)
+    sleeve.mesh.onBeforeRender = () => this.updateFade()
     this.group.add(hand.root, sleeve.mesh)
     return {
       side,
@@ -442,22 +457,28 @@ export class SurgeonHands {
       const info1 = this.placeSlot(slot, search || slot.phiFresh, jit(k))
       if (slot === S.dom && info1) Object.assign(info, info1)
     }
-    // Microscope: the line of sight to the tip stays clear — the hands fade inside a cone around it.
-    const micro = this.scene.camera.fov < 15
-    setFade(micro, [S.dom.glove, S.sec.glove, this.gown])
-    if (micro) {
-      fade.cam.copy(this.scene.camera.position)
-      fade.tip.copy(S.dom.tip)
-    }
+    this.updateFade()
     let tris = 0
     for (const s of [S.dom, S.sec]) if (s.id) tris += s.hand.meta.tris + 2 * 22 * 43 + 800
     const prevInfo = useHands3d.getState().info
-    if (Math.abs(prevInfo.wristDeg - info.wristDeg) > 0.5 || Math.abs(prevInfo.slideMm - info.slideMm) > 0.5 || prevInfo.tris !== tris || Math.abs(prevInfo.minClearMm - info.minClearMm) > 0.5) useHands3d.setState({ info: { ...info, tris } })
+    if (
+      Math.abs(prevInfo.wristDeg - info.wristDeg) > 0.5 ||
+      Math.abs(prevInfo.slideMm - info.slideMm) > 0.5 ||
+      prevInfo.tris !== tris ||
+      Math.abs(prevInfo.minClearMm - info.minClearMm) > 0.5
+    )
+      useHands3d.setState({ info: { ...info, tris } })
     if (search) {
       const rw = this.rawWrist.get(S.dom)
       if (rw) {
         const ow = S.sec.id ? this.rawWrist.get(S.sec) : null
-        this.metrics.push(S.dom.tip.toArray() as [number, number, number], rw.toArray() as [number, number, number], S.sec.id ? (S.sec.tip.toArray() as [number, number, number]) : null, ow ? (ow.toArray() as [number, number, number]) : null, info.wristDeg)
+        this.metrics.push(
+          S.dom.tip.toArray() as [number, number, number],
+          rw.toArray() as [number, number, number],
+          S.sec.id ? (S.sec.tip.toArray() as [number, number, number]) : null,
+          ow ? (ow.toArray() as [number, number, number]) : null,
+          info.wristDeg,
+        )
         const now = performance.now()
         if (now - this.lastSkill > 250) {
           this.lastSkill = now
@@ -466,6 +487,21 @@ export class SurgeonHands {
       }
     }
     this.scene.redraw()
+  }
+
+  /**
+   * Microscope: the line of sight to the tip stays clear — the hands fade inside a cone around it. Runs at placement and
+   * again just before drawing, because the camera changes view without the instrument moving.
+   */
+  private updateFade = () => {
+    const S = this.slots
+    if (!S) return
+    const micro = this.scene.camera.fov < 15
+    setFade(micro, [S.dom.glove, S.sec.glove, this.gown])
+    if (micro) {
+      fade.cam.copy(this.scene.camera.position)
+      fade.tip.copy(S.dom.tip)
+    }
   }
 
   private placeSlot(slot: Slot, search: boolean, jitter: T.Vector3) {
@@ -525,7 +561,11 @@ export class SurgeonHands {
   /** Hand-frame tapered capsules of the held instrument, for the glove's contact flattening (see glove.ts). */
   private capsules(slot: Slot, tq: T.Quaternion, jitter: T.Vector3) {
     const def = INSTRUMENTS[slot.id!]
-    const tool = new T.Matrix4().compose(slot.tip.clone().add(jitter), tq.clone().multiply(new T.Quaternion().setFromAxisAngle(Y, slot.phi)), new T.Vector3(1, 1, slot.side === 'left' ? -1 : 1))
+    const tool = new T.Matrix4().compose(
+      slot.tip.clone().add(jitter),
+      tq.clone().multiply(new T.Quaternion().setFromAxisAngle(Y, slot.phi)),
+      new T.Vector3(1, 1, slot.side === 'left' ? -1 : 1),
+    )
     const toHand = slot.hand.root.matrixWorld.clone().invert().multiply(tool)
     const piv = new T.Vector3(...(def.pivot ?? [0, 0, 0]))
     const ang = (def.open ?? 0) * (1 - (slot.id === 'bipolar' ? slot.blend : 0))
@@ -695,7 +735,19 @@ export class SurgeonHands {
         if (d < -0.3) inside++
         worst = Math.max(worst, -d)
       }
-      res[name] = { instrument: slot.id, side: slot.side, verts: n, insideInstrument: inside, worstMm: +worst.toFixed(3), afterFlatteningInside: flatInside, afterFlatteningWorstMm: +flatWorst.toFixed(3), insideScalp: scalp, minScalpClearMm: +minScalp.toFixed(2), slideMm: +slot.slide.toFixed(1), rollDeg: +((slot.phi * 180) / Math.PI).toFixed(0) }
+      res[name] = {
+        instrument: slot.id,
+        side: slot.side,
+        verts: n,
+        insideInstrument: inside,
+        worstMm: +worst.toFixed(3),
+        afterFlatteningInside: flatInside,
+        afterFlatteningWorstMm: +flatWorst.toFixed(3),
+        insideScalp: scalp,
+        minScalpClearMm: +minScalp.toFixed(2),
+        slideMm: +slot.slide.toFixed(1),
+        rollDeg: +((slot.phi * 180) / Math.PI).toFixed(0),
+      }
       tris += slot.hand.meta.tris
     }
     this.group.traverse((o) => {

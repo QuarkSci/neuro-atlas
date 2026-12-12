@@ -56,7 +56,8 @@ export function buildInstrument(id: InstrumentId): Instrument | null {
   const arms: Record<string, T.Group> = {}
   const piv = new T.Vector3(...(def.pivot ?? [0, 0, 0]))
   const spheres = new Set<T.BufferGeometry>()
-  for (const s of def.segs) {
+  // The scalpel handle is a flat bar; its round segments in the JSON are contact shapes only.
+  for (const s of id === 'scalpel' ? [] : def.segs) {
     const a = new T.Vector3(s[0], s[1], s[2]),
       b = new T.Vector3(s[3], s[4], s[5])
     const arm = s[9]
@@ -109,6 +110,23 @@ export function buildInstrument(id: InstrumentId): Instrument | null {
     g.rotateY(Math.PI / 2)
     g.translate(-0.25, 0, 0)
     add(g, M.steel, [0, 0, 0])
+    // No. 3 handle: a narrow neck under the blade, then a flat 9 × 4 mm bar with finger ridges.
+    const h = new T.Shape()
+    const half = [
+      [1.7, 29],
+      [2.4, 40],
+      [4.6, 58],
+      [4.9, 165],
+      [4.1, 170],
+    ]
+    h.moveTo(-half[0][0], half[0][1])
+    for (const [z, y] of half) h.lineTo(z, y)
+    for (const [z, y] of [...half].reverse()) h.lineTo(-z, y)
+    const bar = new T.ExtrudeGeometry(h, { depth: 3, bevelEnabled: true, bevelThickness: 0.7, bevelSize: 0.5, bevelSegments: 3 })
+    bar.rotateY(-Math.PI / 2)
+    bar.translate(1.5, 0, 0)
+    add(bar, M.steel, [0, 0, 0])
+    for (let y = 66; y <= 108; y += 3.5) add(new T.BoxGeometry(4.7, 0.9, 8), M.dark, [0, y, 0])
   } else if (id === 'retractor') {
     add(new T.BoxGeometry(9, 1.1, 14), M.steel, [0, 0.55, -7])
     add(new T.BoxGeometry(9, 0.8, 1.2), M.steel, [0, 0.6, -13.4])

@@ -97,7 +97,12 @@ export class ToolEngine {
     if (!this.scalp.boundsTree) (this.scalp as unknown as { computeBoundsTree: () => void }).computeBoundsTree()
     this.refreshTargets()
     try {
-      this.hands = new SurgeonHands(scene, room, { model: this.model, distanceTo: (id, p) => this.distanceTo(id, p), isInside: (id, p) => this.isInside(id, p), hideModel: (h) => this.hideModel(h) })
+      this.hands = new SurgeonHands(scene, room, {
+        model: this.model,
+        distanceTo: (id, p) => this.distanceTo(id, p),
+        isInside: (id, p) => this.isInside(id, p),
+        hideModel: (h) => this.hideModel(h),
+      })
     } catch (e) {
       console.warn('[hands3d] unavailable:', (e as Error).message)
     }

@@ -39,17 +39,19 @@ let asset: Promise<HandAsset> | null = null
 export function loadHandAsset(): Promise<HandAsset> {
   if (!asset) {
     const base = `${import.meta.env.BASE_URL}or/hands/`
-    asset = Promise.all([fetch(`${base}right-hand.json`).then((r) => r.json() as Promise<HandMeta>), fetch(`${base}right-hand.bin`).then((r) => r.arrayBuffer())]).then(([meta, bin]) => {
-      const L = meta.layout
-      return {
-        meta,
-        position: new Float32Array(bin, L.position[0], L.position[1]),
-        crease: new Float32Array(bin, L.crease[0], L.crease[1]),
-        skinIndex: new Uint8Array(bin, L.skinIndex[0], L.skinIndex[1]),
-        skinWeight: new Uint8Array(bin, L.skinWeight[0], L.skinWeight[1]),
-        index: new Uint16Array(bin, L.index[0], L.index[1]),
-      }
-    })
+    asset = Promise.all([fetch(`${base}right-hand.json`).then((r) => r.json() as Promise<HandMeta>), fetch(`${base}right-hand.bin`).then((r) => r.arrayBuffer())]).then(
+      ([meta, bin]) => {
+        const L = meta.layout
+        return {
+          meta,
+          position: new Float32Array(bin, L.position[0], L.position[1]),
+          crease: new Float32Array(bin, L.crease[0], L.crease[1]),
+          skinIndex: new Uint8Array(bin, L.skinIndex[0], L.skinIndex[1]),
+          skinWeight: new Uint8Array(bin, L.skinWeight[0], L.skinWeight[1]),
+          index: new Uint16Array(bin, L.index[0], L.index[1]),
+        }
+      },
+    )
     asset.catch(() => (asset = null))
   }
   return asset
