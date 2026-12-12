@@ -5,6 +5,7 @@ import type { BrainScene } from '@/scene/BrainScene'
 import type { SystemId } from '@/data/types'
 import { OperatingRoom, type Skin } from './room'
 import { SKULL_IDS } from './scalp'
+import { headIfLoaded, preloadHead } from './head/headAsset'
 import { useOR, type Measure, type OrCamera } from './useOR'
 import { ToolEngine } from './tools/engine'
 import { EvdLink } from './evd/link'
@@ -26,6 +27,7 @@ type CamView = { fullWidth: number; fullHeight: number; offsetX: number; offsetY
 interface Session {
   scene: BrainScene
   room: OperatingRoom
+  shadows: { enabled: boolean; type: T.ShadowMapType }
   atlas: Record<string, unknown>
   cam: {
     pos: T.Vector3
@@ -90,7 +92,14 @@ export function enterOR(): boolean {
   const meshes = SKULL_IDS.map((id) => scene.partMesh(id)).filter((m): m is NonNullable<typeof m> => !!m)
   if (meshes.length < 8) return false
 
-  const room = new OperatingRoom(meshes.map((m) => m.geometry))
+  const room = new OperatingRoom(
+    meshes.map((m) => m.geometry),
+    headIfLoaded(),
+  )
+  // The skin shadows need the renderer's shadow map; restored on exit.
+  const shadows = { enabled: scene.renderer.shadowMap.enabled, type: scene.renderer.shadowMap.type }
+  scene.renderer.shadowMap.enabled = true
+  scene.renderer.shadowMap.type = T.PCFShadowMap
   const saved: Record<string, unknown> = {}
   for (const k of KEYS) saved[k] = (atlas as unknown as Record<string, unknown>)[k]
   const cam = scene.camera
@@ -98,6 +107,7 @@ export function enterOR(): boolean {
   const s: Session = {
     scene,
     room,
+    shadows,
     atlas: saved,
     cam: {
       pos: cam.position.clone(),
@@ -240,6 +250,8 @@ export function exitOR() {
   s.measureGroup.removeFromParent()
   disposeGroup(s.measureGroup)
   s.room.dispose()
+  scene.renderer.shadowMap.enabled = s.shadows.enabled
+  scene.renderer.shadowMap.type = s.shadows.type
   scene.setOrMode(false, { explode: (s.atlas.explode as number) ?? 0, peel: (s.atlas.peel as number) ?? 0 })
   scene.setUp(k.up)
   const camera = scene.camera
@@ -270,6 +282,9 @@ function showLayers(skin: Skin) {
 }
 
 export const toggleOR = () => (session ? (exitOR(), true) : enterOR())
+
+// The patient's head is fetched early, so it is there when the operating room is opened (the room opens synchronously).
+if (typeof window !== 'undefined') setTimeout(() => void preloadHead(), 1500)
 
 export function applyCamera(preset: OrCamera, animate: boolean) {
   const s = session
@@ -366,6 +381,7 @@ export function measuresCsv(measures: Measure[]) {
 
 if (import.meta.env.DEV)
   (window as unknown as { __orMode: unknown }).__orMode = {
+    preloadHead,
     enterOR,
     exitOR,
     toggleOR,

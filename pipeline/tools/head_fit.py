@@ -27,6 +27,7 @@ import sys
 
 import numpy as np
 import scipy.sparse as sp
+import scipy.sparse.linalg  # noqa: F401
 import trimesh
 from scipy.spatial import cKDTree
 
@@ -41,8 +42,9 @@ SKULL_IDS = [
 ]
 # Total scalp soft tissue over the vault (AG-21 layers.ts nominal: 2.5 + 3.0 + 1.4 + 0.35).
 VAULT_MM = 7.25
-# Forensic soft-tissue depths at the landmarks, mm (adult male means: Stephan & Simpson 2008 doi:10.1111/j.1556-4029.2008.00852.x;
-# De Greef et al. 2006 doi:10.1016/j.forsciint.2006.02.034). Vault landmarks use VAULT_MM.
+# Soft-tissue depths at the facial landmarks, mm: APPROXIMATE adult values in the range reported by Stephan & Simpson 2008
+# (doi:10.1111/j.1556-4029.2008.00852.x) and De Greef et al. 2006 (doi:10.1016/j.forsciint.2006.02.034). Titles checked on Crossref;
+# the numbers have not been checked against the full texts. Vault landmarks use VAULT_MM.
 DEPTH = {'glabella': 5.6, 'nasion': 6.5, 'rhinion': 3.0, 'pogonion': 11.0, 'menton': 7.5, 'zygion': 7.0}
 
 
@@ -291,6 +293,7 @@ class Radial:
             R = np.where(empty & (cnt > 0), nb.sum(0) / np.maximum(cnt, 1), R)
         self.R = R
         self.env = self._blur(self._dilate(R, 4), 3)
+        self.dil = self._dilate(R, 2)
 
     def _dilate(self, A, rad):
         o = A.copy()
@@ -405,7 +408,7 @@ def vertex_normals(P, quads):
     return np.asarray(m.vertex_normals)
 
 
-def guard(P, quads, bone_tree, bone_pts, need, Lm, iters=8):
+def guard(P, quads, bone_tree, bone_pts, need, Lm, free=1.0, iters=8):
     for _ in range(iters):
         d, i = bone_tree.query(P)
         nrm = vertex_normals(P, quads)
@@ -413,12 +416,103 @@ def guard(P, quads, bone_tree, bone_pts, need, Lm, iters=8):
         out = P - bone_pts[i]
         out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-6)
         sgn = np.sign(np.einsum('ij,ij->i', nrm, out))
-        deficit = np.maximum(0.0, need(P) - d)
+        deficit = np.maximum(0.0, need(P) - d) * free
         if deficit.max() < 0.05:
             break
-        push = np.maximum(deficit, smooth_scalar(deficit, Lm, 3))
-        P = P + nrm * (push * np.where(sgn < 0, -1, 1))[:, None]
+        push = np.maximum(deficit, smooth_scalar(deficit, Lm, 3)) * (sgn > 0)  # points inside the bone are the radial bound's job
+        P = P + nrm * push[:, None]
     return P
+
+
+def radial_bound(P, rad, centre, Lm, tmin, y_floor):
+    """Skin never inside the bone along any ray from the head centre: r >= outermost bone radius (dilated 2 bins) + the regional minimum."""
+    v = P - centre
+    r = np.linalg.norm(v, axis=1)
+    d = v / r[:, None]
+    need = rad.sample(rad.dil, d) + tmin
+    delta = np.maximum(need - r, 0.0) * (P[:, 1] > y_floor)
+    delta = np.maximum(delta, smooth_scalar(delta, Lm, 4)) * (P[:, 1] > y_floor)
+    return centre + d * (r + delta)[:, None]
+
+
+def lap_fit(P, quads, bone_tree, bone_pts, rad, centre, tmin, y_floor, free=1.0, iters=6, lam=2.0):
+    """
+    Laplacian deformation: move only the vertices whose skin is inside (or too close to) the bone out to the regional minimum depth,
+    the rest follows smoothly and keeps its shape (uniform Laplacian coordinates of the MakeHuman face are the regulariser).
+    """
+    n = len(P)
+    A = adjacency(n, quads)  # row-normalised neighbour average
+    L = sp.identity(n, format='csr') - A
+    delta = L @ P
+    LtL = (L.T @ L).tocsc()
+    X = P.copy()
+    for it in range(iters):
+        v = X - centre
+        r = np.linalg.norm(v, axis=1)
+        dr = v / r[:, None]
+        d, i = bone_tree.query(X)
+        inside = r < rad.sample(rad._dilate(rad.R, 1), dr)
+        need = np.where(inside, tmin + d, np.maximum(tmin - d, 0.0)) * (X[:, 1] > y_floor) * free
+        nrm = vertex_normals(X, quads)
+        if np.mean(np.einsum('ij,ij->i', nrm, dr) > 0) < 0.5:
+            nrm = -nrm
+        # outward for a vertex inside the bone is the radial direction (the normal may be unreliable there)
+        out = np.where(inside[:, None], dr, nrm)
+        w = np.where(need > 0.05, 1.0, 0.01)
+        C = X + out * need[:, None]
+        Wd = sp.diags(w)
+        M = (lam * LtL + Wd).tocsc()
+        rhs = lam * (L.T @ delta) + Wd @ C
+        lu = sp.linalg.splu(M)
+        X = np.column_stack([lu.solve(rhs[:, k]) for k in range(3)])
+        print(f'  lap_fit {it}: violators {int((need > 0.05).sum())}, max need {need.max():.1f} mm')
+    return X
+
+
+def load_neck_vessels(below):
+    """Atlas arteries and veins that run down into the neck (scene mm, points below `below`): the skin must cover them."""
+    parts = json.loads((ROOT / 'src/data/parts.json').read_text())['parts']
+    out = []
+    for p in parts:
+        if p.get('system') in ('arteries', 'veins') and p['id'].startswith('g-') and p.get('mesh') and (ROOT / 'public/meshes' / p['mesh']).exists():
+            v = np.asarray(trimesh.load(ROOT / 'public/meshes' / p['mesh'], force='mesh').vertices)
+            v = np.c_[-v[:, 0], v[:, 2], v[:, 1]]
+            if (v[:, 1] < below).any():
+                out.append(v[v[:, 1] < below])
+    return np.vstack(out) if out else np.zeros((0, 3))
+
+
+def neck_cover(P, pts, Lm, margin=3.5, below=-170.0):
+    """Push the neck skin out (from a vertical neck axis) so no vessel point lies outside it: per height/azimuth bin, then smoothed."""
+    if not len(pts):
+        return P
+    zc = np.median(P[(P[:, 1] < below) & (P[:, 1] > below - 100) & (np.abs(P[:, 0]) < 90)][:, 2])
+    nh, na = 40, 48
+    y0 = below - 240.0
+
+    def bins(X):
+        h = np.clip(((X[:, 1] - y0) / (below - y0) * nh).astype(int), 0, nh - 1)
+        a = np.mod(np.arctan2(X[:, 0], X[:, 2] - zc), 2 * np.pi)
+        return h, np.minimum(na - 1, (a / (2 * np.pi) * na).astype(int)), np.hypot(X[:, 0], X[:, 2] - zc)
+
+    R = np.zeros((nh, na))
+    q = pts[(pts[:, 1] > y0) & (pts[:, 1] < below)]
+    h, a, r = bins(q)
+    np.maximum.at(R, (h, a), r + margin)
+    for dh, da in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1)):
+        R = np.maximum(R, np.roll(np.roll(R, dh, 0), da, 1) - 0.8)
+    # A neck is a smooth column: widen the envelope, then blur it (never below the raw cover).
+    hard = R.copy()
+    for _ in range(14):
+        pad = np.pad(R, ((1, 1), (0, 0)), mode='edge')
+        R = np.maximum((4 * R + pad[:-2] + pad[2:] + np.roll(R, 1, 1) + np.roll(R, -1, 1)) / 8, hard * 0.97)
+    h, a, r = bins(P)
+    neck = (P[:, 1] < below) & (P[:, 1] > y0)
+    need = np.where(neck, np.maximum(R[h, a] - r, 0.0), 0.0)
+    need = np.maximum(smooth_scalar(need, Lm, 60), smooth_scalar(need, Lm, 8))
+    d = np.c_[P[:, 0], np.zeros(len(P)), P[:, 2] - zc]
+    d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6)
+    return P + d * (need * neck)[:, None]
 
 
 # ---------------------------------------------------------------------------------------------------------------------- masks
@@ -509,7 +603,16 @@ def main():
         dorsum = (np.abs(X[:, 0] - centre[0]) < 9) & (X[:, 2] > 60) & (X[:, 1] > -95) & (X[:, 1] < -40)
         return np.where(dorsum, 2.2, 3.0 * (1 - wv) + 6.6 * wv)
 
-    P = guard(P, quads, tree, bone_pts, need, Lm)
+    m0 = masks(rest)
+    tmin = lambda m: 3.4 + 1.6 * m['lips'] + 0.0 * m['hair']
+    y_floor = box_min[1] - 12.0
+    # The closed lids lie over the globes, far in front of the orbital floor: the bone constraints must not move them.
+    eye_c = [eyes[s].mean(0) for s in 'lr']
+    free_of = lambda R: smoothstep(20.0, 27.0, np.min([np.linalg.norm(R - c, axis=1) for c in eye_c], axis=0))
+    P = lap_fit(P, quads, tree, bone_pts, rad, centre, tmin(m0), y_floor, free_of(rest))
+    P = guard(P, quads, tree, bone_pts, need, Lm, free_of(rest))
+    vessels = load_neck_vessels(box_min[1] + 10.0)
+    P = neck_cover(P, vessels, Lm)
 
     # 6. subdivision ×2 (fitted and rest positions together)
     attrs = np.c_[rest, lash]
@@ -518,8 +621,16 @@ def main():
         P = S @ P
         attrs = S @ attrs
     Lm = adjacency(len(P), quads)
-    P = guard(P, quads, tree, bone_pts, need, Lm, iters=12)
     rest, lash = attrs[:, :3], np.clip(attrs[:, 3] * 1.6, 0, 1)
+    P = guard(P, quads, tree, bone_pts, need, Lm, free_of(rest), iters=12)
+    P = neck_cover(P, vessels, Lm)
+    # Final vault snap: the subdivided skin back to outer table + 7.25 mm where the vault is (the fit and the guard can leave it high).
+    v = P - centre
+    r = np.linalg.norm(v, axis=1)
+    d = v / r[:, None]
+    w = vault_weight(d) * smoothstep(0.0, 0.25, d[:, 1]) * (1 - masks(rest)['ear'])
+    target = np.maximum(rad.sample(rad.dil, d), rad.sample(rad.env, d) - 4.0) + VAULT_MM - 0.3
+    P = centre + d * (r + smooth_scalar(w * (target - r), Lm, 24))[:, None]
     tris = np.r_[quads[:, [0, 1, 2]], quads[:, [0, 2, 3]]].astype(np.uint32)
     # outward winding check
     nrm = vertex_normals(P, quads)

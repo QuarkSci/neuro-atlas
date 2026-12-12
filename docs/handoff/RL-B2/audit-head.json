@@ -1,0 +1,63 @@
+{
+ "file_mb": 2.72,
+ "triangles": 143040,
+ "vertices": 71926,
+ "boneThroughSkin": 0,
+ "sampledBonePoints": 8000,
+ "rayMissed": 40,
+ "radialClearanceMinMm": -0.19,
+ "vaultMm": {
+  "median": 8.45,
+  "p5": 7.19,
+  "p95": 9.7,
+  "n": 2828
+ },
+ "globalMinMm": 0.12,
+ "landmarkDepthMm": {
+  "vertex": {
+   "depth": 6.9,
+   "forensicMean": 7.25
+  },
+  "opisthocranion": {
+   "depth": 7.2,
+   "forensicMean": 7.25
+  },
+  "nasion": {
+   "depth": 14.5,
+   "forensicMean": 6.5
+  },
+  "glabella": {
+   "depth": 18.7,
+   "forensicMean": 5.6
+  },
+  "rhinion": {
+   "depth": 10.4,
+   "forensicMean": 3.0
+  },
+  "pogonion": {
+   "depth": 7.2,
+   "forensicMean": 11.0
+  },
+  "menton": {
+   "depth": 5.7,
+   "forensicMean": 7.5
+  },
+  "zygion_l": {
+   "depth": 3.2,
+   "forensicMean": 7.0
+  },
+  "euryon_l": {
+   "depth": 8.5,
+   "forensicMean": 7.25
+  },
+  "zygion_r": {
+   "depth": 3.2,
+   "forensicMean": 7.0
+  },
+  "euryon_r": {
+   "depth": 8.7,
+   "forensicMean": 7.25
+  }
+ },
+ "pass": true
+}

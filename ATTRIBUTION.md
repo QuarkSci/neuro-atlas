@@ -113,3 +113,11 @@ Ushbu qatlam ikki ochiq manbani birlashtiradi:
   Google MediaPipe qo'l kuzatuvi va yuz detektori modellari va WASM ishga tushiruvchisi ([Apache License 2.0](https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE)). Qo'l bilan boshqarishda kamera tasviri faqat brauzer ichida qayta ishlanadi.
 - **Anatomical & Clinical References (`src/data/content/*.json`):**
   Har bir anatomik tuzilma kartasida (`Inspector`) ko'rsatilgan ilmiy maqolalar (DOI) va NCBI Bookshelf (StatPearls) manbalari Crossref hamda NCBI E-utilities orqali tasdiqlangan va bevosita havola bilan berilgan.
+
+---
+
+## Operatsiya xonasidagi bemor boshi (`public/or/head/head.{bin,json}`) / Operating-room patient head
+
+- **Manba (Source):** MakeHuman / MPFB2 bundled human base mesh (`src/mpfb/data/3dobjs/base.obj`: head, neck, shoulder tops; eyelid and eyelash helpers used only as guides), MakeHuman Community — https://github.com/makehumancommunity/mpfb2
+- **Litsenziya (Licence):** [CC0 1.0 Universal](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md) (checked 2026-12-03). `LICENSE.md`, section C: "These assets have been released under CC0 1.0 Universal."
+- **O'zgarishlar (Modifications):** `pipeline/tools/head_fit.py` — eyelids closed, non-rigid fit to the atlas skull, Catmull-Clark subdivision, per-vertex masks; `pipeline/tools/head_ao.mjs` — baked ambient occlusion. The skin itself is procedural (`src/or/head/skin.ts`), no textures.

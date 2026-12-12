@@ -60,7 +60,9 @@ const t0 = Date.now()
 for (let i = 0; i < n; i++) {
   p.fromBufferAttribute(geo.getAttribute('position'), i)
   N.fromBufferAttribute(nrm, i).normalize()
-  t1.set(Math.abs(N.x) < 0.9 ? 1 : 0, Math.abs(N.x) < 0.9 ? 0 : 1, 0).cross(N).normalize()
+  t1.set(Math.abs(N.x) < 0.9 ? 1 : 0, Math.abs(N.x) < 0.9 ? 0 : 1, 0)
+    .cross(N)
+    .normalize()
   t2.crossVectors(N, t1)
   let open = 0
   for (const s of dirs) {

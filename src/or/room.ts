@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { buildScalp, type Scalp } from './scalp'
+import { headScalp, type HeadAsset } from './head/headAsset'
+import { skinMaterial, type SkinUniforms } from './head/skin'
 
 /**
  * Procedural operating room, in scene millimetres.
@@ -91,6 +93,10 @@ export class OperatingRoom {
   /** Lights live in scene space (a hemisphere light's direction is a world direction). */
   readonly lights = new T.Group()
   readonly scalp: Scalp
+  /** The real head (RL-B B-2) or null: the procedural scalp stands in until its files are there. */
+  readonly head: HeadAsset | null
+  /** Uniforms of the real skin (shaved field, hair colour, detail); null on the procedural scalp. */
+  skinUniforms: SkinUniforms | null = null
   readonly scalpMesh: T.Mesh<T.BufferGeometry, T.MeshPhysicalMaterial>
   /** Head centre in room-frame mm and the table-end origin in scene mm. */
   readonly origin = new T.Vector3()
@@ -107,8 +113,9 @@ export class OperatingRoom {
   private theme: RoomTheme = 'dark'
   private lampOn = true
 
-  constructor(skull: T.BufferGeometry[]) {
-    this.scalp = buildScalp(skull)
+  constructor(skull: T.BufferGeometry[], head: HeadAsset | null = null) {
+    this.head = head
+    this.scalp = head ? headScalp(head, skull) : buildScalp(skull)
     const { centre, box, thickness } = this.scalp
     // Table-top plane just under the occiput; head end of the table a little above the shoulders.
     const zTable = box.min.z - thickness - 35
@@ -257,6 +264,18 @@ export class OperatingRoom {
   }
 
   private buildScalpMesh() {
+    if (this.head) {
+      const { material, uniforms } = skinMaterial()
+      this.skinUniforms = uniforms
+      // The shaved surgical field over the right Kocher region (the microscope preset's site).
+      const site = this.scalp.surfaceAt(new T.Vector3(0.28, 0.88, 0.38))
+      uniforms.uShave.value.set(site.x, site.y, site.z, 48)
+      this.disposables.push(material, this.scalp.geometry)
+      const mesh = new T.Mesh(this.scalp.geometry, material)
+      mesh.name = 'scalp'
+      mesh.castShadow = mesh.receiveShadow = true
+      return mesh
+    }
     const material = new T.MeshPhysicalMaterial({
       color: '#d9a690',
       roughness: 0.6,
@@ -344,6 +363,17 @@ export class OperatingRoom {
     const spot = new T.SpotLight(0xfff0d9, 3.4, 0, 0.2, 0.55, 0)
     spot.position.copy(lampScene)
     spot.target.position.copy(targetScene)
+    // Soft shadows of the face on itself (only the head casts; the renderer's shadow map is switched on with the room).
+    spot.castShadow = true
+    spot.shadow.mapSize.set(2048, 2048)
+    spot.shadow.camera.near = 600
+    spot.shadow.camera.far = 1800
+    spot.shadow.bias = -0.0004
+    spot.shadow.normalBias = 1.2
+    spot.shadow.radius = 4
+    // The lamp and the head do not move: the shadow map is drawn once, not every frame.
+    spot.shadow.autoUpdate = false
+    spot.shadow.needsUpdate = true
     const hemi = new T.HemisphereLight(0xdde9ee, 0x3a4248, 0.5)
     hemi.position.set(0, 0, 1)
     this.lights.add(spot, spot.target, hemi)
