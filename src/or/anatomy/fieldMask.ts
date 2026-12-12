@@ -92,13 +92,12 @@ export class FieldMask {
   }
 
   /**
-   * Cut `m` by a channel: `keep = 'outside'` discards inside the shapes (a hole), `'inside'` keeps only the inside.
-   * `rim` tints the kept side within 1.5 mm of the edge (a blood-stained wound margin). `material.clippingPlanes` is not touched.
+   * Cut `m` by channel rules: `keep = 'outside'` discards inside the shapes (a hole), `'inside'` keeps only the inside. `rim` tints the kept
+   * side within 1.5 mm of the edge of the first `rim` rule (a blood-stained wound margin). `material.clippingPlanes` is not touched.
    */
-  patch(m: T.Material, channel: MaskChannel, keep: 'inside' | 'outside', source: 'world' | 'attr', rim: T.Color | null = null) {
+  patch(m: T.Material, rules: { ch: MaskChannel; keep: 'inside' | 'outside'; rim?: boolean }[], source: 'world' | 'attr', rim: T.Color | null = null) {
     if (this.patched.has(m)) return
     this.patched.add(m)
-    const [t, c] = SLOT[channel]
     const world = source === 'world'
     const prevCompile = m.onBeforeCompile
     const prevKey = m.customProgramCacheKey
@@ -113,23 +112,26 @@ export class FieldMask {
         ? `vec3 fd = vFieldPos - uFc; float fk = dot(fd, uFn);
   vec2 fuv = vec2(-1.0); if (fk > 0.3 * length(fd) && length(fd) > uFr - 30.0) fuv = uFr * vec2(dot(fd, uFu), dot(fd, uFv)) / fk / ${(2 * FIELD_HALF).toFixed(1)} + 0.5;`
         : 'vec2 fuv = vFieldUv;'
+      const test = rules
+        .map((r, i) => {
+          const [t, c] = SLOT[r.ch]
+          return `float fs${i} = 1.0; if (fuv.x > 0.0 && fuv.x < 1.0 && fuv.y > 0.0 && fuv.y < 1.0) fs${i} = (texture2D(uMask${t}, fuv).${c} - 0.5) * ${(2 * RANGE).toFixed(1)};
+  if (${r.keep === 'outside' ? `fs${i} < 0.0` : `fs${i} > 0.0`}) discard;${r.rim ? `\n  gFieldRim = 1.0 - smoothstep(0.2, 1.6, abs(fs${i}));` : ''}`
+        })
+        .join('\n  ')
       shader.fragmentShader = shader.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>\n${world ? 'varying vec3 vFieldPos;' : 'varying vec2 vFieldUv;'}\nuniform sampler2D uMask${t};\nuniform float uMaskOn, uFr;\nuniform vec3 uFc, uFn, uFu, uFv, uRim;\nfloat gFieldRim = 0.0;`,
+          `#include <common>\n${world ? 'varying vec3 vFieldPos;' : 'varying vec2 vFieldUv;'}\nuniform sampler2D uMask0, uMask1;\nuniform float uMaskOn, uFr;\nuniform vec3 uFc, uFn, uFu, uFv, uRim;\nfloat gFieldRim = 0.0;`,
         )
-        .replace(
-          '#include <clipping_planes_fragment>',
-          `#include <clipping_planes_fragment>
-if (uMaskOn > 0.5) { ${lookup}
-  float fs = 1.0; if (fuv.x > 0.0 && fuv.x < 1.0 && fuv.y > 0.0 && fuv.y < 1.0) fs = (texture2D(uMask${t}, fuv).${c} - 0.5) * ${(2 * RANGE).toFixed(1)};
-  if (${keep === 'outside' ? 'fs < 0.0' : 'fs > 0.0'}) discard;
-  gFieldRim = 1.0 - smoothstep(0.2, 1.6, abs(fs)); }`,
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (uMaskOn > 0.5) { ${lookup}\n  ${test} }`)
+      if (rim)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <color_fragment>',
+          '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uRim, gFieldRim * 0.85);',
         )
-      if (rim) shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uRim, gFieldRim);')
     }
-    // `color_fragment` runs after the clipping chunk in the standard shaders, so the rim distance is already known there.
-    m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + `|field:${channel}:${keep}:${source}:${rim ? 1 : 0}`
+    m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + `|field:${rules.map((r) => r.ch + r.keep).join('+')}:${source}:${rim ? 1 : 0}`
     m.needsUpdate = true
     this.restore.push(() => {
       m.onBeforeCompile = prevCompile

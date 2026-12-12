@@ -32,12 +32,7 @@ export class FieldFrame {
   }
 
   dir(u: number, v: number, out = new T.Vector3()) {
-    return out
-      .copy(this.n)
-      .multiplyScalar(this.R)
-      .addScaledVector(this.u, u)
-      .addScaledVector(this.v, v)
-      .normalize()
+    return out.copy(this.n).multiplyScalar(this.R).addScaledVector(this.u, u).addScaledVector(this.v, v).normalize()
   }
   point(u: number, v: number, r: number, out = new T.Vector3()) {
     return this.dir(u, v, out).multiplyScalar(r).add(this.c)

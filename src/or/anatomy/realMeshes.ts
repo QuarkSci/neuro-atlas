@@ -232,6 +232,36 @@ export class RealAnatomy {
     return out
   }
 
+  /** PhD: area of each gyrus (mm²) over the faces whose centroid passes `test` — what lies under an operative window. */
+  areasWhere(test: (p: T.Vector3) => boolean): Record<string, number> {
+    const g = this.pial?.geometry
+    const lab = g?.getAttribute('aGyrus')
+    if (!g || !lab) return {}
+    const p = g.attributes.position,
+      idx = g.getIndex()
+    const a = new T.Vector3(),
+      b = new T.Vector3(),
+      c = new T.Vector3(),
+      m = new T.Vector3()
+    const out: Record<string, number> = {}
+    const n = idx ? idx.count : p.count
+    for (let f = 0; f < n; f += 3) {
+      const i0 = idx ? idx.getX(f) : f,
+        i1 = idx ? idx.getX(f + 1) : f + 1,
+        i2 = idx ? idx.getX(f + 2) : f + 2
+      a.fromBufferAttribute(p, i0)
+      b.fromBufferAttribute(p, i1)
+      c.fromBufferAttribute(p, i2)
+      m.copy(a).add(b).add(c).divideScalar(3)
+      if (!test(m)) continue
+      b.sub(a)
+      c.sub(a)
+      const id = this.labelIds[lab.getX(i0)]
+      out[id] = (out[id] ?? 0) + b.cross(c).length() / 2
+    }
+    return out
+  }
+
   dispose() {
     this.disposed = true
     this.unsub?.()
