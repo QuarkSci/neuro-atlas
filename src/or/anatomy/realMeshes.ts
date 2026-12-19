@@ -37,11 +37,15 @@ export async function loadRealGeometry(path: string): Promise<Geo | null> {
 class Stand {
   private saved: { m: T.Material; c: boolean; d: boolean }[] = []
   readonly meshes: T.Mesh[]
-  constructor(meshes: T.Mesh[]) {
+  /** Each atlas part has a back-face "cap" child (the section view). It draws the far wall of the part: for vessels it has to go as well. */
+  private caps: boolean
+  constructor(meshes: T.Mesh[], caps = false) {
     this.meshes = meshes
+    this.caps = caps
   }
   hide() {
-    for (const mesh of this.meshes) {
+    const all = this.caps ? this.meshes.flatMap((m) => [m, ...m.children.filter((c): c is T.Mesh => (c as T.Mesh).isMesh)]) : this.meshes
+    for (const mesh of all) {
       const m = mesh.material as T.Material
       this.saved.push({ m, c: m.colorWrite, d: m.depthWrite })
       m.colorWrite = false
@@ -108,7 +112,7 @@ export class RealAnatomy {
         .map((t) => scene.partMesh(t.id))
         .filter((m): m is NonNullable<typeof m> => !!m)
     this.gyri = new Stand(meshesOf(['telencephalon']))
-    this.vesselStand = new Stand(meshesOf(['arteries', 'veins']))
+    this.vesselStand = new Stand(meshesOf(['arteries', 'veins']), true)
     this.ready = this.load()
   }
 

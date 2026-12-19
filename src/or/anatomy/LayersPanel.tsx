@@ -4,13 +4,14 @@ import { activeAnatomy, activeField } from '../orMode'
 import { useOR } from '../useOR'
 import { PROCEDURES, type ProcedureId, type StepId } from './exposure'
 import type { LayerKind } from './shells'
+import { CraniotomyPanel } from '../craniotomy/CraniotomyPanel'
 
 const NAMES: Record<LayerKind, { uz: string; en: string }> = {
   dura: { uz: 'Dura', en: 'Dura' },
   arachnoid: { uz: 'Araxnoid', en: 'Arachnoid' },
   csf: { uz: 'Likvor', en: 'CSF' },
 }
-const PROC_KEY = { kocher: 'procKocher', frontal: 'procFrontal', pterional: 'procPterional' } as const
+const PROC_KEY = { kocher: 'procKocher', frontal: 'procFrontal', pterional: 'procPterional', trauma: 'procTrauma' } as const
 
 const f1 = (x: number) => x.toFixed(1)
 
@@ -54,18 +55,19 @@ export function LayersPanel() {
         </div>
       </>
     )
-  const rep = field.report()
   const proc = field.proc
+  const rep = proc?.id === 'trauma' ? null : field.report()
   const key = (s: StepId) => t[`step_${s}` as keyof typeof t] as string
   return (
     <>
       {viewSeg}
-      <div className="or-row">
+      <div className="or-row" style={{ flexWrap: 'wrap', gap: 6 }}>
         <span className="or-label">{t.procedure}</span>
         {(Object.keys(PROCEDURES) as ProcedureId[]).map((id) => (
           <button
             key={id}
             className={`or-chip ${proc?.id === id ? 'on' : ''}`}
+            style={{ whiteSpace: 'nowrap' }}
             aria-pressed={proc?.id === id}
             onClick={() => (proc?.id === id ? field.close() : (field.plan(id), set({ camera: useOR.getState().camera })))}
             type="button"
@@ -74,7 +76,8 @@ export function LayersPanel() {
           </button>
         ))}
       </div>
-      {rep && proc && (
+      {proc?.id === 'trauma' && <CraniotomyPanel />}
+      {rep && proc && proc.id !== 'trauma' && (
         <>
           <ol className="or-steps" aria-label={t.stepsTitle} style={{ margin: '4px 0', paddingLeft: 18, fontSize: 12, lineHeight: 1.5 }}>
             {rep.steps.map((s, i) => (

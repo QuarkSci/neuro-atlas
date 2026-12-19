@@ -9,6 +9,7 @@ import { headIfLoaded, preloadHead } from './head/headAsset'
 import { useOR, type Measure, type OrCamera } from './useOR'
 import { ToolEngine } from './tools/engine'
 import { EvdLink } from './evd/link'
+import { TraumaScenario } from './craniotomy/scenario'
 import { useEvd } from './evd/useEvd'
 import { DbsLink } from './dbs/link'
 import { useDbs } from './dbs/useDbs'
@@ -47,6 +48,8 @@ interface Session {
   dbs: DbsLink
   anatomy: LayerStack | null
   field: OperativeField | null
+  /** The trauma craniotomy as an operation of its own (RL-D2); lives while that procedure is planned. */
+  trauma: TraumaScenario | null
   real: RealAnatomy | null
   unsub: (() => void)[]
 }
@@ -63,6 +66,7 @@ export const activeRoom = () => session?.room ?? null
 /** The membrane layers (dura, arachnoid, CSF) of the live session and the operative field (RL-D1: the local, layered opening). */
 export const activeAnatomy = () => session?.anatomy ?? null
 export const activeField = () => session?.field ?? null
+export const activeTrauma = () => session?.trauma ?? null
 /** The realistic pial surface and vessels (A-1, A-4) of the live session. */
 export const activeReal = () => session?.real ?? null
 
@@ -128,6 +132,7 @@ export function enterOR(): boolean {
     dbs: undefined as unknown as DbsLink,
     anatomy: null,
     field: null,
+    trauma: null,
     real: null,
     unsub: [],
   }
@@ -152,10 +157,20 @@ export function enterOR(): boolean {
       cortexGeos: targets.filter((t) => t.system === 'telencephalon').map((t) => t.geometry),
       areasWhere: (test) => s.real?.areasWhere(test) ?? {},
       realVessels: () => s.real?.vessels ?? null,
+      realMeshes: () => [s.real?.pial, s.real?.vessels].filter((m): m is T.Mesh => !!m),
     })
+    // A live step (drilling, an animated step) comes here every frame: the atlas store is written only when the skull has to appear or go.
+    let skull: boolean | null = null
     s.field.onChange = () => {
-      showLayers(useOR.getState().skin)
+      const need = !!s.field?.skullNeeded
+      if (need !== skull) showLayers(useOR.getState().skin)
+      skull = need
+      if (s.trauma?.busy || s.trauma?.working) return
       useOR.setState({ fieldRev: useOR.getState().fieldRev + 1 })
+    }
+    s.field.onPlan = (id) => {
+      s.trauma?.dispose()
+      s.trauma = id === 'trauma' ? new TraumaScenario(scene, s.field!) : null
     }
     s.evd.onIncisionStep = (at) => {
       s.field?.plan('kocher', at)
@@ -410,5 +425,6 @@ if (import.meta.env.DEV)
     dbs: () => session?.dbs,
     anatomy: () => session?.anatomy,
     field: () => session?.field,
+    trauma: () => session?.trauma,
     real: () => session?.real,
   }
