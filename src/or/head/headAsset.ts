@@ -3,10 +3,23 @@ import { MeshBVH } from 'three-mesh-bvh'
 import type { Scalp } from '../scalp'
 
 /**
- * The patient's head (RL-B B-2): the CC0 MakeHuman base mesh fitted onto the atlas skull by `pipeline/tools/head_fit.py`, ambient
+ * The patient's head (RL-B B-2, B-3): the CC0 MakeHuman base mesh fitted onto the atlas skull by `pipeline/tools/head_fit.py`, ambient
  * occlusion baked by `head_ao.mjs`. Stored in scene millimetres: quantised uint16 positions over the box, a uint32 index and two RGBA8
  * per-vertex masks — A: hair depth (0.5 = the hairline), eyebrows, lips, T-zone oil; B: redness, beard shadow, lash line, ambient occlusion.
  */
+export interface TissueDepth {
+  /** T-Table landmark code, `_l` / `_r` for the two sides. */
+  id: string
+  bone: [number, number, number]
+  skin: [number, number, number] | null
+  mm: number | null
+  /** Depth before RL-B3. */
+  beforeMm: number | null
+  mean: number
+  sd: number
+  /** False: measured only (the vault keeps its place for the operative field). */
+  fitted: boolean
+}
 export interface HeadMeta {
   vertices: number
   triangles: number
@@ -17,6 +30,8 @@ export interface HeadMeta {
   vaultMm: number
   /** Skin landmarks (scene mm) and the bony ones under `bone`. */
   landmarks: Record<string, [number, number, number]> & { bone: Record<string, [number, number, number]> }
+  /** Soft-tissue depths at the 2023 T-Table landmarks (head-b3 only). */
+  tissue?: TissueDepth[]
 }
 export interface HeadAsset {
   geometry: T.BufferGeometry
@@ -24,6 +39,8 @@ export interface HeadAsset {
 }
 
 const base = () => `${import.meta.env.BASE_URL ?? '/'}or/head/`
+/** RL-B3: sourced facial depths, closed lips, neck over the veins (`pipeline/tools/head_refit.py`); `head` is the RL-B2 mesh it starts from. */
+const FILE = 'head-b3'
 let pending: Promise<HeadAsset | null> | null = null
 let loaded: HeadAsset | null = null
 
@@ -33,8 +50,8 @@ export function preloadHead(): Promise<HeadAsset | null> {
     pending = (async () => {
       try {
         const [meta, bin] = await Promise.all([
-          fetch(base() + 'head.json').then((r) => (r.ok ? (r.json() as Promise<HeadMeta>) : Promise.reject(new Error(`head.json ${r.status}`)))),
-          fetch(base() + 'head.bin').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`head.bin ${r.status}`)))),
+          fetch(base() + FILE + '.json').then((r) => (r.ok ? (r.json() as Promise<HeadMeta>) : Promise.reject(new Error(`head json ${r.status}`)))),
+          fetch(base() + FILE + '.bin').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`head bin ${r.status}`)))),
         ])
         loaded = { geometry: decode(meta, bin), meta }
         return loaded

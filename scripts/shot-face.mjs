@@ -3,7 +3,7 @@
  * RL-B B-2 patient head, headless: front, both sides, three-quarter, surgeon (top) and microscope views in the operating room,
  * dark and light themes.
  *
- *   NA_URL=http://localhost:3022/ node scripts/shot-face.mjs <out-dir> [--theme dark|light] [--views front,left]
+ *   NA_URL=http://localhost:3022/ node scripts/shot-face.mjs <out-dir> [--theme dark|light] [--views front,left] [--shaved] [--site lateral]
  */
 import puppeteer from 'puppeteer-core'
 import fs from 'node:fs'
@@ -13,12 +13,13 @@ const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d)
 const out = argv[0] && !argv[0].startsWith('--') ? argv[0] : 'face-out'
 const url = process.env.NA_URL ?? 'http://localhost:3019/'
 const themes = opt('--theme', 'dark,light').split(',')
-const views = opt('--views', 'front,left,right,threeq,top,micro').split(',')
+const views = opt('--views', 'front,left,right,threeq,neck,mouth,top,clamp,clampback,micro').split(',')
 fs.mkdirSync(out, { recursive: true })
 const browser = await puppeteer.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--hide-scrollbars'],
+  // NA_GPU=1: the Mac's own GPU (several times faster).
+  args: [...(process.env.NA_GPU ? ['--use-angle=metal', '--enable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--no-sandbox', '--hide-scrollbars'],
   protocolTimeout: 600000,
 })
 try {
@@ -27,8 +28,8 @@ try {
   let errors = 0
   page.on('pageerror', (e) => (console.error('[page error]', e.message), errors++))
   page.on('console', (m) => m.type() === 'error' && (console.error('[console]', m.text()), errors++))
-  await page.goto(url, { waitUntil: 'networkidle0' })
-  await page.waitForFunction(() => window.__atlas && window.__atlas.getState().progress >= 100, { timeout: 90000 })
+  await page.goto(url, { waitUntil: 'networkidle0', timeout: 120000 })
+  await page.waitForFunction(() => window.__atlas && window.__atlas.getState().progress >= 100, { timeout: 180000 })
   await page.evaluate(() => window.__orMode.preloadHead())
   await page.evaluate(() => (window.__keep = setInterval(() => (window.__scene.dirty = true), 16)))
   for (const theme of themes) {
@@ -39,6 +40,7 @@ try {
     }, theme)
     // Panels hidden: the picture is the patient.
     await page.addStyleTag({ content: '[data-or-panel], .glass { opacity: 0 !important }' })
+    await page.evaluate((shaved, site) => window.__head.setState({ shaved, site }), argv.includes('--shaved'), opt('--site', 'standard'))
     for (const v of views) {
       await page.evaluate((v) => {
         const s = window.__scene,
@@ -52,6 +54,10 @@ try {
           left: [1, -0.1, 0.28, 760, 24, [0, -55, 0]],
           right: [-1, -0.1, 0.28, 760, 24, [0, -55, 0]],
           threeq: [-0.65, -0.35, 0.68, 760, 24, [0, -55, 10]],
+          neck: [-0.75, -0.2, 0.65, 520, 22, [0, -140, 10]],
+          mouth: [-0.35, -0.3, 0.9, 420, 14, [0, -85, 50]],
+          clamp: [-0.5, 0.5, 0.75, 900, 26, [0, -30, 0]],
+          clampback: [0.75, 0.55, 0.35, 900, 28, [0, -20, -10]],
           top: [0.05, 0.75, 0.66, 760, 24, [0, -20, 0]],
         }[v]
         if (!look) return window.__orMode.applyCamera('microscope')

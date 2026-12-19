@@ -1629,3 +1629,10 @@ html.or-on .bottom-dock, html.or-on .studio-credit { display: none; }
 .cranio-table td { text-align: right; font-variant-numeric: tabular-nums; }
 .cranio-table .bad td { color: #e5484d; font-weight: 700; }
 .cranio-faults { display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+/* RL-B3: head preparation */
+.head-prep { display: flex; flex-direction: column; gap: 8px; }
+.head-prep .seg button:disabled { opacity: 0.45; }
+.head-data { display: flex; flex-direction: column; gap: 8px; }
+.head-data thead th { text-align: right; font-size: 11px; }
+.head-data td { white-space: nowrap; padding-left: 8px; }
+.head-data td.warn { color: #e2a336; font-weight: 700; }

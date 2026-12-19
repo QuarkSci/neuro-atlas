@@ -1,8 +1,11 @@
 import * as T from 'three'
+import type { MeshBVH } from 'three-mesh-bvh'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { buildScalp, type Scalp } from './scalp'
 import { headScalp, type HeadAsset } from './head/headAsset'
 import { skinMaterial, type SkinUniforms } from './head/skin'
+import { HeadHair } from './head/hair'
+import { boneColumn, PINS, type PinSite } from './head/pins'
 
 /**
  * Procedural operating room, in scene millimetres.
@@ -17,6 +20,8 @@ import { skinMaterial, type SkinUniforms } from './head/skin'
  * the room is a ruler. Props are procedural; real assets (AG-11) replace them later.
  */
 export const TABLE_HEIGHT = 950
+/** Head end of the table-top, room z: at the shoulders. */
+const TABLE_HEAD = -165
 const ROOM = { x: 2900, zMin: -2700, zMax: 3500, ceiling: 1900 }
 
 /** Layers of the head, outside in: skin, skin as a ghost over the skull, skull alone, brain alone. */
@@ -87,12 +92,6 @@ function monitorTexture() {
   return t
 }
 
-/** Pin sites (scene directions from the head centre). Standard: temporo-parietal, above the ears. */
-const PINS = {
-  standard: [new T.Vector3(1, 0.42, -0.18), new T.Vector3(-1, 0.55, -0.34), new T.Vector3(-1, 0.3, 0.12)],
-  lateral: [new T.Vector3(0.75, 0.35, 0.75), new T.Vector3(-0.6, 0.1, -0.95), new T.Vector3(-0.25, 0.35, -1)],
-}
-
 export class OperatingRoom {
   /** Room frame → atlas scene (see the file header). Add this, and only this, to the scene. */
   readonly group = new T.Group()
@@ -103,12 +102,19 @@ export class OperatingRoom {
   readonly head: HeadAsset | null
   /** Uniforms of the real skin (shaved field, hair colour, detail); null on the procedural scalp. */
   skinUniforms: SkinUniforms | null = null
+  /** Volumetric hair and eyebrows (RL-B3), children of the scalp mesh; null on the procedural scalp. */
+  hair: HeadHair | null = null
+  /** Which clamp sites are in use; `clampSite` is null while the drape covers them. */
+  clampSite: PinSite | null = 'standard'
+  private hairOn = true
+  private shaved = false
+  private skull: T.BufferGeometry[]
   readonly scalpMesh: T.Mesh<T.BufferGeometry, T.MeshPhysicalMaterial>
   /** Head centre in room-frame mm and the table-end origin in scene mm. */
   readonly origin = new T.Vector3()
   /** Pin tips on the skull (room frame): one side single, the other side double, as the Mayfield clamp. */
   pins: T.Vector3[] = []
-  private mayfield: Record<keyof typeof PINS, { group: T.Group; pins: T.Vector3[] }>
+  private mayfield: Record<PinSite, { group: T.Group; pins: T.Vector3[] }>
   private hemi: T.HemisphereLight
   private spot: T.SpotLight
   private cone: T.Mesh
@@ -122,6 +128,7 @@ export class OperatingRoom {
 
   constructor(skull: T.BufferGeometry[], head: HeadAsset | null = null) {
     this.head = head
+    this.skull = skull
     this.scalp = head ? headScalp(head, skull) : buildScalp(skull)
     const { centre, box, thickness } = this.scalp
     // Table-top plane just under the occiput; head end of the table a little above the shoulders.
@@ -223,25 +230,98 @@ export class OperatingRoom {
     const pad = this.mat('#2c4a5a', { roughness: 0.7 })
     const L = 1950,
       W = 620
-    this.add(new RoundedBoxGeometry(W, 60, L, 3, 22), pad, [0, -30, L / 2])
-    this.add(new T.BoxGeometry(W - 40, 56, L - 80), steel, [0, -88, L / 2])
+    // The shoulders lie on the table's head end; the head itself is held free of it by the clamp.
+    const z0 = TABLE_HEAD
+    this.add(new RoundedBoxGeometry(W, 60, L, 3, 22), pad, [0, -30, z0 + L / 2])
+    this.add(new T.BoxGeometry(W - 40, 56, L - 80), steel, [0, -88, z0 + L / 2])
     // Pedestal and base.
     this.add(new T.BoxGeometry(300, TABLE_HEIGHT - 190, 420), steel, [0, -(TABLE_HEIGHT - 190) / 2 - 116, 900])
     this.add(new RoundedBoxGeometry(900, 70, 1200, 3, 20), this.mat('#2b3138', { roughness: 0.5, metalness: 0.4 }), [0, -TABLE_HEIGHT + 35, 900])
     // Side rails with 100 mm marks: the table is also a ruler.
     const rail = this.mat('#d5dade', { metalness: 0.85, roughness: 0.3 })
-    for (const s of [-1, 1]) this.add(new T.BoxGeometry(14, 22, L - 120), rail, [s * (W / 2 + 12), -70, L / 2])
+    for (const s of [-1, 1]) this.add(new T.BoxGeometry(14, 22, L - 120), rail, [s * (W / 2 + 12), -70, z0 + L / 2])
     const mark = this.mat('#1d2a33', { roughness: 0.8 })
-    for (let z = 100; z < L - 120; z += 100) for (const s of [-1, 1]) this.add(new T.BoxGeometry(2, 1, z % 500 === 0 ? 16 : 8), mark, [s * (W / 2 - 18), 0.6, z])
+    for (let z = 100; z < L - 120; z += 100) for (const s of [-1, 1]) this.add(new T.BoxGeometry(2, 1, z % 500 === 0 ? 16 : 8), mark, [s * (W / 2 - 18), 0.6, z0 + z])
   }
 
-  /** The body is under a sterile drape: a rounded block from the shoulders to the feet. */
+  /**
+   * The body under a sheet from the collar bones to the feet: one cloth laid over the shoulders of the head mesh (never through them), a
+   * simple body under it, hanging over the table's sides.
+   */
   private buildDrape() {
-    const drape = this.mat('#2f8a8c', { roughness: 0.95 })
-    const head = this.add(new RoundedBoxGeometry(600, 230, 1500, 4, 80), drape, [0, 105, 80 + 750])
-    head.name = 'drape-body'
-    // Head-end sheet: the drape folded over the table's head end beneath the Mayfield.
-    this.add(new T.BoxGeometry(520, 8, 380), drape, [0, 4, -190])
+    const drape = this.mat('#2f8a8c', { roughness: 0.95, side: T.DoubleSide })
+    const nx = 96,
+      nz = 150,
+      half = 352,
+      zEnd = 1660
+    const ss = (a: number, b: number, x: number) => {
+      const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+      return t * t * (3 - 2 * t)
+    }
+    const skin = this.head ? (this.scalp.geometry as T.BufferGeometry & { boundsTree?: MeshBVH }).boundsTree : undefined
+    const w = nx + 1
+    const X = new Float32Array(w * (nz + 1)),
+      Z = X.slice(),
+      H = X.slice(),
+      min = X.slice()
+    const ray = new T.Ray(new T.Vector3(), new T.Vector3(0, 0, -1))
+    for (let j = 0; j <= nz; j++)
+      for (let i = 0; i <= nx; i++) {
+        const k = j * w + i
+        const x = (i / nx - 0.5) * 2 * half
+        // The hem runs under the throat and comes up over the shoulders.
+        const z0 = -118 - 66 * ss(70, 165, Math.abs(x))
+        const t = j / nz
+        const z = z0 + (zEnd - z0) * (0.35 * t + 0.65 * t * t)
+        const chest = 205 - 45 * ss(500, 900, z) - 35 * ss(900, 1500, z)
+        const wide = 235 - 40 * ss(600, 1400, z)
+        const q = Math.min(1, Math.abs(x) / wide)
+        const body = chest * ss(-190, 60, z) * Math.pow(1 - Math.pow(q, 2.6), 1 / 2.6)
+        let floor = 3
+        if (skin && z < 80) {
+          const p = this.toScene(new T.Vector3(x, 400, z))
+          ray.origin.copy(p)
+          const hit = skin.raycastFirst(ray, T.DoubleSide)
+          if (hit) floor = Math.max(floor, 400 - hit.distance + 4)
+        }
+        X[k] = x
+        Z[k] = z
+        min[k] = floor
+        H[k] = Math.max(body, floor)
+      }
+    // Cloth does not follow hollows: blur, and lift back over whatever is under it.
+    for (let pass = 0; pass < 14; pass++) {
+      const o = H.slice()
+      for (let j = 0; j <= nz; j++)
+        for (let i = 0; i <= nx; i++) {
+          const at = (a: number, b: number) => o[Math.min(nz, Math.max(0, b)) * w + Math.min(nx, Math.max(0, a))]
+          H[j * w + i] = Math.max(min[j * w + i], (at(i, j) * 2 + at(i - 1, j) + at(i + 1, j) + at(i, j - 1) + at(i, j + 1)) / 6)
+        }
+    }
+    const pos = new Float32Array(w * (nz + 1) * 3)
+    for (let k = 0; k < X.length; k++) {
+      const ax = Math.abs(X[k])
+      // Past the table's edge the sheet hangs down, in soft folds.
+      const hang = ss(305, 330, ax)
+      const fold = Math.sin(Z[k] * 0.045 + Math.sin(Z[k] * 0.011) * 2)
+      const soft = 2.2 * Math.sin(Z[k] * 0.021 + X[k] * 0.03) * ss(0, 160, Z[k])
+      pos[k * 3] = X[k] > 0 ? Math.min(X[k], 326) + hang * fold * 7 : Math.max(X[k], -326) - hang * fold * 7
+      pos[k * 3 + 1] = H[k] + Math.max(0, soft) - hang * (60 + (ax - 305) * 4)
+      pos[k * 3 + 2] = Z[k]
+    }
+    const index: number[] = []
+    for (let j = 0; j < nz; j++)
+      for (let i = 0; i < nx; i++) {
+        const a = j * w + i
+        index.push(a, a + w, a + 1, a + 1, a + w, a + w + 1)
+      }
+    const geo = new T.BufferGeometry()
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3))
+    geo.setIndex(index)
+    geo.computeVertexNormals()
+    const sheet = this.add(geo, drape, [0, 0, 0])
+    sheet.name = 'drape-body'
+    sheet.receiveShadow = true
   }
 
   private buildProps() {
@@ -282,6 +362,9 @@ export class OperatingRoom {
       const mesh = new T.Mesh(this.scalp.geometry, material)
       mesh.name = 'scalp'
       mesh.castShadow = mesh.receiveShadow = true
+      const crown = this.scalp.surfaceAt(new T.Vector3(0.05, 0.9, -0.45))
+      this.hair = new HeadHair(this.scalp.geometry, uniforms, crown)
+      mesh.add(this.hair.group)
       return mesh
     }
     const material = new T.MeshPhysicalMaterial({
@@ -300,68 +383,109 @@ export class OperatingRoom {
     return mesh
   }
 
-  /** Mayfield-type skull clamp: three pins (one + two), a half-ring under the head, a post to the table. */
   /** Which side of the head the clamp leaves free: `lateral` keeps the right temple and forehead clear for a frontotemporal flap; null hides it. */
-  setPins(site: keyof typeof PINS | null) {
+  setPins(site: PinSite | null) {
     for (const [k, m] of Object.entries(this.mayfield)) m.group.visible = k === site
     if (site) this.pins = this.mayfield[site].pins
+    this.clampSite = site
+    this.applyHair()
   }
 
+  /**
+   * Hair on the head or the whole head shaved and cleaned for the operation; `volume` is off while a field is open (hair must not
+   * stand through the drape or the wound). Eyebrows stay on until the drape covers them.
+   */
+  setHair(shaved: boolean, volume = true) {
+    this.shaved = shaved
+    this.hairOn = volume
+    this.applyHair()
+  }
+  get isShaved() {
+    return this.shaved
+  }
+  private applyHair() {
+    if (!this.hair || !this.skinUniforms) return
+    this.skinUniforms.uShaved.value = this.shaved ? 1 : 0
+    const bare = this.skin === 'on' && this.clampSite !== null
+    this.hair.hair.visible = bare && this.hairOn && !this.shaved
+    this.hair.brows.visible = bare
+  }
+
+  /** Mayfield-type skull clamp: one pin against a pair on a rocker arm, a C-frame round the free side of the head, a post to the table. */
   private buildMayfield(hc: T.Vector3, dirs: T.Vector3[]) {
     const group = new T.Group()
+    group.name = 'mayfield'
     this.group.add(group)
-    const pins: T.Vector3[] = []
     const steel = this.mat('#aeb6be', { metalness: 0.85, roughness: 0.33 })
+    const dark = this.mat('#4b525a', { metalness: 0.6, roughness: 0.45 })
     const pinMat = this.mat('#e8ecef', { metalness: 0.9, roughness: 0.2 })
-    const tips = dirs.map((d) => this.toRoom(this.scalp.surfaceAt(d)))
-    const reach = 118
-    const clampEnds: T.Vector3[] = []
-    for (const [i, tip] of tips.entries()) {
-      // Radial direction in the room frame (outward), pin tip at the skull (through the scalp).
-      const out = tip
-        .clone()
-        .sub(hc)
-        .setY(tip.y - hc.y)
-        .normalize()
-      const inner = tip.clone().addScaledVector(out, -this.scalp.thickness + 1)
-      pins.push(inner.clone())
-      const quat = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), out)
-      const place = (geo: T.BufferGeometry, mat: T.Material, from: number, len: number) => {
-        const m = this.add(geo, mat, [0, 0, 0], group)
-        m.quaternion.copy(quat)
-        m.position.copy(inner).addScaledVector(out, from + len / 2)
-        return m
+    const up = new T.Vector3(0, 1, 0)
+    const rod = (from: T.Vector3, to: T.Vector3, r0: number, r1: number, mat: T.Material, seg = 18) => {
+      const m = this.add(new T.CylinderGeometry(r1, r0, from.distanceTo(to), seg), mat, [0, 0, 0], group)
+      m.position.copy(from).add(to).multiplyScalar(0.5)
+      m.quaternion.setFromUnitVectors(up, to.clone().sub(from).normalize())
+      return m
+    }
+    // Tips rest on the outer table (the pin goes through the scalp and bites about a millimetre of bone).
+    const geos = this.skull.map((geometry) => ({ geometry }))
+    const pins = dirs.map((d) => {
+      const c = boneColumn(geos, this.scalp.centre, d)
+      return this.toRoom(c ? c.point : this.scalp.surfaceAt(d))
+    })
+    const mid = pins[1].clone().add(pins[2]).multiplyScalar(0.5)
+    // The clamp squeezes along one line: from the single pin to the middle of the pair.
+    const axis = pins[0].clone().sub(mid).normalize()
+    const holders: T.Vector3[] = []
+    for (const [i, tip] of pins.entries()) {
+      const out = tip.clone().sub(hc).normalize()
+      // Pins lie between the local normal and the line of force, as on the real clamp.
+      const d = out.add(axis.clone().multiplyScalar(i ? -0.9 : 0.9)).normalize()
+      const at = (mm: number) => tip.clone().addScaledVector(d, mm)
+      rod(at(-0.8), at(9), 0.15, 2.4, pinMat, 14)
+      rod(at(9), at(30), 2.4, 2.4, pinMat, 14)
+      rod(at(26), at(31), 6.5, 6.5, dark, 24)
+      rod(at(31), at(i ? 50 : 84), i ? 7.5 : 8.5, i ? 7.5 : 8.5, steel, 24)
+      holders.push(at(i ? 50 : 70))
+      // The single pin carries the force screw: a knurled knob with its gauge rings.
+      if (!i) {
+        rod(at(84), at(104), 13, 13, dark, 10)
+        for (const mm of [72, 76, 80]) rod(at(mm), at(mm + 1), 8.9, 8.9, dark, 24)
       }
-      place(new T.CylinderGeometry(2.4, 2.4, 34, 10), pinMat, 0, 34)
-      place(new T.CylinderGeometry(9, 12, 46, 18), steel, 34, 46)
-      clampEnds.push(inner.clone().addScaledVector(out, 80))
-      void i
     }
-    // Half-ring in the coronal plane through the head centre, under the occiput.
-    const pts: T.Vector3[] = []
-    for (let a = -100; a <= 100; a += 10) {
-      const r = (a * Math.PI) / 180
-      // theta measured from straight down (room -y); the ring is ~ 118 mm from the head centre.
-      pts.push(new T.Vector3(hc.x + Math.sin(r) * reach, hc.y - Math.cos(r) * (reach - 6), hc.z - 2))
-    }
-    const ring = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 48, 6.5, 10, false)
-    this.add(ring, steel, [0, 0, 0], group)
-    // Arms: each clamp head is carried to the nearest point of the ring.
-    for (const tip of clampEnds) {
-      const to = pts.reduce((best, p) => (p.distanceTo(tip) < best.distanceTo(tip) ? p : best), pts[0])
-      const arm = this.add(new T.CylinderGeometry(5.5, 5.5, 1, 10), steel, [0, 0, 0], group)
-      arm.position.copy(tip).add(to).multiplyScalar(0.5)
-      arm.scale.y = tip.distanceTo(to)
-      arm.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.clone().sub(tip).normalize())
-    }
-    // Post from the ring's lowest point to a clamp block at the table's head end.
-    const bottom = new T.Vector3(hc.x, hc.y - (reach - 6), hc.z - 2)
-    const post = this.add(new T.CylinderGeometry(7, 7, 1, 12), steel, [0, 0, 0], group)
-    const target = new T.Vector3(0, 10, -40)
-    post.position.copy(bottom).add(target).multiplyScalar(0.5)
-    post.scale.y = bottom.distanceTo(target)
-    post.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), target.clone().sub(bottom).normalize())
-    this.add(new RoundedBoxGeometry(110, 46, 90, 2, 8), steel, [0, -8, -40], group)
+    // Rocker arm joining the pair, its pivot carried by the frame.
+    rod(holders[1], holders[2], 6, 6, steel)
+    for (const h of holders.slice(1)) this.add(new T.SphereGeometry(8.5, 20, 14), steel, h.toArray(), group)
+    const pivot = holders[1].clone().add(holders[2]).multiplyScalar(0.5)
+    const back = pivot.clone().addScaledVector(axis, -16)
+    rod(pivot, back, 10, 10, dark, 24)
+    // C-frame: from the single pin to the pivot round the side away from the pins' own plane (the side that is not operated on).
+    const a = holders[0].clone().sub(hc),
+      b = back.clone().sub(hc)
+    const lateral = dirs === PINS.lateral
+    const side = lateral ? this.toRoom(this.scalp.centre.clone().add(new T.Vector3(1, 0.12, -0.1))).sub(hc) : new T.Vector3(0, -1, 0)
+    side.addScaledVector(a.clone().normalize(), -side.dot(a.clone().normalize()) * 0.35).normalize()
+    const R = Math.max(a.length(), b.length(), 150)
+    const via = (p: T.Vector3, k: number) =>
+      p
+        .clone()
+        .normalize()
+        .multiplyScalar(1 - k)
+        .addScaledVector(side, k)
+        .normalize()
+        .multiplyScalar(R)
+        .add(hc)
+    const pts = [holders[0], via(a, 0.3), via(a, 0.65), hc.clone().addScaledVector(side, R), via(b, 0.65), via(b, 0.3), back]
+    const curve = new T.CatmullRomCurve3(pts, false, 'centripetal')
+    this.add(new T.TubeGeometry(curve, 72, 8, 14, false), steel, [0, 0, 0], group)
+    // Base: a toothed joint on the frame, and the arm to the clamp block at the table's head end.
+    const joint = hc.clone().addScaledVector(side, R)
+    this.add(new T.SphereGeometry(13, 24, 16), dark, joint.toArray(), group)
+    const block = new T.Vector3(lateral ? 90 : 0, -42, TABLE_HEAD - 30)
+    const elbow = lateral ? new T.Vector3(joint.x, -20, joint.z * 0.85) : joint.clone().lerp(block, 0.5)
+    rod(joint, elbow, 8, 8, steel)
+    this.add(new T.SphereGeometry(11, 20, 14), dark, elbow.toArray(), group)
+    rod(elbow, block, 8, 8, steel)
+    this.add(new RoundedBoxGeometry(110, 46, 90, 2, 8), steel, [block.x, -52, TABLE_HEAD - 10], group)
     return { group, pins }
   }
 
@@ -456,12 +580,14 @@ export class OperatingRoom {
     m.needsUpdate = true
     this.scalpMesh.visible = skin === 'on' || skin === 'ghost'
     this.scalpMesh.renderOrder = skin === 'ghost' ? 4 : 0
+    this.applyHair()
   }
   get skinMode() {
     return this.skin
   }
 
   dispose() {
+    this.hair?.dispose()
     for (const d of this.disposables) d.dispose()
     this.group.removeFromParent()
     this.lights.removeFromParent()

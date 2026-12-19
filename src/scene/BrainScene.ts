@@ -1031,6 +1031,9 @@ export class BrainScene {
     }
     for (const l of [this.hemi, this.keyLight, this.rimLight, this.fillLight]) l.visible = !on
     this.ground.visible = !on
+    // The back-face caps are pulled towards the camera by a slope-scaled offset; on edge-on triangles (every gyrus has some) that is
+    // centimetres, enough to glint through the scalp as white dashes. The room has no section planes, so it needs no offset.
+    for (const p of this.parts) for (const c of p.mesh.children) ((c as T.Mesh).material as T.Material).polygonOffset = !on
     if (!on) {
       const th = THEMES[this.state?.theme ?? 'dark']
       this.renderer.setClearColor(th.clear)

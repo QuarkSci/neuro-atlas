@@ -23,7 +23,9 @@ fs.mkdirSync(out, { recursive: true })
 const browser = await puppeteer.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--hide-scrollbars'],
+  // NA_GPU=1: the Mac's own GPU (several times faster).
+  args: [...(process.env.NA_GPU ? ['--use-angle=metal', '--enable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--no-sandbox', '--hide-scrollbars'],
+  protocolTimeout: 600000,
 })
 let failed = false
 const check = (ok, msg) => {
@@ -38,8 +40,8 @@ try {
     failed = true
   })
   page.on('console', (m) => m.type() === 'error' && console.error('[console error]', m.text().slice(0, 300)))
-  await page.goto(url, { waitUntil: 'networkidle0' })
-  await page.waitForFunction(() => window.__atlas && window.__atlas.getState().progress >= 100, { timeout: 90000 })
+  await page.goto(url, { waitUntil: 'networkidle0', timeout: 120000 })
+  await page.waitForFunction(() => window.__atlas && window.__atlas.getState().progress >= 100, { timeout: 180000 })
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   await page.evaluate(() => (window.__keep = setInterval(() => (window.__scene.dirty = true), 16)))
   const shot = async (name) => {
