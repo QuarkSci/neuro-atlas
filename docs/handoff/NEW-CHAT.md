@@ -56,6 +56,22 @@ maydoni, dura ochilishi) va xato qilinsa oqibati.
 
 "Tekshirish kerak" deganlari hujjat yozilayotganda koddan tekshirilmagan.
 
+## Yagona Claude Code prompti (bitta chat, ichida subagentlar)
+
+```text
+Neuro Atlas jarrohlik simulyatori. /Users/apple/Documents/Loyihalar/neuro-atlas/docs/handoff/NEW-CHAT.md ni o'qing.
+Siz yagona Claude Code chatisiz: ishni o'zingiz boshqarasiz va subagentlar (Agent tool) ishlatishingizga ruxsat beraman.
+Javoblar oddiy o'zbekcha. Avval mendan rejadagi o'zgartirishlarni so'rang, keyin qisqa reja ko'rsating.
+Tartib: (1) siz o'zingiz "Promptlar" 1-vazifa (testlar, tekshiruv); (2) subagent: 2-vazifa (video stsenariysi) — birinchi
+va eng muhimi; (3) u tugagach subagentlar: 3-vazifa (bosh) va 4-vazifa (qo'llar).
+Subagent qoidalari: har biriga o'z worktree'si (isolation: worktree) va int/rl dan o'z branchi; bir vaqtda ko'pi bilan 2 ta
+yozuvchi subagent, bir xil faylni ikkitasi tahrirlamaydi; brauzer testlari bir vaqtda bitta (Mac xotirasi); har subagentga
+NEW-CHAT.md dagi o'z vazifasining to'liq matnini bering. Subagent natijasini o'zingiz screenshot bilan tekshiring,
+keyin int/rl ga birlashtiring. sx/main ga faqat mening rozligim bilan.
+```
+
+Antigravity bu chatga kirmaydi: unga 5-prompt alohida beriladi.
+
 ## Promptlar
 
 ### 1. Asosiy chat (rejalash va tekshiruv) — birinchi shuni oching
