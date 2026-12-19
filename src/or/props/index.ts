@@ -7,3 +7,7 @@ export { createPerforator, createCraniotome, type PerforatorOptions, type DrillA
 export { createTitaniumPlate, createTitaniumScrew, createPlateKit, type TitaniumPlateOptions, type PlateVariant } from './cranialPlate'
 export { createSterileDrape, type SterileDrapeOptions } from './sterileDrape'
 export { createInciseFilm, type InciseFilmOptions } from './inciseFilm'
+export { createScalpel, type ScalpelOptions, type ScalpelBlade } from './scalpel'
+export { createSyringe, type SyringeOptions } from './syringe'
+export { createBipolarForceps, type BipolarOptions } from './bipolar'
+export { createDuraScissors, createDuraForceps, type DuraScissorsOptions, type DuraForcepsOptions } from './microDura'

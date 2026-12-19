@@ -2,7 +2,10 @@ import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {
+  createBipolarForceps,
   createCraniotome,
+  createDuraForceps,
+  createDuraScissors,
   createInciseFilm,
   createMayfieldClamp,
   createPerforator,
@@ -10,7 +13,9 @@ import {
   createRaneyApplier,
   createRaneyClip,
   createRaneyRow,
+  createScalpel,
   createSterileDrape,
+  createSyringe,
   createTitaniumPlate,
   createTitaniumScrew,
   createTowelClamp,
@@ -93,6 +98,45 @@ const ENTRIES: DemoEntry[] = [
   },
 ]
 
+const HAND_TOOL_ENTRIES: DemoEntry[] = [
+  {
+    key: 'scalpel10',
+    label: 'Scalpel #3 (#10 Blade)',
+    build: () => createScalpel({ blade: '10' }),
+    cameraDir: [0.35, 0.2, 1.0],
+  },
+  {
+    key: 'scalpel11',
+    label: 'Scalpel #3 (#11 Blade)',
+    build: () => createScalpel({ blade: '11' }),
+    cameraDir: [0.35, 0.2, 1.0],
+  },
+  {
+    key: 'syringe',
+    label: '10 mL Anesthetic Syringe',
+    build: () => createSyringe({ plungerRatio: 0.72 }),
+    cameraDir: [0.7, 0.25, 0.9],
+  },
+  {
+    key: 'bipolar',
+    label: 'Bayonet Bipolar (200 mm)',
+    build: () => createBipolarForceps({ pinchRatio: 0.35 }),
+    cameraDir: [1.0, 0.25, 0.55],
+  },
+  {
+    key: 'dura-scissors',
+    label: 'Micro-Dura Scissors',
+    build: () => createDuraScissors({ openRatio: 0.4 }),
+    cameraDir: [0.95, 0.22, 0.65],
+  },
+  {
+    key: 'dura-forceps',
+    label: 'Gerald Dura Forceps',
+    build: () => createDuraForceps({ pinchRatio: 0.3 }),
+    cameraDir: [0.95, 0.22, 0.65],
+  },
+]
+
 /** Builds a neutral mannequin scalp dome (R ≈ 105 mm) purely to demonstrate drape fenestration & film translucency. */
 function buildMannequinDome(): { mesh: T.Mesh; dispose: () => void } {
   const geo = new T.SphereGeometry(96, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.55)
@@ -149,6 +193,7 @@ function frameCamera(camera: T.PerspectiveCamera, controls: OrbitControls | null
 export function mountDemo(container: HTMLElement) {
   const params = new URLSearchParams(window.location.search)
   const propKey = params.get('prop')
+  const groupKey = params.get('group')
   const mode = propKey ? 'single' : 'grid'
 
   // Collect standalone specs & triangle counts for automated inspection / handoff docs
@@ -167,6 +212,12 @@ export function mountDemo(container: HTMLElement) {
     createTitaniumScrew(),
     createSterileDrape(),
     createInciseFilm(),
+    createScalpel({ blade: '10' }),
+    createScalpel({ blade: '11' }),
+    createSyringe(),
+    createBipolarForceps(),
+    createDuraScissors(),
+    createDuraForceps(),
   ].map((h) => {
     const info = {
       id: h.spec.id,
@@ -179,11 +230,14 @@ export function mountDemo(container: HTMLElement) {
   })
   ;(window as unknown as { __propsDemo?: unknown }).__propsDemo = { catalogStats, ready: false }
 
+  const allEntries = [...ENTRIES, ...HAND_TOOL_ENTRIES]
   if (mode === 'single') {
-    const entry = ENTRIES.find((e) => e.key === propKey) ?? ENTRIES[0]
+    const entry = allEntries.find((e) => e.key === propKey) ?? ENTRIES[0]
     renderSingle(container, entry)
+  } else if (groupKey === 'hand') {
+    renderGrid(container, HAND_TOOL_ENTRIES, 3, 2)
   } else {
-    renderGrid(container)
+    renderGrid(container, ENTRIES, 4, 2)
   }
   ;(window as unknown as { __propsDemo: { ready: boolean } }).__propsDemo.ready = true
 }
@@ -251,10 +305,8 @@ function renderSingle(container: HTMLElement, entry: DemoEntry) {
   })
 }
 
-function renderGrid(container: HTMLElement) {
+function renderGrid(container: HTMLElement, list: DemoEntry[] = ENTRIES, cols = 4, rows = 2) {
   container.classList.add('grid-mode')
-  const cols = 4
-  const rows = 2
   const w = container.clientWidth || 900
   const h = container.clientHeight || 560
 
@@ -279,7 +331,9 @@ function renderGrid(container: HTMLElement) {
   const handles: PropHandle[] = []
   const domes: { dispose: () => void }[] = []
 
-  ENTRIES.forEach((entry, idx) => {
+  const tiltKeys = new Set(['perforator', 'craniotome', 'scalpel10', 'scalpel11', 'syringe', 'bipolar', 'dura-scissors', 'dura-forceps'])
+
+  list.forEach((entry, idx) => {
     const col = idx % cols
     const row = Math.floor(idx / cols)
     const x = col * cellW
@@ -292,7 +346,7 @@ function renderGrid(container: HTMLElement) {
     makeLights(scene)
 
     const handle = entry.build()
-    if (entry.key === 'perforator' || entry.key === 'craniotome') {
+    if (tiltKeys.has(entry.key)) {
       handle.group.rotation.z = -0.35
     }
     handles.push(handle)
