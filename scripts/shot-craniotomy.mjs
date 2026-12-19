@@ -190,6 +190,35 @@ try {
 
   // The planned holes fit the flap that was really cut.
   plan.burrs = await page.evaluate(() => window.__orMode.trauma().plannedHoles())
+  {
+    // Frame cost with and without the hands: the drill hovers over the first hole; every frame is drawn and waited for (readPixels).
+    const [[x, y]] = await px([plan.burrs[0]], 'bone')
+    await page.mouse.move(x, y)
+    const cost = () =>
+      page.evaluate(async () => {
+        const s = window.__scene,
+          gl = s.renderer.getContext(),
+          b = new Uint8Array(4)
+        const t = []
+        for (let i = 0; i < 90; i++) {
+          const t0 = performance.now()
+          s.renderer.render(s.scene, s.camera)
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b)
+          if (i >= 20) t.push(performance.now() - t0)
+          if (i % 10 === 0) await new Promise((r) => setTimeout(r))
+        }
+        t.sort((p, q) => p - q)
+        return { median: t[t.length >> 1], p95: t[Math.floor(t.length * 0.95)], tris: s.renderer.info.render.triangles }
+      })
+    const set = (on) => page.evaluate((on) => window.__hands3d.setState({ on }), on)
+    const on = await cost()
+    await set(false)
+    await page.mouse.move(x + 1, y)
+    const off = await cost()
+    await set(true)
+    const f = (c) => `${c.median.toFixed(1)} / ${c.p95.toFixed(1)} ms, ${(c.tris / 1000).toFixed(0)}k triangles`
+    console.log(`  frame (median / p95): hands on ${f(on)}; hands off ${f(off)}`)
+  }
   for (const c of plan.burrs) {
     const [[x, y]] = await px([c], 'bone')
     await page.mouse.move(x, y)

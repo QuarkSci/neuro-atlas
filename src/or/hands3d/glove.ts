@@ -115,7 +115,8 @@ export function gloveMaterial(): GloveMaterial {
       .replace(
         '#include <skinning_vertex>',
         `#include <skinning_vertex>
-        for (int i = 0; i < ${MAX_CAPS}; i++) {
+        // Twice: out of one part may be into its neighbour.
+        for (int k = 0; k < 2; k++) for (int i = 0; i < ${MAX_CAPS}; i++) {
           if (float(i) >= uCapN) break;
           vec3 ab = uCapB[i] - uCapA[i];
           float t = clamp(dot(transformed - uCapA[i], ab) / dot(ab, ab), 0.0, 1.0);
@@ -138,7 +139,7 @@ export function gloveMaterial(): GloveMaterial {
         float smear = hNoise(vRest * vec3(0.055, 0.16, 0.16) + 3.1) * 0.65 + hNoise(vRest * vec3(0.16, 0.5, 0.5)) * 0.35;
         float film = smoothstep(1.0 - 0.62 * uBlood * (0.35 + 0.65 * max(reachB, vCrease.z)), 1.08, smear + 0.34 * max(reachB, vCrease.z));
         float speck = smoothstep(0.83, 0.87, hNoise(vRest * 0.42 + 9.0)) * step(60.0, vRest.x) * hNoise(vRest * 0.07 + 2.0);
-        bloodK = clamp(uBlood * (film * 0.85 + speck * 0.7), 0.0, 1.0);
+        bloodK = clamp(uBlood * (film * 0.85 + speck * 0.4), 0.0, 1.0);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.52, 0.085, 0.07), bloodK);`,
       )
       .replace(
@@ -164,7 +165,7 @@ export function gloveMaterial(): GloveMaterial {
       )
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= fadeAlpha();')
   }
-  m.customProgramCacheKey = () => 'glove-v2'
+  m.customProgramCacheKey = () => 'glove-v4'
   return m as GloveMaterial
 }
 

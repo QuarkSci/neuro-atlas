@@ -68,6 +68,9 @@ export interface ScenarioView {
  * operation (the flap is the one that was cut, the bone flap the one that was sawn); the other steps are a button. `undo` takes back the last stroke or
  * step, `jump` is for study: what is missing before the chosen step is filled in from the plan.
  */
+/** Instruments used with the hand steadied on the head. */
+const STEADY = new Set<GripId>(['craniotome', 'scissors'])
+
 export class TraumaScenario {
   readonly overlay: Overlay
   private f: OperativeField
@@ -620,7 +623,7 @@ export class TraumaScenario {
       const on = t[`on_${a.surface}`]
       text = g.id === 'perforator' ? `${t.tiltOff} ${(90 - g.angle).toFixed(0)}°` : `${on} ${g.angle.toFixed(0)}°`
       if (g.off) text += ' ⚠'
-      if (g.fit) text += ` · ${g.fit.restMm !== null ? t.restOn : t.restOff} · ${t.wrist} ${g.fit.wristDeg.toFixed(0)}°`
+      if (g.fit) text += ` · ${g.fit.restMm !== null ? `${t.restOn} · ` : STEADY.has(g.id) ? `${t.restOff} · ` : ''}${t.wrist} ${g.fit.wristDeg.toFixed(0)}°`
     }
     if (this.gripOut.textContent !== text) this.gripOut.textContent = text
   }

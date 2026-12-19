@@ -26,7 +26,12 @@ const MODEL: Record<GripId, InstrumentId> = {
 const RAD = Math.PI / 180
 /** Clearance a posed hand must keep, mm. */
 const CLEAR = 1
+/** Time one mouse move may spend on looking for an easier pose, ms. */
+const SEARCH_MS = 3
 const BED_CLIP = 3.2
+const BED_MM = 100
+const BED_CELL = 2
+const BED_N = (2 * BED_MM) / BED_CELL + 1
 
 export interface GripLive {
   id: GripId
@@ -38,9 +43,19 @@ export interface GripLive {
 }
 
 interface Swing {
+  /** Turn of the handle about the normal and its raise, degrees: now, and where it is heading. */
   da: number
   de: number
+  ga: number
+  ge: number
+  /** Where the last search was made. */
+  at: T.Vector3 | null
+  cost: number
+  /** Candidates still to be tried, and the best so far. */
+  queue: [number, number][]
+  best: { a: number; e: number; cost: number }
 }
+const swing = (): Swing => ({ da: 0, de: 0, ga: 0, ge: 0, at: null, cost: 0, queue: [], best: { a: 0, e: 0, cost: 1e9 } })
 
 export class SurgeonRig implements HandsWorld {
   private f: OperativeField
@@ -51,14 +66,18 @@ export class SurgeonRig implements HandsWorld {
   /** From the patient's head to the surgeon's right hand, and to the left one, in the plane of the field. */
   private base = { dom: new T.Vector3(), sec: new T.Vector3() }
   private right = new T.Vector3()
-  private swing: Record<'dom' | 'sec', Swing> = { dom: { da: 0, de: 0 }, sec: { da: 0, de: 0 } }
+  private swing: Record<'dom' | 'sec', Swing> = { dom: swing(), sec: swing() }
   private azimuth: number | null = null
+  step = 0
+  readonly up = new T.Vector3()
+  private away = false
+  private aside = 0
   /** Degrees the user leans the handle away from its usual angle (mouse wheel). */
   lean = 0
   /** The perforator's tilt (a drag while drilling), in the plane of the bone, degrees along each scene axis. */
   readonly tilt = new T.Vector3()
   live: GripLive | null = null
-  private flap: { key: string; bvh: MeshBVH; half: Float32Array; index: ArrayLike<number> } | null = null
+  private flap: { key: string; bvh: MeshBVH; half: Float32Array; index: ArrayLike<number>; box: T.Box3; thick: number } | null = null
 
   constructor(f: OperativeField, overlay: Overlay, hands: SurgeonHands | null) {
     this.f = f
@@ -67,6 +86,7 @@ export class SurgeonRig implements HandsWorld {
     const p = f.pose('surgeon')!
     this.eye.copy(p.pos)
     this.target.copy(p.target)
+    this.up.copy(f.frame!.n)
     const look = this.target.clone().sub(this.eye).normalize()
     this.right.crossVectors(look, new T.Vector3(0, 0, 1)).normalize()
     const down = new T.Vector3().crossVectors(look, this.right).normalize()
@@ -78,34 +98,63 @@ export class SurgeonRig implements HandsWorld {
   // ── What the hands must not enter ────────────────────────────────────
 
   clearance(p: T.Vector3): number {
-    const f = this.f,
-      g = f.progress
+    const f = this.f
     const F = f.frame!
     const d = p.clone().sub(F.c)
     const r = d.length()
     if (r > 260) return r - 130
     d.divideScalar(r || 1)
-    let bed = f.clothRadius(d)
     const uv = F.uv(p)
-    if (uv && Math.abs(uv[0]) < 100 && Math.abs(uv[1]) < 100) {
-      const ring = f.proc!.incision
-      const open = g.flap > 0.5 && g.skinclose < 0.5 && inPoly(uv[0], uv[1], ring)
-      if (open) {
-        const bone = f.proc!.bone
-        const gone = g.boneoff >= 1 && g.boneback === 0 && bone && inPoly(uv[0], uv[1], bone)
-        bed = f.surface(gone ? 'dura' : 'bone')(uv[0], uv[1])
-      } else bed = Math.max(bed, f.surface('scalp')(uv[0], uv[1]))
-      if (g.clips > 0 && g.skinclose === 0 && near(uv, ring) < 8) bed = Math.max(bed, f.surface('scalp')(uv[0], uv[1]) + BED_CLIP)
-    }
+    const bed = uv && Math.abs(uv[0]) < BED_MM - BED_CELL && Math.abs(uv[1]) < BED_MM - BED_CELL ? this.bedAt(uv[0], uv[1]) : f.clothRadius(d)
     let out = (r - bed) * 0.94
     if (out > 40) return out
     const s = this.flapSheet()
     if (s) {
-      const hit = s.bvh.closestPointToPoint(p, undefined, 0, 45)
+      const hit = s.box.distanceToPoint(p) < out + s.thick ? s.bvh.closestPointToPoint(p, undefined, 0, Math.max(0.1, out + s.thick)) : null
       if (hit) out = Math.min(out, hit.distance - s.half[s.index[hit.faceIndex * 3]])
     }
     for (const c of this.overlay.hookCaps) out = Math.min(out, capsule(p, c.a, c.b) - c.r)
     return out
+  }
+
+  /** Radius of the top of cloth, skin, clips or opened bone over a patch point: looked up once per cell of a 2 mm grid, then blended. */
+  private bedAt(u: number, v: number) {
+    const x = (u + BED_MM) / BED_CELL,
+      y = (v + BED_MM) / BED_CELL
+    const i = Math.floor(x),
+      j = Math.floor(y)
+    const a = x - i,
+      b = y - j
+    const at = (i: number, j: number) => {
+      const k = i * BED_N + j
+      const c = this.bed[k]
+      return c === c ? c : (this.bed[k] = this.bedRaw(i * BED_CELL - BED_MM, j * BED_CELL - BED_MM))
+    }
+    return (at(i, j) * (1 - b) + at(i, j + 1) * b) * (1 - a) + (at(i + 1, j) * (1 - b) + at(i + 1, j + 1) * b) * a
+  }
+  private bed = new Float32Array(BED_N * BED_N).fill(NaN)
+  private bedKey = ''
+  private bedRaw(u: number, v: number) {
+    const f = this.f,
+      g = f.progress
+    const F = f.frame!
+    const ring = f.proc!.incision
+    if (g.flap > 0.5 && g.skinclose < 0.5 && inPoly(u, v, ring)) {
+      const bone = f.proc!.bone
+      const gone = g.boneoff >= 1 && g.boneback === 0 && bone && inPoly(u, v, bone)
+      return f.surface(gone ? 'dura' : 'bone')(u, v)
+    }
+    const skin = f.surface('scalp')(u, v)
+    const clip = g.clips > 0 && g.skinclose === 0 && near([u, v], ring) < 8 ? skin + BED_CLIP : skin
+    return Math.max(f.clothRadius(F.dir(u, v)), clip)
+  }
+  /** The field has changed (a step, a cut): the beds are looked up afresh. */
+  private freshen() {
+    const g = this.f.progress
+    const ring = this.f.proc!.incision
+    const key = [g.flap > 0.5, g.skinclose < 0.5, g.skinclose === 0, g.boneoff >= 1, g.boneback === 0, g.clips > 0, ring.length, ring[0], this.f.proc!.bone?.length].join()
+    if (key !== this.bedKey) this.bed.fill(NaN)
+    this.bedKey = key
   }
 
   /** The folded flap as its middle sheet and half its thickness there (rebuilt when it has come to rest somewhere else). */
@@ -150,7 +199,14 @@ export class SurgeonRig implements HandsWorld {
     geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
     geo.setIndex(idx)
     const bvh = new MeshBVH(geo)
-    this.flap = { key, bvh, half: new Float32Array(half), index: geo.index!.array }
+    this.flap = {
+      key,
+      bvh,
+      half: new Float32Array(half),
+      index: geo.index!.array,
+      box: new T.Box3().setFromBufferAttribute(geo.attributes.position as T.BufferAttribute),
+      thick: Math.max(...half),
+    }
     return this.flap
   }
 
@@ -212,39 +268,64 @@ export class SurgeonRig implements HandsWorld {
   }
 
   /**
-   * Let a hand take the instrument. `make(da, de)` builds it with the handle swung by da degrees about the normal and raised by de; the
-   * smallest change that keeps the hand clear is used, and it is given back as soon as there is room again.
+   * Let a hand take the instrument. `make(da, de)` builds it with the handle swung by da degrees about the normal and raised by de. The
+   * easiest pose is looked for: clear of everything, the wrist not forced, the tip in view. A search is made when the instrument has moved
+   * on a little; in between the handle glides to what was found.
    */
   private settle(which: 'dom' | 'sec', make: (da: number, de: number) => DrivenTool): DrivenTool {
     const h = this.hands
     const s = this.swing[which]
-    const clear = (a: number, e: number) => h?.fit(which, make(a, e))?.clearMm ?? 99
-    if (!h || clear(0, 0) >= CLEAR) {
-      s.da *= 0.6
-      s.de *= 0.6
-      if (Math.abs(s.da) + Math.abs(s.de) < 1 || clear(s.da, s.de) < CLEAR) s.da = s.de = 0
-      return make(s.da, s.de)
+    const first = make(s.da, s.de)
+    const now = h?.fit(which, first)
+    if (!h || !now) return make(0, 0)
+    const moved = s.at ? s.at.distanceTo(first.tip) : Infinity
+    if (moved > 12 || (moved > 2.5 && now.clearMm < CLEAR) || (moved > 5 && now.cost > s.cost + 0.35)) {
+      const now0 = !s.at || now.clearMm < 0
+      s.at = first.tip.clone()
+      s.best = { a: 0, e: 0, cost: 1e9 }
+      s.queue = []
+      const free = first.roll === 'free'
+      for (const e of free ? [0, 12, 24] : [0, 12, 26, 40]) for (const a of free ? [0, 60, -60, 120, -120, 180] : [0, 20, -20, 40, -40, 65, -65]) s.queue.push([a, e])
+      if (now0) this.search(which, make, Infinity)
+      if (moved === Infinity) ((s.da = s.ga), (s.de = s.ge))
     }
-    if (clear(s.da, s.de) >= CLEAR) {
-      const a = s.da * 0.85,
-        e = s.de * 0.85
-      if (clear(a, e) >= CLEAR + 0.5) ((s.da = a), (s.de = e))
-      return make(s.da, s.de)
-    }
-    let best = { a: s.da, e: s.de, c: -1e9, cost: 1e9 }
-    for (const e of [0, 8, 16, 26, 38, 50])
-      for (const a of [0, 15, -15, 30, -30, 50, -50, 75, -75]) {
-        const c = clear(a, e)
-        const cost = (c >= CLEAR ? 0 : 1000 - c * 10) + Math.abs(a) + e * 1.4 + (Math.abs(a - s.da) + Math.abs(e - s.de)) * 0.3
-        if (cost < best.cost) best = { a, e, c, cost }
-      }
-    s.da = best.a
-    s.de = best.e
+    // Otherwise a few at a time, so that the instrument stays under the mouse.
+    if (s.queue.length) this.search(which, make, SEARCH_MS)
+    const glide = (x: number, g: number) => x + Math.max(-9, Math.min(9, g - x))
+    const a = glide(s.da, s.ga),
+      e = glide(s.de, s.ge)
+    // On the way there the handle must not pass through anything: then it goes straight over.
+    const ok = (a === s.ga && e === s.ge) || h.fit(which, make(a, e))!.clearMm >= 0
+    s.da = ok ? a : s.ga
+    s.de = ok ? e : s.ge
     return make(s.da, s.de)
+  }
+
+  private search(which: 'dom' | 'sec', make: (da: number, de: number) => DrivenTool, ms: number) {
+    const h = this.hands!,
+      s = this.swing[which]
+    const t0 = performance.now()
+    h.wide = make(0, 0).roll !== 'fixed'
+    while (s.queue.length && performance.now() - t0 < ms) {
+      const [a, e] = s.queue.shift()!
+      const c = h.fit(which, make(a, e))!.cost + Math.abs(a) * 0.006 + e * 0.012 + (Math.abs(a - s.da) + Math.abs(e - s.de)) * 0.003
+      if (c < s.best.cost) s.best = { a, e, cost: c }
+    }
+    h.wide = false
+    if (s.queue.length) return
+    s.ga = s.best.a
+    s.ge = s.best.e
+    s.cost = s.best.cost
   }
 
   /** Show instrument `id` at a point of the field. `heading`: direction of travel; `mm`: travelled since the last call. */
   present(id: GripId, q: P2, p: T.Vector3, heading: T.Vector3, o: { sink?: number; mm?: number; close?: number } = {}) {
+    this.freshen()
+    // Working at the far side of the field the surgeon stands further that way, so that the arm does not cross the line of sight.
+    const b = this.side('dom', this.up)
+    const way = Math.sign(new T.Vector3().crossVectors(b, this.right).dot(this.up))
+    this.aside = Math.max(-28, Math.min(28, (p.clone().sub(this.target).dot(this.right) / 80) * 30)) * way
+    this.turn(0)
     const which = id === 'perforator' || id === 'craniotome' ? 'bone' : id === 'scissors' ? 'dura' : 'scalp'
     const n = this.normal(q, which)
     const tip = p.clone().addScaledVector(n, -(o.sink ?? 0))
@@ -261,8 +342,11 @@ export class SurgeonRig implements HandsWorld {
       sec: DrivenTool | null = null
     if (id === 'scalpel') {
       const az = this.follow(n, heading, mm, false, 90)
+      this.turn(az)
       // The blade stands in the plane of the normal and the cut: square to the skin, its belly down.
-      dom = this.settle('dom', (a, e) => tool(id, this.frame(n, this.side('dom', n, az + a * 0.35), clampEl(GRIPS.scalpel.angle + this.lean + e), n.clone().negate())))
+      dom = this.settle('dom', (a, e) =>
+        tool(id, this.frame(n, this.side('dom', n, az + a * 0.35), clampEl(Math.min(GRIPS.scalpel.range[1], GRIPS.scalpel.angle + e) + this.lean), n.clone().negate())),
+      )
     } else if (id === 'perforator') {
       const t = this.tilt.clone().addScaledVector(n, -this.tilt.dot(n))
       const deg = Math.min(40, t.length())
@@ -270,42 +354,52 @@ export class SurgeonRig implements HandsWorld {
       if (deg > 0.2) y.applyAxisAngle(new T.Vector3().crossVectors(n, t.normalize()).normalize(), deg * RAD)
       const quat = new T.Quaternion().setFromUnitVectors(UP, y)
       dom = tool(id, quat, tip, { roll: 'free' })
-      this.hands?.fit('dom', dom)
     } else if (id === 'craniotome') {
       // The footplate leads along the cut (tool x); the shaft leans back a little.
       const h = heading.clone().addScaledVector(n, -heading.dot(n))
       if (h.lengthSq() < 0.05) h.copy(this.side('dom', n)).negate()
       h.normalize()
       dom = this.settle('dom', (a, e) => {
-        const back = h
-          .clone()
-          .negate()
-          .lerp(this.side('dom', n, a), 0.25 + Math.min(0.75, e / 30))
+        // The body leans back along the cut and towards the surgeon; `e` takes it from the usual angle to the lowest one allowed.
+        const back = this.side('dom', n, a)
+          .addScaledVector(h, Math.abs(a) > 90 ? 0 : -1)
           .normalize()
-        return tool(id, this.frame(n, back, clampEl(GRIPS.craniotome.angle + this.lean - Math.max(0, e - 30)), h), tip, { roll: 'free', rest: true })
+        return tool(id, this.frame(n, back, clampEl(GRIPS.craniotome.angle + this.lean - e * 0.5), h), tip, { roll: 'free', rest: true })
       })
     } else if (id === 'clips') {
       const x = heading.clone().addScaledVector(n, -heading.dot(n)).normalize()
       if (x.dot(this.right) < 0) x.negate()
       x.lerp(this.right.clone().addScaledVector(n, -this.right.dot(n)).normalize(), 0.55)
-      dom = this.settle('dom', (a, e) => tool(id, this.frame(n, this.side('dom', n, a), clampEl(GRIPS.clips.angle + e), x), tip, { close: o.close }))
-    } else {
-      const az = this.follow(n, heading, mm, true, 100)
       dom = this.settle('dom', (a, e) =>
-        tool('scissors', this.frame(n, this.side('dom', n, az + a), clampEl(GRIPS.scissors.angle + this.lean + e), n.clone().negate()), tip, { close: o.close, rest: true }),
+        tool(id, this.frame(n, this.side('dom', n, a), clampEl(Math.min(GRIPS.clips.range[1], GRIPS.clips.angle + e)), x), tip, { close: o.close }),
+      )
+    } else {
+      const az = this.follow(n, heading, mm, true, 65)
+      dom = this.settle('dom', (a, e) =>
+        tool('scissors', this.frame(n, this.side('dom', n, az + a), clampEl(Math.min(GRIPS.scissors.range[1], GRIPS.scissors.angle + e) + this.lean), n.clone().negate()), tip, {
+          close: o.close,
+        }),
       )
       // The other hand lifts the edge of the dura beside the cut.
       const left = this.side('sec', n)
       const at = tip.clone().addScaledVector(left, 11)
       const uv = this.f.frame!.uv(at)
       if (uv) this.f.frame!.point(uv[0], uv[1], this.f.surface('dura')(uv[0], uv[1]) + 0.4, at)
+      this.turn(az + this.swing.dom.da)
       // The working hand is placed first: the second one keeps clear of it.
       this.hands?.lead(dom)
       sec = this.settle('sec', (a, e) =>
-        tool('forceps', this.frame(n, this.side('sec', n, a), clampEl(GRIPS.forceps.angle + e), this.right), at, { close: mm > 0 ? 1 : 0.4, roll: 'with', rest: true }),
+        tool('forceps', this.frame(n, this.side('sec', n, a), clampEl(Math.min(GRIPS.forceps.range[1], GRIPS.forceps.angle + e)), this.right), at, {
+          close: mm > 0 ? 1 : 0.4,
+          roll: 'with',
+        }),
       )
+      // No room beside the working hand: the second one is withdrawn, and comes back when there is.
+      const gap = this.hands?.fit('sec', sec)?.clearMm ?? 99
+      this.away = gap < (this.away ? 4 : CLEAR)
+      if (this.away) sec = null
     }
-    this.overlay.showTools(id === 'scissors' ? ['scissors', 'forceps'] : [id])
+    this.overlay.showTools(sec ? ['scissors', 'forceps'] : [id])
     if (this.hands) this.hands.hold(dom, sec)
     else for (const d of [dom, sec]) if (d?.model) (d.model.position.copy(d.tip), d.model.quaternion.copy(d.quat))
     for (const d of [dom, sec]) (d?.model?.userData.squeeze as ((f: number) => void) | undefined)?.(d!.close ?? 0)
@@ -313,6 +407,11 @@ export class SurgeonRig implements HandsWorld {
     const angle = Math.asin(Math.min(1, Math.abs(y.dot(n)))) / RAD
     const [lo, hi] = GRIPS[id].range
     this.live = { id, angle, off: angle < lo - 0.5 || angle > hi + 0.5, fit: this.hands?.lastFit('dom') ?? null }
+  }
+
+  /** The surgeon steps round with the instrument: part of its turn is taken by the feet, not the wrist. */
+  private turn(azimuth: number) {
+    this.step = Math.round(Math.max(-34, Math.min(34, azimuth * 0.45 + this.aside)) / 2) * 2 * RAD
   }
 
   hide() {
@@ -323,6 +422,8 @@ export class SurgeonRig implements HandsWorld {
   /** A new stroke or step: the arm starts from the surgeon's own side again. */
   reset() {
     this.azimuth = null
+    this.step = 0
+    for (const s of [this.swing.dom, this.swing.sec]) Object.assign(s, swing())
     this.lean = 0
     this.tilt.set(0, 0, 0)
   }

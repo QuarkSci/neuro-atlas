@@ -91,7 +91,7 @@ export const GRIPS: Record<GripId, GripInfo> = {
   forceps: {
     name: { uz: 'Pinset: qalamdek ushlash', en: 'Forceps: pen grip' },
     support: { uz: 'Kaft qirrasi tayanadi.', en: 'The edge of the hand rests.' },
-    angle: 52,
+    angle: 40,
     range: [30, 80],
     surface: 'dura',
     risk: { uz: 'Qattiq siqilsa dura yirtiladi.', en: 'Squeezed hard it tears the dura.' },
