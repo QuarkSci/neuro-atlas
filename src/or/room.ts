@@ -289,6 +289,15 @@ export class OperatingRoom {
         min[k] = floor
         H[k] = Math.max(body, floor)
       }
+    // A cell of the sheet must clear the skin between its corners too: each vertex takes the highest floor of its neighbours.
+    const near = min.slice()
+    for (let j = 0; j <= nz; j++)
+      for (let i = 0; i <= nx; i++) {
+        let top = 0
+        for (let b = Math.max(0, j - 2); b <= Math.min(nz, j + 2); b++) for (let a = Math.max(0, i - 2); a <= Math.min(nx, i + 2); a++) top = Math.max(top, near[b * w + a])
+        min[j * w + i] = top
+        H[j * w + i] = Math.max(H[j * w + i], top)
+      }
     // Cloth does not follow hollows: blur, and lift back over whatever is under it.
     for (let pass = 0; pass < 14; pass++) {
       const o = H.slice()

@@ -307,11 +307,15 @@ def lip_mask(R, up, lo):
     half = max(np.abs(R[up][:, 0]).max(), np.abs(R[lo][:, 0]).max())
     ax = np.abs(R[:, 0])
     u = np.clip(ax / half, 0, 1)
-    # The two margins as smooth curves of the distance from the midline (the mesh line wiggles where the lips roll in).
-    fit = lambda arc: np.polyval(np.polyfit(np.abs(R[arc][:, 0]) / half, R[arc][:, 1], 3), u)
-    yu, yl = fit(up), fit(lo)
-    h_up = 7.2 * (1 - u**1.7) * (1 - 0.16 * np.exp(-((ax / 3.0) ** 2))) + 0.1
-    h_lo = 9.0 * (1 - u**2.4) + 0.1
+    # The line where the lips meet, as a smooth curve of the distance from the midline. Near the midline both margins of the mesh roll
+    # inwards (up to 14 mm along the frenulum), so only their lateral parts count, with the visible contact point at the midline.
+    arc = np.vstack([R[up], R[lo]])
+    side = arc[np.abs(arc[:, 0]) > 11]
+    contact = R[lo][:, 1].max()
+    cx, cy = np.r_[np.abs(side[:, 0]) / half, np.zeros(20)], np.r_[side[:, 1], np.full(20, contact)]
+    yu = yl = np.polyval(np.polyfit(cx, cy, 2), u)
+    h_up = 9.0 * (1 - u**1.7) * (1 - 0.2 * np.exp(-((ax / 3.0) ** 2))) + 0.1
+    h_lo = 10.5 * (1 - u**2.4) + 0.1
     y = R[:, 1]
     mid = 0.5 * (yu + yl)
     t = np.where(y > mid, (y - yu) / np.maximum(h_up, 0.3), (yl - y) / np.maximum(h_lo, 0.3))

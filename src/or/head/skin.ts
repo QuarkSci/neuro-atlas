@@ -114,7 +114,7 @@ ${NOISE}`,
   float bs = vnoise(vec3(p.x * 0.45, p.y * 2.2, p.z * 2.2)) * 0.65 + vnoise(p * 2.1) * 0.35;
 c = mix(c, c * vec3(0.62, 0.58, 0.56), clamp(brow * (0.35 + 0.4 * smoothstep(0.3, 0.65, bs)), 0.0, 0.6)); // the hairs themselves are in hair.ts
   // Closed eyes: the lash line.
-  c = mix(c, uHair * 0.5, smoothstep(0.42, 0.9, lash) * 0.85);
+  c = mix(c, mix(c * 0.35, uHair, 0.5), smoothstep(0.7, 1.0, lash) * (0.55 + 0.35 * vnoise(vec3(p.x * 3.2, p.y * 0.4, p.z * 0.4))));
   skinHair = max(cover, brow * 0.6);
   diffuseColor.rgb = mix(diffuseColor.rgb, c, uDetail);
 }`,

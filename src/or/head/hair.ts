@@ -94,7 +94,7 @@ export class HeadHair {
 
   private material(skin: SkinUniforms, crown: T.Vector3, part: 'hair' | 'brow') {
     const brow = part === 'brow'
-    const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0 })
+    const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0, alphaToCoverage: true })
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, skin, { uStrands: { value: this.tex }, uCrown: { value: crown }, uLen: { value: brow ? 4.2 : 8 } })
       shader.vertexShader = shader.vertexShader
@@ -133,17 +133,22 @@ vec4 strandAt() {
           '#include <clipping_planes_fragment>',
           `#include <clipping_planes_fragment>
   vec4 strand = strandAt();
-  float reach = strand.g * ${brow ? 'smoothstep(0.35, 0.95, vDense + (strand.b - 0.5) * 0.5)' : 'smoothstep(0.46, 0.86, vDense + (strand.b - 0.5) * 0.42)'};
+  float reach = strand.g * ${brow ? 'smoothstep(0.4, 1.0, vDense + (strand.b - 0.5) * 0.7)' : 'smoothstep(0.46, 0.86, vDense + (strand.b - 0.5) * 0.42)'};
   ${brow ? '' : 'if (uShaved > 0.5 || (uShave.w > 0.0 && distance(vRoot, uShave.xyz) < uShave.w + 1.5 * (strand.b - 0.5))) discard;'}
   // A strand narrows towards its tip; far away the map blurs to its mean, so the cut-off follows the pixel size.
   float pix = clamp(length(fwidth(vRoot)) * 0.8, 0.0, 1.0);
-  if (vH > reach || strand.r < mix(${brow ? '0.40' : '0.2'} + 0.5 * vH / max(reach, 0.01), 0.30 + 0.12 * vH, pix)) discard;`,
+  float cut = mix(${brow ? '0.50' : '0.2'} + 0.5 * vH / max(reach, 0.01), ${brow ? '0.44' : '0.30'} + 0.12 * vH, pix);
+  // Multisampled edge (alpha to coverage): a strand thinner than a pixel covers only part of it.
+  float soft = max(fwidth(strand.r), 0.02);
+  float cover = clamp((strand.r - cut) / soft + 0.5, 0.0, 1.0) * clamp((reach - vH) / max(fwidth(reach), 0.04) + 0.5, 0.0, 1.0);
+  if (cover < 0.06) discard;`,
         )
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
   // Roots sit in the shade of the others; every strand has its own tone, with a soft sheen across the lie of the hair.
-  diffuseColor.rgb = uHair * mix(0.5, ${brow ? '1.6' : '2.6'}, vH) * mix(0.65, 1.5, strand.b);`,
+  diffuseColor.rgb = uHair * mix(0.5, ${brow ? '1.6' : '2.6'}, vH) * mix(0.65, 1.5, strand.b);
+  diffuseColor.a = cover;`,
         )
         .replace(
           '#include <normal_fragment_maps>',
@@ -151,7 +156,7 @@ vec4 strandAt() {
   normal = normalize(normal + (viewMatrix * vec4(cross(vRootN, vComb) * (strand.b - 0.5) * 1.1 - vComb * 0.35, 0.0)).xyz);`,
         )
     }
-    m.customProgramCacheKey = () => `hair-b3-${part}`
+    m.customProgramCacheKey = () => `hair-b3c-${part}`
     return m
   }
 
