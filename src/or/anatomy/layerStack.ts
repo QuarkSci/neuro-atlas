@@ -3,7 +3,7 @@ import { MeshBVH } from 'three-mesh-bvh'
 import type { BrainScene } from '@/scene/BrainScene'
 import type { Skin } from '../room'
 import { SKULL_IDS } from '../scalp'
-import { arachnoidMaterial, csfMaterial, duraMaterial, LAYER_ORDER, makeOpenUniforms, type OpenUniforms } from './materials'
+import { arachnoidMaterial, csfMaterial, duraMaterial, LAYER_ORDER } from './materials'
 import { chainAt, dirOf, sampleGrid, shellGeometry, SHELLS, type LayerKind, type ShellGrid } from './shells'
 
 type Geo = T.BufferGeometry & { boundsTree?: MeshBVH }
@@ -27,7 +27,6 @@ export class LayerStack {
   readonly group = new T.Group()
   readonly layers: Layer[] = []
   readonly grid: ShellGrid
-  readonly open: OpenUniforms = makeOpenUniforms()
   readonly time = { value: 0 }
   private override: Partial<Record<LayerKind, boolean>> = {}
   private skin: Skin = 'on'
@@ -46,7 +45,7 @@ export class LayerStack {
     this.group.name = 'anatomy-layers'
     const planes = scene.sectionPlanes
     const mats: Record<LayerKind, T.Material> = {
-      dura: duraMaterial(planes, this.open, 'outside'),
+      dura: duraMaterial(planes),
       arachnoid: arachnoidMaterial(planes),
       csf: csfMaterial(planes, this.time),
     }
@@ -128,11 +127,8 @@ export class LayerStack {
   }
   private refresh() {
     for (const l of this.layers) l.mesh.visible = this.isVisible(l.kind)
-    this.flap?.refreshVisible()
     this.scene.redraw()
   }
-  /** The flap lives next to the stack; set by `DuraOpening`. */
-  flap: { refreshVisible(): void } | null = null
 
   /** Radius of a layer boundary in a direction (nearest grid cell), or null where the grid has no data. */
   boundaryAt(dir: T.Vector3, which: 'boneInner' | 'duraInner' | 'arachInner' | 'cortex'): number | null {

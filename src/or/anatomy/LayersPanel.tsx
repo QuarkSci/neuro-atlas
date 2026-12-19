@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import * as T from 'three'
 import { useAtlas } from '@/store/useAtlas'
-import { activeAnatomy, activeDura, activeHead, activeRoom } from '../orMode'
+import { OR_STRINGS } from '../strings'
+import { activeAnatomy, activeField } from '../orMode'
+import { useOR } from '../useOR'
+import { PROCEDURES, type ProcedureId, type StepId } from './exposure'
 import type { LayerKind } from './shells'
 
 const NAMES: Record<LayerKind, { uz: string; en: string }> = {
@@ -9,107 +10,116 @@ const NAMES: Record<LayerKind, { uz: string; en: string }> = {
   arachnoid: { uz: 'Araxnoid', en: 'Arachnoid' },
   csf: { uz: 'Likvor', en: 'CSF' },
 }
+const PROC_KEY = { kocher: 'procKocher', frontal: 'procFrontal', pterional: 'procPterional' } as const
 
-/** Membrane layers under the bone and the dura opening (RL-A A-3). Provisional thicknesses: see `shells.ts`. */
+const f1 = (x: number) => x.toFixed(1)
+
+/**
+ * The opening of the head. In the operation view the panel plans a procedure and walks its steps: each step opens only its own layer
+ * inside the planned field (RL-D1). The study view keeps the whole-layer membrane chips for teaching.
+ */
 export function LayersPanel() {
   const lang = useAtlas((s) => s.lang)
-  const [, bump] = useState(0)
+  const view = useOR((s) => s.view)
+  useOR((s) => s.fieldRev)
+  const set = useOR((s) => s.set)
+  const t = OR_STRINGS[lang]
   const an = activeAnatomy()
-  const du = activeDura()
-  if (!an || !du) return null
+  const field = activeField()
+  if (!an) return null
   const uz = lang === 'uz'
-  const rep = du.report()
-  const head = activeHead()
-  const hrep = head?.report() ?? null
-  const refresh = () => bump((n) => n + 1)
-  const plan = () => {
-    const room = activeRoom()
-    if (!room) return
-    // The Kocher side (right frontal convexity), the same site the microscope view looks at.
-    du.begin(room.scalp.surfaceAt(new T.Vector3(0.28, 0.88, 0.38)), 12)
-    refresh()
-  }
-  const planHead = () => {
-    const room = activeRoom()
-    if (!room || !head) return
-    head.begin(room.scalp.surfaceAt(new T.Vector3(0.28, 0.88, 0.38)), 25)
-    refresh()
-  }
-  const LAYER_UZ: Record<string, string> = { skin: 'teri', fat: "yog'", galea: 'galea', pericranium: 'perikranium', temporalis: 'temporal mushak' }
+  const viewSeg = (
+    <div className="or-row">
+      <div className="seg" role="group" aria-label={t.procedure} title={t.viewHint}>
+        <button className={view === 'surgery' ? 'active' : ''} aria-pressed={view === 'surgery'} onClick={() => set({ view: 'surgery' })} type="button">
+          {t.viewSurgery}
+        </button>
+        <button className={view === 'study' ? 'active' : ''} aria-pressed={view === 'study'} onClick={() => set({ view: 'study' })} type="button">
+          {t.viewStudy}
+        </button>
+      </div>
+    </div>
+  )
+  if (view === 'study' || !field)
+    return (
+      <>
+        {viewSeg}
+        <div className="or-row">
+          <span className="or-label">{uz ? 'Pardalar' : 'Membranes'}</span>
+          {(['dura', 'arachnoid', 'csf'] as const).map((k) => (
+            <button key={k} className={`or-chip ${an.isVisible(k) ? 'on' : ''}`} aria-pressed={an.isVisible(k)} onClick={() => an.setLayer(k, !an.isVisible(k))} type="button">
+              {NAMES[k][lang]}
+            </button>
+          ))}
+        </div>
+      </>
+    )
+  const rep = field.report()
+  const proc = field.proc
+  const key = (s: StepId) => t[`step_${s}` as keyof typeof t] as string
   return (
     <>
-      {head && (
-        <>
-          <div className="or-row">
-            <button className={`or-chip ${hrep ? 'on' : ''}`} aria-pressed={!!hrep} onClick={() => (hrep ? (head.close(), refresh()) : planHead())} type="button">
-              {hrep ? (uz ? 'Teri kesmasini yopish' : 'Close scalp incision') : uz ? 'Teri kesmasi' : 'Scalp incision'}
-            </button>
-            {hrep && (
-              <>
-                <label className="or-label">
-                  {uz ? 'Kesish' : 'Cut'}
-                  <input type="range" min={0} max={1} step={0.05} value={head.cut} onChange={(e) => (head.setCut(+e.target.value), refresh())} />
-                </label>
-                <label className="or-label">
-                  {uz ? 'Chuqurlik' : 'Depth'}
-                  <input type="range" min={0} max={1} step={0.05} value={head.depth} onChange={(e) => (head.setDepth(+e.target.value), refresh())} />
-                </label>
-                <label className="or-label">
-                  {uz ? 'Retraktor' : 'Retract'}
-                  <input type="range" min={0} max={1} step={0.05} value={head.retract} onChange={(e) => (head.setRetract(+e.target.value), refresh())} />
-                </label>
-              </>
-            )}
-          </div>
-          {hrep && (
-            <p className="or-hint">
-              {uz ? 'Kesma' : 'Incision'} {hrep.lengthMm.toFixed(0)} mm · {uz ? 'yumshoq to‘qima' : 'soft tissue'} {hrep.thicknessMm.toFixed(1)} mm (
-              {uz ? 'taxminiy' : 'provisional'}) ·{' '}
-              {hrep.cutThrough ? (uz ? `kesilgan: ${LAYER_UZ[hrep.cutThrough]}` : `cut through: ${hrep.cutThrough}`) : uz ? 'kesilmagan' : 'not cut'}
-              {hrep.offsetMm != null && ` · ${uz ? 'Kocherdan' : 'from Kocher'} ${hrep.offsetMm.toFixed(1)} mm`}
-            </p>
-          )}
-        </>
-      )}
+      {viewSeg}
       <div className="or-row">
-        <span className="or-label">{uz ? 'Pardalar' : 'Membranes'}</span>
-        {(['dura', 'arachnoid', 'csf'] as const).map((k) => (
+        <span className="or-label">{t.procedure}</span>
+        {(Object.keys(PROCEDURES) as ProcedureId[]).map((id) => (
           <button
-            key={k}
-            className={`or-chip ${an.isVisible(k) ? 'on' : ''}`}
-            aria-pressed={an.isVisible(k)}
-            onClick={() => {
-              an.setLayer(k, !an.isVisible(k))
-              refresh()
-            }}
+            key={id}
+            className={`or-chip ${proc?.id === id ? 'on' : ''}`}
+            aria-pressed={proc?.id === id}
+            onClick={() => (proc?.id === id ? field.close() : (field.plan(id), set({ camera: useOR.getState().camera })))}
             type="button"
           >
-            {NAMES[k][lang]}
+            {t[PROC_KEY[id]]}
           </button>
         ))}
       </div>
-      <div className="or-row">
-        <button className={`or-chip ${rep ? 'on' : ''}`} aria-pressed={!!rep} onClick={() => (rep ? (du.close(), refresh()) : plan())} type="button">
-          {rep ? (uz ? 'Durani yopish' : 'Close dura') : uz ? 'Durani ochish' : 'Open dura'}
-        </button>
-        {rep && (
-          <>
-            <label className="or-label">
-              {uz ? 'Kesish' : 'Incision'}
-              <input type="range" min={0} max={1} step={0.02} value={rep.cut} onChange={(e) => (du.setCut(+e.target.value), refresh())} />
+      {rep && proc && (
+        <>
+          <ol className="or-steps" aria-label={t.stepsTitle} style={{ margin: '4px 0', paddingLeft: 18, fontSize: 12, lineHeight: 1.5 }}>
+            {rep.steps.map((s, i) => (
+              <li key={s} style={{ opacity: i > rep.stepIndex ? 0.45 : 1, fontWeight: i === rep.stepIndex ? 700 : 400 }}>
+                <button type="button" className="or-link" style={{ all: 'unset', cursor: 'pointer' }} onClick={() => field.setStep(s, 1)}>
+                  {key(s)}
+                  {i < rep.stepIndex ? ' ✓' : ''}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className="or-row">
+            <button className="or-chip" disabled={rep.stepIndex <= 0} onClick={() => field.prev()} type="button">
+              ◀ {t.stepBack}
+            </button>
+            <label className="or-label" style={{ flex: 1 }}>
+              {key(rep.step)}
+              <input type="range" min={0} max={1} step={0.02} value={rep.progress[rep.step]} onChange={(e) => field.setProgress(+e.target.value)} />
             </label>
-            <label className="or-label">
-              {uz ? 'Burish' : 'Flap'}
-              <input type="range" min={0} max={1} step={0.02} value={rep.flapDeg / 134.7} disabled={rep.cut < 1} onChange={(e) => (du.setFlap(+e.target.value), refresh())} />
-            </label>
-          </>
-        )}
-      </div>
-      {rep && (
-        <p className="or-hint">
-          {uz ? 'Ochiq maydon' : 'Opening'} {rep.areaMm2.toFixed(0)} mm² · {uz ? 'likvor chuqurligi' : 'CSF depth'} {rep.csfMinMm.toFixed(1)}–{rep.csfMeanMm.toFixed(1)} mm (
-          {uz ? 'taxminiy' : 'provisional'})
-        </p>
+            <button className="or-chip" disabled={rep.stepIndex >= rep.steps.length - 1} onClick={() => field.next()} type="button">
+              {t.stepNext} ▶
+            </button>
+          </div>
+          <div className="or-row">
+            <button className={`or-chip ${field.drapeOn ? 'on' : ''}`} aria-pressed={field.drapeOn} onClick={() => field.setDrape(!field.drapeOn)} type="button">
+              {t.drape}
+            </button>
+            <button className="or-chip" onClick={() => field.close()} type="button">
+              {t.closeField}
+            </button>
+          </div>
+          <p className="or-hint">
+            {t.rIncision} {f1(rep.incisionMm)} mm
+            {rep.baseMm != null && rep.heightMm != null && ` · ${t.rBase} ${f1(rep.baseMm)} mm, ${t.rHeight} ${f1(rep.heightMm)} mm${rep.ratio! > 1.3 ? ` ⚠ ${t.rRatioWarn}` : ''}`}
+            {` · ${t.rSoft} ${f1(rep.softMm)} mm · ${t.rBone} ${f1(rep.boneMm)} mm · ${t.rGap} ${f1(rep.gapMm)} mm (${t.provisional})`}
+            {rep.boneWindowMm2 > 0 && ` · ${t.rBoneWin} ${rep.boneWindowMm2.toFixed(0)} mm²`}
+            {rep.duraWindowMm2 > 0 && ` · ${t.rDuraWin} ${rep.duraWindowMm2.toFixed(0)} mm²`}
+            {rep.sssMm != null && ` · ${t.rSss} ${f1(rep.sssMm)} mm`}
+          </p>
+          {rep.gyri.length > 0 && (
+            <p className="or-hint">
+              {t.rGyri}: {rep.gyri.map((g) => `${g.id.replace(/^g-/, '').replace(/-/g, ' ')} ${g.mm2.toFixed(0)} mm²`).join(' · ')}
+            </p>
+          )}
+        </>
       )}
     </>
   )

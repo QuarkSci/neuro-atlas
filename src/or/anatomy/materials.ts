@@ -1,37 +1,13 @@
 import * as T from 'three'
 import type { LayerKind } from './shells'
 
-/** Shared uniforms of the dura opening (one disc at a time); the flap material tests the same disc inverted. */
-export interface OpenUniforms {
-  uOpOn: { value: number }
-  uOpC: { value: T.Vector3 }
-  uOpN: { value: T.Vector3 }
-  uOpR: { value: number }
-}
-export const makeOpenUniforms = (): OpenUniforms => ({ uOpOn: { value: 0 }, uOpC: { value: new T.Vector3() }, uOpN: { value: new T.Vector3(0, 1, 0) }, uOpR: { value: 12 } })
-
 /**
- * Dura: opaque, slightly glossy, off-white. Inside the opening disc the membrane is discarded (`keep = 'outside'`) or, for the flap,
- * everything outside it is (`keep = 'inside'`). `offset` turns the flap's pivot-relative positions back into the original ones.
- * `material.clippingPlanes` is the scene's shared array and is never reassigned.
+ * Dura: opaque, slightly glossy, off-white. Its opening is made by the operative field (`operativeField.ts`): the global shell is cut
+ * away over the field's footprint by the mask and replaced there by the field's own dura. `material.clippingPlanes` is the scene's
+ * shared array and is never reassigned.
  */
-export function duraMaterial(planes: T.Plane[], u: OpenUniforms, keep: 'outside' | 'inside', offset = new T.Vector3()): T.MeshStandardMaterial {
-  const m = new T.MeshStandardMaterial({ color: 0xd9d0c0, roughness: 0.5, metalness: 0, side: keep === 'inside' ? T.DoubleSide : T.FrontSide, clippingPlanes: planes })
-  m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, u, { uOff: { value: offset } })
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vOpPos;\nuniform vec3 uOff;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOpPos = position + uOff;')
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vOpPos;\nuniform float uOpOn, uOpR;\nuniform vec3 uOpC, uOpN;')
-      .replace(
-        '#include <clipping_planes_fragment>',
-        `#include <clipping_planes_fragment>
-if (uOpOn > 0.5) { vec3 d = vOpPos - uOpC; d -= uOpN * dot(d, uOpN); bool inDisc = length(d) < uOpR; if (${keep === 'outside' ? 'inDisc' : '!inDisc'}) discard; }`,
-      )
-  }
-  m.customProgramCacheKey = () => `dura-${keep}`
-  return m
+export function duraMaterial(planes: T.Plane[]): T.MeshStandardMaterial {
+  return new T.MeshStandardMaterial({ color: 0xd9d0c0, roughness: 0.5, metalness: 0, side: T.FrontSide, clippingPlanes: planes })
 }
 
 /** Arachnoid: a thin, faintly milky film that lets the cortex show through. */

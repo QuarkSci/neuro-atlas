@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * RL-B B-1 layered scalp and incision, headless: HeadLayers (skin, fat, galea, pericranium, temporalis), the slot test per layer, retractor,
- * bone exposure, the hook from the EVD incision step, and three screenshots (hairline cut, skin opened, to the bone with the retractor).
+ * Layered scalp and incision of the operative field, headless: the three procedures (timing, soft tissue, opening order), the study view,
+ * the hook from the EVD incision step, and three screenshots of the Kocher wound.
  *
  *   NA_URL=http://localhost:3021/ node scripts/shot-head.mjs <out-dir>
  */
@@ -40,107 +40,75 @@ try {
   }
 
   const R = await page.evaluate(async () => {
-    const head = window.__orMode.head()
-    const res = { have: !!head }
-    if (!head) return res
+    const fl = window.__orMode.field()
+    const res = { have: !!fl, plans: {} }
+    if (!fl) return res
+    for (const id of ['kocher', 'frontal', 'pterional']) {
+      const t0 = performance.now()
+      const ok = fl.plan(id)
+      const ms = performance.now() - t0
+      const r0 = fl.report()
+      const c = fl.proc.incision[Math.floor(fl.proc.incision.length / 2)]
+      // Just inside the flap (or on the line): closed while marking, open once the scalp is reflected.
+      const inside = fl.proc.type === 'linear' ? c : fl.proc.bone.reduce((x, q) => [x[0] + q[0] / fl.proc.bone.length, x[1] + q[1] / fl.proc.bone.length], [0, 0])
+      const at = fl.frame.point(inside[0], inside[1], fl.grid.scalp(...inside))
+      fl.setStep('incision', 1)
+      const uncut = !fl.isOpen('skin', at)
+      fl.setStep(fl.proc.steps[2], 1)
+      const open = fl.isOpen('skin', at)
+      res.plans[id] = { ok, ms, soft: r0.softMm, incision: r0.incisionMm, uncut, open, mm2: fl.report().skinOpenMm2, steps: fl.proc.steps.length, skull: fl.skullNeeded }
+    }
     const room = window.__orMode.activeRoom()
-    const V = room.scalp.centre.constructor
-    const site = new V(0.28, 0.88, 0.38)
-    const t0 = performance.now()
-    res.begin = head.begin(room.scalp.surfaceAt(site), 25, null)
-    res.beginMs = performance.now() - t0
-    res.meshes = head.group.children.map((c) => c.name).filter((n) => n.startsWith('head-'))
-    res.r0 = head.report()
-    res.exposed0 = head.boneExposed
-    head.setCut(1)
-    res.r1 = head.report()
-    head.setDepth(0.25)
-    head.setRetract(0.8)
-    res.r2 = head.report()
-    res.exposed2 = head.boneExposed
-    head.setDepth(1)
-    res.r3 = head.report()
-    res.exposed3 = head.boneExposed
-    res.skullShown = window.__atlas.getState().visible.includes('skull')
-    res.retractorVisible = head.retractor?.visible
-    // Layers do not pick (the scalp keeps picking), skin brain-only hides the sheets.
-    res.unpickable = head.group.children.every((c) => {
-      const h = []
-      c.raycast({}, h)
-      return h.length === 0
-    })
-    head.setSkin('off')
-    res.hiddenOff = !head.group.visible
-    head.setSkin('on')
-    head.close()
-    res.closed = !head.active
-    res.skullHidden = !window.__atlas.getState().visible.includes('skull')
+    fl.setStudy(true)
+    res.studyHidden = !fl.group.visible
+    fl.setStudy(false)
+    res.back = fl.group.visible
+    fl.close()
+    res.closed = !fl.active && !!room
     return res
   })
-  check(R.have, 'HeadLayers exists in the room')
-  if (R.have) {
-    check(R.begin, `incision planned (${f(R.beginMs, 0)} ms)`)
-    check(
-      ['head-fat', 'head-galea', 'head-pericranium'].every((n) => R.meshes.includes(n)),
-      `layer sheets: ${R.meshes.join(', ')}`,
-    )
-    check(
-      R.r0.thicknessMm > 2 && R.r0.thicknessMm < 12,
-      `soft tissue ${f(R.r0.thicknessMm)} mm at the site (provisional: skin ${f(R.r0.layersMm.skin)}, fat ${f(R.r0.layersMm.fat)}, galea ${f(R.r0.layersMm.galea)}, pericranium ${f(R.r0.layersMm.pericranium)})`,
-    )
-    check(R.r0.cutThrough === null && !R.exposed0, 'before the cut: nothing cut, bone covered')
-    check(Math.abs(R.r1.lengthMm - 25) < 0.01 && R.r1.cutThrough === null, 'full-length line only (depth 0): still not cut')
-    check(R.r2.cutThrough === 'skin' && !R.exposed2, 'depth 0.25: through the skin only')
-    check(R.r3.cutThrough === 'pericranium' && R.exposed3 && R.r3.boneAreaMm2 > 100, `depth 1 + retraction: bone exposed (${f(R.r3.boneAreaMm2, 0)} mm²)`)
-    check(R.skullShown, 'the bone layer is shown under the skin while the wound is open')
-    check(R.retractorVisible, 'retractor stands in the wound')
-    check(R.unpickable, 'layer sheets are not pickable')
-    check(R.hiddenOff, 'brain-only skin hides the scalp layers')
-    check(R.closed && R.skullHidden, 'closing the incision restores the bone layer')
+  check(R.have, 'the operative field exists in the room')
+  for (const [id, r] of Object.entries(R.plans)) {
+    check(r.ok && r.ms < 3000, `${id}: planned in ${f(r.ms, 0)} ms, ${r.steps} steps, incision ${f(r.incision, 0)} mm`)
+    check(r.soft > 2 && r.soft < 14, `${id}: soft tissue ${f(r.soft)} mm at the site (provisional)`)
+    check(r.uncut && r.open && r.mm2 > 400 && r.skull, `${id}: skin closed until reflected, then open ${f(r.mm2, 0)} mm²`)
   }
+  check(R.studyHidden && R.back, 'study view hides the local opening and gives it back')
+  check(R.closed, 'closing removes the field')
 
-  // The hook: the EVD session reaching the incision step plans the incision at the mark.
+  // The hook: the EVD session reaching the incision step plans the Kocher incision at the mark.
   const H = await page.evaluate(async () => {
     const s = window.__orMode.evd().session
-    const head = window.__orMode.head()
-    const res = {}
+    const fl = window.__orMode.field()
     s.begin({ level: 1, side: 'right', laser: true })
     s.setPosition({ side: 'right', neutralHead: true, headUp30to45: true, coagAndAntibiotic: true })
     s.confirm('position')
-    const k = s.snapshot().kocher
-    s.placeMark(k.entry)
-    res.beforeStep = head.active
+    s.placeMark(s.snapshot().kocher.entry)
+    const before = fl.active
     s.confirm('mark')
-    res.step = s.snapshot().step
-    res.active = head.active
-    res.offset = head.report()?.offsetMm
-    return res
+    return { before, step: s.snapshot().step, active: fl.active, proc: fl.report()?.procedure }
   })
-  check(H.step === 'incision' && H.active, `EVD incision step plans the scalp incision (offset from Kocher ${f(H.offset, 1)} mm)`)
+  check(H.step === 'incision' && H.active && H.proc === 'kocher', 'EVD incision step plans the Kocher incision')
 
-  // Screenshots: microscope view, skin layer on.
   await page.evaluate(async () => {
     const { useOR } = await import('/src/or/useOR.ts')
-    useOR.setState({ skin: 'on', camera: 'microscope' })
-    const head = window.__orMode.head()
-    const room = window.__orMode.activeRoom()
-    const V = room.scalp.centre.constructor
-    head.begin(room.scalp.surfaceAt(new V(0.28, 0.88, 0.38)), 25)
-    head.setCut(1)
+    useOR.setState({ camera: 'microscope' })
   })
-  await shot('1-line')
-  await page.evaluate(() => {
-    const head = window.__orMode.head()
-    head.setDepth(0.7)
-    head.setRetract(0.7)
-  })
-  await shot('2-layers')
-  await page.evaluate(() => {
-    const head = window.__orMode.head()
-    head.setDepth(1)
-    head.setRetract(1)
-  })
-  await shot('3-bone-retractor')
+  for (const [name, step, p] of [
+    ['1-line', 'incision', 1],
+    ['2-layers', 'periost', 0.5],
+    ['3-bone', 'periost', 1],
+  ]) {
+    await page.evaluate(
+      (step, p) => {
+        window.__orMode.field().setStep(step, p)
+        window.__orMode.applyCamera('microscope', false)
+      },
+      step,
+      p,
+    )
+    await shot(name)
+  }
 } finally {
   await browser.close()
 }
