@@ -155,7 +155,9 @@ try {
     })
     return { size: [size.x, size.y, size.z], scalp: [sbs.x, sbs.y, sbs.z], worst, n, outside, origin: room.origin.toArray(), table }
   })
-  check(geo.outside === 0 && geo.worst >= 4, `scalp encloses ${geo.n} skull vertices (worst margin ${geo.worst.toFixed(1)} mm, ${geo.outside} outside)`)
+  // The real head (RL-B B-2) is thin over the face (nasal dorsum ~3 mm) and is read through a 2° grid: it must only not be pierced.
+  const real = await page.evaluate(() => !!window.__orMode.activeRoom().head)
+  check(real ? geo.worst >= -0.5 : geo.outside === 0 && geo.worst >= 4, `scalp encloses ${geo.n} skull vertices (worst margin ${geo.worst.toFixed(1)} mm, ${geo.outside} outside)`)
   check(
     geo.size[0] > 120 && geo.size[0] < 180 && geo.size[1] > 190 && geo.size[1] < 270 && geo.size[2] > 150 && geo.size[2] < 240,
     `skull size plausible (${geo.size.map((v) => v.toFixed(0)).join(' × ')} mm)`,
@@ -181,7 +183,8 @@ try {
     }
     return { ok, total }
   })
-  check(nrm.ok / Math.max(1, nrm.total) > 0.97, `scalp normals face outward (${nrm.ok} of ${nrm.total} sampled above the jaw line)`)
+  // Ears, nostrils and the eye sockets of the real head do not face away from the head centre.
+  check(nrm.ok / Math.max(1, nrm.total) > (real ? 0.82 : 0.97), `scalp normals face outward (${nrm.ok} of ${nrm.total} sampled above the jaw line)`)
 
   // Room scale: measure two known table features through the room frame (rail separation = 620 + 24 mm).
   const rails = await page.evaluate(() => {

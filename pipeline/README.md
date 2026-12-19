@@ -130,6 +130,18 @@ pipeline/.venv/bin/python pipeline/tools/pial_vessels_grow.py          # standal
 pipeline/.venv/bin/python scripts/audit-vessels.py                     # verifies >=95% adherence <=0.5mm, 0 self-intersections, <=1.5x faces
 ```
 
+## 9. Patient head for the operating room (RL-B B-2)
+
+Input: `data/raw/mpfb2/base.obj` — CC0, from
+`https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/3dobjs/base.obj` (gitignored). The outputs
+`public/or/head/head.bin` + `head.json` (2.7 MB) are committed.
+
+```
+pipeline/.venv/bin/python pipeline/tools/head_fit.py   # fit to the skull meshes
+node pipeline/tools/head_ao.mjs                        # bake ambient occlusion (run after every head_fit.py)
+pipeline/.venv/bin/python scripts/audit-head.py        # bone through skin, vault thickness (slow: several minutes)
+```
+
 ## Standalone preview (no app build)
 
 ```bash
