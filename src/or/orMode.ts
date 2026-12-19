@@ -170,7 +170,7 @@ export function enterOR(): boolean {
     }
     s.field.onPlan = (id) => {
       s.trauma?.dispose()
-      s.trauma = id === 'trauma' ? new TraumaScenario(scene, s.field!) : null
+      s.trauma = id === 'trauma' ? new TraumaScenario(scene, s.field!, s.tools.hands) : null
     }
     s.evd.onIncisionStep = (at) => {
       s.field?.plan('kocher', at)

@@ -79,7 +79,8 @@ export const LIMITS = {
 /** Real drilling numbers of the sim: seconds for a perforator to cross the bone (design value). */
 export const DRILL_S = 1.7
 
-export type FaultId = 'sta' | 'staParietal' | 'staNear' | 'narrow' | 'ratio' | 'midline' | 'plunge' | 'gap' | 'sawFast' | 'sinus' | 'smallBone' | 'duraEdge' | 'mma' | 'smallDura'
+export type FaultId =
+  'sta' | 'staParietal' | 'staNear' | 'narrow' | 'ratio' | 'midline' | 'plunge' | 'tilt' | 'gap' | 'sawFast' | 'sinus' | 'smallBone' | 'duraEdge' | 'mma' | 'smallDura'
 
 export interface Fault {
   id: FaultId
@@ -127,6 +128,13 @@ export const FAULT_TEXT: Record<FaultId, { what: L10n; then: L10n }> = {
     then: {
       uz: 'Dura yirtildi, ostidagi po‘stloq lat yeyishi mumkin: teshik kengaytirilib, dura tikiladi.',
       en: 'Dural tear and possible cortical contusion: widen the hole and repair the dura.',
+    },
+  },
+  tilt: {
+    what: { uz: 'Perforator qiya tutildi', en: 'Perforator held at an angle' },
+    then: {
+      uz: 'Avtomatik to‘xtash ishonchsiz bo‘ladi, teshik bir tomonda oldin ochiladi: dura yirtilishi mumkin.',
+      en: 'The clutch becomes unreliable and one side opens first: the dura may be torn.',
     },
   },
   gap: {

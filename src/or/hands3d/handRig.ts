@@ -203,6 +203,29 @@ export class Hand {
     return out
   }
 
+  /** Posed positions of given vertices in the hand frame. */
+  pointsLocal(ids: number[]) {
+    this.root.updateMatrixWorld(true)
+    this.mesh.skeleton.update()
+    return ids.map((i) => this.mesh.getVertexPosition(i, new T.Vector3()))
+  }
+
+  /** The posed hand thinned to one point per `cell` mm (hand frame): what is tested against the field on every move. */
+  spread(cell: number) {
+    this.root.updateMatrixWorld(true)
+    this.mesh.skeleton.update()
+    const seen = new Map<string, T.Vector3>()
+    const p = new T.Vector3()
+    for (let i = 0; i < this.meta.verts; i += 5) {
+      this.mesh.getVertexPosition(i, p)
+      // The forearm is under the gown.
+      if (p.x < -30) continue
+      const k = `${Math.round(p.x / cell)},${Math.round(p.y / cell)},${Math.round(p.z / cell)}`
+      if (!seen.has(k)) seen.set(k, p.clone())
+    }
+    return [...seen.values()]
+  }
+
   dispose() {
     this.mesh.geometry.dispose()
     this.mesh.skeleton.dispose()

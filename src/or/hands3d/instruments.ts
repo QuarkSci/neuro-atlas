@@ -6,7 +6,23 @@ import data from './instruments.json'
  * touch is what is drawn. Local frame: tip = origin, shaft = +Y. Probe, catheter and drill (`engine: true`) are drawn by the
  * ToolEngine itself; here they exist only as contact shapes.
  */
-export type InstrumentId = 'probe' | 'catheter' | 'drill' | 'craniotome' | 'scalpel' | 'bipolar' | 'suction' | 'retractor' | 'elevator'
+export type InstrumentId =
+  | 'probe'
+  | 'catheter'
+  | 'drill'
+  | 'craniotome'
+  | 'scalpel'
+  | 'bipolar'
+  | 'suction'
+  | 'retractor'
+  | 'elevator'
+  // The trauma craniotomy's own set: drawn by src/or/craniotomy/props.ts, held here.
+  | 'cr-scalpel'
+  | 'cr-perforator'
+  | 'cr-craniotome'
+  | 'cr-applier'
+  | 'cr-scissors'
+  | 'cr-forceps'
 export const HELD: InstrumentId[] = ['scalpel', 'bipolar', 'craniotome', 'elevator', 'retractor', 'suction']
 
 type Seg = [number, number, number, number, number, number, number, number, string, string?]
@@ -18,6 +34,8 @@ export interface InstrumentDef {
   vent?: number[]
   pivot?: number[]
   open?: number
+  /** Ring handles: centre offset x, height y, inner radius. */
+  ring?: [number, number, number]
 }
 export const INSTRUMENTS = data as unknown as Record<InstrumentId, InstrumentDef>
 
@@ -46,6 +64,9 @@ function between(a: T.Vector3, b: T.Vector3, r0: number, r1: number, mat: T.Mate
   return m
 }
 
+/** The flat blades of the bayonet forceps are three contact rails each; the drawn blade is a box. */
+const isRail = (s: Seg) => s[1] === 106 && s[4] === 160
+
 /** Build the visible instrument. Returns null for the ones the ToolEngine draws. */
 export function buildInstrument(id: InstrumentId): Instrument | null {
   const def = INSTRUMENTS[id]
@@ -57,7 +78,7 @@ export function buildInstrument(id: InstrumentId): Instrument | null {
   const piv = new T.Vector3(...(def.pivot ?? [0, 0, 0]))
   const spheres = new Set<T.BufferGeometry>()
   // The scalpel handle is a flat bar; its round segments in the JSON are contact shapes only.
-  for (const s of id === 'scalpel' ? [] : def.segs) {
+  for (const s of id === 'scalpel' ? [] : id === 'bipolar' ? def.segs.filter((q) => !isRail(q)) : def.segs) {
     const a = new T.Vector3(s[0], s[1], s[2]),
       b = new T.Vector3(s[3], s[4], s[5])
     const arm = s[9]
@@ -140,7 +161,24 @@ export function buildInstrument(id: InstrumentId): Instrument | null {
     hole.quaternion.setFromUnitVectors(Y, n)
     hole.position.add(n.clone().multiplyScalar(2.2))
   } else if (id === 'bipolar') {
-    // Insulation: the shaft is coated blue-grey to just short of the tips.
+    // Bayonet forceps (about 20 cm): insulated slim arms on the line of sight with bare tips, a steep step, flat ribbed blades to hold.
+    for (const side of [-1, 1] as const) {
+      const arm = arms[side < 0 ? 'L' : 'R']
+      const put = (m: T.Mesh, x: number, y: number, z: number) => {
+        m.position.set(x - piv.x, y - piv.y, z - piv.z)
+        m.raycast = () => {}
+        arm.add(m)
+        return m
+      }
+      const zh = piv.z
+      const blade = put(new T.Mesh(new T.BoxGeometry(2.6, 58, 9), M.blue), side * 3.7, 132.5, zh)
+      blade.rotation.z = -side * 0.0185
+      for (let i = 0; i < 10; i++) put(new T.Mesh(new T.BoxGeometry(0.5, 1, 8), M.dark), side * (4.75 + i * 0.07), 112 + i * 4, zh)
+      // Bare metal tips, 9 mm.
+      put(between(new T.Vector3(side * 0.35, 0, 0), new T.Vector3(side * 0.48, 9, 0), 0.5, 0.62, M.steel), 0, 0, 0)
+      const tip = arm.children[arm.children.length - 1]
+      tip.position.set(side * 0.42 - piv.x, 4.5 - piv.y, -piv.z)
+    }
   }
   const squeeze =
     arms.L && arms.R

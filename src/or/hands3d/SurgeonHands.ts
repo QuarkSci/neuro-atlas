@@ -39,6 +39,58 @@ const MAX_SLIDE: Partial<Record<InstrumentId, number>> = { catheter: 90, probe: 
 const Y = new T.Vector3(0, 1, 0)
 const DOWN = new T.Vector3(0, 0, -1)
 const UI_MS = 120
+/** A glove fresh from the basin: faintly moist. */
+const BASE_WET = 0.22
+const ZERO = new T.Vector3()
+const ONE = new T.Vector3(1, 1, 1)
+const _ab = new T.Vector3(),
+  _ap = new T.Vector3()
+/** Distance of a point from a tapered capsule's surface, mm. */
+const capDist = (p: T.Vector3, c: Capsule) => {
+  _ab.subVectors(c.b, c.a)
+  _ap.subVectors(p, c.a)
+  const t = Math.min(1, Math.max(0, _ap.dot(_ab) / (_ab.lengthSq() || 1)))
+  return _ap.addScaledVector(_ab, -t).length() - (c.r0 + (c.r1 - c.r0) * t)
+}
+
+/** An instrument posed by somebody else (the craniotomy scenario): the hand only takes hold of it. */
+export interface DrivenTool {
+  id: InstrumentId
+  tip: T.Vector3
+  /** Tool frame → scene: +y from the tip to the tail. */
+  quat: T.Quaternion
+  /** `fixed`: the hand has one place on the handle; `free`: a round body, the hand turns about it; `with`: so does the instrument. */
+  roll: 'fixed' | 'free' | 'with'
+  /** 0 = open, 1 = closed (two-armed instruments). */
+  close?: number
+  /** Ring and little finger reach for the head to steady the hand. */
+  rest?: boolean
+  model?: T.Object3D | null
+}
+/** What the driven hands must stay out of, and where the surgeon stands. */
+export interface HandsWorld {
+  /** Signed distance from the nearest surface of the field, mm (negative = inside something). */
+  clearance(p: T.Vector3): number
+  eye: T.Vector3
+  target: T.Vector3
+}
+export interface HandFit {
+  /** Nearest the hand comes to the field (negative: it would be inside), mm. */
+  clearMm: number
+  wristDeg: number
+  /** Little / ring finger resting on the head, with the gap left, mm; null = in the air. */
+  restMm: number | null
+}
+interface Capsule {
+  a: T.Vector3
+  b: T.Vector3
+  r0: number
+  r1: number
+}
+/** Steps between the curled and the reaching little finger. */
+const REACH_N = 24
+/** Joint angles of the reaching ring and little finger (flexion per joint). */
+const REACH: Record<string, number> = { ring1: 0.42, ring2: 0.4, ring3: 0.2, pinky1: 0.12, pinky2: 0.28, pinky3: 0.14 }
 
 interface Slot {
   side: 'right' | 'left'
@@ -64,6 +116,11 @@ interface Slot {
   dir: T.Vector3
   tipTo: T.Vector3
   dirTo: T.Vector3
+  driven: DrivenTool | null
+  reach: number
+  clearMm?: number
+  wristDeg?: number
+  restMm: number | null
 }
 
 export interface HandsEngine {
@@ -95,6 +152,9 @@ export class SurgeonHands {
   readonly metrics = new HandMetrics()
   private lastSkill = 0
   private rawWrist = new Map<Slot, T.Vector3>()
+  private world: HandsWorld | null = null
+  private drivenCache = new Map<string, { quats: Record<string, Quat4>; landmarks: T.Vector3[] }>()
+  private reachCache = new Map<string, T.Vector3[][]>()
 
   constructor(scene: BrainScene, room: OperatingRoom, engine: HandsEngine) {
     this.scene = scene
@@ -115,7 +175,7 @@ export class SurgeonHands {
     window.addEventListener('keydown', this.onKey)
     window.addEventListener('keyup', this.onKey)
     this.unsub = useHands3d.subscribe((s, p) => {
-      if (s.held !== p.held || s.second !== p.second || s.dominant !== p.dominant || s.on !== p.on) this.refresh(true)
+      if (s.held !== p.held || s.second !== p.second || s.dominant !== p.dominant || s.on !== p.on || s.ghost !== p.ghost) this.refresh(true)
       else if (s.squeeze !== p.squeeze || s.vent !== p.vent || s.tremor !== p.tremor) this.kick()
     })
   }
@@ -137,8 +197,9 @@ export class SurgeonHands {
     // The "surgeon" camera is the surgeon's eyes (orMode.presetPose): the shoulders hang under and beside it, so the arms
     // come in from the bottom corners of that view and neither sleeve stands between the eyes and the field.
     const hc = this.room.toRoom(this.room.scalp.centre)
-    const eye = hc.clone().add(EYE)
-    const ahead = EYE.clone().setY(0).negate().normalize()
+    const eye = this.world ? this.room.toRoom(this.world.eye) : hc.clone().add(EYE)
+    const look = this.world ? this.room.toRoom(this.world.target).sub(eye) : EYE.clone().negate()
+    const ahead = look.setY(0).normalize()
     const right = ahead.clone().cross(Y)
     const at = (sx: number) =>
       this.room.toScene(
@@ -184,12 +245,16 @@ export class SurgeonHands {
       dir: new T.Vector3(0, 0, -1),
       tipTo: new T.Vector3(),
       dirTo: new T.Vector3(0, 0, -1),
+      driven: null,
+      reach: 0,
+      restMm: null,
     }
   }
 
   private build() {
     const sh = this.shoulders()
     this.slots = { dom: this.makeSlot('right', sh), sec: this.makeSlot('left', sh) }
+    this.setSoil(this.soil.wet, this.soil.blood)
   }
 
   // ── Input from the ToolEngine ────────────────────────────────────────
@@ -221,10 +286,252 @@ export class SurgeonHands {
     return this.instCache.get(key)!
   }
 
+  // ── Driven by a scenario ─────────────────────────────────────────────
+
+  /** A scenario takes the hands over (null gives them back to the ToolEngine). While the ToolEngine has an instrument on, it wins. */
+  drive(world: HandsWorld | null) {
+    this.world = world
+    const S = this.slots
+    if (S) {
+      for (const s of [S.dom, S.sec]) {
+        s.driven = null
+        s.inst?.group.removeFromParent()
+        s.inst = null
+        s.id = null
+        s.phi = 0
+        s.phiFresh = true
+        s.reach = 0
+      }
+      if (!world) {
+        // Back to the surgeon view's shoulders; a fresh look-up of what to hold.
+        for (const s of [S.dom, S.sec]) s.poseKey = ''
+      }
+    }
+    this.group.visible = false
+    this.setSoil(world ? 0.35 : BASE_WET, 0)
+    this.refresh(true)
+  }
+  private get isDriven() {
+    return !!this.world && this.tool === 'off'
+  }
+  private wanted: { dom: DrivenTool | null; sec: DrivenTool | null } = { dom: null, sec: null }
+  /** Put instruments in the two hands (null = that hand is away). */
+  hold(dom: DrivenTool | null, sec: DrivenTool | null = null) {
+    this.wanted = { dom, sec }
+    if (this.isDriven) this.placeDriven(false)
+  }
+  /** Place the working hand alone, so that the other one can be fitted around it (`hold` follows). */
+  lead(dom: DrivenTool) {
+    const S = this.slots
+    if (!S || !this.isDriven || !useHands3d.getState().on) return
+    this.take(S.dom, dom, useHands3d.getState().dominant)
+    this.placeSlot(S.dom, true, ZERO)
+  }
+  /** Gloves: wet film and blood, 0..1 (kept until the next change). */
+  setSoil(wet: number, blood: number) {
+    this.soil = { wet, blood }
+    const S = this.slots
+    if (!S) return
+    for (const s of [S.dom, S.sec]) {
+      s.glove.userData.glove.uWet.value = wet
+      s.glove.userData.glove.uBlood.value = blood
+    }
+  }
+  private soil = { wet: BASE_WET, blood: 0 }
+
+  private take(slot: Slot, d: DrivenTool | null, side: 'right' | 'left') {
+    if (slot.side !== side) {
+      const keep = slot.driven
+      this.rebuildHand(slot, side)
+      slot.driven = keep
+      this.setSoil(this.soil.wet, this.soil.blood)
+    }
+    if (slot.id !== (d?.id ?? null)) {
+      slot.inst?.group.removeFromParent()
+      slot.inst = null
+      slot.id = d?.id ?? null
+      slot.poseKey = ''
+      slot.phiFresh = true
+      slot.reach = 0
+    }
+    slot.driven = d
+    slot.hand.root.visible = slot.sleeve.mesh.visible = !!d
+    if (!d) return
+    slot.tip.copy(d.tip)
+    slot.dir.set(0, -1, 0).applyQuaternion(d.quat)
+    slot.blend = Math.round((d.close ?? 0) * 10) / 10
+  }
+
+  private placeDriven(full: boolean) {
+    const S = this.slots
+    if (!S || !this.world) return
+    const st = useHands3d.getState()
+    const { dom, sec } = this.wanted
+    this.group.visible = st.on && !!(dom || sec)
+    if (full) {
+      const sh = this.shoulders()
+      const right = st.dominant === 'right'
+      for (const [slot, side] of [
+        [S.dom, right ? 'right' : 'left'],
+        [S.sec, right ? 'left' : 'right'],
+      ] as const) {
+        this.take(slot, slot === S.dom ? dom : sec, side)
+        slot.shoulder.copy(sh[side])
+        slot.other.copy(sh[side === 'right' ? 'left' : 'right'])
+      }
+    }
+    if (!this.group.visible) {
+      // The instruments stay in the field without hands.
+      for (const d of [dom, sec]) if (d?.model) (d.model.position.copy(d.tip), d.model.quaternion.copy(d.quat))
+      this.scene.redraw()
+      return
+    }
+    const domSide = st.dominant,
+      secSide = domSide === 'right' ? 'left' : 'right'
+    this.take(S.dom, dom, domSide)
+    this.take(S.sec, sec, secSide)
+    for (const slot of [S.dom, S.sec]) if (slot.driven) this.placeSlot(slot, true, ZERO)
+    this.updateFade()
+    this.scene.redraw()
+  }
+
+  /** How a hand would sit on an instrument held like this, without moving it (the caller looks for a pose that is clear). */
+  fit(which: 'dom' | 'sec', d: DrivenTool): HandFit | null {
+    const S = this.slots
+    if (!S || !this.isDriven || !useHands3d.getState().on) return null
+    const slot = S[which]
+    const right = useHands3d.getState().dominant === 'right'
+    this.take(slot, d, (which === 'dom') === right ? 'right' : 'left')
+    const H = this.pose(slot)
+    if (!H) return null
+    const f = this.roll(slot, H, d.quat)
+    return { clearMm: f.clear, wristDeg: (f.wrist * 180) / Math.PI, restMm: null }
+  }
+  /** The last placed dominant (or other) hand. */
+  lastFit(which: 'dom' | 'sec' = 'dom'): HandFit | null {
+    const s = this.slots?.[which]
+    if (!s?.driven || !this.group.visible) return null
+    return { clearMm: s.clearMm ?? 99, wristDeg: s.wristDeg ?? 0, restMm: s.restMm }
+  }
+
+  /** Roll of the hand about the shaft: kept where it is fixed, otherwise the neighbouring roll that is clear and easy on the wrist. */
+  private roll(slot: Slot, H: { pos: T.Vector3; quat: T.Quaternion }, tq: T.Quaternion) {
+    const at = (phi: number) => {
+      const M = this.handMatrix(slot.tip, tq, phi, 0, H, ZERO)
+      const p = new T.Vector3()
+      let clear = 99
+      for (const q of slot.landmarks) clear = Math.min(clear, this.drivenClear(slot, p.copy(q).applyMatrix4(M)))
+      const wrist = this.wristAngle(slot, M)
+      return { phi, clear, wrist, cost: wrist * wrist + (clear < 1 ? 3 + (1 - clear) * 0.4 : 0) }
+    }
+    if (slot.driven?.roll === 'fixed') return at(0)
+    const N = 24,
+      step = (Math.PI * 2) / N
+    let best = at(slot.phi)
+    const list = slot.phiFresh || best.clear < 0 ? Array.from({ length: N }, (_, i) => i * step) : [slot.phi + step / 3, slot.phi - step / 3]
+    for (const phi of list) {
+      const t = at(phi)
+      // A little inertia: the hand does not shuffle between equal rolls.
+      if (t.cost < best.cost - (slot.phiFresh ? 0 : 0.01)) best = t
+    }
+    return best
+  }
+
+  /** Clearance of a point of one hand: the field, then the other hand and its instrument (the second hand gives way). */
+  private drivenClear(slot: Slot, p: T.Vector3) {
+    let d = this.world!.clearance(p)
+    const S = this.slots!
+    if (slot === S.sec && S.dom.driven) for (const c of this.domCaps) d = Math.min(d, capDist(p, c) - 1)
+    return d
+  }
+  private domCaps: Capsule[] = []
+  /** Bones of a placed hand and its instrument as capsules in the scene (what the other hand must miss). */
+  private worldCaps(slot: Slot, tool = true): Capsule[] {
+    const out: Capsule[] = []
+    const M = slot.hand.root.matrixWorld
+    for (const b of slot.hand.meta.bones) {
+      const bone = slot.hand.bones.get(b.name)!
+      const z = slot.side === 'left' ? -1 : 1
+      const a = new T.Vector3().setFromMatrixPosition(bone.matrixWorld)
+      const l = new T.Vector3(b.tail[0] - b.head[0], b.tail[1] - b.head[1], (b.tail[2] - b.head[2]) * z)
+      // The forearm bone starts at the wrist joint and runs back to the cuff.
+      if (b.name === 'forearm') l.copy(slot.hand.cuffAt)
+      const e = l.applyMatrix4(bone.matrixWorld)
+      out.push({ a, b: e, r0: b.radius * 1.12, r1: b.radius * 1.12 })
+    }
+    void M
+    if (tool && slot.id) {
+      const T0 = new T.Matrix4().compose(slot.tip, this.toolTurn(slot), ONE)
+      for (const g of this.toolSegs(slot)) out.push({ a: g.a.applyMatrix4(T0), b: g.b.applyMatrix4(T0), r0: g.r0, r1: g.r1 })
+    }
+    return out
+  }
+  /** Scene orientation of the instrument as drawn (with the roll of the hand where they turn together). */
+  private toolTurn(slot: Slot) {
+    const q = slot.driven ? slot.driven.quat.clone() : this.toolQuat(slot.dir)
+    if (slot.driven && slot.driven.roll !== 'with') return q
+    return q.multiply(new T.Quaternion().setFromAxisAngle(Y, slot.phi))
+  }
+  /** Contact segments in the instrument's own frame, its arms opened as they are now. */
+  private toolSegs(slot: Slot): Capsule[] {
+    const def = INSTRUMENTS[slot.id!]
+    const piv = new T.Vector3(...(def.pivot ?? [0, 0, 0]))
+    const ang = (def.open ?? 0) * (1 - (def.open ? slot.blend : 0))
+    return def.segs.map((sg) => {
+      const a = new T.Vector3(sg[0], sg[1], sg[2]),
+        b = new T.Vector3(sg[3], sg[4], sg[5])
+      if (sg[9] && ang) {
+        const q = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), (sg[9] === 'L' ? -1 : 1) * ang)
+        a.sub(piv).applyQuaternion(q).add(piv)
+        b.sub(piv).applyQuaternion(q).add(piv)
+      }
+      return { a, b, r0: sg[6], r1: sg[7] }
+    })
+  }
+
+  /** Ring and little finger stretched towards the head until a pad touches it. Sets `slot.reach` and `slot.restMm`. */
+  private reachFor(slot: Slot, M: T.Matrix4) {
+    const d = slot.driven!
+    if (!d.rest) {
+      slot.reach = 0
+      slot.restMm = null
+      return
+    }
+    const key = `${slot.id}:${slot.side}:${slot.blend > 0.5 ? 1 : 0}`
+    let table = this.reachCache.get(key)
+    if (!table) {
+      table = []
+      const keep = slot.reach
+      const m = slot.hand.meta
+      const ids = ['pinky', 'ring', 'pinkySide', 'ringSide'].flatMap((k) => m.pads[k] ?? [])
+      for (let i = 0; i <= REACH_N; i++) {
+        slot.reach = i
+        this.pose(slot)
+        table.push(slot.hand.pointsLocal(ids))
+      }
+      slot.reach = keep
+      this.reachCache.set(key, table)
+    }
+    const p = new T.Vector3()
+    const gap = (i: number) => table![i].reduce((g, q) => Math.min(g, this.drivenClear(slot, p.copy(q).applyMatrix4(M))), 99)
+    let last = 0,
+      g0 = gap(0)
+    for (let i = 1; i <= REACH_N; i++) {
+      const g = gap(i)
+      if (g < 0.25) break
+      last = i
+      g0 = g
+    }
+    slot.restMm = g0 < 2.2 ? Math.max(0, g0) : null
+    // Nothing within reach: the fingers stay half curled, not stretched into the air.
+    slot.reach = slot.restMm === null ? Math.min(last, 5) : last
+  }
+
   /** Re-pick instruments / hands (`full`) and place everything. */
   private refresh(full = false) {
     const S = this.slots
     if (!S) return
+    if (this.isDriven) return this.placeDriven(true)
     const st = useHands3d.getState()
     const dom = this.resolveDom()
     if (full) {
@@ -342,22 +649,29 @@ export class SurgeonHands {
   private pose(slot: Slot) {
     const s = this.stateFor(slot)
     if (!s) return null
-    const key = `${slot.id}:${slot.blend.toFixed(3)}:${slot.side}`
+    const key = `${slot.id}:${slot.blend.toFixed(3)}:${slot.side}${slot.driven ? `:${slot.reach}` : ''}`
     const out = { pos: new T.Vector3(), quat: new T.Quaternion() }
     const qa = new T.Quaternion(),
       qb = new T.Quaternion()
     const mir = slot.side === 'left'
-    if (key !== slot.poseKey) {
+    const known = slot.driven && this.drivenCache.get(key)
+    if (known && key !== slot.poseKey) {
+      slot.hand.setQuats(known.quats)
+      slot.landmarks = known.landmarks
+      slot.poseKey = key
+    } else if (key !== slot.poseKey) {
       const q: Record<string, Quat4> = {}
       for (const n of Object.keys(s.a.bones)) {
         qa.set(...s.a.bones[n])
         qb.set(...s.b.bones[n])
         qa.slerp(qb, s.t)
+        if (slot.driven && slot.reach && REACH[n] !== undefined) qa.slerp(slot.hand.quatFor(n, [REACH[n], 0, 0], qb), slot.reach / REACH_N)
         q[n] = [qa.x, qa.y, qa.z, qa.w]
       }
       slot.hand.setQuats(q) // right-hand convention in; the left hand mirrors it itself
       slot.poseKey = key
-      slot.landmarks = this.landmarks(slot)
+      slot.landmarks = slot.driven ? slot.hand.spread(13) : this.landmarks(slot)
+      if (slot.driven) this.drivenCache.set(key, { quats: q, landmarks: slot.landmarks })
     }
     // Grip transform: x_hand = R x_tool + t  →  the hand in the tool frame.
     qa.set(...s.a.tool.quat)
@@ -411,6 +725,7 @@ export class SurgeonHands {
   // ── Placement ────────────────────────────────────────────────────────
 
   private clearance(p: T.Vector3) {
+    if (this.isDriven) return this.world!.clearance(p)
     const d = this.engine.distanceTo('scalp', p)
     if (d === null) return 99
     return this.engine.isInside('scalp', p) ? -d : d
@@ -514,8 +829,10 @@ export class SurgeonHands {
   private updateFade = () => {
     const S = this.slots
     if (!S) return
-    const micro = this.scene.camera.fov < 15
-    setFade(micro, [S.dom.glove, S.sec.glove, this.gown])
+    const micro = this.scene.camera.fov < 15 || this.isDriven
+    const ghost = this.isDriven && useHands3d.getState().ghost
+    // At a craniotomy only the line of sight to the tip is kept open: a slim cone, the rest of the hand stays solid.
+    setFade(micro, [S.dom.glove, S.sec.glove, this.gown], this.isDriven ? 11 : 32, this.isDriven ? 20 : 55, ghost ? 0.3 : 1)
     if (micro) {
       fade.cam.copy(this.scene.camera.position)
       fade.tip.copy(S.dom.tip)
@@ -523,12 +840,19 @@ export class SurgeonHands {
   }
 
   private placeSlot(slot: Slot, search: boolean, jitter: T.Vector3) {
-    const H = this.pose(slot)
+    let H = this.pose(slot)
     if (!H || !slot.id) return null
-    const tq = this.toolQuat(slot.dir)
+    const tq = slot.driven ? slot.driven.quat : this.toolQuat(slot.dir)
     const maxSlide = MAX_SLIDE[slot.id] ?? 28
-    const M = (phi: number) => (slide: number) => this.handMatrix(slot.tip, tq, phi, slide, H, new T.Vector3())
-    if (search) {
+    const M = (phi: number) => (slide: number) => this.handMatrix(slot.tip, tq, phi, slide, H!, ZERO)
+    if (slot.driven) {
+      const f = this.roll(slot, H, tq)
+      slot.phi = f.phi
+      slot.phiFresh = false
+      slot.slide = 0
+      this.reachFor(slot, M(f.phi)(0))
+      H = this.pose(slot)!
+    } else if (search) {
       let best = { cost: 1e9, phi: 0, slide: 0 }
       // The full turn is searched after a change of grip or a big move; a small move only tries the neighbouring rolls
       // (the full search costs ~5000 distance queries, too much for every pointer move).
@@ -574,39 +898,35 @@ export class SurgeonHands {
       g.updateMatrixWorld(true)
       slot.inst.squeeze?.(slot.blend)
     }
-    this.setCaps(slot, tq, jitter)
+    const model = slot.driven?.model
+    if (model) {
+      model.position.copy(slot.tip)
+      model.quaternion.copy(this.toolTurn(slot))
+    }
+    this.setCaps(slot, jitter)
     let minClear = 99
     for (const p of slot.landmarks) minClear = Math.min(minClear, this.clearance(p.clone().applyMatrix4(Mw)))
+    slot.clearMm = minClear
+    slot.wristDeg = (wrist * 180) / Math.PI
+    if (slot.driven && slot === this.slots!.dom) this.domCaps = this.worldCaps(slot)
     void LOWER
     return { wristDeg: (wrist * 180) / Math.PI, slideMm: slot.slide, minClearMm: minClear }
   }
 
   /** Hand-frame tapered capsules of the held instrument, for the glove's contact flattening (see glove.ts). */
-  private capsules(slot: Slot, tq: T.Quaternion, jitter: T.Vector3) {
-    const def = INSTRUMENTS[slot.id!]
-    const tool = new T.Matrix4().compose(
-      slot.tip.clone().add(jitter),
-      tq.clone().multiply(new T.Quaternion().setFromAxisAngle(Y, slot.phi)),
-      new T.Vector3(1, 1, slot.side === 'left' ? -1 : 1),
-    )
+  private capsules(slot: Slot, jitter: T.Vector3) {
+    const tool = new T.Matrix4().compose(slot.tip.clone().add(jitter), this.toolTurn(slot), new T.Vector3(1, 1, slot.side === 'left' && !slot.driven ? -1 : 1))
     const toHand = slot.hand.root.matrixWorld.clone().invert().multiply(tool)
-    const piv = new T.Vector3(...(def.pivot ?? [0, 0, 0]))
-    const ang = (def.open ?? 0) * (1 - (slot.id === 'bipolar' ? slot.blend : 0))
-    return def.segs.slice(0, MAX_CAPS).map((sg) => {
-      let a = new T.Vector3(sg[0], sg[1], sg[2]),
-        b = new T.Vector3(sg[3], sg[4], sg[5])
-      if (sg[9] && ang) {
-        const q = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), (sg[9] === 'L' ? -1 : 1) * ang)
-        a = a.sub(piv).applyQuaternion(q).add(piv)
-        b = b.sub(piv).applyQuaternion(q).add(piv)
-      }
-      return { a: a.applyMatrix4(toHand), b: b.applyMatrix4(toHand), r0: sg[6], r1: sg[7] }
-    })
+    const all = this.toolSegs(slot).map((c) => ({ ...c, a: c.a.applyMatrix4(toHand), b: c.b.applyMatrix4(toHand) }))
+    if (all.length <= MAX_CAPS) return all
+    // More segments than the shader takes: the ones nearest the fingers.
+    const centre = new T.Vector3(110, -35, 0)
+    return all.sort((p, q) => capDist(centre, p) - capDist(centre, q)).slice(0, MAX_CAPS)
   }
 
-  private setCaps(slot: Slot, tq: T.Quaternion, jitter: T.Vector3) {
+  private setCaps(slot: Slot, jitter: T.Vector3) {
     const u = slot.glove.userData.glove
-    const caps = this.capsules(slot, tq, jitter)
+    const caps = this.capsules(slot, jitter)
     caps.forEach((c, i) => {
       u.uCapA.value[i].copy(c.a)
       u.uCapB.value[i].copy(c.b)
@@ -633,6 +953,7 @@ export class SurgeonHands {
 
   private frame = () => {
     this.raf = 0
+    if (this.isDriven) return
     const S = this.slots
     if (!S || this.disposed || !this.group.visible) return
     const now = performance.now()
@@ -694,21 +1015,17 @@ export class SurgeonHands {
       ['second', S.sec],
     ] as const) {
       if (!slot.id) continue
-      const def = INSTRUMENTS[slot.id]
-      const tq = this.toolQuat(slot.dir).multiply(new T.Quaternion().setFromAxisAngle(Y, slot.phi))
-      const inv = new T.Matrix4().compose(slot.tip, tq, new T.Vector3(1, 1, slot.side === 'left' ? -1 : 1)).invert()
-      const piv = new T.Vector3(...(def.pivot ?? [0, 0, 0]))
-      const ang = (def.open ?? 0) * (1 - (slot.id === 'bipolar' ? slot.blend : 0))
-      const segs = def.segs.map((sg) => {
-        let a = new T.Vector3(sg[0], sg[1], sg[2]),
-          b = new T.Vector3(sg[3], sg[4], sg[5])
-        if (sg[9]) {
-          const q = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), (sg[9] === 'L' ? -1 : 1) * ang)
-          a = a.sub(piv).applyQuaternion(q).add(piv)
-          b = b.sub(piv).applyQuaternion(q).add(piv)
-        }
-        return { a, b, r0: sg[6], r1: sg[7] }
-      })
+      const inv = new T.Matrix4().compose(slot.tip, this.toolTurn(slot), new T.Vector3(1, 1, slot.side === 'left' && !slot.driven ? -1 : 1)).invert()
+      const segs = this.toolSegs(slot)
+      // The other hand and the instrument in it, for the hand-to-hand check.
+      const mate = slot === S.dom ? S.sec : S.dom
+      const mateCaps = mate.id ? this.worldCaps(mate) : []
+      const eye = this.scene.camera.position
+      const sight = S.dom.tip.clone().sub(eye)
+      const far = sight.length()
+      sight.normalize()
+      let mateMm = 99,
+        sightMm = 99
       const mesh = slot.hand.mesh
       slot.hand.root.updateMatrixWorld(true)
       mesh.skeleton.update()
@@ -728,6 +1045,10 @@ export class SurgeonHands {
         const cl = this.clearance(v)
         minScalp = Math.min(minScalp, cl)
         if (cl < 0) scalp++
+        for (const m of mateCaps) mateMm = Math.min(mateMm, capDist(v, m))
+        ap.subVectors(v, eye)
+        const along = ap.dot(sight)
+        if (along < far - 2) sightMm = Math.min(sightMm, ap.addScaledVector(sight, -along).length())
         v.applyMatrix4(inv)
         const sdf = (p: T.Vector3) => {
           let m = 1e9
@@ -769,6 +1090,12 @@ export class SurgeonHands {
         insideScalp: scalp,
         minScalpClearMm: +minScalp.toFixed(2),
         slideMm: +slot.slide.toFixed(1),
+        /** Nearest to the other hand or its instrument (capsules); negative = inside. */
+        otherHandMm: +mateMm.toFixed(2),
+        /** Nearest to the line of sight eye → tip of the working instrument (the glove fades inside 11–31 mm). */
+        sightMm: +sightMm.toFixed(1),
+        restMm: slot.restMm === null ? null : +slot.restMm.toFixed(2),
+        wristDeg: +(slot.wristDeg ?? 0).toFixed(0),
         rollDeg: +((slot.phi * 180) / Math.PI).toFixed(0),
       }
       tris += slot.hand.meta.tris

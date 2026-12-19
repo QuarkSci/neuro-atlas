@@ -49,6 +49,20 @@ class Hand:
         self.radius = np.array([b['radius'] for b in self.bones])
         self.tail = np.array([b['tail'] for b in self.bones])
 
+    def light(self, step=5):
+        """A thinned copy for the search: the pads in full, every `step`-th vertex of the rest, no forearm."""
+        import copy
+        h = copy.copy(self)
+        keep = np.zeros(len(self.P), bool)
+        keep[::step] = True
+        keep &= ~((self.si == 0) * (self.sw > 0.3)).any(1)
+        for v in self.pads.values():
+            keep[v] = True
+        new = np.cumsum(keep) - 1
+        h.P, h.si, h.sw = self.P[keep], self.si[keep], self.sw[keep]
+        h.pads = {k: new[v] for k, v in self.pads.items()}
+        return h
+
     def pose(self, ang):
         """ang: dict bone -> list of angles. Returns skinned vertices and joint heads / tails (world)."""
         nb = len(self.bones)
@@ -85,6 +99,9 @@ LO = np.array([l[2] for l in LIMITS])
 HI = np.array([l[3] for l in LIMITS])
 
 
+IDX = {(b, sl): i for i, (b, sl, _, _) in enumerate(LIMITS)}
+
+
 def angles(q):
     ang = {}
     for (bone, slot, _, _), v in zip(LIMITS, q):
@@ -105,6 +122,18 @@ REST = {('thumb1', 0): 0.25, ('thumb1', 1): 0.1, ('thumb2', 0): 0.3, ('thumb3', 
         ('middle1', 0): 0.8, ('middle2', 0): 0.9, ('middle3', 0): 0.35,
         ('ring1', 0): 1.0, ('ring2', 0): 1.1, ('ring3', 0): 0.5,
         ('pinky1', 0): 1.1, ('pinky2', 0): 1.1, ('pinky3', 0): 0.5}
+
+
+# A natural pen grip (RL-C2): the index lies along the shaft, its joints sharing a gentle curve instead of a hooked tip.
+PEN = {**REST, ('index1', 0): 0.72, ('index2', 0): 0.42, ('index3', 0): 0.2, ('middle1', 0): 0.85, ('middle2', 0): 0.75, ('middle3', 0): 0.3}
+# Table-knife grip: the index nearly straight on the back of the handle, the others curled round its sides.
+KNIFE = {**REST, ('index1', 0): 0.45, ('index2', 0): 0.28, ('index3', 0): 0.12, ('middle1', 0): 0.75, ('middle2', 0): 0.95, ('middle3', 0): 0.4,
+         ('ring1', 0): 0.85, ('ring2', 0): 1.15, ('ring3', 0): 0.5, ('pinky1', 0): 0.85, ('pinky2', 0): 1.2, ('pinky3', 0): 0.5}
+FIST = {**REST, ('index1', 0): 0.95, ('index2', 0): 1.0, ('index3', 0): 0.5, ('middle1', 0): 1.05, ('middle2', 0): 1.05, ('middle3', 0): 0.55,
+        ('ring1', 0): 1.1, ('ring2', 0): 1.05, ('ring3', 0): 0.55, ('pinky1', 0): 1.1, ('pinky2', 0): 1.0, ('pinky3', 0): 0.55}
+# Ring-handled instruments: thumb and ring finger through the rings, the index reaching down the shank.
+RING = {**REST, ('thumb1', 0): 0.2, ('thumb2', 0): 0.2, ('index1', 0): 0.5, ('index2', 0): 0.5, ('index3', 0): 0.2, ('middle1', 0): 0.75, ('middle2', 0): 0.8, ('middle3', 0): 0.3,
+        ('ring1', 0): 0.8, ('ring2', 0): 0.9, ('ring3', 0): 0.35, ('pinky1', 0): 0.95, ('pinky2', 0): 1.0, ('pinky3', 0): 0.45}
 
 
 # ── Instrument SDF ───────────────────────────────────────────────────────
@@ -143,9 +172,9 @@ def sdf(segs, p):
 # kinds: tool direction u (tip -> tail) and the grip point, in the right hand's frame (+X distal, +Y dorsal, +Z ulnar).
 U = lambda *v: np.array(v) / np.linalg.norm(v)
 KINDS = {
-    'pencil': dict(
+    'pencil': dict(rest=PEN, wq=1.3, couple=2.0,
         u=U(-0.62, 0.55, -0.56), p=np.array([112.0, -42.0, -26.0]),
-        contacts=[('thumb', 0.0, 0.0, 6), ('index', 0.0, 0.0, 6), ('middleSide', -7.0, 0.0, 4), ('web', 62.0, 0.0, 1.6)],
+        contacts=[('thumb', 4.0, 0.0, 6), ('index', -3.0, 0.0, 6), ('middleSide', -7.0, 0.0, 4), ('web', 62.0, 0.0, 1.6)],
         opp=[('thumb', 'index', -0.35)],
     ),
     'pinch': dict(
@@ -153,15 +182,37 @@ KINDS = {
         contacts=[('thumb', 0.0, 0.0, 6), ('index', 0.0, 0.0, 6), ('middleSide', -6.0, 0.0, 3), ('web', 62.0, 0.0, 1.2)],
         opp=[('thumb', 'index', -0.5)],
     ),
-    'scalpel': dict(
+    'scalpel': dict(rest=PEN, wq=0.9, couple=2.0,
         u=U(-0.66, 0.5, -0.56), p=np.array([112.0, -42.0, -26.0]),
         contacts=[('thumb', 0.0, 0.0, 6), ('index', 0.0, 0.0, 6), ('middleSide', -8.0, 0.0, 4), ('web', 60.0, 0.0, 1.6)],
         opp=[('thumb', 'index', -0.5)],
     ),
-    'bipolar': dict(
+    # Thumb forceps: the pads press the two blades from the sides (tool x), the shaft leaves over the web. A bayonet's offset (tool z)
+    # goes to the palm side, so the hand stays below the line of sight along the tips.
+    'forceps': dict(rest=PEN, wq=1.3, couple=2.0,
         u=U(-0.62, 0.55, -0.56), p=np.array([112.0, -42.0, -26.0]),
-        contacts=[('thumb', 0.0, 0.0, 6), ('index', 0.0, 0.0, 6), ('middleSide', -7.0, 0.0, 3), ('web', 62.0, 0.0, 1.4)],
-        opp=[('thumb', 'index', -0.6)],
+        contacts=[('thumb', 2.0, 0.0, 6), ('index', -2.0, 0.0, 6), ('middleSide', -9.0, 0.0, 3), ('web', 56.0, 0.0, 1.2)],
+        opp=[('thumb', 'index', -0.9)], sides=[('thumb', -1, 4.0), ('index', 1, 4.0)],
+    ),
+    'penThick': dict(rest=PEN, wq=1.3, couple=2.0,
+        u=U(-0.6, 0.52, -0.6), p=np.array([108.0, -42.0, -24.0]),
+        contacts=[('thumb', 3.0, 0.0, 6), ('index', -3.0, 0.0, 6), ('middleSide', -9.0, 0.0, 4), ('web', 52.0, 0.0, 1.4)],
+        opp=[('thumb', 'index', -0.45)],
+    ),
+    'knife': dict(rest=KNIFE, couple=2.0, wq=2.2,
+        u=U(-0.95, -0.1, 0.22), p=np.array([124.0, -46.0, -14.0]), wu=3.0, wp=0.03,
+        contacts=[('index', -32.0, 0.0, 6), ('thumb', 0.0, 0.0, 6), ('middle', 2.0, 0.0, 5), ('ring', 16.0, 0.0, 3), ('pinky', 30.0, 0.0, 1.5)],
+        opp=[('thumb', 'middle', -0.9)], xdir=(U(0.1, -1.0, -0.1), 4.0),
+    ),
+    'fist': dict(rest=FIST, couple=2.0,
+        u=U(-0.12, 0.1, -0.98), p=np.array([84.0, -34.0, 2.0]), wu=3.0, wp=0.03,
+        contacts=[('thumb', 20.0, 0.0, 4), ('index', 28.0, 0.0, 5), ('middle', 9.0, 0.0, 5), ('ring', -10.0, 0.0, 5), ('pinky', -28.0, 0.0, 5), ('palm', 0.0, 0.0, 2.0)],
+        opp=[('thumb', 'middle', -0.2)],
+    ),
+    'ring': dict(rest=RING, couple=2.0, wq=2.0,
+        u=U(-0.9, 0.05, 0.1), p=np.array([130.0, -38.0, 0.0]), wu=2.0, wp=0.0,
+        contacts=[('index', 0.0, 0.0, 5)],
+        opp=[], rings=True, xdir=(U(0.0, 0.35, 0.9), 2.5),
     ),
     'suction': dict(
         u=U(-0.62, 0.55, -0.56), p=np.array([108.0, -40.0, -26.0]),
@@ -215,6 +266,21 @@ class Solver:
             rad[pad] = rv / (np.linalg.norm(rv) + 1e-9)
         for a, b, target in self.k['opp']:
             res.append([(float(rad[a] @ rad[b]) - target) * 6.0])
+        for pad, sign, w in self.k.get('sides', []):
+            res.append([(rad[pad][0] * sign - 1.0) * w])
+        if 'xdir' in self.k:
+            want, w = self.k['xdir']
+            res.append((R @ np.array([1.0, 0, 0]) - want) * w)
+        if self.inst.get('zdir'):
+            res.append((R @ np.array([0, 0, 1.0]) - U(0.1, -0.75, 0.6)) * 2.5)
+        if self.k.get('rings'):
+            res.append(self.rings(Hw, T, R, t))
+        if 'couple' in self.k:
+            # The end joint follows the middle one (PIP : DIP about 1 : 0.5), as a relaxed finger does.
+            for f in FINGERS:
+                i = IDX[(f + '2', 0)]
+                j = IDX[(f + '3', 0)]
+                res.append([(x[j] - 0.5 * x[i]) * self.k['couple']])
         if self.extra:
             res.append(self.extra(V, R, t, self))
         # Instrument direction and place in the hand (a surgeon's habit).
@@ -223,10 +289,29 @@ class Solver:
         res.append((x[NJ + 3:NJ + 6] - self.k['p']) * self.k.get('wp', 0.04))
         # Fingers do not go through each other.
         res.append(self.finger_overlap(Hw, T))
-        res.append((x[:NJ] - q0) * 0.7)
+        res.append((x[:NJ] - q0) * self.k.get('wq', 0.7))
         if detail:
             return V, d, Vt, R, t
         return np.concatenate([np.atleast_1d(np.asarray(r, float)) for r in res])
+
+    def rings(self, Hw, T, R, t):
+        """Thumb through the left ring, ring finger through the right one: the finger's axis crosses the ring's centre, along its normal."""
+        h = self.h
+        cx, cy, _ = self.inst['ring']
+        piv = np.array(self.inst['pivot'])
+        ang = self.inst.get('open', 0) * self.state.get('open', 0)
+        out = []
+        for sign, bone, k, w in ((-1.0, 'thumb3', 0.35, 1.0), (1.0, 'ring3', 0.0, 1.0)):
+            Ro = Rot.from_rotvec([0, 0, sign * ang]).as_matrix()
+            c = piv + Ro @ (np.array([sign * cx, cy, 0]) - piv)
+            i = h.idx[bone]
+            a = self.to_tool(Hw[i][None], R, t)[0]
+            b = self.to_tool(T[i][None], R, t)[0]
+            p = a + (b - a) * k
+            d = (b - a) / np.linalg.norm(b - a)
+            out += list((p - c) * w)
+            out.append((1.0 - abs(d[2])) * 4.0)
+        return np.array(out)
 
     def finger_overlap(self, Hw, T):
         h = self.h
@@ -262,28 +347,43 @@ def seg_seg(p1, q1, p2, q2):
     return float(np.linalg.norm((p1 + d1 * s) - (p2 + d2 * t)))
 
 
-def solve(hand, inst, kind, state, start=None, extra=None, tries=6, seed=1):
+def start_rot(k, inst):
+    a, b, w = [k['u']], [[0, 1, 0]], [1.0]
+    if 'xdir' in k:
+        a.append(k['xdir'][0]); b.append([1, 0, 0]); w.append(0.5)
+    elif inst.get('zdir'):
+        a.append(U(0.1, -0.75, 0.6)); b.append([0, 0, 1]); w.append(0.5)
+    return Rot.align_vectors(a, b, weights=w)[0].as_rotvec()
+
+
+def solve(hand, inst, kind, state, start=None, extra=None, tries=14, seed=1):
+    """A coarse search from many starts on the thinned hand, then the best one refined on every vertex."""
+    L = Solver(hand.light(), inst, kind, state)
     S = Solver(hand, inst, kind, state)
-    S.extra = extra
-    q0 = prior(REST)
+    L.extra = S.extra = extra
+    q0 = prior(S.k.get('rest', REST))
     rng = np.random.default_rng(seed)
+    ru = start_rot(S.k, inst)
+    lo = np.concatenate([LO, -1.6 * np.pi * np.ones(3), S.k['p'] - 70])
+    hi = np.concatenate([HI, 1.6 * np.pi * np.ones(3), S.k['p'] + 70])
+    run = lambda sv, x0, n: least_squares(sv.residual, np.clip(x0, lo + 1e-6, hi - 1e-6), args=(q0,), bounds=(lo, hi), max_nfev=n, x_scale=1.0)
     best = None
-    ru = Rot.align_vectors([S.k['u']], [[0, 1, 0]])[0].as_rotvec()
-    for k in range(tries):
-        if start is not None and k == 0:
+    for k in range(1 if start is not None else tries):
+        if start is not None:
             x0 = start.copy()
         else:
-            x0 = np.concatenate([np.clip(q0 + rng.normal(0, 0.12 * (k > 0), NJ), LO, HI), ru + rng.normal(0, 0.1 * (k > 0), 3), S.k['p'] + rng.normal(0, 4 * (k > 0), 3)])
-        lo = np.concatenate([LO, -np.pi * np.ones(3), S.k['p'] - 70])
-        hi = np.concatenate([HI, np.pi * np.ones(3), S.k['p'] + 70])
-        r = least_squares(S.residual, x0, args=(q0,), bounds=(lo, hi), max_nfev=110, x_scale=1.0)
+            # Different rolls about the shaft too: the direction alone leaves the turn free.
+            spin = 0.0 if ('xdir' in S.k or inst.get('zdir')) else (k % 7) * 2 * np.pi / 7
+            r0 = (Rot.from_rotvec(ru) * Rot.from_rotvec([0, spin, 0]) * Rot.from_rotvec(rng.normal(0, 0.12 * (k > 0), 3))).as_rotvec()
+            x0 = np.concatenate([np.clip(q0 + rng.normal(0, 0.12 * (k > 0), NJ), LO, HI), r0, S.k['p'] + rng.normal(0, 5 * (k > 0), 3)])
+        r = run(L, x0, 60)
         if best is None or r.cost < best.cost:
             best = r
-    return S, best
+    return S, run(S, best.x, 40)
 
 
 def report(S, r):
-    V, d, Vt, R, t = S.residual(r.x, prior(REST), detail=True)
+    V, d, Vt, R, t = S.residual(r.x, prior(S.k.get('rest', REST)), detail=True)
     pads = {}
     for pad, dy, want, w in S.k['contacts']:
         c = S.to_tool(V[S.h.pads[pad]].mean(0)[None], R, t)
@@ -335,7 +435,7 @@ def main():
             Sa, ra = solve(hand, inst, kind, {}, extra=vent_term(0.0))
             Sb, rb = solve(hand, inst, kind, {}, start=ra.x, extra=vent_term(9.0), tries=2)
             result[name] = {'kind': kind, 'gy': inst['gy'], 'states': {'closed': {**pack(Sa, ra), 'metrics': report(Sa, ra)}, 'open': {**pack(Sb, rb), 'metrics': report(Sb, rb)}}}
-        elif kind == 'bipolar':
+        elif kind in ('forceps', 'ring'):
             Sa, ra = solve(hand, inst, kind, {'open': 0.0})
             Sb, rb = solve(hand, inst, kind, {'open': 1.0}, start=ra.x, tries=2)
             result[name] = {'kind': kind, 'gy': inst['gy'], 'states': {'closed': {**pack(Sa, ra), 'metrics': report(Sa, ra)}, 'open': {**pack(Sb, rb), 'metrics': report(Sb, rb)}}}
