@@ -157,7 +157,17 @@ function cruciate(c: P2, r: number): FlapSpec[] {
     const a0 = Math.PI / 4 + (i * Math.PI) / 2,
       a1 = a0 + Math.PI / 2
     const arc = circlePoly(c, r, r, a0, a1, 12)
-    return { pts: [c, ...arc], hinge: [arc[0], arc[arc.length - 1]] }
+    // The hinge is the tangent at the middle of the arc, so that the whole quarter folds up and out to the rim of the burr hole.
+    const am = (a0 + a1) / 2,
+      mid: P2 = [c[0] + r * Math.cos(am), c[1] + r * Math.sin(am)],
+      t: P2 = [-Math.sin(am) * r * 0.7, Math.cos(am) * r * 0.7]
+    return {
+      pts: [c, ...arc],
+      hinge: [
+        [mid[0] - t[0], mid[1] - t[1]],
+        [mid[0] + t[0], mid[1] + t[1]],
+      ],
+    }
   })
 }
 
@@ -177,15 +187,15 @@ const FRONTAL_INCISION = smoothPath(
 )
 const PTERIONAL_INCISION = smoothPath(
   [
-    [0, -52],
-    [-14, -32],
+    [6, -58],
+    [-13, -34],
     [-31, -17],
     [-43, 7],
     [-40, 32],
     [-19, 49],
     [9, 52],
     [34, 42],
-    [52, 25],
+    [58, 23],
   ],
   8,
 )

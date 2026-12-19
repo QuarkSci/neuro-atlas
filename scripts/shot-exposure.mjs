@@ -13,6 +13,7 @@ const out = args[0] && !args[0].startsWith('--') ? args[0] : 'exposure-out'
 const opt = (k, d) => (args.includes(`--${k}`) ? args[args.indexOf(`--${k}`) + 1] : d)
 const only = opt('only', null)
 const viewsWanted = opt('view', null)
+const panel = args.includes('--panel')
 const W = +opt('w', 900),
   H = +opt('h', 560)
 const url = process.env.NA_URL ?? 'http://localhost:3019/'
@@ -63,6 +64,7 @@ try {
   await page.waitForFunction(() => window.__atlas && window.__atlas.getState().progress >= 100, { timeout: 120000 })
   await page.evaluate(() => (window.__keep = setInterval(() => (window.__scene.dirty = true), 16)))
   if (!(await page.evaluate(() => window.__orMode.enterOR()))) throw new Error('operating room did not open')
+  if (!panel) await page.addStyleTag({ content: '.or-panel, .or-scope { display: none !important }' })
   // The real pial surface and vessels load after the room opens.
   await page.waitForFunction(() => window.__orMode.real()?.pial, { timeout: 60000 }).catch(() => console.warn('real pial not loaded'))
   for (const [id, stages] of Object.entries(STAGES)) {

@@ -141,6 +141,7 @@ export function enterOR(): boolean {
       skullGeos: targets.filter((t) => skullIds.includes(t.id)).map((t) => t.geometry),
       cortexGeos: targets.filter((t) => t.system === 'telencephalon').map((t) => t.geometry),
       areasWhere: (test) => s.real?.areasWhere(test) ?? {},
+      realVessels: () => s.real?.vessels ?? null,
     })
     s.field.onChange = () => {
       showLayers(useOR.getState().skin)

@@ -10,6 +10,24 @@ export const FIELD_HALF = 80
 const STEP = 2
 const N = Math.round((2 * FIELD_HALF) / STEP) + 1
 
+/** A 7×7 median (removes pits and spikes), then two box blurs. */
+function smooth(a: Float32Array) {
+  const pass = (r: number, pick: (w: number[]) => number) => {
+    const src = a.slice()
+    const w: number[] = []
+    for (let j = 0; j < N; j++)
+      for (let k = 0; k < N; k++) {
+        w.length = 0
+        for (let y = Math.max(0, j - r); y <= Math.min(N - 1, j + r); y++) for (let x = Math.max(0, k - r); x <= Math.min(N - 1, k + r); x++) w.push(src[y * N + x])
+        a[j * N + k] = pick(w)
+      }
+  }
+  pass(3, (w) => w.sort((p, q) => p - q)[w.length >> 1])
+  const mean = (w: number[]) => w.reduce((s, v) => s + v, 0) / w.length
+  pass(2, mean)
+  pass(2, mean)
+}
+
 /** The tangent frame of the operative site: `uv` is the radial projection from the head centre onto the plane at radius `R`. */
 export class FieldFrame {
   readonly c: T.Vector3
@@ -70,7 +88,10 @@ export class FieldGrid {
         ray.direction.copy(d)
         const hits: number[] = []
         for (const g of skull) for (const h of g.boundsTree!.raycast(ray, T.DoubleSide, 0, 200)) hits.push(h.distance)
-        const run = pairSurfaces(hits)[0]
+        const runs = pairSurfaces(hits)
+        // Overlapping bones at a suture read as two thin runs: they are one vault.
+        const run = runs[0] && ([runs[0][0], runs[0][1]] as [number, number])
+        if (run) for (const r of runs.slice(1)) if (r[0] - run[1] < 2.5 && rs - r[1] > 1.5) run[1] = Math.max(run[1], r[1])
         // A run far below the scalp is the skull base or an orbit wall, not the vault under this patch.
         if (!run || rs - run[1] > 20 || run[1] > rs - 0.5) {
           missing.push(id)
@@ -88,6 +109,13 @@ export class FieldGrid {
         this.x[id] = isFinite(best) ? run[0] - 0.05 - best : run[0] - 3
       }
     this.fill(missing)
+    // The atlas bone is pitted at sutures and ragged at part borders: a living vault is smooth.
+    smooth(this.o)
+    smooth(this.i)
+    for (let id = 0; id < N * N; id++) {
+      this.i[id] = Math.min(this.i[id], this.o[id] - 2)
+      this.x[id] = Math.min(this.x[id], this.i[id] - 0.05)
+    }
   }
 
   /** Cells without bone take their filled neighbours' soft-tissue, bone and gap thicknesses. */
