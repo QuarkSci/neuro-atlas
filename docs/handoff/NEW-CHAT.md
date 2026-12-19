@@ -43,6 +43,12 @@ Manba: https://www.youtube.com/shorts/Cp74rEnwIVo (60 s, @Dr.Z_Neurosurgery izoh
 
 Videodagi holat travma kraniotomiyasi: bitta operatsiya boshidan oxirigacha, ketma-ket qadamlar bilan.
 
+### Foydalanuvchi qarorlari (2026-12-19)
+- Tartib o'zgarmaydi: testlar → travma kraniotomiyasi → bosh/teri va qo'llar.
+- Boshqaruv: asosiy qadamlar (kesma, burr teshiklari, suyak darchasi, durani ochish) qo'lda, o'lchov va xato oqibati
+  bilan; qolganlari (yopinchiq, anestetik, klips, yopish, plastinka) tugma bilan.
+- Gematoma hozircha yo'q: faqat ochish va yopish.
+
 ### Taklif qilinadigan qabul mezoni
 Bitta "travma kraniotomiyasi" stsenariysi: yuqoridagi qadamlar tartib bilan, har qadamda bitta screenshot video kadri
 bilan yonma-yon. PhD darajasi: har qadamda o'lchov (kesma uzunligi, loskut asosi eni, teshiklar orasi, qopqoq
