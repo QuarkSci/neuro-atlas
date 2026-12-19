@@ -37,30 +37,58 @@ dura kam ochildi.
 PhD: kesma uzunligi, loskut asosi va balandligi nisbati, arteriya va o'rta chiziqqacha masofa, teshiklar orasi, suyak qalinligi, suyak va
 dura yuzasi, sinusgacha masofa, qolgan dura hoshiyasi; hisobotni nusxalash.
 
+## Sayqal (integrator sharhidan keyin)
+
+| Kamchilik | Sabab | Yechim |
+|---|---|---|
+| Loskut suyakning uchdan birini yopardi | 13 mm qalin loskut buklanishda 18 mm ichkariga turtib chiqardi | Buklanish joyida to'qima siqiladi (qalinlikning 28 %), radius kichik; oldingi teshik 4 mm orqaga |
+| Dura kichik to'rtburchak, cheti tishli | Qopqoq ikki kesma uchi orasidagi to'g'ri chiziqda buklanardi; panjara chiziqqa qiyshiq edi | Asos suyak chetiga qarab yoy bo'lib egiladi; panjara buklanishga parallel |
+| Mushak to'q qizil, chiziqli | Tekstura | Rang so'ndirildi, tolalar mayda, ustida yupqa fassiya; kesma qiya, yog' va galea ko'rinadi |
+| Suyak qopqog'i havoda | Boshning tik yonida turardi | Stol choyshabiga, botiq tomoni pastga, kontakt soyasi bilan |
+| Plyonka loydek | Teri rangi bo'yalgan edi | Alohida shaffof yaltiroq parda, mayin burmalar |
+| Plastinkalar suyakdan ko'tarilgan | Tekis plastinka egri suyakda | Har nuqtasi suyak yuzasiga egiladi |
+
 ## Raqamlar (`scripts/shot-craniotomy.mjs`, 42 tekshiruv ✓, ✗ 0)
 
 Skript butun operatsiyani haqiqiy sichqoncha hodisalari bilan bajaradi.
 
 - Kesma 260 mm, asos 134, balandlik 102 (nisbat 0.76), arteriyagacha ≈ 5 mm.
-- 5 teshik, oralari 38 / 70 / 54 / 50 / 43 mm; suyak qopqog'i 58 cm², sinusgacha 48 mm.
-- Dura ochilishi 24 cm² (42 %), hoshiya 8 mm.
+- 5 teshik, oralari 36 / 68 / 54 / 50 / 43 mm; suyak qopqog'i 55 cm², sinusgacha 48 mm.
+- Dura ochilishi 32.5 cm² (60 %; sayqaldan oldin 24 cm²), hoshiya 6 mm.
 - Qatlamlar (625 nuqta): yumshoq to'qima suyakdan ≤ 0.55 mm, suyak ≥ 2.0 mm.
-- Sichqoncha harakati: median 0.10 ms, p95 0.20 ms (React holati yangilanmaydi).
+- Sichqoncha harakati: median 0.10 ms, p95 0.30 ms (React holati yangilanmaydi).
 - Xonadan chiqilganda sahna tiklanadi: 455 → 455 obyekt, kamera joyida.
-@@COST@@
+- Kadr narxi (900×560, Apple M4 GPU, median / p95): amaliyotsiz xona 15.4 / 21.3 ms, choyshab 13.2 / 22.6 ms, miya ochiq 16.9 / 29.3 ms.
+  Miya ochiq qadamiga birinchi sakrash ≈ 1.4 s.
 
 ## Regressiya
 
-@@REG@@
+| Skript | Natija |
+|---|---|
+| `shot-craniotomy` | 42 ✓ |
+| `audit-exposure` (chegaralar o'zgarmagan) | Kocher 91.3 %, peshona 94.2 %, pterional 92.8 %; oqish 0 px |
+| `shot-or` | 18 ✓ |
+| `shot-head` | 14 ✓ |
+| `shot-layers` | 13 ✓ |
+| `shot-exposure` | xatosiz tugadi (✓/✗ hisoblamaydi, faqat surat oladi) |
+| `shot-tools` | 19 ✓ |
+| `shot-drill`, `shot-drill-ui` | 21 ✓, 15 ✓ |
+| `shot-evd` | 29 ✓ |
+| `shot-dbs`, `shot-dbs-ui` | 19 ✓, 16 ✓ |
+
+✗ yo'q. Kompyuter band bo'lganda `shot-head`, `shot-evd`, `shot-dbs`, `shot-dbs-ui`, `shot-drill-ui` va bir marta `shot-craniotomy` brauzer
+kutish vaqti tugab to'xtadi; qayta yurgizilganda o'tdi. `audit-exposure`, `shot-or`, `shot-layers`, `shot-exposure`, `shot-tools`,
+`shot-drill` plyonka rangining oxirgi kichik o'zgarishidan oldin yurgizilgan (u faqat travma amaliyotida ko'rinadi).
 
 ## Haqiqatdan farqlar
 
-- **Suyak oynasi kichik:** 58 cm²; og'ir travmada odatda ancha kattaroq ochiladi. Loskut buklanish chizig'i chegaralaydi.
+- **Suyak oynasi kichik:** 55 cm²; og'ir travmada odatda ancha kattaroq ochiladi. Loskut buklanish chizig'i chegaralaydi.
 - **Miya tomirlari uzuq-uzuq:** AG-20 tomirlari po'stloqqa botgan; ochiq joyda 1.1 mm ko'tarildi, lekin uzluksiz emas. Pulsatsiya yo'q.
-- **Dura ochilishi to'rtburchakka o'xshaydi,** qopqoqlar cheti to'g'ri va biroz tishli; ip bilan tortilishi sxematik.
+- **Dura qopqoqlari** suyak cheti ustiga tekis yotadi; ip bilan tortilishi sxematik.
 - **Qon yo'q:** kesmada, teshikda va arteriya kesilganda qon oqishi faqat matnda.
-- **Loskut silindr bo'ylab buklanadi,** og'irlik ostida osilmaydi; oldingi teshikni qisman yopadi. Quloq oldidagi burchakda choyshab g'ijim.
-- **Suyak qopqog'i choyshabda biroz muallaq** ko'rinadi (soyasi sust). Yodli plyonka juda tekis to'q sariq.
+- **Loskut silindr bo'ylab buklanadi,** og'irlik ostida osilmaydi, pastki cheti qutidek to'g'ri. Quloq oldidagi burchakda choyshab g'ijim.
+- Loskutning yog' chizig'i faqat ikki uchida ko'rinadi: qolgan joyini klipslar yopadi.
+- Yodli plyonka endi alohida yaltiroq parda, lekin burmalari juda mayin, rangi haqiqiydan to'qroq bo'lishi mumkin.
 - **Qo'l yo'q:** asbob o'zi suzadi. `src/or/hands3d` ga ulash kerak.
 - Choyshabsiz boshlang'ich ko'rinishda teri ustida mayda oq chiziqlar (kalla ko'rinishi) qolgan.
 - Chegaralar (120 mm/s, 20 mm, 85 mm, nisbat 1.2, hoshiya 4 mm) **taxminiy o'quv qiymatlari**; panelda ham shunday yozilgan.
@@ -71,5 +99,5 @@ Manbalar (DOI sarlavhasi tekshirilgan): Pinar & Govsa 2006, 10.1007/s00276-006-0
 ## Boshqa papkalarda kerak
 
 - `src/or/hands3d/`: qo'lni asbobga bog'lash uchun `Overlay.hold()` beradigan nuqta, yo'nalish va asbob turi bo'yicha ushlash.
-- `src/or/props/` (AG-24): `CraniotomyProps` interfeysini bajaradigan modellar; `TraumaScenario` ga beriladi.
+- `src/or/props/` (AG-24): `CraniotomyProps` interfeysini bajaradigan modellar; `Overlay` konstruktorining ikkinchi argumenti (hozir `defaultProps`).
 - `src/or/head/`: choyshabsiz holatda teri ostidagi kalla/tomir chiziqlarini berkitish.
