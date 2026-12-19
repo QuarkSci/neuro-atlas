@@ -9,9 +9,17 @@
 | Jarroh qo'llari (3D) | `claude/rl-hands-a95dbd` → `int/rl` | handoff `RL-C1.md`; neyroxirurg ko'rmagan |
 | Lokal ochish (operatsiya maydoni) | `claude/rl-open-6e9607` → `int/rl` | **tugamagan (WIP)**: audit, regressiya, hujjat yo'q; `headLayers.ts` va `duraOpen.ts` o'rniga `operativeField.ts` |
 | AG-22 boshi | `origin/ag/AG-22` | **birlashtirilmasin** (RL-B2 sababi bilan) |
-| AG-23 ho'l to'qima shaderi | `origin/ag/AG-23` | tekshirilmagan |
+| AG-23 ho'l to'qima shaderi | `origin/ag/AG-23` | kodi tekshirildi (2026-12-19): **hali birlashtirilmasin**, pastdagi sabablar |
 
 `int/rl` = `sx/main` + uchala agent ishi. `sx/main` ga hali birlashtirilmagan.
+
+### AG-23 ko'rib chiqish (kod o'qildi, 7 DOI Crossref'da tasdiqlandi, sahnada sinalmadi)
+Modul alohida fayl, `clearcoat: 0` va `clippingPlanes` qoidasi buzilmagan. Sahnaga ulashdan oldin tuzatiladi:
+1. Shader faqat Directional va Point chiroqni hisoblaydi; operatsiya lampasi esa `SpotLight` (`src/or/room.ts`), shuning
+   uchun ho'l yaltirash aynan asosiy chiroqqa javob bermaydi. `NUM_SPOT_LIGHTS` sikli kerak.
+2. Qo'shimcha yaltirash va chet nuri soyani hisobga olmaydi: burr teshigi ichida ham porlashi mumkin.
+3. Mikro-relyef dunyo koordinatasida: ag'darilayotgan loskutda naqsh "suzadi"; tinch holat koordinatasi kerak.
+Ulash kraniotomiya birlashgach qilinadi (bir xil materiallarga tegadi).
 
 ## `int/rl` test natijasi
 
