@@ -119,8 +119,11 @@ const circlePoly = (c: P2, ru: number, rv: number, a0 = 0, a1 = Math.PI * 2, n =
 
 // ── Procedures ───────────────────────────────────────────────────────
 
-export type ProcedureId = 'kocher' | 'frontal' | 'pterional'
-export type StepId = 'mark' | 'incision' | 'flap' | 'periost' | 'muscle' | 'burr' | 'saw' | 'boneoff' | 'duracut' | 'duraflap' | 'arach'
+export type ProcedureId = 'kocher' | 'frontal' | 'pterional' | 'trauma'
+/** The opening steps of every procedure, then the steps only the trauma craniotomy has (`src/or/craniotomy`): preparation and closure. */
+const OPENING_STEPS = ['mark', 'incision', 'flap', 'periost', 'muscle', 'burr', 'saw', 'boneoff', 'duracut', 'duraflap', 'arach'] as const
+const TRAUMA_STEPS = ['drape', 'anaes', 'clips', 'main', 'duraclose', 'boneback', 'plates', 'skinclose'] as const
+export type StepId = (typeof OPENING_STEPS)[number] | (typeof TRAUMA_STEPS)[number]
 
 /** A flap of any layer: its outline (closed) and the base it folds about (the part of the outline left uncut). */
 export interface FlapSpec {
@@ -147,6 +150,16 @@ export interface Procedure {
   dura: FlapSpec[]
   arach: P2[]
   steps: StepId[]
+  /** One thick flap: skin, galea, pericranium and temporalis are raised together (the trauma flap). */
+  myo?: boolean
+  /** A drape window that does not follow the incision (the incision is drawn by the surgeon inside it). */
+  window?: P2[]
+  /** Depth of each burr hole, 0..1 of the bone (default: all follow the step's progress). */
+  burrDepth?: number[]
+  /** Craniotome kerfs already cut (default: the bone outline, by the step's progress). */
+  kerfs?: P2[][]
+  /** Dural cuts already made (default: the outlines of the dural flaps). */
+  duraCuts?: P2[][]
 }
 
 const LINEAR_STEPS: StepId[] = ['mark', 'incision', 'flap', 'periost', 'burr', 'duracut', 'duraflap', 'arach']
@@ -169,6 +182,47 @@ function cruciate(c: P2, r: number): FlapSpec[] {
       ],
     }
   })
+}
+
+/**
+ * Four dural leaves from two crossing cuts (the cruciate opening of a craniotomy): each leaf lies between two neighbouring arms and folds
+ * about the line joining their ends. Null when the cuts do not cross.
+ */
+export function cruciateFromCuts(a: P2[], b: P2[]): { x: P2; leaves: FlapSpec[] } | null {
+  const hit = pathCrossing(a, b)
+  if (!hit) return null
+  const { p: x, i, j } = hit
+  const arms: P2[][] = [a.slice(0, i + 1).reverse(), a.slice(i + 1), b.slice(0, j + 1).reverse(), b.slice(j + 1)].map((q) => [x, ...q])
+  if (arms.some((q) => pathLength(q) < 3)) return null
+  const ang = (q: P2[]) => Math.atan2(q[q.length - 1][1] - x[1], q[q.length - 1][0] - x[0])
+  arms.sort((p, q) => ang(p) - ang(q))
+  return {
+    x,
+    leaves: arms.map((p, k) => {
+      const q = arms[(k + 1) % 4]
+      const pe = p[p.length - 1],
+        qe = q[q.length - 1]
+      return { pts: [...p, ...q.slice(1).reverse()], hinge: [pe, qe] }
+    }),
+  }
+}
+
+/** First crossing of two polylines: the point and the segment index in each. */
+export function pathCrossing(a: P2[], b: P2[]): { p: P2; i: number; j: number } | null {
+  for (let i = 0; i + 1 < a.length; i++)
+    for (let j = 0; j + 1 < b.length; j++) {
+      const [p, p2, q, q2] = [a[i], a[i + 1], b[j], b[j + 1]]
+      const rx = p2[0] - p[0],
+        ry = p2[1] - p[1],
+        sx = q2[0] - q[0],
+        sy = q2[1] - q[1]
+      const d = rx * sy - ry * sx
+      if (Math.abs(d) < 1e-9) continue
+      const t = ((q[0] - p[0]) * sy - (q[1] - p[1]) * sx) / d,
+        w = ((q[0] - p[0]) * ry - (q[1] - p[1]) * rx) / d
+      if (t >= 0 && t <= 1 && w >= 0 && w <= 1) return { p: [p[0] + rx * t, p[1] + ry * t], i, j }
+    }
+  return null
 }
 
 const FRONTAL_INCISION = smoothPath(
@@ -233,6 +287,70 @@ function cFlap(base: [P2, P2], arc: P2[]): FlapSpec[] {
   const curve = smoothPath([base[0], ...arc, base[1]], 6)
   return [{ pts: curve, hinge: [base[1], base[0]] }]
 }
+
+/**
+ * Frontotemporal trauma flap, patch mm (u anterior, v superior), placed on the head's own landmarks: the reversed question mark starts about
+ * a centimetre in front of the tragus, above the zygoma and behind the superficial temporal artery, passes over the ear, sweeps back over the
+ * parietal boss and forward to the hairline.
+ */
+export const TRAUMA_INCISION = smoothPath(
+  [
+    [-34, -66],
+    [-35, -50],
+    [-46, -33],
+    [-66, -18],
+    [-78, 4],
+    [-78, 30],
+    [-62, 54],
+    [-34, 68],
+    [0, 73],
+    [34, 68],
+    [58, 56],
+    [70, 40],
+  ],
+  8,
+)
+export const TRAUMA_BURRS: P2[] = [
+  [2, -16],
+  [-38, -22],
+  [-58, 20],
+  [28, 46],
+]
+const TRAUMA_BONE = smoothPath(
+  [
+    [2, -16],
+    [-18, -26],
+    [-38, -22],
+    [-54, -4],
+    [-58, 20],
+    [-46, 42],
+    [-20, 54],
+    [6, 54],
+    [28, 46],
+    [34, 26],
+    [22, 4],
+  ],
+  6,
+  true,
+)
+export const TRAUMA_DURA_CUTS: [P2[], P2[]] = [
+  smoothPath(
+    [
+      [-46, 16],
+      [-12, 16],
+      [24, 22],
+    ],
+    12,
+  ),
+  smoothPath(
+    [
+      [-10, 45],
+      [-11, 16],
+      [-18, -15],
+    ],
+    12,
+  ),
+]
 
 export const PROCEDURES: Record<ProcedureId, Procedure> = {
   kocher: {
@@ -345,13 +463,31 @@ export const PROCEDURES: Record<ProcedureId, Procedure> = {
     ],
     steps: ['mark', 'incision', 'flap', 'periost', 'muscle', 'burr', 'saw', 'boneoff', 'duracut', 'duraflap', 'arach'],
   },
+  trauma: {
+    id: 'trauma',
+    name: { uz: 'Travma kraniotomiyasi', en: 'Trauma craniotomy' },
+    vAxis: 'superior',
+    siteMni: [66, -4, 14],
+    type: 'flap',
+    incision: TRAUMA_INCISION,
+    window: TRAUMA_INCISION,
+    myo: true,
+    halfWidth: 0,
+    burrs: TRAUMA_BURRS,
+    burrR: 6,
+    bone: TRAUMA_BONE,
+    dura: cruciateFromCuts(...TRAUMA_DURA_CUTS)!.leaves,
+    duraCuts: TRAUMA_DURA_CUTS,
+    arach: [],
+    steps: ['drape', 'anaes', 'incision', 'clips', 'flap', 'burr', 'saw', 'boneoff', 'duracut', 'duraflap', 'main', 'duraclose', 'boneback', 'plates', 'skinclose'],
+  },
 }
 
 // ── State ────────────────────────────────────────────────────────────
 
 export type Progress = Record<StepId, number>
 
-const ALL_STEPS: StepId[] = ['mark', 'incision', 'flap', 'periost', 'muscle', 'burr', 'saw', 'boneoff', 'duracut', 'duraflap', 'arach']
+const ALL_STEPS: StepId[] = [...OPENING_STEPS, ...TRAUMA_STEPS]
 export const zeroProgress = () => Object.fromEntries(ALL_STEPS.map((s) => [s, 0])) as Progress
 
 /** Every step before `step` complete, `step` at `p`, later ones untouched. */
@@ -359,8 +495,17 @@ export function progressAt(proc: Procedure, step: StepId, p = 1): Progress {
   const out = zeroProgress()
   const k = proc.steps.indexOf(step)
   proc.steps.forEach((s, i) => (out[s] = i < k ? 1 : i === k ? Math.max(0, Math.min(1, p)) : 0))
+  // Closing runs the opening backwards, layer by layer.
+  if (proc.myo) {
+    out.duraflap *= 1 - out.duraclose
+    out.boneoff *= 1 - out.boneback
+    out.flap *= 1 - out.skinclose
+  }
   return out
 }
+
+/** Half width of the open incision before the flap is turned, patch mm: the wound gapes, more once the clips hold its edges. */
+export const gapeMm = (p: Progress) => (p.incision > 0 ? (1.3 + 2.1 * p.clips) * (1 - p.skinclose) : 0)
 
 export const BONE_KERF_MM = 1.2
 
@@ -368,65 +513,60 @@ export const BONE_KERF_MM = 1.2
 export interface Openings {
   skin: Shape[]
   periost: Shape[]
-  muscle: Shape[]
   bone: Shape[]
+  /** The burr holes alone (they notch the bone flap). */
+  burrs: Shape[]
   dura: Shape[]
   arach: Shape[]
-  /** Not progress-dependent: the drape window, and where the local membranes replace the global ones. */
+  /** Not progress-dependent: the drape window (the drape itself is a mesh that can be hidden), and where the local membranes replace the global ones. */
   drape: Shape[]
   footprint: Shape[]
 }
 
-export function openings(proc: Procedure, p: Progress, drape = true): Openings {
+export function openings(proc: Procedure, p: Progress): Openings {
   const flapPoly: Shape = { kind: 'poly', pts: proc.incision }
   const linear = proc.type === 'linear'
   const boneShapes: Shape[] = []
-  if (p.burr > 0) for (const c of proc.burrs) boneShapes.push({ kind: 'circle', c, r: proc.burrR })
+  if (p.burr > 0) proc.burrs.forEach((c, i) => (proc.burrDepth ? proc.burrDepth[i] > 0 : true) && boneShapes.push({ kind: 'circle', c, r: proc.burrR }))
   if (proc.bone) {
-    if (p.saw > 0) boneShapes.push({ kind: 'path', pts: partialPath([...proc.bone, proc.bone[0]], p.saw), r: BONE_KERF_MM / 2 })
+    if (proc.kerfs) for (const k of p.saw > 0 ? proc.kerfs : []) boneShapes.push({ kind: 'path', pts: k, r: BONE_KERF_MM / 2 })
+    else if (p.saw > 0) boneShapes.push({ kind: 'path', pts: partialPath([...proc.bone, proc.bone[0]], p.saw), r: BONE_KERF_MM / 2 })
     if (p.boneoff > 0) boneShapes.push({ kind: 'poly', pts: proc.bone })
   }
   const arachScale = p.arach
   const ac = proc.arach.reduce((a, q) => [a[0] + q[0] / proc.arach.length, a[1] + q[1] / proc.arach.length] as P2, [0, 0] as P2)
   const boneFoot: Shape[] = proc.bone ? [{ kind: 'poly', pts: proc.bone, grow: 5 }] : proc.burrs.map((c) => ({ kind: 'circle', c, r: proc.burrR + 4 }))
+  const gape = proc.myo ? gapeMm(p) : 0
+  const cut: Shape[] = gape > 0.05 ? [{ kind: 'path', pts: partialPath(proc.incision, p.incision), r: gape }] : []
   return {
-    skin: p.flap > 0 ? (linear ? [{ kind: 'path', pts: proc.incision, r: proc.halfWidth * p.flap }] : [flapPoly]) : [],
-    periost: p.periost > 0 ? (linear ? [{ kind: 'path', pts: proc.incision, r: (proc.halfWidth - 2.5) * p.periost }] : [{ kind: 'poly', pts: proc.incision, grow: -3.5 }]) : [],
-    muscle: p.muscle > 0 && proc.muscle ? [{ kind: 'poly', pts: proc.muscle.pts }] : [],
+    skin: proc.myo ? [...(p.flap > 0 ? [flapPoly] : []), ...cut] : p.flap > 0 ? (linear ? [{ kind: 'path', pts: proc.incision, r: proc.halfWidth * p.flap }] : [flapPoly]) : [],
+    periost: proc.myo
+      ? p.flap > 0
+        ? [{ kind: 'poly', pts: proc.incision, grow: -2.5 }]
+        : []
+      : p.periost > 0
+        ? linear
+          ? [{ kind: 'path', pts: proc.incision, r: (proc.halfWidth - 2.5) * p.periost }]
+          : [{ kind: 'poly', pts: proc.incision, grow: -3.5 }]
+        : [],
+    burrs: p.burr > 0 ? proc.burrs.map((c) => ({ kind: 'circle', c, r: proc.burrR }) as Shape) : [],
     bone: boneShapes,
     dura: p.duraflap > 0 ? proc.dura.map((f) => ({ kind: 'poly', pts: f.pts }) as Shape) : [],
     arach: arachScale > 0 ? [{ kind: 'poly', pts: proc.arach.map((q) => [ac[0] + (q[0] - ac[0]) * arachScale, ac[1] + (q[1] - ac[1]) * arachScale] as P2) }] : [],
-    drape: drape ? (linear ? [{ kind: 'path', pts: proc.incision, r: 24 }] : [{ kind: 'poly', pts: proc.incision, grow: 13 }]) : [],
+    drape: linear ? [{ kind: 'path', pts: proc.incision, r: 24 }] : [{ kind: 'poly', pts: proc.window ?? proc.incision, grow: 13 }],
     footprint: boneFoot,
   }
 }
 
 // ── Planning numbers ─────────────────────────────────────────────────
 
+/** Measured on the real surfaces (`OperativeField.planNumbers`). */
 export interface PlanNumbers {
   incisionMm: number
   /** Flap base width and height (farthest point of the flap from its base), mm; null for linear incisions. */
   baseMm: number | null
   heightMm: number | null
+  skinAreaMm2: number
   boneAreaMm2: number
   duraAreaMm2: number
-}
-
-export function planNumbers(proc: Procedure): PlanNumbers {
-  let baseMm: number | null = null,
-    heightMm: number | null = null
-  if (proc.type === 'flap') {
-    const a = proc.incision[proc.incision.length - 1],
-      b = proc.incision[0]
-    baseMm = Math.hypot(b[0] - a[0], b[1] - a[1])
-    const n: P2 = [-(b[1] - a[1]) / baseMm, (b[0] - a[0]) / baseMm]
-    heightMm = Math.max(...proc.incision.map((q) => Math.abs((q[0] - a[0]) * n[0] + (q[1] - a[1]) * n[1])))
-  }
-  return {
-    incisionMm: pathLength(proc.incision),
-    baseMm,
-    heightMm,
-    boneAreaMm2: proc.bone ? polyArea(proc.bone) : proc.burrs.length * Math.PI * proc.burrR ** 2,
-    duraAreaMm2: proc.dura.reduce((x, f) => x + polyArea(f.pts), 0),
-  }
 }

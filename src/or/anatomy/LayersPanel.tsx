@@ -10,7 +10,7 @@ const NAMES: Record<LayerKind, { uz: string; en: string }> = {
   arachnoid: { uz: 'Araxnoid', en: 'Arachnoid' },
   csf: { uz: 'Likvor', en: 'CSF' },
 }
-const PROC_KEY = { kocher: 'procKocher', frontal: 'procFrontal', pterional: 'procPterional' } as const
+const PROC_KEY = { kocher: 'procKocher', frontal: 'procFrontal', pterional: 'procPterional', trauma: 'procTrauma' } as const
 
 const f1 = (x: number) => x.toFixed(1)
 
@@ -54,18 +54,19 @@ export function LayersPanel() {
         </div>
       </>
     )
-  const rep = field.report()
   const proc = field.proc
+  const rep = field.report()
   const key = (s: StepId) => t[`step_${s}` as keyof typeof t] as string
   return (
     <>
       {viewSeg}
-      <div className="or-row">
+      <div className="or-row" style={{ flexWrap: 'wrap', gap: 6 }}>
         <span className="or-label">{t.procedure}</span>
         {(Object.keys(PROCEDURES) as ProcedureId[]).map((id) => (
           <button
             key={id}
             className={`or-chip ${proc?.id === id ? 'on' : ''}`}
+            style={{ whiteSpace: 'nowrap' }}
             aria-pressed={proc?.id === id}
             onClick={() => (proc?.id === id ? field.close() : (field.plan(id), set({ camera: useOR.getState().camera })))}
             type="button"

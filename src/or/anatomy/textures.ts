@@ -46,25 +46,13 @@ function dabs(g: CanvasRenderingContext2D, r: () => number, n: number, radius: [
   g.globalAlpha = 1
 }
 
-/** Shaved scalp: skin tone with pore and hair-stubble speckle. One tile = 40 mm. */
-export const stubbleTexture = () =>
-  canvas(
-    256,
-    '#c9a08a',
-    (g, r) => {
-      dabs(g, r, 260, [4, 14], ['#bd8f7b', '#d3ab94', '#c49a80'], 0.35)
-      dabs(g, r, 1500, [0.6, 1.1], ['#5a4036', '#6f5043'], 0.55)
-    },
-    11,
-  )
-
 /** Subcutaneous fat: yellow lobules separated by thin fibrous septa, a few bleeding points. One tile = 24 mm. */
 export const fatTexture = () =>
   canvas(
     256,
-    '#c9884a',
+    '#c98f58',
     (g, r) => {
-      dabs(g, r, 520, [6, 15], ['#e8bd55', '#f0ca66', '#dfae4e', '#e9c260'])
+      dabs(g, r, 520, [6, 15], ['#e2bd6c', '#ecca7e', '#d8ae60', '#e6c274'])
       dabs(g, r, 260, [1.5, 4], ['#f7df8e'], 0.6)
       dabs(g, r, 90, [1, 3], ['#9b1f1a', '#7d1411'], 0.8)
     },
@@ -118,6 +106,69 @@ export const muscleTexture = () =>
     },
     37,
   )
+
+/**
+ * Underside of a myocutaneous flap over the whole patch (not tiled): glistening galea / pericranium, and the temporalis as a fan of red
+ * bundles that converge on `apex` (the coronoid, under the base of the flap). `muscle` is its outline, patch mm.
+ */
+export function undersideTexture(muscle: [number, number][], apex: [number, number]) {
+  const size = 1280
+  const px = size / (2 * FIELD_HALF)
+  const X = (u: number) => (u + FIELD_HALF) * px,
+    Y = (v: number) => (FIELD_HALF - v) * px
+  return canvas(
+    size,
+    '#dba99a',
+    (g, r) => {
+      dabs(g, r, 260, [14, 60], ['#cf9486', '#ecc9ba', '#d9a08c', '#e7bda9'], 0.28)
+      for (let i = 0; i < 5200; i++) {
+        const x = r() * size,
+          y = r() * size,
+          a = 0.6 + (r() - 0.5) * 0.7,
+          l = 14 + r() * 60
+        g.strokeStyle = r() < 0.65 ? '#f7e3d8' : '#b4766a'
+        g.globalAlpha = 0.2
+        g.lineWidth = 0.7 + r() * 1.6
+        g.beginPath()
+        g.moveTo(x, y)
+        g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l)
+        g.stroke()
+      }
+      for (let i = 0; i < 150; i++) branch(g, r, r() * size, r() * size, r() * 6.28, 0.14 + r() * 0.2, 5 + r() * 14, px, 1)
+      g.save()
+      g.beginPath()
+      muscle.forEach(([u, v], i) => g[i ? 'lineTo' : 'moveTo'](X(u), Y(v)))
+      g.closePath()
+      // The torn pericranial cuff along the temporal line.
+      g.strokeStyle = '#f0d8c8'
+      g.globalAlpha = 0.75
+      g.lineWidth = 2.4 * px
+      g.stroke()
+      g.globalAlpha = 1
+      g.clip()
+      g.fillStyle = '#84302a'
+      g.fillRect(0, 0, size, size)
+      const [ax, ay] = [X(apex[0]), Y(apex[1])]
+      for (let i = 0; i < 5200; i++) {
+        const a = r() * Math.PI * 2,
+          d0 = r() * 90 * px,
+          l = (6 + r() * 26) * px,
+          w = (r() - 0.5) * 0.05
+        g.strokeStyle = ['#9c3b33', '#6e2320', '#ad4c40', '#8a2f2a', '#d19a88'][r() < 0.05 ? 4 : Math.floor(r() * 4)]
+        g.globalAlpha = 0.5
+        g.lineWidth = 1 + r() * 3.4
+        g.beginPath()
+        g.moveTo(ax + Math.cos(a) * d0, ay + Math.sin(a) * d0)
+        g.lineTo(ax + Math.cos(a + w) * (d0 + l), ay + Math.sin(a + w) * (d0 + l))
+        g.stroke()
+      }
+      g.restore()
+      g.globalAlpha = 1
+    },
+    83,
+    false,
+  )
+}
 
 /** Compact bone: ivory with fine vascular foramina and faint blood staining. */
 export const boneTexture = () =>
@@ -185,15 +236,15 @@ function branch(g: CanvasRenderingContext2D, r: () => number, x: number, y: numb
 }
 
 /**
- * The dura over the whole patch (not tiled): pearly grey with crossing fibres, small vessels, and the middle meningeal
- * artery branches from `roots` (patch mm, direction in radians, calibre mm, length mm).
+ * The dura over the whole patch (not tiled): pearly grey with crossing fibres, a fine vessel net, and the middle meningeal artery of
+ * the atlas itself: `arteries` are its triangles projected on the patch (u, v per vertex, mm), so the branches run where they really do.
  */
-export function duraTexture(roots: { u: number; v: number; ang: number; width: number; len: number }[]) {
-  const size = 1280
+export function duraTexture(arteries: number[]) {
+  const size = 1536
   const px = size / (2 * FIELD_HALF)
   return canvas(
     size,
-    '#cfc3b6',
+    '#d3c9bf',
     (g, r) => {
       dabs(g, r, 700, [10, 42], ['#dad1c6', '#c3b2a7', '#d6c6bd', '#b9a9a2'], 0.3)
       for (let i = 0; i < 5000; i++) {
@@ -213,8 +264,38 @@ export function duraTexture(roots: { u: number; v: number; ang: number; width: n
       g.lineCap = 'round'
       // Capillary net.
       for (let i = 0; i < 260; i++) branch(g, r, r() * size, r() * size, r() * Math.PI * 2, 0.12 + r() * 0.15, 4 + r() * 8, px, 2)
-      // Canvas y runs down, patch v runs up (flipY of the texture).
-      for (const m of roots) branch(g, r, (m.u + FIELD_HALF) * px, (FIELD_HALF - m.v) * px, -m.ang, m.width, m.len, px, 0)
+      // Second-order twigs that leave the artery for the fibrous layer.
+      const n = arteries.length / 6
+      const X = (u: number) => (u + FIELD_HALF) * px,
+        Y = (v: number) => (FIELD_HALF - v) * px // canvas y runs down, patch v runs up (flipY of the texture)
+      for (let i = 0; i < n; i += 90) {
+        const a = r() * Math.PI * 2
+        branch(g, r, X(arteries[i * 6]), Y(arteries[i * 6 + 1]), a, 0.28 + r() * 0.22, 8 + r() * 12, px, 1)
+      }
+      const fill = (color: string, alpha: number, blur: number, dx = 0, dy = 0, stroke = 0) => {
+        g.save()
+        g.globalAlpha = alpha
+        g.fillStyle = g.strokeStyle = color
+        g.shadowColor = color
+        g.shadowBlur = blur * px
+        g.lineWidth = Math.max(0.5, stroke * px)
+        g.beginPath()
+        for (let i = 0; i < n; i++) {
+          const k = i * 6
+          g.moveTo(X(arteries[k]) + dx, Y(arteries[k + 1]) + dy)
+          g.lineTo(X(arteries[k + 2]) + dx, Y(arteries[k + 3]) + dy)
+          g.lineTo(X(arteries[k + 4]) + dx, Y(arteries[k + 5]) + dy)
+          g.closePath()
+        }
+        g.fill('nonzero')
+        if (stroke) g.stroke()
+        g.restore()
+      }
+      if (n) {
+        // Groove shadow, wall, and the wet highlight along its crown.
+        fill('#7c5a55', 0.55, 0.9, 1, 2, 0.5)
+        fill('#93312f', 1, 0.15, 0, 0, 0.16)
+      }
     },
     71,
     false,

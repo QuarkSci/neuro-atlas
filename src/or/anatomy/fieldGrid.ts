@@ -6,7 +6,7 @@ import type { P2 } from './exposure'
 type Geo = T.BufferGeometry & { boundsTree?: MeshBVH }
 
 /** Half size of the operative patch, mm (on the tangent plane at the bone). */
-export const FIELD_HALF = 80
+export const FIELD_HALF = 96
 const STEP = 2
 const N = Math.round((2 * FIELD_HALF) / STEP) + 1
 

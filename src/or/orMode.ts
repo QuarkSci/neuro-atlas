@@ -152,9 +152,14 @@ export function enterOR(): boolean {
       cortexGeos: targets.filter((t) => t.system === 'telencephalon').map((t) => t.geometry),
       areasWhere: (test) => s.real?.areasWhere(test) ?? {},
       realVessels: () => s.real?.vessels ?? null,
+      realMeshes: () => [s.real?.pial, s.real?.vessels].filter((m): m is T.Mesh => !!m),
     })
+    // A live step (drilling, an animated step) comes here every frame: the atlas store is written only when the skull has to appear or go.
+    let skull: boolean | null = null
     s.field.onChange = () => {
-      showLayers(useOR.getState().skin)
+      const need = !!s.field?.skullNeeded
+      if (need !== skull) showLayers(useOR.getState().skin)
+      skull = need
       useOR.setState({ fieldRev: useOR.getState().fieldRev + 1 })
     }
     s.evd.onIncisionStep = (at) => {

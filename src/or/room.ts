@@ -87,6 +87,12 @@ function monitorTexture() {
   return t
 }
 
+/** Pin sites (scene directions from the head centre). Standard: temporo-parietal, above the ears. */
+const PINS = {
+  standard: [new T.Vector3(1, 0.42, -0.18), new T.Vector3(-1, 0.55, -0.34), new T.Vector3(-1, 0.3, 0.12)],
+  lateral: [new T.Vector3(0.75, 0.35, 0.75), new T.Vector3(-0.6, 0.1, -0.95), new T.Vector3(-0.25, 0.35, -1)],
+}
+
 export class OperatingRoom {
   /** Room frame → atlas scene (see the file header). Add this, and only this, to the scene. */
   readonly group = new T.Group()
@@ -101,7 +107,8 @@ export class OperatingRoom {
   /** Head centre in room-frame mm and the table-end origin in scene mm. */
   readonly origin = new T.Vector3()
   /** Pin tips on the skull (room frame): one side single, the other side double, as the Mayfield clamp. */
-  readonly pins: T.Vector3[] = []
+  pins: T.Vector3[] = []
+  private mayfield: Record<keyof typeof PINS, { group: T.Group; pins: T.Vector3[] }>
   private hemi: T.HemisphereLight
   private spot: T.SpotLight
   private cone: T.Mesh
@@ -131,7 +138,8 @@ export class OperatingRoom {
     this.buildDrape()
     this.buildProps()
     this.scalpMesh = this.buildScalpMesh()
-    this.buildMayfield(hc)
+    this.mayfield = { standard: this.buildMayfield(hc, PINS.standard), lateral: this.buildMayfield(hc, PINS.lateral) }
+    this.setPins('standard')
     const lamp = this.buildLamp(hc)
     this.hemi = lamp.hemi
     this.spot = lamp.spot
@@ -293,11 +301,18 @@ export class OperatingRoom {
   }
 
   /** Mayfield-type skull clamp: three pins (one + two), a half-ring under the head, a post to the table. */
-  private buildMayfield(hc: T.Vector3) {
+  /** Which side of the head the clamp leaves free: `lateral` keeps the right temple and forehead clear for a frontotemporal flap; null hides it. */
+  setPins(site: keyof typeof PINS | null) {
+    for (const [k, m] of Object.entries(this.mayfield)) m.group.visible = k === site
+    if (site) this.pins = this.mayfield[site].pins
+  }
+
+  private buildMayfield(hc: T.Vector3, dirs: T.Vector3[]) {
+    const group = new T.Group()
+    this.group.add(group)
+    const pins: T.Vector3[] = []
     const steel = this.mat('#aeb6be', { metalness: 0.85, roughness: 0.33 })
     const pinMat = this.mat('#e8ecef', { metalness: 0.9, roughness: 0.2 })
-    // Pin sites (scene directions from the head centre): temporo-parietal, above the ear.
-    const dirs = [new T.Vector3(1, 0.42, -0.18), new T.Vector3(-1, 0.55, -0.34), new T.Vector3(-1, 0.3, 0.12)]
     const tips = dirs.map((d) => this.toRoom(this.scalp.surfaceAt(d)))
     const reach = 118
     const clampEnds: T.Vector3[] = []
@@ -309,10 +324,10 @@ export class OperatingRoom {
         .setY(tip.y - hc.y)
         .normalize()
       const inner = tip.clone().addScaledVector(out, -this.scalp.thickness + 1)
-      this.pins.push(inner.clone())
+      pins.push(inner.clone())
       const quat = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), out)
       const place = (geo: T.BufferGeometry, mat: T.Material, from: number, len: number) => {
-        const m = this.add(geo, mat, [0, 0, 0])
+        const m = this.add(geo, mat, [0, 0, 0], group)
         m.quaternion.copy(quat)
         m.position.copy(inner).addScaledVector(out, from + len / 2)
         return m
@@ -330,23 +345,24 @@ export class OperatingRoom {
       pts.push(new T.Vector3(hc.x + Math.sin(r) * reach, hc.y - Math.cos(r) * (reach - 6), hc.z - 2))
     }
     const ring = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 48, 6.5, 10, false)
-    this.add(ring, steel, [0, 0, 0])
+    this.add(ring, steel, [0, 0, 0], group)
     // Arms: each clamp head is carried to the nearest point of the ring.
     for (const tip of clampEnds) {
       const to = pts.reduce((best, p) => (p.distanceTo(tip) < best.distanceTo(tip) ? p : best), pts[0])
-      const arm = this.add(new T.CylinderGeometry(5.5, 5.5, 1, 10), steel, [0, 0, 0])
+      const arm = this.add(new T.CylinderGeometry(5.5, 5.5, 1, 10), steel, [0, 0, 0], group)
       arm.position.copy(tip).add(to).multiplyScalar(0.5)
       arm.scale.y = tip.distanceTo(to)
       arm.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.clone().sub(tip).normalize())
     }
     // Post from the ring's lowest point to a clamp block at the table's head end.
     const bottom = new T.Vector3(hc.x, hc.y - (reach - 6), hc.z - 2)
-    const post = this.add(new T.CylinderGeometry(7, 7, 1, 12), steel, [0, 0, 0])
+    const post = this.add(new T.CylinderGeometry(7, 7, 1, 12), steel, [0, 0, 0], group)
     const target = new T.Vector3(0, 10, -40)
     post.position.copy(bottom).add(target).multiplyScalar(0.5)
     post.scale.y = bottom.distanceTo(target)
     post.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), target.clone().sub(bottom).normalize())
-    this.add(new RoundedBoxGeometry(110, 46, 90, 2, 8), steel, [0, -8, -40])
+    this.add(new RoundedBoxGeometry(110, 46, 90, 2, 8), steel, [0, -8, -40], group)
+    return { group, pins }
   }
 
   private buildLamp(hc: T.Vector3) {

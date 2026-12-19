@@ -8,16 +8,16 @@ import { FIELD_HALF, type FieldFrame } from './fieldGrid'
  * radial projection of the world position; the field's own sheets carry their patch coordinates in `aUv`, so a folded flap
  * keeps its holes. Smooth edges at any zoom, no geometry is ever rebuilt for the opening itself.
  */
-const SIZE = 384
+const SIZE = 460
 const RANGE = 4
 
-export type MaskChannel = 'skin' | 'periost' | 'bone' | 'dura' | 'muscle' | 'drape' | 'arach' | 'footprint'
+export type MaskChannel = 'skin' | 'periost' | 'bone' | 'dura' | 'burrs' | 'drape' | 'arach' | 'footprint'
 const SLOT: Record<MaskChannel, [0 | 1, 'r' | 'g' | 'b' | 'a']> = {
   skin: [0, 'r'],
   periost: [0, 'g'],
   bone: [0, 'b'],
   dura: [0, 'a'],
-  muscle: [1, 'r'],
+  burrs: [1, 'r'],
   drape: [1, 'g'],
   arach: [1, 'b'],
   footprint: [1, 'a'],
@@ -37,6 +37,8 @@ export class FieldMask {
     uMask0: { value: null as T.Texture | null },
     uMask1: { value: null as T.Texture | null },
     uMaskOn: { value: 0 },
+    /** 1 while the drape is on: rules marked `cover` hide everything, not only the window. */
+    uCover: { value: 0 },
     uFc: { value: new T.Vector3() },
     uFn: { value: new T.Vector3(0, 1, 0) },
     uFu: { value: new T.Vector3(1, 0, 0) },
@@ -68,10 +70,14 @@ export class FieldMask {
     const key = JSON.stringify(shapes)
     if (this.keys[channel] === key) return
     this.keys[channel] = key
+    this.draw(channel, shapes, false)
+  }
+
+  private draw(channel: MaskChannel, shapes: Shape[], add: boolean) {
     const [t, c] = SLOT[channel]
     const d = this.data[t]
     const off = CH[c]
-    for (let i = off; i < d.length; i += 4) d[i] = 255
+    if (!add) for (let i = off; i < d.length; i += 4) d[i] = 255
     const b = bounds(shapes)
     if (b) {
       const px = (x: number) => ((x + FIELD_HALF) / (2 * FIELD_HALF)) * SIZE - 0.5
@@ -84,18 +90,26 @@ export class FieldMask {
         for (let i = i0; i <= i1; i++) {
           const u = ((i + 0.5) / SIZE) * 2 * FIELD_HALF - FIELD_HALF
           const s = unionSdf(shapes, u, v)
-          d[(j * SIZE + i) * 4 + off] = Math.max(0, Math.min(255, Math.round(127.5 + (s / RANGE) * 127.5)))
+          const k = (j * SIZE + i) * 4 + off
+          d[k] = Math.min(add ? d[k] : 255, Math.max(0, Math.min(255, Math.round(127.5 + (s / RANGE) * 127.5))))
         }
       }
     }
     this.tex[t].needsUpdate = true
   }
 
+  /** Cut one more shape into a channel without re-rasterizing it: live kerfs and cuts follow the pointer at the cost of a few hundred texels. */
+  stamp(channel: MaskChannel, shape: Shape) {
+    this.keys[channel] = undefined
+    this.draw(channel, [shape], true)
+  }
+
   /**
    * Cut `m` by channel rules: `keep = 'outside'` discards inside the shapes (a hole), `'inside'` keeps only the inside. `rim` tints the kept
+   * `'near'` acts only under the drape: nothing farther than 4 mm from the opening is drawn (what the cloth covers cannot glint through it).
    * side within 1.5 mm of the edge of the first `rim` rule (a blood-stained wound margin). `material.clippingPlanes` is not touched.
    */
-  patch(m: T.Material, rules: { ch: MaskChannel; keep: 'inside' | 'outside'; rim?: boolean }[], source: 'world' | 'attr', rim: T.Color | null = null) {
+  patch(m: T.Material, rules: { ch: MaskChannel; keep: 'inside' | 'outside' | 'near'; rim?: boolean; cover?: boolean }[], source: 'world' | 'attr', rim: T.Color | null = null) {
     if (this.patched.has(m)) return
     this.patched.add(m)
     const world = source === 'world'
@@ -115,14 +129,17 @@ export class FieldMask {
       const test = rules
         .map((r, i) => {
           const [t, c] = SLOT[r.ch]
+          if (r.keep === 'near')
+            return `float fs${i} = 4.0; if (fuv.x > 0.0 && fuv.x < 1.0 && fuv.y > 0.0 && fuv.y < 1.0) fs${i} = (texture2D(uMask${t}, fuv).${c} - 0.5) * ${(2 * RANGE).toFixed(1)};
+  if (uCover > 0.5 && fs${i} > 3.9) discard;`
           return `float fs${i} = 1.0; if (fuv.x > 0.0 && fuv.x < 1.0 && fuv.y > 0.0 && fuv.y < 1.0) fs${i} = (texture2D(uMask${t}, fuv).${c} - 0.5) * ${(2 * RANGE).toFixed(1)};
-  if (${r.keep === 'outside' ? `fs${i} < 0.0` : `fs${i} > 0.0`}) discard;${r.rim ? `\n  gFieldRim = 1.0 - smoothstep(0.2, 1.6, abs(fs${i}));` : ''}`
+  if (${r.keep === 'outside' ? `fs${i} < 0.0` : `fs${i} > 0.0`}${r.cover ? ' || uCover > 0.5' : ''}) discard;${r.rim ? `\n  gFieldRim = 1.0 - smoothstep(0.2, 1.6, abs(fs${i}));` : ''}`
         })
         .join('\n  ')
       shader.fragmentShader = shader.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>\n${world ? 'varying vec3 vFieldPos;' : 'varying vec2 vFieldUv;'}\nuniform sampler2D uMask0, uMask1;\nuniform float uMaskOn, uFr;\nuniform vec3 uFc, uFn, uFu, uFv, uRim;\nfloat gFieldRim = 0.0;`,
+          `#include <common>\n${world ? 'varying vec3 vFieldPos;' : 'varying vec2 vFieldUv;'}\nuniform sampler2D uMask0, uMask1;\nuniform float uMaskOn, uFr, uCover;\nuniform vec3 uFc, uFn, uFu, uFv, uRim;\nfloat gFieldRim = 0.0;`,
         )
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (uMaskOn > 0.5) { ${lookup}\n  ${test} }`)
       if (rim)
@@ -131,7 +148,7 @@ export class FieldMask {
           '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uRim, gFieldRim * 0.85);',
         )
     }
-    m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + `|field:${rules.map((r) => r.ch + r.keep).join('+')}:${source}:${rim ? 1 : 0}`
+    m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + `|field:${rules.map((r) => r.ch + r.keep + (r.cover ? 'c' : '')).join('+')}:${source}:${rim ? 1 : 0}`
     m.needsUpdate = true
     this.restore.push(() => {
       m.onBeforeCompile = prevCompile
