@@ -43,6 +43,9 @@ const SKIN_FOLD = (172 * Math.PI) / 180
 const MUSCLE_FOLD = (150 * Math.PI) / 180
 const PERI_FOLD = (170 * Math.PI) / 180
 const DURA_FOLD = (135 * Math.PI) / 180
+/** The large leaves of a craniotomy lie flat on the rim of dura that was left. */
+const LEAF_FOLD = (172 * Math.PI) / 180
+const VESSEL_RAISE = 1.1
 const CRUCIATE_FOLD = (105 * Math.PI) / 180
 const BONE_LIFT_MM = 70
 
@@ -52,7 +55,7 @@ const BONE_LIFT_MM = 70
  */
 const SCALP_RULES: Parameters<FieldMask['patch']>[1] = [{ ch: 'drape', keep: 'outside', cover: true }]
 const WOUND = 0x8c2a22
-const FILM = new T.Color(0xd68d52)
+const FILM = new T.Color(0xdba173)
 
 /** Temporalis on the trauma patch (its origin along the inferior temporal line, its fan toward the coronoid), mm. */
 const TEMPORALIS: P2[] = smoothPath(
@@ -215,6 +218,8 @@ interface Bend {
   /** How far behind the hinge the folded flap reaches, mm, and the cached bed heights along the hinge. */
   reach: number
   bed?: Map<number, number>
+  /** Lies on the ground itself instead of on a stiff bed (thin dura). */
+  follow?: boolean
 }
 
 /** Highest ground a folded flap covers behind its base at hinge coordinate `al` (cached per mm: it is asked for every vertex). */
@@ -267,7 +272,7 @@ function bendPoint(B: Bend, u: number, v: number, off: number): [number, number,
     nv = B.a[1] + B.t[1] * al + B.nin[1] * ss
   const w = clamp01(-ss / (2 * rho + 1))
   // Past the base the flap rests on a smooth bed taken along the hinge: following the face and ear underneath would crumple it.
-  return [nu, nv, w > 0 ? (1 - w) * B.ref(nu, nv) + w * (bedAlong(B, al) + B.lift) + hh : B.ref(nu, nv) + hh]
+  return [nu, nv, w > 0 ? (1 - w) * B.ref(nu, nv) + w * ((B.follow ? B.land(nu, nv) : bedAlong(B, al)) + B.lift) + hh : B.ref(nu, nv) + hh]
 }
 
 function hingeOf(f: FlapSpec): { a: P2; t: P2; nin: P2 } {
@@ -355,7 +360,7 @@ interface Deps {
  * simply uncovered when the dura flap folds back.
  */
 export class OperativeField {
-  private vesselCut: { geo: T.BufferGeometry; full: T.BufferAttribute; proc: Procedure } | null = null
+  private vesselCut: { geo: T.BufferGeometry; full: T.BufferAttribute; pos: ArrayLike<number> | null; proc: Procedure; key: string } | null = null
   readonly group = new T.Group()
   readonly mask = new FieldMask()
   proc: Procedure | null = null
@@ -446,7 +451,7 @@ export class OperativeField {
     wet('muscle', this.tex(TX.muscleTexture(), 5), 0.36, 1.2)
     wet('bone', this.tex(TX.boneTexture(), 5), 0.5, 0.25)
     wet('diploe', this.tex(TX.diploeTexture(), 5), 0.7, 1)
-    mk('arach', { color: 0xe9eef2, roughness: 0.1, transparent: true, opacity: 0.34, depthWrite: false })
+    mk('arach', { color: 0xe9eef2, roughness: 0.1, transparent: true, opacity: 0.13, depthWrite: false })
     mk('drape', { map: this.tex(TX.drapeTexture(), 3), roughness: 0.92 })
     mk('clip', { color: 0x9fd0e8, roughness: 0.3, side: T.FrontSide })
     mk('steel', { color: 0xc8cdd2, roughness: 0.3, metalness: 0.7, side: T.FrontSide })
@@ -589,6 +594,15 @@ export class OperativeField {
   private rOuter = (u: number, v: number) => this.grid!.outer(u, v)
   private rInner = (u: number, v: number) => this.grid!.inner(u, v)
   private rDura = (u: number, v: number) => Math.max(this.grid!.inner(u, v) - 0.06, this.grid!.cortex(u, v) + 0.7)
+
+  /** Ground of a large dural leaf: the rim of dura inside the bone window, then up over the bone's edge. */
+  private leafBed = (u: number, v: number) => {
+    const d = this.rDura(u, v)
+    const ring = this.proc?.bone
+    if (!ring) return d
+    const k = clamp01((unionSdf([{ kind: 'poly', pts: ring }], u, v) + 2.5) / 2.5)
+    return d + (this.rOuter(u, v) - d) * k * k * (3 - 2 * k)
+  }
 
   /** Where a folded flap comes to rest: on the skin of the window, then on the cloth. */
   private bed = (u: number, v: number) => Math.max(this.grid!.scalp(u, v), this.cloth?.radius(u, v) ?? 0)
@@ -847,7 +861,7 @@ export class OperativeField {
       this.flaps.skin = this.makeFlap(
         skinSpec,
         1.8,
-        { ref: this.rScalp, land: this.bed, L: 30, rest: 3, lift: 1 },
+        { ref: this.rScalp, land: this.bed, L: 14, rest: 3, lift: 1 },
         (u, v) => -full(u, v),
         { top: this.mats.skin, bottom: this.mats.underside, wall: [this.mats.skinCut, this.mats.fat, this.mats.galea, this.mats.muscle] },
         [(u, v) => d(u, v).skin / full(u, v), (u, v) => d(u, v).fat / full(u, v), (u, v) => Math.min(1, d(u, v).galea / full(u, v)), () => 1],
@@ -961,7 +975,9 @@ export class OperativeField {
       this.flaps[`dura${i}`] = this.makeFlap(
         spec,
         0.9,
-        { ref: this.rDura, land: this.rOuter, L: cr ? 0.4 : 1.8, rest: 1.2, lift: cr ? 0.4 : 0.8 },
+        proc.myo
+          ? { ref: this.rDura, land: this.leafBed, follow: true, L: 2, rest: 0.7, lift: 0.3 }
+          : { ref: this.rDura, land: this.rOuter, L: cr ? 0.4 : 1.8, rest: 1.2, lift: cr ? 0.4 : 0.8 },
         () => -0.55,
         { top: this.mats.dura, bottom: this.mats.dura, wall: [] },
         [],
@@ -1064,7 +1080,7 @@ export class OperativeField {
   private makeFlap(
     spec: FlapSpec,
     step: number,
-    b: Pick<Bend, 'ref' | 'land' | 'L' | 'rest' | 'lift'>,
+    b: Pick<Bend, 'ref' | 'land' | 'L' | 'rest' | 'lift' | 'follow'>,
     bottomOff: (u: number, v: number) => number,
     mats: { top: T.Material; bottom: T.Material; wall: T.Material[] },
     wallBands: ((u: number, v: number) => number)[],
@@ -1193,9 +1209,16 @@ export class OperativeField {
     const mesh = this.d.realVessels?.()
     const geo = mesh?.geometry
     const cut = this.vesselCut
-    if (cut && shapes && cut.geo === geo && cut.proc === this.proc) return
+    const open = this.lastOpen?.dura ?? []
+    const key = JSON.stringify(open)
+    if (cut && shapes && cut.geo === geo && cut.proc === this.proc && cut.key === key) return
     if (cut) {
       cut.geo.setIndex(cut.full)
+      if (cut.pos) {
+        const at = cut.geo.getAttribute('position') as T.BufferAttribute
+        ;(at.array as Float32Array).set(cut.pos)
+        at.needsUpdate = true
+      }
       this.vesselCut = null
     }
     if (!geo?.index || !shapes || !this.proc || !this.frame || !this.grid) return
@@ -1206,7 +1229,10 @@ export class OperativeField {
     const q = new T.Vector3()
     for (let i = 0; i < pos.count; i++) {
       const uv = this.frame.uv(q.fromBufferAttribute(pos, i))
-      if (uv && unionSdf(shapes, uv[0], uv[1]) < 0 && q.distanceTo(this.frame.c) < this.rDura(uv[0], uv[1]) - 0.25) under[i] = 1
+      if (!uv || unionSdf(shapes, uv[0], uv[1]) >= 0) continue
+      const proud = q.distanceTo(this.frame.c) - this.rDura(uv[0], uv[1])
+      // Where the dura is open, cortical vessels may bulge above the level it had.
+      if (proud < -0.25 || (proud < 2.5 && open.length && unionSdf(open, uv[0], uv[1]) < -0.8)) under[i] = 1
     }
     // The middle meningeal artery is in the dura (painted there): it leaves the brain with it.
     const near = new Set<number>()
@@ -1226,7 +1252,21 @@ export class OperativeField {
         keep[n++] = src[t + 1]
         keep[n++] = src[t + 2]
       }
-    this.vesselCut = { geo, full, proc: this.proc }
+    // The snapped tree is half sunk in the pial surface and reads as broken threads: where the cortex is open it is raised by its own radius.
+    let was: Float32Array | null = null
+    if (open.length) {
+      const at = pos as T.BufferAttribute
+      was = Float32Array.from(at.array as Float32Array)
+      for (let i = 0; i < pos.count; i++) {
+        if (!under[i]) continue
+        q.fromBufferAttribute(pos, i)
+        const d = q.clone().sub(this.frame.c).normalize()
+        q.addScaledVector(d, VESSEL_RAISE)
+        pos.setXYZ(i, q.x, q.y, q.z)
+      }
+      at.needsUpdate = true
+    }
+    this.vesselCut = { geo, full, pos: was, proc: this.proc, key }
     geo.setIndex(new T.BufferAttribute(keep.slice(0, n), 1))
   }
 
@@ -1268,7 +1308,7 @@ export class OperativeField {
     }
     proc.dura.forEach((_, i) => {
       const f = this.flaps[`dura${i}`]
-      this.bendFlap(f, (proc.dura.length > 1 && !proc.myo ? CRUCIATE_FOLD : DURA_FOLD) * p.duraflap)
+      this.bendFlap(f, (proc.myo ? LEAF_FOLD : proc.dura.length > 1 ? CRUCIATE_FOLD : DURA_FOLD) * p.duraflap)
       f.top.visible = f.bottom.visible = p.duraflap > 0
     })
     // The skin flap is lifted bodily with its fat and galea: its inner side shows the galea, the edge the three layers.
@@ -1333,15 +1373,15 @@ export class OperativeField {
     const f = this.frame!,
       g = this.boneFlap!
     const n = this.bonePivot.clone().sub(f.c).normalize()
-    const side = f.v.clone().multiplyScalar(0.93).addScaledVector(f.u, -0.36).normalize()
+    const side = f.v.clone().multiplyScalar(-0.72).addScaledVector(f.u, -0.7).normalize()
     const a = (78 * Math.PI) / 180
     const d = f.n.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a)).normalize()
     const rest = d
       .clone()
-      .multiplyScalar(this.cloth!.radiusAt(d) + 11)
+      .multiplyScalar(this.cloth!.radiusAt(d) + 24)
       .add(f.c)
     const k = t * t * (3 - 2 * t)
-    const q = new T.Quaternion().slerp(new T.Quaternion().setFromUnitVectors(n, d), clamp01((k - 0.15) / 0.85))
+    const q = new T.Quaternion().slerp(new T.Quaternion().setFromUnitVectors(n, n.clone().lerp(d, 0.55).normalize()), clamp01((k - 0.15) / 0.85))
     const pos = this.bonePivot
       .clone()
       .lerp(rest, clamp01((k - 0.1) / 0.9))
@@ -1645,7 +1685,7 @@ export class OperativeField {
     const wide = this.proc.id !== 'kocher'
     if (this.proc.myo) {
       // The whole question mark, the folded flap and the bone on the cloth beside it.
-      const up = f.v.clone().multiplyScalar(preset === 'surgeon' ? 0.42 : 0.05)
+      const up = f.v.clone().multiplyScalar(preset === 'surgeon' ? 0.3 : 0.05)
       const dist = preset === 'surgeon' ? 560 : 470
       const at = f.point(-2, 8, g.scalp(0, 0))
       return { pos: at.clone().addScaledVector(f.n.clone().add(up).normalize(), dist), target: at, fov: preset === 'surgeon' ? 27 : 21 }

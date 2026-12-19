@@ -4,6 +4,7 @@ import { activeAnatomy, activeField } from '../orMode'
 import { useOR } from '../useOR'
 import { PROCEDURES, type ProcedureId, type StepId } from './exposure'
 import type { LayerKind } from './shells'
+import { CraniotomyPanel } from '../craniotomy/CraniotomyPanel'
 
 const NAMES: Record<LayerKind, { uz: string; en: string }> = {
   dura: { uz: 'Dura', en: 'Dura' },
@@ -55,7 +56,7 @@ export function LayersPanel() {
       </>
     )
   const proc = field.proc
-  const rep = field.report()
+  const rep = proc?.id === 'trauma' ? null : field.report()
   const key = (s: StepId) => t[`step_${s}` as keyof typeof t] as string
   return (
     <>
@@ -75,7 +76,8 @@ export function LayersPanel() {
           </button>
         ))}
       </div>
-      {rep && proc && (
+      {proc?.id === 'trauma' && <CraniotomyPanel />}
+      {rep && proc && proc.id !== 'trauma' && (
         <>
           <ol className="or-steps" aria-label={t.stepsTitle} style={{ margin: '4px 0', paddingLeft: 18, fontSize: 12, lineHeight: 1.5 }}>
             {rep.steps.map((s, i) => (
