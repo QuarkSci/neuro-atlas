@@ -184,7 +184,9 @@ function schlickF0(ior: number): number {
 
 const WET_COMMON_GLSL = /* glsl */ `
 varying vec3 vWetObjPos;
-varying vec3 vWetWorldPos;
+varying vec3 vWetBasisX;
+varying vec3 vWetBasisY;
+varying vec3 vWetBasisZ;
 uniform float uWetness;
 uniform float uWetRoughness;
 uniform float uWetF0;
@@ -291,9 +293,10 @@ const WET_COLOR_GLSL = /* glsl */ `
 const WET_NORMAL_GLSL = /* glsl */ `
 #include <normal_fragment_maps>
 if (uMicroStrength > 0.001) {
-  // UV-free smooth 3D world-space gradient projected onto the view-space tangent plane (zero 2x2 dFdx blockiness).
-  vec3 wg = wetGrad3(vWetWorldPos * uMicroScale);
-  vec3 vg = (viewMatrix * vec4(wg, 0.0)).xyz;
+  // UV-free smooth 3D rest/object-space gradient transformed into view-space tangent plane.
+  // Evaluating in rest-space prevents texture swimming on moving/folding flaps while avoiding 2x2 dFdx blockiness.
+  vec3 og = wetGrad3(vWetObjPos * uMicroScale);
+  vec3 vg = vWetBasisX * og.x + vWetBasisY * og.y + vWetBasisZ * og.z;
   vec3 tangGrad = vg - normal * dot(vg, normal);
   normal = normalize(normal - tangGrad * uMicroStrength);
 }
@@ -304,45 +307,108 @@ const WET_LIGHTS_END_GLSL = /* glsl */ `
 {
   vec3 wetN = normalize(normal);
   vec3 wetV = normalize(vViewPosition);
+  vec3 wetGeomPos = -vViewPosition;
   float r = clamp(uWetRoughness, 0.03, 0.6);
   float wetExp = max(2.0, 2.0 / (r * r) - 2.0);
   float wetNorm = (wetExp + 8.0) / (8.0 * 3.14159265) * 0.22;
   float pulseMod = 1.0 + uPulseAmp * sin(uTime * 6.8 + vWetObjPos.y * 0.08);
   vec3 accSss = vec3(0.0);
   vec3 accSpec = vec3(0.0);
+  float wetTotalVis = 0.0;
+  float wetShadowVis = 0.0;
+  float wetSh = 1.0;
+  float wetLum = 0.0;
+  IncidentLight wetDirect;
 
   #if NUM_DIR_LIGHTS > 0
+    #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+      DirectionalLightShadow wetDirShadow;
+    #endif
     #pragma unroll_loop_start
     for (int i = 0; i < NUM_DIR_LIGHTS; i++) {
-      wetEvalLight(
-        directionalLights[i].direction,
-        directionalLights[i].color,
-        wetN, wetV, wetExp, wetNorm, uWetF0, pulseMod, accSss, accSpec
-      );
+      getDirectionalLightInfo(directionalLights[i], wetDirect);
+      wetSh = 1.0;
+      #if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )
+        wetDirShadow = directionalLightShadows[i];
+        wetSh = (wetDirect.visible && receiveShadow)
+          ? getShadow(directionalShadowMap[i], wetDirShadow.shadowMapSize, wetDirShadow.shadowIntensity, wetDirShadow.shadowBias, wetDirShadow.shadowRadius, vDirectionalShadowCoord[i])
+          : 1.0;
+      #endif
+      wetLum = dot(wetDirect.color, vec3(0.299, 0.587, 0.114));
+      wetTotalVis += wetLum;
+      wetShadowVis += wetLum * wetSh;
+      if (wetDirect.visible && wetSh > 0.001) {
+        wetEvalLight(
+          wetDirect.direction,
+          wetDirect.color * wetSh,
+          wetN, wetV, wetExp, wetNorm, uWetF0, pulseMod, accSss, accSpec
+        );
+      }
+    }
+    #pragma unroll_loop_end
+  #endif
+
+  #if NUM_SPOT_LIGHTS > 0
+    #if defined( USE_SHADOWMAP ) && NUM_SPOT_LIGHT_SHADOWS > 0
+      SpotLightShadow wetSpotShadow;
+    #endif
+    #pragma unroll_loop_start
+    for (int i = 0; i < NUM_SPOT_LIGHTS; i++) {
+      getSpotLightInfo(spotLights[i], wetGeomPos, wetDirect);
+      wetSh = 1.0;
+      #if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_SHADOWS )
+        wetSpotShadow = spotLightShadows[i];
+        wetSh = (wetDirect.visible && receiveShadow)
+          ? getShadow(spotShadowMap[i], wetSpotShadow.shadowMapSize, wetSpotShadow.shadowIntensity, wetSpotShadow.shadowBias, wetSpotShadow.shadowRadius, vSpotLightCoord[i])
+          : 1.0;
+      #endif
+      wetLum = dot(wetDirect.color, vec3(0.299, 0.587, 0.114));
+      wetTotalVis += wetLum;
+      wetShadowVis += wetLum * wetSh;
+      if (wetDirect.visible && wetSh > 0.001) {
+        wetEvalLight(
+          wetDirect.direction,
+          wetDirect.color * wetSh,
+          wetN, wetV, wetExp, wetNorm, uWetF0, pulseMod, accSss, accSpec
+        );
+      }
     }
     #pragma unroll_loop_end
   #endif
 
   #if NUM_POINT_LIGHTS > 0
+    #if defined( USE_SHADOWMAP ) && NUM_POINT_LIGHT_SHADOWS > 0
+      PointLightShadow wetPointShadow;
+    #endif
     #pragma unroll_loop_start
     for (int i = 0; i < NUM_POINT_LIGHTS; i++) {
-      vec3 lVec = pointLights[i].position - (-vViewPosition);
-      float dist = length(lVec);
-      vec3 lDir = lVec / max(dist, 1e-4);
-      float atten = getDistanceAttenuation(dist, pointLights[i].distance, pointLights[i].decay);
-      wetEvalLight(
-        lDir,
-        pointLights[i].color * atten,
-        wetN, wetV, wetExp, wetNorm, uWetF0, pulseMod, accSss, accSpec
-      );
+      getPointLightInfo(pointLights[i], wetGeomPos, wetDirect);
+      wetSh = 1.0;
+      #if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_POINT_LIGHT_SHADOWS ) && ( defined( SHADOWMAP_TYPE_PCF ) || defined( SHADOWMAP_TYPE_BASIC ) )
+        wetPointShadow = pointLightShadows[i];
+        wetSh = (wetDirect.visible && receiveShadow)
+          ? getPointShadow(pointShadowMap[i], wetPointShadow.shadowMapSize, wetPointShadow.shadowIntensity, wetPointShadow.shadowBias, wetPointShadow.shadowRadius, vPointShadowCoord[i], wetPointShadow.shadowCameraNear, wetPointShadow.shadowCameraFar)
+          : 1.0;
+      #endif
+      wetLum = dot(wetDirect.color, vec3(0.299, 0.587, 0.114));
+      wetTotalVis += wetLum;
+      wetShadowVis += wetLum * wetSh;
+      if (wetDirect.visible && wetSh > 0.001) {
+        wetEvalLight(
+          wetDirect.direction,
+          wetDirect.color * wetSh,
+          wetN, wetV, wetExp, wetNorm, uWetF0, pulseMod, accSss, accSpec
+        );
+      }
     }
     #pragma unroll_loop_end
   #endif
 
-  // Grazing-angle moisture Fresnel rim (subtle upward sky bias).
+  // Grazing-angle moisture Fresnel rim attenuated in shadowed cavities (e.g. inside burr holes).
+  float shadowRimMask = wetTotalVis > 1e-4 ? mix(0.08, 1.0, clamp(wetShadowVis / wetTotalVis, 0.0, 1.0)) : 1.0;
   float NdotV = clamp(dot(wetN, wetV), 0.0, 1.0);
   float rimF = uWetF0 + (1.0 - uWetF0) * pow(1.0 - NdotV, 4.0);
-  vec3 wetRim = vec3(0.88, 0.93, 1.0) * rimF * uFresnelRim * uWetness * (0.35 + 0.65 * clamp(wetN.y * 0.5 + 0.5, 0.0, 1.0));
+  vec3 wetRim = vec3(0.88, 0.93, 1.0) * rimF * uFresnelRim * uWetness * shadowRimMask * (0.35 + 0.65 * clamp(wetN.y * 0.5 + 0.5, 0.0, 1.0));
 
   reflectedLight.directDiffuse += accSss;
   reflectedLight.directSpecular += accSpec;
@@ -395,8 +461,11 @@ export function patchWetTissueMaterial<M extends T.MeshStandardMaterial>(
     prevCompile?.call(material, shader, renderer)
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWetObjPos;\nvarying vec3 vWetWorldPos;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWetObjPos = transformed;\nvWetWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWetObjPos;\nvarying vec3 vWetBasisX;\nvarying vec3 vWetBasisY;\nvarying vec3 vWetBasisZ;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvWetObjPos = position;\nvWetBasisX = normalize(normalMatrix * vec3(1.0, 0.0, 0.0));\nvWetBasisY = normalize(normalMatrix * vec3(0.0, 1.0, 0.0));\nvWetBasisZ = normalize(normalMatrix * vec3(0.0, 0.0, 1.0));',
+      )
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${WET_COMMON_GLSL}`)
       .replace('#include <color_fragment>', WET_COLOR_GLSL)

@@ -147,6 +147,8 @@
       renderer.toneMapping = T.ACESFilmicToneMapping
       renderer.toneMappingExposure = 0.88
       renderer.localClippingEnabled = true
+      renderer.shadowMap.enabled = true
+      renderer.shadowMap.type = T.PCFSoftShadowMap
       wrap.appendChild(renderer.domElement)
 
       const scene = new T.Scene()
@@ -159,21 +161,38 @@
       camera.position.set(0, 1.8, 12.2)
       camera.lookAt(0, 0, 0)
 
-      // Focused surgical overhead lamp + warm rim + subtle cool fill so SSS terminator and wet highlights read clearly.
-      const keyLight = new T.DirectionalLight(0xfff6ea, 1.75)
-      keyLight.position.set(4.5, 7.5, 5.5)
-      scene.add(keyLight)
+      // Focused surgical overhead SpotLight (matches src/or/room.ts OR lamp) with shadows enabled,
+      // plus warm rim and cool fill so SpotLight wet highlights, shadow masking, and SSS read clearly.
+      const spotLight = new T.SpotLight(0xfff6ea, 2.9, 48, 0.78, 0.42, 0)
+      spotLight.position.set(4.5, 8.2, 5.8)
+      spotLight.castShadow = true
+      spotLight.shadow.mapSize.set(1024, 1024)
+      spotLight.shadow.camera.near = 2
+      spotLight.shadow.camera.far = 30
+      spotLight.shadow.bias = -0.0005
+      scene.add(spotLight, spotLight.target)
 
-      const backLight = new T.DirectionalLight(0xffb898, 0.95)
+      const backLight = new T.DirectionalLight(0xffb898, 0.75)
       backLight.position.set(-5.5, 1.5, -6.5)
       scene.add(backLight)
 
-      const fillLight = new T.PointLight(0xb8d4ff, 0.55, 40)
+      const fillLight = new T.PointLight(0xb8d4ff, 0.45, 40)
       fillLight.position.set(-5.0, -2.5, 5.0)
       scene.add(fillLight)
 
-      const hemiLight = new T.HemisphereLight(0xdce6f5, 0x261816, 0.25)
+      const hemiLight = new T.HemisphereLight(0xdce6f5, 0x261816, 0.22)
       scene.add(hemiLight)
+
+      // Optional shadow-casting occluder bar for verifying shadow masking of wet specular & Fresnel rim.
+      const occluder = new T.Mesh(
+        new T.CylinderGeometry(0.32, 0.32, 11.5, 20),
+        new T.MeshStandardMaterial({ color: '#1b2028', roughness: 0.7 }),
+      )
+      occluder.rotation.z = Math.PI / 2
+      occluder.position.set(0, 2.35, 1.6)
+      occluder.castShadow = true
+      occluder.visible = params.get('shadow') === '1'
+      scene.add(occluder)
 
       // Shared clipping plane array — passed once to materials and never reassigned (AI.md rule 2.4).
       const clipPlane = new T.Plane(new T.Vector3(0, -1, 0.25).normalize(), 100)
@@ -277,6 +296,12 @@
           group.add(new T.Mesh(new T.SphereGeometry(0.92, 64, 64), mat))
         }
 
+        group.traverse((o) => {
+          if (o.isMesh) {
+            o.castShadow = true
+            o.receiveShadow = true
+          }
+        })
         specimens.set(preset, group)
         root.add(group)
       }
@@ -395,11 +420,17 @@
           for (const g of specimens.values()) g.rotation.y = y
           renderer.render(scene, camera)
         },
+        setShadowBlocker(on) {
+          occluder.visible = !!on
+          renderer.render(scene, camera)
+        },
         verifyInvariants() {
           const clearcoatZero = materials.every((m) => m.clearcoat === 0)
           const clippingPreserved = materials.every((m) => m.clippingPlanes === sharedPlanes)
           const presetsCovered = ORDER.every((p) => specimens.has(p))
-          return { clearcoatZero, clippingPreserved, presetsCovered, materialCount: materials.length }
+          const spotLightActive = spotLight.isSpotLight && spotLight.castShadow
+          const shadowMapEnabled = renderer.shadowMap.enabled
+          return { clearcoatZero, clippingPreserved, presetsCovered, spotLightActive, shadowMapEnabled, materialCount: materials.length }
         },
         measureFrames(count = 60) {
           return new Promise((resolve) => {

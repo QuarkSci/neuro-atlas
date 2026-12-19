@@ -57,17 +57,19 @@ try {
   const invariants = await page.evaluate(() => window.__shaderDemo.verifyInvariants())
 
   const shots = []
-  async function snap(name, theme, preset, clip) {
+  async function snap(name, theme, preset, clip, shadow = false) {
     await page.evaluate(
-      (th, pr, cl) => {
+      (th, pr, cl, sh) => {
         window.__shaderDemo.setTheme(th)
         window.__shaderDemo.setPreset(pr)
         window.__shaderDemo.setClip(cl)
+        window.__shaderDemo.setShadowBlocker(sh)
         window.__shaderDemo.setRotation(0.35)
       },
       theme,
       preset,
       clip,
+      shadow,
     )
     await new Promise((r) => setTimeout(r, 180))
     const file = path.join(outDir, `${name}.png`)
@@ -75,9 +77,10 @@ try {
     shots.push(file)
   }
 
-  await snap('presets-dark', 'dark', 'all', false)
-  await snap('presets-light', 'light', 'all', false)
-  await snap('clip-check-dark', 'dark', 'all', true)
+  await snap('presets-dark', 'dark', 'all', false, false)
+  await snap('presets-light', 'light', 'all', false, false)
+  await snap('clip-check-dark', 'dark', 'all', true, false)
+  await snap('shadow-check-dark', 'dark', 'all', false, true)
 
   if (each) {
     for (const p of ['cortex', 'pia', 'vessel', 'dura', 'skin']) {
