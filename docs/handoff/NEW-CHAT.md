@@ -23,7 +23,13 @@ Ulash kraniotomiya birlashgach qilinadi (bir xil materiallarga tegadi).
 
 ## `int/rl` test natijasi
 
-tsc va build o'tdi (2026-12-19). Brauzer testlari hujjat yozilganda hali tugamagan: ularni 1-chat qayta yuguradi.
+tsc va build o'tdi. 17 brauzer testi (2026-12-19, commit 60d7665):
+- **Xatosiz (baholaydigan 13 tasi):** or 18, head 14, layers 13, real 9, tools 19, evd 29, evd-ui 12, drill 21, drill-ui 15,
+  dbs 19, dbs-ui 16, skill 12 tekshiruv; face da sahifa xatosi yo'q.
+- **audit-pick** diff 0 (418 bir xil); **audit-lesions** 0 nomuvofiqlik (86 hudud).
+- **exposure** 3 kirish joyini yurgizdi, lekin u faqat rasm va o'lchov chiqaradi; baho `audit-exposure` da (RL-D1, tugamagan).
+- **hands3d** 25 o'tdi, 2 xato: birinchi asbob (probe) "undefined". Alohida yugurtirilganda probe o'tdi, ya'ni test qo'l
+  modeli yuklanishini kutmagan. `scripts/shot-hands3d.mjs` yuklanishni kutadigan qilinsin (4-vazifa).
 
 Mac Chrome'da tezlik (FPS) va xotira hech qaysi ishda sinalmagan.
 
