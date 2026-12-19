@@ -500,10 +500,26 @@ export class Overlay {
     this.part('plates', `${n}|${JSON.stringify(items)}`, () =>
       items.slice(0, n).map((it) => {
         const o = it.kind === 'cover' ? this.props.burrCover() : this.props.plate()
-        // A plate bridges a convex bone: seat it on its ends.
         const b = this.basisAt(it.q, it.t, this.onSurface('bone'))
-        o.matrixAutoUpdate = false
-        o.matrix.makeBasis(b.x, b.y, b.z).setPosition(b.p.addScaledVector(b.y, 0.25))
+        // The surgeon bends a plate to the skull: every vertex keeps its height over the bone.
+        const r = this.f.surface('bone'),
+          F = this.f.frame!
+        const P = new T.Vector3()
+        o.traverse((x) => {
+          const g = (x as T.Mesh).geometry as T.BufferGeometry | undefined
+          if (!g) return
+          const a = g.getAttribute('position')
+          for (let i = 0; i < a.count; i++) {
+            const h = a.getY(i)
+            P.copy(b.p).addScaledVector(b.x, a.getX(i)).addScaledVector(b.z, a.getZ(i))
+            const uv = F.uv(P)
+            if (!uv) continue
+            F.point(uv[0], uv[1], r(uv[0], uv[1]) + 0.15 + h, P)
+            a.setXYZ(i, P.x, P.y, P.z)
+          }
+          g.computeVertexNormals()
+          g.computeBoundingSphere()
+        })
         return o
       }),
     )

@@ -329,7 +329,7 @@ export class TraumaScenario {
       const cuts = this.plannedDura() as [P2[], P2[]]
       this.dura = cuts
       this.proc.duraCuts = cuts
-      this.proc.dura = cruciateFromCuts(cuts[0], cuts[1])!.leaves
+      this.proc.dura = cruciateFromCuts(cuts[0], cuts[1], this.proc.bone)!.leaves
       this.auto.add('duracut')
     }
     this.overlay.live.clear()
@@ -742,7 +742,7 @@ export class TraumaScenario {
       const f = this.f,
         p = this.proc
       p.duraCuts = this.dura
-      p.dura = cruciateFromCuts(this.dura[0], this.dura[1])!.leaves
+      p.dura = cruciateFromCuts(this.dura[0], this.dura[1], p.bone)!.leaves
       f.rebuild('dura')
       const add = (x: Omit<Fault, 'step'>) => this.faults.push({ step: 'duracut', ...x })
       const cuff = edgeDistance(f, this.dura.flat(), p.bone!)

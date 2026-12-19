@@ -146,22 +146,25 @@ export function undersideTexture(muscle: [number, number][], apex: [number, numb
       g.stroke()
       g.globalAlpha = 1
       g.clip()
-      g.fillStyle = '#84302a'
+      g.fillStyle = '#9b6a60'
       g.fillRect(0, 0, size, size)
+      dabs(g, r, 220, [20, 80], ['#a9776b', '#8a5a51', '#b58a7c'], 0.22)
       const [ax, ay] = [X(apex[0]), Y(apex[1])]
-      for (let i = 0; i < 5200; i++) {
+      for (let i = 0; i < 9000; i++) {
         const a = r() * Math.PI * 2,
           d0 = r() * 90 * px,
-          l = (6 + r() * 26) * px,
-          w = (r() - 0.5) * 0.05
-        g.strokeStyle = ['#9c3b33', '#6e2320', '#ad4c40', '#8a2f2a', '#d19a88'][r() < 0.05 ? 4 : Math.floor(r() * 4)]
-        g.globalAlpha = 0.5
-        g.lineWidth = 1 + r() * 3.4
+          l = (4 + r() * 12) * px,
+          w = (r() - 0.5) * 0.09
+        g.strokeStyle = ['#a9766a', '#7e4f47', '#b78a7d', '#8f5d53', '#dfc3b6'][r() < 0.12 ? 4 : Math.floor(r() * 4)]
+        g.globalAlpha = 0.26
+        g.lineWidth = 0.8 + r() * 2.2
         g.beginPath()
         g.moveTo(ax + Math.cos(a) * d0, ay + Math.sin(a) * d0)
         g.lineTo(ax + Math.cos(a + w) * (d0 + l), ay + Math.sin(a + w) * (d0 + l))
         g.stroke()
       }
+      // The thin deep fascia: pale glistening patches left on the muscle.
+      dabs(g, r, 46, [12, 46], ['#d9b3a4', '#e6cabd'], 0.13)
       g.restore()
       g.globalAlpha = 1
     },
@@ -169,6 +172,39 @@ export function undersideTexture(muscle: [number, number][], apex: [number, numb
     false,
   )
 }
+
+/** Relief of an adhesive film: a few long soft wrinkles and small air pockets, on grey. */
+export const filmTexture = () =>
+  canvas(
+    1024,
+    '#808080',
+    (g, r) => {
+      const s = 1024
+      for (let i = 0; i < 46; i++) {
+        const x = r() * s,
+          y = r() * s,
+          a = r() * Math.PI,
+          l = 90 + r() * 300,
+          b = (r() - 0.5) * 90
+        for (const [w, al] of [
+          [11, 0.08],
+          [6, 0.12],
+          [2.4, 0.28],
+        ]) {
+          g.strokeStyle = '#ffffff'
+          g.globalAlpha = al
+          g.lineWidth = w
+          g.lineCap = 'round'
+          g.beginPath()
+          g.moveTo(x, y)
+          g.quadraticCurveTo(x + (Math.cos(a) * l) / 2 - Math.sin(a) * b, y + (Math.sin(a) * l) / 2 + Math.cos(a) * b, x + Math.cos(a) * l, y + Math.sin(a) * l)
+          g.stroke()
+        }
+      }
+      dabs(g, r, 70, [2, 6], ['#a8a8a8'], 0.5)
+    },
+    97,
+  )
 
 /** Compact bone: ivory with fine vascular foramina and faint blood staining. */
 export const boneTexture = () =>

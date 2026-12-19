@@ -45,6 +45,10 @@ const PERI_FOLD = (170 * Math.PI) / 180
 const DURA_FOLD = (135 * Math.PI) / 180
 /** The large leaves of a craniotomy lie flat on the rim of dura that was left. */
 const LEAF_FOLD = (172 * Math.PI) / 180
+/** Crown of the curved bone flap above the cloth it lies on, mm. */
+const BONE_CROWN_MM = 13
+/** Where the bone flap waits, scene mm (x, y). */
+const BONE_REST = [-70, -205] as const
 const VESSEL_RAISE = 1.1
 const CRUCIATE_FOLD = (105 * Math.PI) / 180
 const BONE_LIFT_MM = 70
@@ -164,6 +168,21 @@ function polySheet(poly: P2[], step: number): Sheet {
   return s
 }
 
+/** The same with its rows parallel to the hinge, so that the roll of the fold is smooth instead of stepped. */
+function alignedSheet(poly: P2[], step: number, h: { a: P2; t: P2; nin: P2 }): Sheet {
+  const s = polySheet(
+    poly.map(([u, v]) => [(u - h.a[0]) * h.t[0] + (v - h.a[1]) * h.t[1], (u - h.a[0]) * h.nin[0] + (v - h.a[1]) * h.nin[1]] as P2),
+    step,
+  )
+  for (let i = 0; i < s.uv.length; i += 2) {
+    const x = s.uv[i],
+      y = s.uv[i + 1]
+    s.uv[i] = h.a[0] + x * h.t[0] + y * h.nin[0]
+    s.uv[i + 1] = h.a[1] + x * h.t[1] + y * h.nin[1]
+  }
+  return s
+}
+
 /** Resample a closed outline to ≤ `step` mm spacing. */
 function resample(p: P2[], step: number, closed = true): P2[] {
   const out: P2[] = []
@@ -218,6 +237,8 @@ interface Bend {
   /** How far behind the hinge the folded flap reaches, mm, and the cached bed heights along the hinge. */
   reach: number
   bed?: Map<number, number>
+  /** Share of its thickness a thick flap keeps in the roll (folded tissue is squeezed there). */
+  squeeze?: number
   /** Lies on the ground itself instead of on a stiff bed (thin dura). */
   follow?: boolean
 }
@@ -244,13 +265,19 @@ function bedAlong(B: Bend, al: number) {
 }
 
 /** Cylindrical bend about a hinge: the part past the roll lies back over the hinge and settles to `rest` mm above its landing. */
-function bendPoint(B: Bend, u: number, v: number, off: number): [number, number, number] {
+function bendPoint(B: Bend, u: number, v: number, off0: number): [number, number, number] {
+  let off = off0
   const du = u - B.a[0],
     dv = v - B.a[1]
   const s = du * B.nin[0] + dv * B.nin[1],
     al = du * B.t[0] + dv * B.t[1]
   if (B.theta < 1e-3) return [u, v, B.ref(u, v) + off]
   const rho = B.L / B.theta
+  if (B.squeeze && s > 0) {
+    const rise = Math.min(1, s / 3),
+      back = clamp01((s - B.L - 4) / 34)
+    off *= 1 - (1 - B.squeeze) * rise * (1 - back * back * (3 - 2 * back)) * Math.min(1, B.theta / 1.2)
+  }
   let phi: number, ms: number, mh: number
   if (s <= 0) {
     phi = 0
@@ -299,6 +326,8 @@ interface FlapMesh {
   bottom: T.Mesh
   wall: T.Mesh[]
   sheet: Sheet
+  /** The sheet of the deep side (smaller when the edge is bevelled). */
+  deep: Sheet
   offBottom: number[]
   wallPts: { uv: P2; f: number }[][]
   /** Flap thickness at each wall point (nearest sheet vertex, found once). */
@@ -396,6 +425,10 @@ export class OperativeField {
   private cloth: DrapeSheet | null = null
   private duraSheet: T.Mesh | null = null
   private arachSheet: T.Mesh | null = null
+  private filmSheet: T.Mesh | null = null
+  private filmMap: T.Texture | null = null
+  private boneShade: T.Mesh | null = null
+  private restAt: { p: T.Vector3; n: T.Vector3 } | null = null
   private periSheet: T.Mesh | null = null
   /** Middle meningeal artery on the patch (triangles, u v per vertex). */
   arteries: number[] = []
@@ -677,6 +710,7 @@ export class OperativeField {
     this.lines = {}
     this.boneFlap = null
     this.cloth = null
+    this.filmSheet = this.boneShade = null
     this.drape = this.duraSheet = this.arachSheet = this.periSheet = null
   }
 
@@ -742,6 +776,36 @@ export class OperativeField {
           'field-skin',
         ),
       )
+    }
+
+    // The adhesive iodine film: a thin glossy sheet of its own over the prepped skin, its wrinkles in the relief.
+    {
+      const wrinkles = (this.filmMap ??= this.tex(TX.filmTexture(), 2))
+      const base = new T.MeshPhysicalMaterial({
+        color: 0xc77a2e,
+        transparent: true,
+        opacity: 0,
+        roughness: 0.16,
+        metalness: 0,
+        clearcoat: 0,
+        bumpMap: wrinkles,
+        bumpScale: 2.2,
+        depthWrite: false,
+      })
+      const c = this.patched('film', base, [
+        { ch: 'drape', keep: 'inside' },
+        { ch: 'skin', keep: 'outside' },
+      ])
+      base.dispose()
+      const film = this.mesh(
+        this.geoFrom(boxSheet(this.bbox(this.extent, 12), 1.5), (u, v) => [u, v, this.rScalp(u, v) + 0.18]),
+        c,
+        1,
+        'field-film',
+      )
+      film.visible = false
+      this.filmSheet = film
+      this.into.add(film)
     }
 
     // The drape: cloth over the whole head and everything around it, open over the field.
@@ -861,11 +925,12 @@ export class OperativeField {
       this.flaps.skin = this.makeFlap(
         skinSpec,
         1.8,
-        { ref: this.rScalp, land: this.bed, L: 14, rest: 3, lift: 1 },
+        { ref: this.rScalp, land: this.bed, L: 7, rest: 2, lift: 1, squeeze: 0.28 },
         (u, v) => -full(u, v),
         { top: this.mats.skin, bottom: this.mats.underside, wall: [this.mats.skinCut, this.mats.fat, this.mats.galea, this.mats.muscle] },
         [(u, v) => d(u, v).skin / full(u, v), (u, v) => d(u, v).fat / full(u, v), (u, v) => Math.min(1, d(u, v).galea / full(u, v)), () => 1],
         8,
+        9,
       )
     } else if (skinSpec)
       this.flaps.skin = this.makeFlap(
@@ -976,13 +1041,12 @@ export class OperativeField {
         spec,
         0.9,
         proc.myo
-          ? { ref: this.rDura, land: this.leafBed, follow: true, L: 2, rest: 0.7, lift: 0.3 }
+          ? { ref: this.rDura, land: this.leafBed, follow: true, L: 3.2, rest: 0.8, lift: 0.35 }
           : { ref: this.rDura, land: this.rOuter, L: cr ? 0.4 : 1.8, rest: 1.2, lift: cr ? 0.4 : 0.8 },
         () => -0.55,
         { top: this.mats.dura, bottom: this.mats.dura, wall: [] },
         [],
         2,
-        true,
       )
     })
   }
@@ -1080,18 +1144,37 @@ export class OperativeField {
   private makeFlap(
     spec: FlapSpec,
     step: number,
-    b: Pick<Bend, 'ref' | 'land' | 'L' | 'rest' | 'lift' | 'follow'>,
+    b: Pick<Bend, 'ref' | 'land' | 'L' | 'rest' | 'lift' | 'follow' | 'squeeze'>,
     bottomOff: (u: number, v: number) => number,
     mats: { top: T.Material; bottom: T.Material; wall: T.Material[] },
     wallBands: ((u: number, v: number) => number)[],
     order: number,
-    patchRim = false,
+    bevel = 0,
   ): FlapMesh {
-    void patchRim
     const h = hingeOf(spec)
-    const sheet = polySheet(spec.pts, step)
-    const n = sheet.uv.length / 2
-    const offBottom = Array.from({ length: n }, (_, i) => bottomOff(sheet.uv[i * 2], sheet.uv[i * 2 + 1]))
+    const sheet = alignedSheet(spec.pts, step, h)
+    // An oblique cut: the deep side ends `bevel` mm before the skin does, so fat and galea show at the edge of the turned flap.
+    const inset = (q: P2, f: number): P2 => {
+      if (!bevel) return q
+      const d = hingeDist(spec, q[0], q[1])
+      const k = bevel * f * clamp01(d / 14)
+      const e = 1.5
+      const depth = (x: number, y: number) => {
+        const p = nearestOnPoly(spec.pts, x, y)
+        return (inPoly(x, y, spec.pts) ? 1 : -1) * Math.hypot(p[0] - x, p[1] - y)
+      }
+      const g = norm(depth(q[0] + e, q[1]) - depth(q[0] - e, q[1]), depth(q[0], q[1] + e) - depth(q[0], q[1] - e))
+      return [q[0] + g[0] * k, q[1] + g[1] * k]
+    }
+    const deep = bevel
+      ? alignedSheet(
+          resample(spec.pts, 1.2).map((q) => inset(q, 1)),
+          step,
+          h,
+        )
+      : sheet
+    const n = deep.uv.length / 2
+    const offBottom = Array.from({ length: n }, (_, i) => bottomOff(deep.uv[i * 2], deep.uv[i * 2 + 1]))
     const top = this.mesh(
       this.geoFrom(sheet, () => [0, 0, 0]),
       mats.top,
@@ -1099,7 +1182,7 @@ export class OperativeField {
       'field-flap-top',
     )
     const bottom = this.mesh(
-      this.geoFrom(sheet, () => [0, 0, 0]),
+      this.geoFrom(deep, () => [0, 0, 0]),
       mats.bottom,
       order,
       'field-flap-bottom',
@@ -1112,7 +1195,10 @@ export class OperativeField {
     bands.forEach((f1, k) => {
       const f0 = k ? bands[k - 1] : () => 0
       const pts: { uv: P2; f: number }[] = []
-      for (const p of edge) pts.push({ uv: p, f: f0(p[0], p[1]) }, { uv: p, f: f1(p[0], p[1]) })
+      for (const p of edge) {
+        const [a, b] = [f0(p[0], p[1]), f1(p[0], p[1])]
+        pts.push({ uv: inset(p, a), f: a }, { uv: inset(p, b), f: b })
+      }
       wallPts.push(pts)
       const idx: number[] = []
       for (let i = 0; i + 1 < edge.length; i++) {
@@ -1133,7 +1219,7 @@ export class OperativeField {
       const w = this.mesh(g, mats.wall[k] ?? mats.wall[0], order, 'field-flap-wall')
       walls.push(w)
     })
-    const wallFull = wallPts.map((pts, k) => (k ? [] : pts.map((q, i) => (i % 2 ? 0 : OperativeField.thicknessAt(sheet, offBottom, q.uv)))))
+    const wallFull = wallPts.map((pts, k) => (k ? [] : pts.map((q, i) => (i % 2 ? 0 : OperativeField.thicknessAt(deep, offBottom, q.uv)))))
     // Both points of a pair, and every band, share the thickness of their outline point.
     const base = (wallFull[0] ?? []).map((_, i, a) => a[i - (i % 2)])
     const fm: FlapMesh = {
@@ -1142,6 +1228,7 @@ export class OperativeField {
       bottom,
       wall: walls,
       sheet,
+      deep,
       offBottom,
       wallPts,
       wallFull: wallPts.map(() => base),
@@ -1170,7 +1257,7 @@ export class OperativeField {
       mesh.geometry.computeVertexNormals()
     }
     upd(f.top, f.sheet, null)
-    upd(f.bottom, f.sheet, f.offBottom)
+    upd(f.bottom, f.deep, f.offBottom)
     f.wall.forEach((w, k) => {
       const pts = f.wallPts[k]
       const pos = w.geometry.getAttribute('position') as T.BufferAttribute
@@ -1368,26 +1455,49 @@ export class OperativeField {
     this.onChange?.()
   }
 
-  /** The bone flap comes up out of its bed and is laid on the cloth beside the field, outer table up. */
+  /** The bone flap comes up out of its bed and is laid, concave side down, on the sterile sheet beside the head. */
   private poseBone(t: number) {
     const f = this.frame!,
       g = this.boneFlap!
     const n = this.bonePivot.clone().sub(f.c).normalize()
-    const side = f.v.clone().multiplyScalar(-0.72).addScaledVector(f.u, -0.7).normalize()
-    const a = (78 * Math.PI) / 180
-    const d = f.n.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a)).normalize()
-    const rest = d
-      .clone()
-      .multiplyScalar(this.cloth!.radiusAt(d) + 24)
-      .add(f.c)
+    const rest = this.boneRest()
     const k = t * t * (3 - 2 * t)
-    const q = new T.Quaternion().slerp(new T.Quaternion().setFromUnitVectors(n, n.clone().lerp(d, 0.55).normalize()), clamp01((k - 0.15) / 0.85))
+    const q = new T.Quaternion().slerp(new T.Quaternion().setFromUnitVectors(n, rest.n), clamp01((k - 0.15) / 0.85))
     const pos = this.bonePivot
       .clone()
-      .lerp(rest, clamp01((k - 0.1) / 0.9))
+      .lerp(rest.p.clone().addScaledVector(rest.n, BONE_CROWN_MM), clamp01((k - 0.1) / 0.9))
       .addScaledVector(n, 55 * Math.sin(Math.PI * Math.min(1, k * 1.02)))
     g.quaternion.copy(q)
     g.position.copy(pos).sub(this.bonePivot.clone().applyQuaternion(q))
+    if (!this.boneShade) {
+      // Contact shadow: darkest under the rim, gone a hand's breadth away.
+      const ring = new T.RingGeometry(0, 62, 48, 10)
+      const rp = ring.getAttribute('position')
+      const col = new Float32Array(rp.count * 4)
+      for (let i = 0; i < rp.count; i++) {
+        const a = 1 - clamp01((Math.hypot(rp.getX(i), rp.getY(i)) - 34) / 28)
+        col.set([0.005, 0.03, 0.035, 0.7 * a * a * (3 - 2 * a)], i * 4)
+      }
+      ring.setAttribute('color', new T.BufferAttribute(col, 4))
+      this.boneShade = new T.Mesh(ring, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }))
+      this.boneShade.name = 'field-bone-shadow'
+      this.boneShade.raycast = () => {}
+      this.boneShade.renderOrder = 1
+      this.boneShade.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), rest.n)
+      this.boneShade.position.copy(rest.p).addScaledVector(rest.n, 0.6)
+      this.into.add(this.boneShade)
+    }
+    this.boneShade.visible = t > 0.96
+  }
+
+  /** A clear spot of the sheet over the table, beside the head and in the surgeon's view (found by a plumb line). */
+  private boneRest() {
+    if (this.restAt) return this.restAt
+    const up = new T.Vector3(0, 0, 1)
+    const from = new T.Vector3(BONE_REST[0], BONE_REST[1], -60)
+    const ray = new T.Raycaster(from, up.clone().negate(), 0, 400)
+    const hit = ray.intersectObject(this.d.room.group, true).find((h) => h.object.visible && h.face)
+    return (this.restAt = { p: hit?.point ?? new T.Vector3(BONE_REST[0], BONE_REST[1], -155), n: up })
   }
 
   /** How far a burr hole has gone through the bone, 0..1. */
@@ -1670,8 +1780,11 @@ export class OperativeField {
     for (const id of ['skin', 'skinFixed']) {
       const m = this.mats[id]
       if (!m) continue
-      m.color.set(0xc99c87).lerp(FILM, k)
-      m.specularIntensity = 0.55 + 0.45 * k
+      m.color.set(0xc99c87).lerp(FILM, k * 0.2)
+    }
+    if (this.filmSheet) {
+      this.filmSheet.visible = k > 0
+      ;(this.filmSheet.material as T.Material).opacity = 0.24 * k
     }
   }
 

@@ -188,7 +188,7 @@ function cruciate(c: P2, r: number): FlapSpec[] {
  * Four dural leaves from two crossing cuts (the cruciate opening of a craniotomy): each leaf lies between two neighbouring arms and folds
  * about the line joining their ends. Null when the cuts do not cross.
  */
-export function cruciateFromCuts(a: P2[], b: P2[]): { x: P2; leaves: FlapSpec[] } | null {
+export function cruciateFromCuts(a: P2[], b: P2[], bone: P2[] | null = null): { x: P2; leaves: FlapSpec[] } | null {
   const hit = pathCrossing(a, b)
   if (!hit) return null
   const { p: x, i, j } = hit
@@ -202,7 +202,31 @@ export function cruciateFromCuts(a: P2[], b: P2[]): { x: P2; leaves: FlapSpec[] 
       const q = arms[(k + 1) % 4]
       const pe = p[p.length - 1],
         qe = q[q.length - 1]
-      return { pts: [...p, ...q.slice(1).reverse()], hinge: [pe, qe] }
+      // Pulled on by its stay suture a leaf opens along a curve, not along the chord: the base bows toward the bone, short of its edge.
+      const l = Math.hypot(qe[0] - pe[0], qe[1] - pe[1]) || 1
+      const t: P2 = [(qe[0] - pe[0]) / l, (qe[1] - pe[1]) / l]
+      const m: P2 = [(pe[0] + qe[0]) / 2, (pe[1] + qe[1]) / 2]
+      let o: P2 = [-t[1], t[0]]
+      if ((m[0] - x[0]) * o[0] + (m[1] - x[1]) * o[1] < 0) o = [-o[0], -o[1]]
+      let h = Math.min(0.24 * l, 14)
+      const arc = (k: number): P2[] =>
+        Array.from({ length: 11 }, (_, i) => {
+          const s = (i + 1) / 12
+          const y = k * 4 * s * (1 - s)
+          return [pe[0] + t[0] * l * s + o[0] * y, pe[1] + t[1] * l * s + o[1] * y]
+        })
+      const ring = bone && [...bone, bone[0]]
+      const clear = (q: P2) => {
+        if (!ring) return true
+        if (!inPoly(q[0], q[1], bone!)) return false
+        for (let i = 0; i + 1 < ring.length; i++) if (segDist(q[0], q[1], ring[i], ring[i + 1]) < 6) return false
+        return true
+      }
+      while (h > 0.5 && !arc(h).every(clear)) h -= 0.5
+      if (h <= 0.5) h = 0
+      const base = h ? arc(h).reverse() : []
+      const shift = (q: P2): P2 => [q[0] + o[0] * h, q[1] + o[1] * h]
+      return { pts: [...p, ...(h ? base.slice().reverse() : []), ...q.slice(1).reverse()], hinge: [shift(pe), shift(qe)] }
     }),
   }
 }
@@ -311,7 +335,7 @@ export const TRAUMA_INCISION = smoothPath(
   8,
 )
 export const TRAUMA_BURRS: P2[] = [
-  [2, -16],
+  [-2, -11],
   [-40, -24],
   [-63, 20],
   [-24, 58],
@@ -319,8 +343,8 @@ export const TRAUMA_BURRS: P2[] = [
 ]
 const TRAUMA_BONE = smoothPath(
   [
-    [2, -16],
-    [-18, -28],
+    [-2, -11],
+    [-18, -26],
     [-40, -24],
     [-58, -6],
     [-63, 20],
@@ -329,7 +353,7 @@ const TRAUMA_BONE = smoothPath(
     [8, 60],
     [34, 54],
     [44, 36],
-    [24, 6],
+    [19, 11],
   ],
   6,
   true,
@@ -477,7 +501,7 @@ export const PROCEDURES: Record<ProcedureId, Procedure> = {
     burrs: TRAUMA_BURRS,
     burrR: 6,
     bone: TRAUMA_BONE,
-    dura: cruciateFromCuts(...TRAUMA_DURA_CUTS)!.leaves,
+    dura: cruciateFromCuts(...TRAUMA_DURA_CUTS, TRAUMA_BONE)!.leaves,
     duraCuts: TRAUMA_DURA_CUTS,
     arach: [],
     steps: ['drape', 'anaes', 'incision', 'clips', 'flap', 'burr', 'saw', 'boneoff', 'duracut', 'duraflap', 'main', 'duraclose', 'boneback', 'plates', 'skinclose'],
