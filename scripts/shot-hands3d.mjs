@@ -26,7 +26,13 @@ fs.mkdirSync(out, { recursive: true })
 const browser = await puppeteer.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--hide-scrollbars'],
+  protocolTimeout: 600000,
+  // NA_GPU=1: the Mac's own GPU (several times faster).
+  args: [
+    ...(process.env.NA_GPU ? ['--use-angle=metal', '--enable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
+    '--no-sandbox',
+    '--hide-scrollbars',
+  ],
 })
 let failed = false
 const check = (ok, msg) => {
@@ -42,15 +48,19 @@ try {
     failed = true
   })
   page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && console.error(`[console ${m.type()}]`, m.text().slice(0, 300)))
-  await page.goto(url, { waitUntil: 'networkidle0' })
+  await page.goto(url, { waitUntil: 'networkidle0', timeout: 120000 })
   await page.waitForFunction(() => window.__atlas && window.__atlas.getState().progress >= 100, { timeout: 120000 })
   if (!args.includes('--ui')) await page.addStyleTag({ content: '.or-panel, .or-warn, .tool-hud, .tool-pulse { display: none !important }' })
   await page.evaluate(() => (window.__keep = setInterval(() => (window.__scene.dirty = true), 16)))
   check(await page.evaluate(() => window.__orMode.enterOR()), 'operating room on')
   await page.evaluate(() => window.__or.getState().set({ skin: 'on' }))
   await page.evaluate(() => window.__tool.getState().set({ tool: 'probe' }))
-  await sleep(1500)
-  check(await page.evaluate(() => !!window.__orMode.tools()?.hands), 'hands module alive')
+  // The hand mesh is fetched after the room opens: nothing can be measured before it is there.
+  const ready = await page.waitForFunction(() => window.__orMode.tools()?.hands?.ready, { timeout: 60000 }).then(
+    () => true,
+    () => false,
+  )
+  check(ready, 'the hand model is loaded')
 
   // Where the instrument works: the Kocher region, tip a little above the skin along the inward normal.
   const setup = (id, o) =>
@@ -70,7 +80,6 @@ try {
           tremor: 0,
         })
         if (window.__tool.getState().tool !== kind) window.__tool.getState().set({ tool: kind })
-        await new Promise((r) => setTimeout(r, 300))
         const site = room.scalp.surfaceAt(new V(0.28, 0.88, 0.38))
         const n = site.clone().sub(room.scalp.centre).normalize()
         // Tilted off the normal a little, as a hand really holds it.
@@ -81,7 +90,8 @@ try {
           .addScaledVector(side, o.tilt ?? 0.25)
           .normalize()
         eng.setInput(site.clone().addScaledVector(dir, o.depth ?? -4), dir)
-        await new Promise((r) => setTimeout(r, 700))
+        // Until the second hand has arrived and the grip has closed.
+        for (let t = performance.now(); !eng.hands.settled && performance.now() - t < 20000; ) await new Promise((r) => setTimeout(r, 30))
         return { site: site.toArray(), n: n.toArray(), dir: dir.toArray(), gy: window.__orMode.tools().hands.gripHeight() }
       },
       id,

@@ -28,7 +28,7 @@ const check = (ok, msg) => {
 const browser = await puppeteer.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
-  protocolTimeout: 240000,
+  protocolTimeout: 600000,
   // NA_GPU=1: the Mac's own GPU (several times faster, and free of the software rasterizer's sliver artefacts).
   args: [
     ...(process.env.NA_GPU ? ['--use-angle=metal', '--enable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
@@ -41,7 +41,7 @@ try {
   await page.setViewport({ width: 1286, height: 800, deviceScaleFactor: 0.7 })
   page.on('pageerror', (e) => check(false, `page error: ${e.message}`))
   page.on('console', (m) => m.type() === 'error' && console.error('[console]', m.text()))
-  await page.goto(url, { waitUntil: 'networkidle0' })
+  await page.goto(url, { waitUntil: 'networkidle0', timeout: 120000 })
   await page.waitForFunction(() => window.__atlas && window.__atlas.getState().progress >= 100, { timeout: 120000 })
   const before = await page.evaluate((lang) => {
     const a = window.__atlas.getState()

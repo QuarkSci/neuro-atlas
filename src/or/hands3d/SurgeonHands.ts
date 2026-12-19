@@ -108,7 +108,8 @@ export class SurgeonHands {
         if (this.disposed) return
         this.asset = a
         this.build()
-        this.refresh()
+        // `full`: an instrument picked while the mesh was still loading has not been put in the hand yet.
+        this.refresh(true)
       })
       .catch((e) => console.warn('[hands3d] hand asset unavailable:', e))
     window.addEventListener('keydown', this.onKey)
@@ -117,6 +118,17 @@ export class SurgeonHands {
       if (s.held !== p.held || s.second !== p.second || s.dominant !== p.dominant || s.on !== p.on) this.refresh(true)
       else if (s.squeeze !== p.squeeze || s.vent !== p.vent || s.tremor !== p.tremor) this.kick()
     })
+  }
+
+  /** The hand mesh is loaded and both hands are built. */
+  get ready() {
+    return !!this.slots
+  }
+  /** Nothing is still easing: grips closed, the second hand in its place. */
+  get settled() {
+    const S = this.slots
+    if (!S) return false
+    return [S.dom, S.sec].every((s) => !s.id || (Math.abs(s.blendTo - s.blend) < 0.003 && s.tip.distanceToSquared(s.tipTo) < 0.011))
   }
 
   // ── Setup ────────────────────────────────────────────────────────────
