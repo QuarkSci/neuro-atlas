@@ -282,10 +282,12 @@ export class SurgeonRig implements HandsWorld {
     if (!h || !now) return make(0, 0)
     const free = first.roll === 'free'
     // The whole hand, not only its coarse points: a finger beside the tip is the first to touch the edge of the wound.
-    const tight = free ? h.spare(which, first) < CLEAR : now.clearMm < CLEAR
+    const whole = first.roll !== 'fixed'
+    const room = (d: DrivenTool, f = h.fit(which, d)!) => (whole ? this.room(which, d, f.clearMm) : f.clearMm)
+    const tight = room(first, now) < CLEAR
     const moved = s.at ? s.at.distanceTo(first.tip) : Infinity
     if (moved > 12 || (moved > 2.5 && tight) || (moved > 5 && now.cost > s.cost + 0.35)) {
-      const now0 = !s.at || (free ? tight : now.clearMm < 0)
+      const now0 = !s.at || (whole ? tight : now.clearMm < 0)
       s.at = first.tip.clone()
       s.best = { a: 0, e: 0, cost: 1e9 }
       s.queue = []
@@ -300,10 +302,16 @@ export class SurgeonRig implements HandsWorld {
     const a = glide(s.da, s.ga),
       e = glide(s.de, s.ge)
     // On the way there the handle must not pass through anything: then it goes straight over.
-    const ok = (a === s.ga && e === s.ge) || (free ? h.spare(which, make(a, e)) >= CLEAR : h.fit(which, make(a, e))!.clearMm >= 0)
+    const ok = (a === s.ga && e === s.ge) || room(make(a, e)) >= (whole ? CLEAR : 0)
     s.da = ok ? a : s.ga
     s.de = ok ? e : s.ge
     return make(s.da, s.de)
+  }
+
+  /** Room of the whole hand, and for the second hand of its forearm too (`fit`): the coarse points alone let a finger into the working hand. */
+  private room(which: 'dom' | 'sec', d: DrivenTool, fitMm: number) {
+    const mm = this.hands!.spare(which, d)
+    return which === 'sec' ? Math.min(mm, fitMm) : mm
   }
 
   private search(which: 'dom' | 'sec', make: (da: number, de: number) => DrivenTool, ms: number) {
@@ -319,11 +327,12 @@ export class SurgeonRig implements HandsWorld {
     }
     h.wide = false
     if (s.queue.length) return
-    if (make(0, 0).roll === 'free') {
+    if (make(0, 0).roll !== 'fixed') {
       // The easiest one with room for the whole hand; failing that, the one with the most room.
       let most = -99
       for (const t of s.tried.sort((x, y) => x.cost - y.cost)) {
-        const room = h.spare(which, make(t.a, t.e))
+        const d = make(t.a, t.e)
+        const room = this.room(which, d, h.fit(which, d)!.clearMm)
         if (room > most) ((most = room), (s.best = t))
         if (room >= CLEAR) break
       }
@@ -410,7 +419,7 @@ export class SurgeonRig implements HandsWorld {
         }),
       )
       // No room beside the working hand: the second one is withdrawn, and comes back when there is.
-      const gap = this.hands?.fit('sec', sec)?.clearMm ?? 99
+      const gap = this.hands ? this.room('sec', sec, this.hands.fit('sec', sec)?.clearMm ?? 99) : 99
       this.away = gap < (this.away ? 4 : CLEAR)
       if (this.away) sec = null
     }
