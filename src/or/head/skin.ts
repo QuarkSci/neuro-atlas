@@ -17,6 +17,8 @@ export interface SkinUniforms {
   /** Shaved field: centre (scene mm) and radius, mm; radius 0 = no shaving. */
   uShave: { value: T.Vector4 }
   uHair: { value: T.Color }
+  /** 1 = the whole head is shaved for the operation. */
+  uShaved: { value: number }
   /** 1 = full skin detail; the ghost layer turns it down. */
   uDetail: { value: number }
 }
@@ -51,7 +53,8 @@ export function skinMaterial(): { material: T.MeshPhysicalMaterial; uniforms: Sk
   })
   const uniforms: SkinUniforms = {
     uShave: { value: new T.Vector4(0, 0, 0, 0) },
-    uHair: { value: new T.Color('#1b120d') },
+    uHair: { value: new T.Color('#2a1c13') },
+    uShaved: { value: 0 },
     uDetail: { value: 1 },
   }
   material.onBeforeCompile = (shader) => {
@@ -64,7 +67,7 @@ export function skinMaterial(): { material: T.MeshPhysicalMaterial; uniforms: Sk
         '#include <common>',
         `#include <common>
 varying vec4 vMaskA; varying vec4 vMaskB; varying vec3 vSkinPos;
-uniform vec4 uShave; uniform vec3 uHair; uniform float uDetail;
+uniform vec4 uShave; uniform vec3 uHair; uniform float uDetail; uniform float uShaved;
 float skinAO; float skinHair; float skinOil;
 ${NOISE}`,
       )
@@ -79,7 +82,7 @@ ${NOISE}`,
   vec3 c = diffuseColor.rgb;
   // Low-frequency mottling (melanin / haemoglobin), never flat.
   float m = fbm3(p * 0.045);
-  c *= mix(vec3(0.86, 0.89, 0.93), vec3(1.10, 1.04, 1.0), smoothstep(0.25, 0.75, m));
+  c *= mix(vec3(0.92, 0.94, 0.96), vec3(1.07, 1.03, 1.0), smoothstep(0.25, 0.75, m));
   // Blotches and freckle-like speckle at two smaller scales.
   float m2 = fbm3(p * 0.17 + 9.0);
   c = mix(c, c * vec3(1.04, 0.90, 0.88), smoothstep(0.55, 0.75, m2) * 0.5);
@@ -88,28 +91,31 @@ ${NOISE}`,
   // Venous blue under the eyes: the thin lower-lid skin (just below the lash line).
   float under = smoothstep(0.0, 1.0, lash) * 0.0;
   c = mix(c, c * vec3(0.86, 0.84, 0.95), under);
-  // Lips: vermilion, a slightly darker border, fine vertical lines.
-  float lipLine = 0.9 + 0.1 * vnoise(vec3(p.x * 2.6, p.y * 0.35, p.z * 0.35));
-  c = mix(c, vec3(0.45, 0.22, 0.21) * lipLine, lips * 0.6);
+  // Lips: the skin's own tone, redder and deeper (vermilion has no pigment of its own), with fine vertical creases.
+  float crease = vnoise(vec3(p.x * 2.4, p.y * 0.3, p.z * 0.3));
+  vec3 lipCol = c * vec3(0.86, 0.60, 0.58) * (0.90 + 0.14 * crease);
+  c = mix(c, lipCol, smoothstep(0.0, 1.0, lips) * 0.85);
   // Beard shadow (shaved this morning): blue-grey tone plus stubble dots.
   float dots = smoothstep(0.55, 0.8, vnoise(p * 2.2)) * (1.0 - far);
   c = mix(c, c * vec3(0.80, 0.82, 0.86), beard * (0.45 + 0.35 * dots));
-  // Hair: short (≈ 4 mm), irregular hairline; the shaved field shows only stubble.
-  float hl = hairD + (fbm3(p * 0.22) - 0.5) * 0.30 + (vnoise(p * 1.4) - 0.5) * 0.28;
-  float hair = smoothstep(0.40, 0.72, hl);
-  float sh = uShave.w > 0.0 ? 1.0 - smoothstep(uShave.w - 5.0, uShave.w + 3.0, distance(p, uShave.xyz)) : 0.0;
+  // Hair: short (≈ 4 mm), irregular hairline that thins out over the skin (the single hairs there are in strands.ts); the shaved field
+  // shows only stubble.
+  float hl = hairD + (fbm3(p * 0.22) - 0.5) * 0.24 * (1.0 - smoothstep(0.9, 1.0, hairD));
+  float hair = smoothstep(0.38, 1.0, hl);
+  float sh = uShaved > 0.5 ? 1.0 : uShave.w > 0.0 ? 1.0 - smoothstep(uShave.w - 5.0, uShave.w + 3.0, distance(p, uShave.xyz)) : 0.0;
   float strands = vnoise(p * vec3(2.4, 1.1, 2.4)) * 0.6 + vnoise(p * 4.7) * 0.4;
   vec3 hairCol = uHair * (0.75 + 0.6 * strands);
   float cover = hair * (1.0 - sh) * (0.82 + 0.18 * strands);
   float stub = hair * sh * smoothstep(0.5, 0.75, vnoise(p * 2.6)) * (1.0 - far);
-  c = mix(c, c * vec3(0.78, 0.8, 0.84), hair * sh * 0.35);
-  c = mix(c, uHair, stub * 0.6);
+  // Clipped and shaved this morning: a faint grey-blue shade with pin-point stubble.
+  c = mix(c, c * vec3(0.84, 0.87, 0.91), hair * sh * 0.5);
+  c = mix(c, uHair, stub * 0.22);
   c = mix(c, hairCol, cover);
   // Eyebrows: strands along the brow, sparse at its ends.
   float bs = vnoise(vec3(p.x * 0.45, p.y * 2.2, p.z * 2.2)) * 0.65 + vnoise(p * 2.1) * 0.35;
-  c = mix(c, uHair * (0.8 + 0.5 * bs), clamp(brow * (0.45 + 0.75 * smoothstep(0.3, 0.65, bs)), 0.0, 0.9));
+  c = mix(c, c * vec3(0.62, 0.58, 0.56), smoothstep(0.1, 1.0, brow) * (0.3 + 0.2 * bs)); // the hairs themselves are in hair.ts
   // Closed eyes: the lash line.
-  c = mix(c, uHair * 0.55, clamp(lash * 1.4, 0.0, 0.9));
+  c = mix(c, mix(c * 0.35, uHair, 0.5), smoothstep(0.7, 1.0, lash) * (0.55 + 0.35 * vnoise(vec3(p.x * 3.2, p.y * 0.4, p.z * 0.4))));
   skinHair = max(cover, brow * 0.6);
   diffuseColor.rgb = mix(diffuseColor.rgb, c, uDetail);
 }`,
@@ -119,7 +125,7 @@ ${NOISE}`,
         `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, mix(0.56, 0.36, skinOil) + (vnoise(vSkinPos * 0.6) - 0.5) * 0.08, uDetail);
 roughnessFactor = mix(roughnessFactor, 0.78, skinHair * uDetail);
-roughnessFactor = mix(roughnessFactor, 0.42, vMaskA.b * uDetail);`,
+roughnessFactor = mix(roughnessFactor, 0.40, vMaskA.b * uDetail);`,
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -135,6 +141,7 @@ roughnessFactor = mix(roughnessFactor, 0.42, vMaskA.b * uDetail);`,
   float forehead = smoothstep(0.35, 0.9, skinOil) * (1.0 - skinHair);
   h += sin(p.y * 1.35 + fbm3(p * 0.08) * 6.0) * 0.45 * forehead * smoothstep(-0.5, 0.6, fbm3(p * 0.05 + 2.0));
   h += (vnoise(p * vec3(1.2, 6.0, 1.2)) - 0.5) * 1.2 * skinHair;
+  h += (vnoise(vec3(p.x * 2.4, p.y * 0.3, p.z * 0.3)) - 0.5) * 2.2 * vMaskA.b; // lip creases
   h *= (1.0 - far) * uDetail * 0.12;
   vec3 dpdx = dFdx(-vViewPosition), dpdy = dFdy(-vViewPosition);
   float dhx = dFdx(h), dhy = dFdy(h);
@@ -163,6 +170,6 @@ reflectedLight.indirectSpecular *= mix(1.0, skinAO, uDetail);`,
       )
   }
   const key = material.customProgramCacheKey.bind(material)
-  material.customProgramCacheKey = () => key() + '|skin-b2'
+  material.customProgramCacheKey = () => key() + '|skin-b3d'
   return { material, uniforms }
 }

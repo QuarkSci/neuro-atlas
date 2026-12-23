@@ -5,10 +5,10 @@ import path from 'node:path'
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
 
-const [ptsFile, outFile] = process.argv.slice(2)
+const [ptsFile, outFile, name = 'head-b3'] = process.argv.slice(2)
 const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../public/or/head')
-const meta = JSON.parse(fs.readFileSync(path.join(dir, 'head.json'), 'utf8'))
-const buf = fs.readFileSync(path.join(dir, 'head.bin'))
+const meta = JSON.parse(fs.readFileSync(path.join(dir, `${name}.json`), 'utf8'))
+const buf = fs.readFileSync(path.join(dir, `${name}.bin`))
 const view = (name, Ctor) => new Ctor(buf.buffer, buf.byteOffset + meta.layout[name][0], meta.layout[name][1] / Ctor.BYTES_PER_ELEMENT)
 const q = view('position', Uint16Array)
 const pos = new Float32Array(q.length)

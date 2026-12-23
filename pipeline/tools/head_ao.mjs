@@ -4,7 +4,7 @@
  * Cosine-weighted hemisphere rays (64 per vertex, 45 mm reach) against the head itself with three-mesh-bvh: the ear canal and concha,
  * nostrils, the inner canthus, the nasolabial fold and the closed-lid line come out dark, as they are under the operating lamp.
  *
- *   node pipeline/tools/head_ao.mjs
+ *   node pipeline/tools/head_ao.mjs [head-b3]
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -12,8 +12,9 @@ import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
 
 const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../public/or/head')
-const meta = JSON.parse(fs.readFileSync(path.join(dir, 'head.json'), 'utf8'))
-const buf = fs.readFileSync(path.join(dir, 'head.bin'))
+const name = process.argv[2] ?? 'head'
+const meta = JSON.parse(fs.readFileSync(path.join(dir, `${name}.json`), 'utf8'))
+const buf = fs.readFileSync(path.join(dir, `${name}.bin`))
 const view = (name, Ctor) => {
   const [off, len] = meta.layout[name]
   return new Ctor(buf.buffer, buf.byteOffset + off, len / Ctor.BYTES_PER_ELEMENT)
@@ -94,5 +95,5 @@ for (let i = 0; i < n; i++) {
   B[i * 4 + 3] = Math.round(Math.max(0, Math.min(1, v)) * 255)
   mean += v
 }
-fs.writeFileSync(path.join(dir, 'head.bin'), buf)
+fs.writeFileSync(path.join(dir, `${name}.bin`), buf)
 console.log(`AO baked: ${n} vertices, mean ${(mean / n).toFixed(3)}, ${((Date.now() - t0) / 1000).toFixed(1)} s`)

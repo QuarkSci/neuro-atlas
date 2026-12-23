@@ -557,7 +557,8 @@ def masks(R):
 
 
 # ---------------------------------------------------------------------------------------------------------------------- main
-def main():
+def fit():
+    """The whole fit; returns everything the writer and `head_refit.py` (RL-B3) need."""
     bones = load_skull()
     bone_pts = np.vstack([np.vstack([b.vertices, trimesh.sample.sample_surface(b, 40000, seed=7)[0]]) for b in bones.values()])
     tree = cKDTree(bone_pts)
@@ -656,6 +657,10 @@ def main():
     landmarks['bone'] = {k: v.round(2).tolist() for k, v in SL.items()}
     landmarks['bone']['inion'] = inion.round(2).tolist()
 
+    return dict(P=P, quads=quads, tris=tris, rest=rest, lash=lash, masks=m, landmarks=landmarks, centre=centre, bones=bones, vessels=vessels)
+
+
+def write(OUT, name, P, tris, m, lash, landmarks, centre, source, extra=None):
     # 8. write: quantised positions (uint16 over the box), uint32 index, two RGBA8 mask attributes (B.a = AO, baked by head_ao.mjs)
     OUT.mkdir(parents=True, exist_ok=True)
     lo, hi = P.min(0), P.max(0)
@@ -665,21 +670,26 @@ def main():
     B = np.stack([u8(m['red']), u8(m['beard']), u8(lash), np.full(len(P), 255, np.uint8)], 1)
     blobs = [('position', q.tobytes()), ('index', tris.ravel().tobytes()), ('maskA', A.tobytes()), ('maskB', B.tobytes())]
     off, layout, data = 0, {}, b''
-    for name, b in blobs:
-        layout[name] = [off, len(b)]
+    for attr, b in blobs:
+        layout[attr] = [off, len(b)]
         data += b
         off += len(b)
         pad = (-off) % 4
         data += b'\0' * pad
         off += pad
-    (OUT / 'head.bin').write_bytes(data)
+    (OUT / f'{name}.bin').write_bytes(data)
     meta = {
-        'source': 'MakeHuman/MPFB2 base mesh (CC0 1.0), fitted by pipeline/tools/head_fit.py',
+        'source': source,
         'vertices': int(len(P)), 'triangles': int(len(tris)), 'boxMin': lo.round(4).tolist(), 'boxMax': hi.round(4).tolist(), 'layout': layout,
-        'centre': centre.round(3).tolist(), 'vaultMm': VAULT_MM, 'landmarks': landmarks,
+        'centre': centre.round(3).tolist(), 'vaultMm': VAULT_MM, 'landmarks': landmarks, **(extra or {}),
     }
-    (OUT / 'head.json').write_text(json.dumps(meta, indent=1))
-    print(f'head: {len(P)} vertices, {len(tris)} triangles, {len(data) / 1e6:.2f} MB')
+    (OUT / f'{name}.json').write_text(json.dumps(meta, indent=1))
+    print(f'{name}: {len(P)} vertices, {len(tris)} triangles, {len(data) / 1e6:.2f} MB')
+
+
+def main():
+    f = fit()
+    write(OUT, 'head', f['P'], f['tris'], f['masks'], f['lash'], f['landmarks'], f['centre'], 'MakeHuman/MPFB2 base mesh (CC0 1.0), fitted by pipeline/tools/head_fit.py')
 
 
 if __name__ == '__main__':

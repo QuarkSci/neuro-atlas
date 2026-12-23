@@ -3,10 +3,23 @@ import { MeshBVH } from 'three-mesh-bvh'
 import type { Scalp } from '../scalp'
 
 /**
- * The patient's head (RL-B B-2): the CC0 MakeHuman base mesh fitted onto the atlas skull by `pipeline/tools/head_fit.py`, ambient
+ * The patient's head (RL-B B-2, B-3): the CC0 MakeHuman base mesh fitted onto the atlas skull by `pipeline/tools/head_fit.py`, ambient
  * occlusion baked by `head_ao.mjs`. Stored in scene millimetres: quantised uint16 positions over the box, a uint32 index and two RGBA8
  * per-vertex masks — A: hair depth (0.5 = the hairline), eyebrows, lips, T-zone oil; B: redness, beard shadow, lash line, ambient occlusion.
  */
+export interface TissueDepth {
+  /** T-Table landmark code, `_l` / `_r` for the two sides. */
+  id: string
+  bone: [number, number, number]
+  skin: [number, number, number] | null
+  mm: number | null
+  /** Depth before RL-B3. */
+  beforeMm: number | null
+  mean: number
+  sd: number
+  /** False: measured only (the vault keeps its place for the operative field). */
+  fitted: boolean
+}
 export interface HeadMeta {
   vertices: number
   triangles: number
@@ -17,6 +30,8 @@ export interface HeadMeta {
   vaultMm: number
   /** Skin landmarks (scene mm) and the bony ones under `bone`. */
   landmarks: Record<string, [number, number, number]> & { bone: Record<string, [number, number, number]> }
+  /** Soft-tissue depths at the 2023 T-Table landmarks (head-b3 only). */
+  tissue?: TissueDepth[]
 }
 export interface HeadAsset {
   geometry: T.BufferGeometry
@@ -24,6 +39,8 @@ export interface HeadAsset {
 }
 
 const base = () => `${import.meta.env.BASE_URL ?? '/'}or/head/`
+/** RL-B3: sourced facial depths, closed lips, neck over the veins (`pipeline/tools/head_refit.py`); `head` is the RL-B2 mesh it starts from. */
+const FILE = 'head-b3'
 let pending: Promise<HeadAsset | null> | null = null
 let loaded: HeadAsset | null = null
 
@@ -33,8 +50,8 @@ export function preloadHead(): Promise<HeadAsset | null> {
     pending = (async () => {
       try {
         const [meta, bin] = await Promise.all([
-          fetch(base() + 'head.json').then((r) => (r.ok ? (r.json() as Promise<HeadMeta>) : Promise.reject(new Error(`head.json ${r.status}`)))),
-          fetch(base() + 'head.bin').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`head.bin ${r.status}`)))),
+          fetch(base() + FILE + '.json').then((r) => (r.ok ? (r.json() as Promise<HeadMeta>) : Promise.reject(new Error(`head json ${r.status}`)))),
+          fetch(base() + FILE + '.bin').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`head bin ${r.status}`)))),
         ])
         loaded = { geometry: decode(meta, bin), meta }
         return loaded
@@ -47,6 +64,30 @@ export function preloadHead(): Promise<HeadAsset | null> {
 }
 /** The head if it has finished loading (the operating room opens synchronously). */
 export const headIfLoaded = () => loaded
+
+/** The painted hair mask ends within one triangle: averaged over the neighbours a few times, the hairline thins out over 1-2 cm instead. */
+function softHairline(mask: Uint8Array, index: ArrayLike<number>) {
+  const n = mask.length / 4
+  let v = Float32Array.from({ length: n }, (_, i) => mask[i * 4])
+  for (let pass = 0; pass < 4; pass++) {
+    const sum = v.slice()
+    const count = new Float32Array(n).fill(1)
+    for (let i = 0; i < index.length; i += 3) {
+      const a = index[i],
+        b = index[i + 1],
+        c = index[i + 2]
+      sum[a] += v[b] + v[c]
+      sum[b] += v[a] + v[c]
+      sum[c] += v[a] + v[b]
+      count[a] += 2
+      count[b] += 2
+      count[c] += 2
+    }
+    v = sum.map((x, i) => x / count[i])
+  }
+  for (let i = 0; i < n; i++) mask[i * 4] = Math.round(v[i])
+  return mask
+}
 
 function decode(meta: HeadMeta, bin: ArrayBuffer) {
   const at = (k: keyof HeadMeta['layout']) => meta.layout[k]
@@ -61,7 +102,7 @@ function decode(meta: HeadMeta, bin: ArrayBuffer) {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.BufferAttribute(pos, 3))
   g.setIndex(new T.BufferAttribute(new Uint32Array(bin, at('index')[0], at('index')[1] / 4), 1))
-  g.setAttribute('maskA', new T.BufferAttribute(new Uint8Array(bin, at('maskA')[0], at('maskA')[1]), 4, true))
+  g.setAttribute('maskA', new T.BufferAttribute(softHairline(new Uint8Array(bin, at('maskA')[0], at('maskA')[1]).slice(), g.index!.array), 4, true))
   g.setAttribute('maskB', new T.BufferAttribute(new Uint8Array(bin, at('maskB')[0], at('maskB')[1]), 4, true))
   g.computeVertexNormals()
   g.computeBoundingBox()

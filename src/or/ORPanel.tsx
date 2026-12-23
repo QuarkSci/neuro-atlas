@@ -13,6 +13,7 @@ import { useEvd } from './evd/useEvd'
 import { DbsPanel } from './dbs/DbsPanel'
 import { useDbs } from './dbs/useDbs'
 import { LayersPanel } from './anatomy/LayersPanel'
+import { HeadPanel } from './head/HeadPanel'
 
 /** The operating-room panel: views, scalp, lamp, ruler, and the teaching-only notice. */
 export function ORPanel() {
@@ -103,6 +104,7 @@ export function ORPanel() {
         )}
         <ToolPanel />
         <LayersPanel />
+        <HeadPanel />
         <div className="or-row">
           <button
             className={`or-chip ${evdOpen ? 'on' : ''}`}
