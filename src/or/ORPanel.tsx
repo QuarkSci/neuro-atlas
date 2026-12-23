@@ -13,6 +13,7 @@ import { useEvd } from './evd/useEvd'
 import { DbsPanel } from './dbs/DbsPanel'
 import { useDbs } from './dbs/useDbs'
 import { LayersPanel } from './anatomy/LayersPanel'
+import { HeadPanel } from './head/HeadPanel'
 
 /** The operating-room panel: views, scalp, lamp, ruler, and the teaching-only notice. */
 export function ORPanel() {
@@ -20,6 +21,7 @@ export function ORPanel() {
   const lang = useAtlas((s) => s.lang)
   const camera = useOR((s) => s.camera)
   const skin = useOR((s) => s.skin)
+  const view = useOR((s) => s.view)
   const lamp = useOR((s) => s.lamp)
   const measure = useOR((s) => s.measure)
   const measures = useOR((s) => s.measures)
@@ -89,17 +91,20 @@ export function ORPanel() {
             {seg<OrCamera>('free', camera, t.free, (v) => set({ camera: v }))}
           </div>
         </div>
-        <div className="or-row">
-          <span className="or-label">{t.skin}</span>
-          <div className="seg" role="group" aria-label={t.skin}>
-            {seg<Skin>('on', skin, t.skinOn, (v) => set({ skin: v }))}
-            {seg<Skin>('ghost', skin, t.skinGhost, (v) => set({ skin: v }))}
-            {seg<Skin>('bone', skin, t.skinBone, (v) => set({ skin: v }))}
-            {seg<Skin>('off', skin, t.skinOff, (v) => set({ skin: v }))}
+        {view === 'study' && (
+          <div className="or-row">
+            <span className="or-label">{t.skin}</span>
+            <div className="seg" role="group" aria-label={t.skin}>
+              {seg<Skin>('on', skin, t.skinOn, (v) => set({ skin: v }))}
+              {seg<Skin>('ghost', skin, t.skinGhost, (v) => set({ skin: v }))}
+              {seg<Skin>('bone', skin, t.skinBone, (v) => set({ skin: v }))}
+              {seg<Skin>('off', skin, t.skinOff, (v) => set({ skin: v }))}
+            </div>
           </div>
-        </div>
+        )}
         <ToolPanel />
         <LayersPanel />
+        <HeadPanel />
         <div className="or-row">
           <button
             className={`or-chip ${evdOpen ? 'on' : ''}`}

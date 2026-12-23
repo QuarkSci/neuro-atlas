@@ -16,11 +16,9 @@ const UNIFORMS = {
   uCutH: { value: new T.Vector3() },
 }
 
-const patched = new WeakSet<T.Material>()
-
 function patch(m: T.Material) {
-  if (patched.has(m)) return
-  patched.add(m)
+  // Asked of the material itself: closing an operative field puts back the hooks from before, which can drop this patch.
+  if (m.customProgramCacheKey().includes('|cutout')) return
   const prev = m.onBeforeCompile
   m.onBeforeCompile = (shader, renderer) => {
     prev?.call(m, shader, renderer)
@@ -36,8 +34,8 @@ function patch(m: T.Material) {
 if (uCutOn > 0.5) { vec3 d = vCutPos - uCutC; if (abs(dot(d, uCutU)) < uCutH.x && abs(dot(d, uCutV)) < uCutH.y && abs(dot(d, uCutW)) < uCutH.z) discard; }`,
       )
   }
-  const key = m.customProgramCacheKey?.bind(m)
-  m.customProgramCacheKey = () => (key ? key() : '') + '|cutout'
+  const key = m.customProgramCacheKey.bind(m)
+  m.customProgramCacheKey = () => key() + '|cutout'
   m.needsUpdate = true
 }
 

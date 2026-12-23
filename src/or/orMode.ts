@@ -5,17 +5,19 @@ import type { BrainScene } from '@/scene/BrainScene'
 import type { SystemId } from '@/data/types'
 import { OperatingRoom, type Skin } from './room'
 import { SKULL_IDS } from './scalp'
+import { headIfLoaded, preloadHead } from './head/headAsset'
 import { useOR, type Measure, type OrCamera } from './useOR'
 import { ToolEngine } from './tools/engine'
 import { EvdLink } from './evd/link'
+import { TraumaScenario } from './craniotomy/scenario'
 import { useEvd } from './evd/useEvd'
 import { DbsLink } from './dbs/link'
 import { useDbs } from './dbs/useDbs'
 import { useTool } from './tools/useTool'
 import { LayerStack } from './anatomy/layerStack'
-import { DuraOpening } from './anatomy/duraOpen'
-import { HeadLayers } from './anatomy/headLayers'
+import { OperativeField } from './anatomy/operativeField'
 import { RealAnatomy } from './anatomy/realMeshes'
+import { setWetTissue } from './anatomy/wetTissue'
 
 /** Atlas fields the room overrides while it is on (restored exactly on the way out). */
 const FORCED = { explode: 0, peel: 0, isolate: false, cutaway: false, autoRotate: false, sidebar: false } as const
@@ -26,6 +28,7 @@ type CamView = { fullWidth: number; fullHeight: number; offsetX: number; offsetY
 interface Session {
   scene: BrainScene
   room: OperatingRoom
+  shadows: { enabled: boolean; type: T.ShadowMapType }
   atlas: Record<string, unknown>
   cam: {
     pos: T.Vector3
@@ -45,8 +48,9 @@ interface Session {
   evd: EvdLink
   dbs: DbsLink
   anatomy: LayerStack | null
-  dura: DuraOpening | null
-  head: HeadLayers | null
+  field: OperativeField | null
+  /** The trauma craniotomy as an operation of its own (RL-D2); lives while that procedure is planned. */
+  trauma: TraumaScenario | null
   real: RealAnatomy | null
   unsub: (() => void)[]
 }
@@ -60,10 +64,10 @@ export const activeTools = () => session?.tools ?? null
 export const activeEvd = () => session?.evd ?? null
 export const activeDbs = () => session?.dbs ?? null
 export const activeRoom = () => session?.room ?? null
-/** The membrane layers (dura, arachnoid, CSF) and the dura opening of the live session. */
+/** The membrane layers (dura, arachnoid, CSF) of the live session and the operative field (RL-D1: the local, layered opening). */
 export const activeAnatomy = () => session?.anatomy ?? null
-export const activeDura = () => session?.dura ?? null
-export const activeHead = () => session?.head ?? null
+export const activeField = () => session?.field ?? null
+export const activeTrauma = () => session?.trauma ?? null
 /** The realistic pial surface and vessels (A-1, A-4) of the live session. */
 export const activeReal = () => session?.real ?? null
 
@@ -71,6 +75,9 @@ const UP = new T.Vector3(0, 0, 1)
 
 /** Eye and target of a camera preset, in scene mm. */
 export function presetPose(room: OperatingRoom, preset: Exclude<OrCamera, 'free'>) {
+  // Once an operation is planned both views look at its field.
+  const fp = session?.field?.active && !session.field.study ? session.field.pose(preset) : null
+  if (fp) return fp
   const hcScene = room.scalp.centre
   if (preset === 'surgeon') {
     const hc = room.toRoom(hcScene)
@@ -90,7 +97,14 @@ export function enterOR(): boolean {
   const meshes = SKULL_IDS.map((id) => scene.partMesh(id)).filter((m): m is NonNullable<typeof m> => !!m)
   if (meshes.length < 8) return false
 
-  const room = new OperatingRoom(meshes.map((m) => m.geometry))
+  const room = new OperatingRoom(
+    meshes.map((m) => m.geometry),
+    headIfLoaded(),
+  )
+  // The skin shadows need the renderer's shadow map; restored on exit.
+  const shadows = { enabled: scene.renderer.shadowMap.enabled, type: scene.renderer.shadowMap.type }
+  scene.renderer.shadowMap.enabled = true
+  scene.renderer.shadowMap.type = T.PCFShadowMap
   const saved: Record<string, unknown> = {}
   for (const k of KEYS) saved[k] = (atlas as unknown as Record<string, unknown>)[k]
   const cam = scene.camera
@@ -98,6 +112,7 @@ export function enterOR(): boolean {
   const s: Session = {
     scene,
     room,
+    shadows,
     atlas: saved,
     cam: {
       pos: cam.position.clone(),
@@ -117,8 +132,8 @@ export function enterOR(): boolean {
     evd: undefined as unknown as EvdLink,
     dbs: undefined as unknown as DbsLink,
     anatomy: null,
-    dura: null,
-    head: null,
+    field: null,
+    trauma: null,
     real: null,
     unsub: [],
   }
@@ -127,23 +142,45 @@ export function enterOR(): boolean {
   s.dbs = new DbsLink(scene)
   try {
     s.anatomy = new LayerStack(scene)
-    s.dura = new DuraOpening(s.anatomy)
   } catch (e) {
     console.warn('[anatomy] layers unavailable:', (e as Error).message)
   }
+  s.real = new RealAnatomy(scene)
   try {
-    const skull = scene
-      .toolTargets()
-      .filter((t) => SKULL_IDS.includes(t.id) && t.geometry.boundsTree)
-      .map((t) => t.geometry)
-    s.head = new HeadLayers(scene, room, skull)
-    s.head.onChange = () => showLayers(useOR.getState().skin)
-    s.evd.onIncisionStep = (at, want) => s.head?.begin(at, 25, want)
+    const targets = scene.toolTargets().filter((t) => t.geometry.boundsTree)
+    const skullIds = SKULL_IDS.filter((id) => /frontal|parietal|temporal|occipital|sphenoid/.test(id))
+    s.field = new OperativeField({
+      scene,
+      room,
+      stack: s.anatomy,
+      skullMeshes: meshes,
+      skullGeos: targets.filter((t) => skullIds.includes(t.id)).map((t) => t.geometry),
+      cortexGeos: targets.filter((t) => t.system === 'telencephalon').map((t) => t.geometry),
+      areasWhere: (test) => s.real?.areasWhere(test) ?? {},
+      realVessels: () => s.real?.vessels ?? null,
+      realMeshes: () => [s.real?.pial, s.real?.vessels].filter((m): m is T.Mesh => !!m),
+    })
+    // A live step (drilling, an animated step) comes here every frame: the atlas store is written only when the skull has to appear or go.
+    let skull: boolean | null = null
+    s.field.onChange = () => {
+      const need = !!s.field?.skullNeeded
+      if (need !== skull) showLayers(useOR.getState().skin)
+      skull = need
+      if (s.trauma?.busy || s.trauma?.working) return
+      useOR.setState({ fieldRev: useOR.getState().fieldRev + 1 })
+    }
+    s.field.onPlan = (id) => {
+      s.trauma?.dispose()
+      s.trauma = id === 'trauma' ? new TraumaScenario(scene, s.field!, s.tools.hands) : null
+    }
+    s.evd.onIncisionStep = (at) => {
+      s.field?.plan('kocher', at)
+      applyCamera(useOR.getState().camera, true)
+    }
   } catch (e) {
-    console.warn('[anatomy] scalp layers unavailable:', (e as Error).message)
+    console.warn('[anatomy] operative field unavailable:', (e as Error).message)
   }
   // Realistic stand-ins (A-1 pial surface, A-3 pia, A-4 vessels): loaded after the room opens, the atlas meshes show until then.
-  s.real = new RealAnatomy(scene)
   scene.scene.add(s.real.group)
   s.real.ready.then(() => {
     if (session === s && s.real?.piaGeometry) s.anatomy?.attachPia(s.real.piaGeometry)
@@ -153,7 +190,7 @@ export function enterOR(): boolean {
   useAtlas.setState({ ...FORCED })
   scene.scene.add(room.group, room.lights, room.scalpMesh, s.measureGroup)
   if (s.anatomy) scene.scene.add(s.anatomy.group)
-  if (s.head) scene.scene.add(s.head.group)
+  if (s.field) scene.scene.add(s.field.group)
   scene.setOrMode(true)
   scene.setUp(UP)
   cam.clearViewOffset()
@@ -166,12 +203,11 @@ export function enterOR(): boolean {
   const o = useOR.getState()
   room.setSkin(o.skin)
   s.anatomy?.setSkin(o.skin)
-  s.head?.setSkin(o.skin)
   showLayers(o.skin)
   room.setLamp(o.lamp)
   room.setTheme(atlas.theme)
   scene.scene.environmentIntensity = room.envIntensity
-  useOR.setState({ on: true, measures: [], pending: null })
+  useOR.setState({ on: true, view: 'surgery', measures: [], pending: null })
   applyCamera(useOR.getState().camera, false)
 
   s.unsub.push(
@@ -180,9 +216,9 @@ export function enterOR(): boolean {
       if (st.skin !== prev.skin) {
         room.setSkin(st.skin)
         s.anatomy?.setSkin(st.skin)
-        s.head?.setSkin(st.skin)
         showLayers(st.skin)
       }
+      if (st.view !== prev.view) setView(st.view)
       if (st.lamp !== prev.lamp) room.setLamp(st.lamp)
       if (st.camera !== prev.camera) applyCamera(st.camera, true)
       if (st.measure !== prev.measure && !st.measure) useOR.setState({ pending: null })
@@ -231,8 +267,7 @@ export function exitOR() {
   scene.tapOverride = null
   s.evd.dispose()
   s.dbs.dispose()
-  s.dura?.dispose()
-  s.head?.dispose()
+  s.field?.dispose()
   s.real?.dispose()
   s.anatomy?.dispose()
   s.tools.dispose()
@@ -240,6 +275,8 @@ export function exitOR() {
   s.measureGroup.removeFromParent()
   disposeGroup(s.measureGroup)
   s.room.dispose()
+  scene.renderer.shadowMap.enabled = s.shadows.enabled
+  scene.renderer.shadowMap.type = s.shadows.type
   scene.setOrMode(false, { explode: (s.atlas.explode as number) ?? 0, peel: (s.atlas.peel as number) ?? 0 })
   scene.setUp(k.up)
   const camera = scene.camera
@@ -266,10 +303,22 @@ function showLayers(skin: Skin) {
   const base = (s.atlas.visible as SystemId[]) ?? []
   const rest = base.filter((id) => id !== 'skull')
   // An open scalp wound shows the outer table under it, whatever the skin layer says.
-  useAtlas.setState({ visible: skin === 'ghost' || skin === 'bone' || s.head?.boneExposed ? [...rest, 'skull'] : rest })
+  useAtlas.setState({ visible: skin === 'ghost' || skin === 'bone' || s.field?.skullNeeded ? [...rest, 'skull'] : rest })
+}
+
+/** Surgery: the skin stays on and the field works locally. Study: the field steps aside and the global layer buttons act. */
+function setView(view: 'surgery' | 'study') {
+  const s = session
+  if (!s) return
+  s.field?.setStudy(view === 'study')
+  if (view === 'surgery' && useOR.getState().skin !== 'on') useOR.setState({ skin: 'on' })
+  showLayers(useOR.getState().skin)
 }
 
 export const toggleOR = () => (session ? (exitOR(), true) : enterOR())
+
+// The patient's head is fetched early, so it is there when the operating room is opened (the room opens synchronously).
+if (typeof window !== 'undefined') setTimeout(() => void preloadHead(), 1500)
 
 export function applyCamera(preset: OrCamera, animate: boolean) {
   const s = session
@@ -366,6 +415,7 @@ export function measuresCsv(measures: Measure[]) {
 
 if (import.meta.env.DEV)
   (window as unknown as { __orMode: unknown }).__orMode = {
+    preloadHead,
     enterOR,
     exitOR,
     toggleOR,
@@ -375,7 +425,8 @@ if (import.meta.env.DEV)
     evd: () => session?.evd,
     dbs: () => session?.dbs,
     anatomy: () => session?.anatomy,
-    dura: () => session?.dura,
-    head: () => session?.head,
+    field: () => session?.field,
+    trauma: () => session?.trauma,
     real: () => session?.real,
+    wet: (on: boolean) => (setWetTissue(on), activeScene()?.redraw()),
   }

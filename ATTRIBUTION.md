@@ -103,6 +103,11 @@ Ushbu qatlam ikki ochiq manbani birlashtiradi:
 - **Litsenziya (Licence):** [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - **O'zgarishlar (Modifications):** `pipeline/tools/real_slices.py` orqali 21 ta anatomik kesim tekisligida qiya kesib olingan va kontrast moslashtirilib `.webp` tasvirlarga o'tkazilgan.
 
+### 11. Jarroh qo'li va bilagi (`public/or/hands/right-hand.{json,bin}`, RL-C1)
+- **Manba (Source):** MakeHuman bazaviy mesh `hm08` (`makehuman/data/3dobjs/base.obj`) va standart skelet/vaznlar (`makehuman/data/rigs/default.mhskel`, `default_weights.mhw`), https://github.com/makehumancommunity/makehuman (commit: master, 2026-12-03 olingan).
+- **Litsenziya (Licence):** [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). MakeHuman `LICENSE.md` C bo'limi, so'zma-so'z: "These assets have been released under CC0 1.0 Universal." (asosiy mesh, proksilar, targetlar, teksturalar, kiyimlar, pozalar); `base.obj` sarlavhasida: "This asset was explicitly released as CC0 in september 2020." Dastur kodi (AGPL) ishlatilmagan, faqat CC0 assetlar.
+- **O'zgarishlar (Modifications):** `pipeline/tools/surgeon_hand.py` o'ng qo'l va bilakning distal qismini kesib oladi, qo'l koordinata sistemasiga o'tkazadi, 185 mm uzunlikka masshtablaydi, Catmull-Clark bilan bir marta bo'ladi (vaznlar bilan) va 17 suyakli skelet bilan binar faylga yozadi. Chap qo'l — ko'zgu tasviri (ish vaqtida). Qo'lqop materiali — protsedurali (`src/or/hands3d/glove.ts`).
+
 ---
 
 ## Third-Party Software & Decoders / Uchinchi tomon dasturlari
@@ -113,3 +118,13 @@ Ushbu qatlam ikki ochiq manbani birlashtiradi:
   Google MediaPipe qo'l kuzatuvi va yuz detektori modellari va WASM ishga tushiruvchisi ([Apache License 2.0](https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE)). Qo'l bilan boshqarishda kamera tasviri faqat brauzer ichida qayta ishlanadi.
 - **Anatomical & Clinical References (`src/data/content/*.json`):**
   Har bir anatomik tuzilma kartasida (`Inspector`) ko'rsatilgan ilmiy maqolalar (DOI) va NCBI Bookshelf (StatPearls) manbalari Crossref hamda NCBI E-utilities orqali tasdiqlangan va bevosita havola bilan berilgan.
+
+---
+
+## Operatsiya xonasidagi bemor boshi (`public/or/head/head.{bin,json}`) / Operating-room patient head
+
+- **Manba (Source):** MakeHuman / MPFB2 bundled human base mesh (`src/mpfb/data/3dobjs/base.obj`: head, neck, shoulder tops; eyelid and eyelash helpers used only as guides), MakeHuman Community — https://github.com/makehumancommunity/mpfb2
+- **Litsenziya (Licence):** [CC0 1.0 Universal](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md) (checked 2026-12-03). `LICENSE.md`, section C: "These assets have been released under CC0 1.0 Universal."
+- **O'zgarishlar (Modifications):** `pipeline/tools/head_fit.py` — eyelids closed, non-rigid fit to the atlas skull, Catmull-Clark subdivision, per-vertex masks; `pipeline/tools/head_ao.mjs` — baked ambient occlusion. The skin itself is procedural (`src/or/head/skin.ts`), no textures.
+- **RL-B3 (`head-b3.{bin,json}`):** `pipeline/tools/head_refit.py` — same CC0 mesh, refitted: neck skin over the atlas vessels, lips closed, facial soft-tissue depth set to the 2023 T-Table (Table 3, total weighted means ± s): Stephan C. N. et al., *Global facial soft tissue thicknesses for craniofacial identification (2023)*, Int J Legal Med, [doi:10.1007/s00414-023-03087-x](https://doi.org/10.1007/s00414-023-03087-x), CC BY 4.0 (numbers only). Hair and eyebrows are procedural (`src/or/head/hair.ts`).
+- **Clamp pin numbers:** *Pin penetration depths in the neurocranium using a three-pin head fixation device*, Sci Rep 2024, [doi:10.1038/s41598-024-55227-x](https://doi.org/10.1038/s41598-024-55227-x), CC BY 4.0; *Skull fracture and epidural hematoma caused by use of a Mayfield skull clamp…*, J Med Case Rep 2021, [doi:10.1186/s13256-021-02776-8](https://doi.org/10.1186/s13256-021-02776-8) (PMC8033709).

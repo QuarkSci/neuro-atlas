@@ -23,7 +23,9 @@ fs.mkdirSync(out, { recursive: true })
 const browser = await puppeteer.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--hide-scrollbars'],
+  // NA_GPU=1: the Mac's own GPU (several times faster).
+  args: [...(process.env.NA_GPU ? ['--use-angle=metal', '--enable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--no-sandbox', '--hide-scrollbars'],
+  protocolTimeout: 600000,
 })
 let failed = false
 const check = (ok, msg) => {
@@ -38,8 +40,8 @@ try {
     failed = true
   })
   page.on('console', (m) => m.type() === 'error' && console.error('[console error]', m.text().slice(0, 300)))
-  await page.goto(url, { waitUntil: 'networkidle0' })
-  await page.waitForFunction(() => window.__atlas && window.__atlas.getState().progress >= 100, { timeout: 90000 })
+  await page.goto(url, { waitUntil: 'networkidle0', timeout: 120000 })
+  await page.waitForFunction(() => window.__atlas && window.__atlas.getState().progress >= 100, { timeout: 180000 })
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   await page.evaluate(() => (window.__keep = setInterval(() => (window.__scene.dirty = true), 16)))
   const shot = async (name) => {
@@ -155,7 +157,9 @@ try {
     })
     return { size: [size.x, size.y, size.z], scalp: [sbs.x, sbs.y, sbs.z], worst, n, outside, origin: room.origin.toArray(), table }
   })
-  check(geo.outside === 0 && geo.worst >= 4, `scalp encloses ${geo.n} skull vertices (worst margin ${geo.worst.toFixed(1)} mm, ${geo.outside} outside)`)
+  // The real head (RL-B B-2) is thin over the face (nasal dorsum ~3 mm) and is read through a 2° grid: it must only not be pierced.
+  const real = await page.evaluate(() => !!window.__orMode.activeRoom().head)
+  check(real ? geo.worst >= -0.5 : geo.outside === 0 && geo.worst >= 4, `scalp encloses ${geo.n} skull vertices (worst margin ${geo.worst.toFixed(1)} mm, ${geo.outside} outside)`)
   check(
     geo.size[0] > 120 && geo.size[0] < 180 && geo.size[1] > 190 && geo.size[1] < 270 && geo.size[2] > 150 && geo.size[2] < 240,
     `skull size plausible (${geo.size.map((v) => v.toFixed(0)).join(' × ')} mm)`,
@@ -181,7 +185,8 @@ try {
     }
     return { ok, total }
   })
-  check(nrm.ok / Math.max(1, nrm.total) > 0.97, `scalp normals face outward (${nrm.ok} of ${nrm.total} sampled above the jaw line)`)
+  // Ears, nostrils and the eye sockets of the real head do not face away from the head centre.
+  check(nrm.ok / Math.max(1, nrm.total) > (real ? 0.82 : 0.97), `scalp normals face outward (${nrm.ok} of ${nrm.total} sampled above the jaw line)`)
 
   // Room scale: measure two known table features through the room frame (rail separation = 620 + 24 mm).
   const rails = await page.evaluate(() => {

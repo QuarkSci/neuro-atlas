@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * RL-A A-3 provisional membrane layers, headless: LayerStack (dura, arachnoid, CSF under the bone), the dura opening (incision, flap),
+ * RL-A A-3 provisional membrane layers, headless: LayerStack (dura, arachnoid, CSF under the bone), the local dura opening of the operative field,
  * the bone-to-cortex gap map, and three screenshots (dura closed, opened with the flap back, brain with CSF and arachnoid only).
  *
  *   NA_URL=http://localhost:3021/ node scripts/shot-layers.mjs <out-dir>
@@ -14,7 +14,9 @@ fs.mkdirSync(out, { recursive: true })
 const browser = await puppeteer.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--hide-scrollbars'],
+  // NA_GPU=1: the Mac's own GPU (several times faster).
+  args: [...(process.env.NA_GPU ? ['--use-angle=metal', '--enable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--no-sandbox', '--hide-scrollbars'],
+  protocolTimeout: 600000,
 })
 let failed = false
 const check = (ok, msg) => {
@@ -30,8 +32,8 @@ try {
     failed = true
   })
   page.on('console', (m) => m.type() === 'error' && console.error('[console]', m.text()))
-  await page.goto(url, { waitUntil: 'networkidle0' })
-  await page.waitForFunction(() => window.__atlas && window.__atlas.getState().progress >= 100, { timeout: 90000 })
+  await page.goto(url, { waitUntil: 'networkidle0', timeout: 120000 })
+  await page.waitForFunction(() => window.__atlas && window.__atlas.getState().progress >= 100, { timeout: 180000 })
   await page.evaluate(() => (window.__keep = setInterval(() => (window.__scene.dirty = true), 16)))
   check(await page.evaluate(() => window.__orMode.enterOR()), 'operating room on')
   const shot = async (name) => {
@@ -41,9 +43,8 @@ try {
 
   const R = await page.evaluate(async () => {
     const an = window.__orMode.anatomy()
-    const du = window.__orMode.dura()
     const room = window.__orMode.activeRoom()
-    const res = { have: !!an && !!du }
+    const res = { have: !!an && !!window.__orMode.field() }
     if (!res.have) return res
     res.buildMs = an.buildMs
     res.kinds = an.layers.map((l) => `${l.kind}:${l.mesh.geometry.getAttribute('position').count}`)
@@ -67,33 +68,23 @@ try {
     res.visOffDura = vis()
     an.setLayer('dura', undefined)
     an.setSkin('bone')
-    // Dura opening.
-    const T3 = room.scalp.centre.constructor
-    const site = room.scalp.surfaceAt(new T3(0.28, 0.88, 0.38))
-    res.begin = du.begin(site, 12)
-    res.stage0 = du.stage
-    du.setCut(0.5)
-    res.stage1 = du.stage
-    res.lineVisible = du.line?.visible
-    res.uOnMid = an.open.uOpOn.value
-    du.setCut(1)
-    res.stage2 = du.stage
-    res.uOnOpen = an.open.uOpOn.value
-    du.setFlap(1)
-    res.rep = du.report()
-    // The sign that lifts the far edge: a point of the flap's far side must end up above the dura (along the normal).
-    const mesh = du.flapMesh
-    mesh.updateMatrixWorld(true)
-    const far = du.centre.clone().addScaledVector(du.hinge, -du.radius).sub(du.centre.clone().addScaledVector(du.hinge, du.radius))
-    const pivotPos = mesh.position.clone()
-    const farLocal = far
-    const farWorld = farLocal.clone().applyQuaternion(mesh.quaternion).add(pivotPos)
-    res.flapLift = farWorld.clone().sub(du.centre).dot(du.normal)
-    du.setFlap(0)
-    res.flapRest = du.report().flapDeg
-    du.setCut(0)
-    res.stage3 = du.stage
-    res.uOff = an.open.uOpOn.value
+    // Dura opening: the local opening of the operative field.
+    const fl = window.__orMode.field()
+    res.planned = fl.plan('pterional')
+    fl.setStep('boneoff', 1)
+    res.centreUv = fl.proc.dura[0].pts.reduce((x, q, _, l) => [x[0] + q[0] / l.length, x[1] + q[1] / l.length], [0, 0])
+    const at = fl.frame.point(res.centreUv[0], res.centreUv[1], fl.grid.inner(...res.centreUv))
+    res.shut = !fl.isOpen('dura', at)
+    res.boneOpen = fl.isOpen('bone', at)
+    fl.setStep('duracut', 0.5)
+    res.cutting = !fl.isOpen('dura', at)
+    fl.setStep('duraflap', 1)
+    res.open = fl.isOpen('dura', at)
+    res.rep = fl.report()
+    fl.setStep('boneoff', 1)
+    res.shutAgain = !fl.isOpen('dura', at)
+    fl.close()
+    res.closed = !fl.active
     return res
   })
   check(R.have, 'LayerStack and DuraOpening exist in the room')
@@ -106,39 +97,27 @@ try {
     check(R.visBone.dura && R.visBone.arachnoid && R.visBone.csf, 'bone skin: dura, arachnoid and CSF shown')
     check(!R.visOff.dura && R.visOff.arachnoid && R.visOff.csf, 'brain-only skin: dura hidden, films shown')
     check(R.visOffDura.dura, 'dura can be forced on over the brain')
-    check(R.begin && R.stage0 === 'closed', 'opening planned, dura still closed')
-    check(R.stage1 === 'cutting' && R.lineVisible && R.uOnMid === 0, 'half the incision: cutting, line shown, nothing removed yet')
-    check(R.stage2 === 'open' && R.uOnOpen === 1, 'full incision: disc removed from the dura')
-    check(R.rep.flapDeg > 130 && R.rep.flapDeg < 140, `flap folds back ${f(R.rep.flapDeg, 0)}°`)
-    check(R.flapLift > 5, `flap lifts away from the brain (far edge ${f(R.flapLift, 1)} mm above the dura)`)
-    check(Number.isFinite(R.rep.csfMinMm) && R.rep.csfMinMm > 0, `CSF under the opening: min ${f(R.rep.csfMinMm)} mean ${f(R.rep.csfMeanMm)} mm`)
-    check(R.flapRest === 0 && R.stage3 === 'closed' && R.uOff === 0, 'flap back at rest and incision undone → dura closed again')
+    check(R.planned && R.shut && R.boneOpen, 'bone window open, dura still closed')
+    check(R.cutting, 'half the dural incision: nothing open yet')
+    check(R.open && R.rep.duraWindowMm2 > 300, `dura reflected: window ${f(R.rep.duraWindowMm2, 0)} mm²`)
+    check(Number.isFinite(R.rep.gapMm) && R.rep.gapMm > 0, `bone → cortex under the window ${f(R.rep.gapMm)} mm`)
+    check(R.shutAgain && R.closed, 'back one step the dura is closed again; closing removes the field')
   }
 
-  // Screenshots from the microscope view over the Kocher region, brain with the dura forced on.
-  await page.evaluate(async () => {
-    const { useOR } = await import('/src/or/useOR.ts')
-    useOR.setState({ skin: 'off' }) // brain alone: the scalp would hide everything (the stack follows through orMode)
-    const an = window.__orMode.anatomy()
-    const du = window.__orMode.dura()
-    window.__orMode.applyCamera('microscope', false)
-    an.setLayer('dura', true)
-    const room = window.__orMode.activeRoom()
-    const T3 = room.scalp.centre.constructor
-    du.begin(room.scalp.surfaceAt(new T3(0.28, 0.88, 0.38)), 14)
-  })
-  await shot('1-dura-closed')
-  await page.evaluate(() => {
-    const du = window.__orMode.dura()
-    du.setCut(1)
-    du.setFlap(1)
-  })
-  await shot('2-dura-open')
-  await page.evaluate(() => {
-    const an = window.__orMode.anatomy()
-    an.setLayer('dura', false)
-  })
-  await shot('3-csf-films')
+  // Screenshots from the microscope view: the pterional opening, dura closed, reflected, arachnoid open.
+  for (const [name, step] of [
+    ['1-dura-closed', 'boneoff'],
+    ['2-dura-open', 'duraflap'],
+    ['3-arachnoid-open', 'arach'],
+  ]) {
+    await page.evaluate((step) => {
+      const fl = window.__orMode.field()
+      if (!fl.active) fl.plan('pterional')
+      fl.setStep(step, 1)
+      window.__orMode.applyCamera('microscope', false)
+    }, step)
+    await shot(name)
+  }
 } finally {
   await browser.close()
 }

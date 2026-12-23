@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { patchWetTissueMaterial } from './wetTissue'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshBVH } from 'three-mesh-bvh'
 import type { BrainScene } from '@/scene/BrainScene'
@@ -37,11 +38,15 @@ export async function loadRealGeometry(path: string): Promise<Geo | null> {
 class Stand {
   private saved: { m: T.Material; c: boolean; d: boolean }[] = []
   readonly meshes: T.Mesh[]
-  constructor(meshes: T.Mesh[]) {
+  /** Each atlas part has a back-face "cap" child (the section view). It draws the far wall of the part: for vessels it has to go as well. */
+  private caps: boolean
+  constructor(meshes: T.Mesh[], caps = false) {
     this.meshes = meshes
+    this.caps = caps
   }
   hide() {
-    for (const mesh of this.meshes) {
+    const all = this.caps ? this.meshes.flatMap((m) => [m, ...m.children.filter((c): c is T.Mesh => (c as T.Mesh).isMesh)]) : this.meshes
+    for (const mesh of all) {
       const m = mesh.material as T.Material
       this.saved.push({ m, c: m.colorWrite, d: m.depthWrite })
       m.colorWrite = false
@@ -108,7 +113,7 @@ export class RealAnatomy {
         .map((t) => scene.partMesh(t.id))
         .filter((m): m is NonNullable<typeof m> => !!m)
     this.gyri = new Stand(meshesOf(['telencephalon']))
-    this.vesselStand = new Stand(meshesOf(['arteries', 'veins']))
+    this.vesselStand = new Stand(meshesOf(['arteries', 'veins']), true)
     this.ready = this.load()
   }
 
@@ -150,6 +155,8 @@ export class RealAnatomy {
         }
         mat.customProgramCacheKey = () => 'pial-gyrus'
       } else if (labels) console.warn('[anatomy] pial labels do not match the mesh: gyrus tint off')
+      // A broader film highlight than the preset's: under one lamp the sharp one falls between the gyri and is hardly ever seen.
+      patchWetTissueMaterial(mat, 'cortex', { pulseAmp: 0, wetRoughness: 0.18, microStrength: 0.12, sssStrength: 0.2 })
       this.pial = new T.Mesh(pial, mat)
       this.pial.name = 'real-pial'
       this.pial.raycast = () => {}
@@ -165,6 +172,7 @@ export class RealAnatomy {
         metalness: 0,
         clippingPlanes: planes,
       })
+      patchWetTissueMaterial(mat, 'vessel', { pulseAmp: 0, wetRoughness: 0.1 })
       this.vessels = new T.Mesh(vessels, mat)
       this.vessels.name = 'real-vessels'
       this.vessels.raycast = () => {}
@@ -226,6 +234,36 @@ export class RealAnatomy {
       a.fromBufferAttribute(p, i0)
       b.fromBufferAttribute(p, i1).sub(a)
       c.fromBufferAttribute(p, i2).sub(a)
+      const id = this.labelIds[lab.getX(i0)]
+      out[id] = (out[id] ?? 0) + b.cross(c).length() / 2
+    }
+    return out
+  }
+
+  /** PhD: area of each gyrus (mm²) over the faces whose centroid passes `test` — what lies under an operative window. */
+  areasWhere(test: (p: T.Vector3) => boolean): Record<string, number> {
+    const g = this.pial?.geometry
+    const lab = g?.getAttribute('aGyrus')
+    if (!g || !lab) return {}
+    const p = g.attributes.position,
+      idx = g.getIndex()
+    const a = new T.Vector3(),
+      b = new T.Vector3(),
+      c = new T.Vector3(),
+      m = new T.Vector3()
+    const out: Record<string, number> = {}
+    const n = idx ? idx.count : p.count
+    for (let f = 0; f < n; f += 3) {
+      const i0 = idx ? idx.getX(f) : f,
+        i1 = idx ? idx.getX(f + 1) : f + 1,
+        i2 = idx ? idx.getX(f + 2) : f + 2
+      a.fromBufferAttribute(p, i0)
+      b.fromBufferAttribute(p, i1)
+      c.fromBufferAttribute(p, i2)
+      m.copy(a).add(b).add(c).divideScalar(3)
+      if (!test(m)) continue
+      b.sub(a)
+      c.sub(a)
       const id = this.labelIds[lab.getX(i0)]
       out[id] = (out[id] ?? 0) + b.cross(c).length() / 2
     }

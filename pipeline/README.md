@@ -130,6 +130,28 @@ pipeline/.venv/bin/python pipeline/tools/pial_vessels_grow.py          # standal
 pipeline/.venv/bin/python scripts/audit-vessels.py                     # verifies >=95% adherence <=0.5mm, 0 self-intersections, <=1.5x faces
 ```
 
+## 9. Patient head for the operating room (RL-B B-2)
+
+Input: `data/raw/mpfb2/base.obj` — CC0, from
+`https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/3dobjs/base.obj` (gitignored). The outputs
+`public/or/head/head.bin` + `head.json` (2.7 MB) are committed.
+
+```
+pipeline/.venv/bin/python pipeline/tools/head_fit.py   # fit to the skull meshes
+node pipeline/tools/head_ao.mjs                        # bake ambient occlusion (run after every head_fit.py)
+pipeline/.venv/bin/python scripts/audit-head.py        # bone through skin, vault thickness (slow: several minutes)
+```
+
+### RL-B3: the head in use (`public/or/head/head-b3.{bin,json}`)
+
+```
+pipeline/.venv/bin/python pipeline/tools/head_refit.py   # runs head_fit's fit(), then neck cover, lips, T-Table 2023 depths (≈ 4 min)
+node pipeline/tools/head_ao.mjs head-b3                  # bake ambient occlusion
+pipeline/.venv/bin/python scripts/audit-head.py          # bone through skin 0, vault, landmark depths against the table
+NA_URL=http://localhost:3019/ NA_GPU=1 node scripts/audit-skin.mjs <out>   # atlas pixels leaking through the skin
+NA_URL=http://localhost:3019/ NA_GPU=1 node scripts/audit-prep.mjs <out>   # clamp pins, shaved state, cost of the hair
+```
+
 ## Standalone preview (no app build)
 
 ```bash
