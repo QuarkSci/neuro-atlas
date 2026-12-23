@@ -5,7 +5,7 @@
  * on the CPU: an atlas triangle in front of the skin there is a real hole in the geometry ("geometry"), otherwise the rasterizer put a
  * hidden triangle in front ("raster").
  *
- *   NA_URL=http://localhost:3022/ [NA_GPU=1] node scripts/audit-skin.mjs <out-dir> [--views front,neck] [--expect 0]   (more leaking pixels than that in a view is a failure; 0 by default)
+ *   NA_URL=http://localhost:3022/ [NA_GPU=1] node scripts/audit-skin.mjs <out-dir> [--views front,neck] [--expect 0] [--turn 45]   (more leaking pixels than that in a view is a failure; 0 by default)
  */
 import puppeteer from 'puppeteer-core'
 import fs from 'node:fs'
@@ -37,6 +37,8 @@ try {
   if (!(await page.evaluate(() => window.__orMode.enterOR()))) throw new Error('operating room did not open')
   await page.waitForFunction(() => window.__orMode.real()?.pial && window.__orMode.real()?.vessels, { timeout: 60000 }).catch(() => console.warn('real anatomy not loaded'))
   await page.evaluate(() => (window.__keep = setInterval(() => (window.__scene.dirty = true), 16)))
+  // The head turned on the body (the trauma craniotomy): the twisted neck must stay as closed as the straight one.
+  await page.evaluate((deg) => deg && window.__orMode.activeRoom().setTurn(deg), +opt('--turn', 0))
   await page.addStyleTag({ content: '.or-panel, .or-warn, .or-scope, .glass { display: none !important }' })
   const shot = async (name) => {
     const b = Buffer.from(await page.screenshot())

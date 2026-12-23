@@ -37,7 +37,6 @@ const SHOULDER = { x: 185, down: 240, back: 70 }
 const CLEAR_MM = 3
 const MAX_SLIDE: Partial<Record<InstrumentId, number>> = { catheter: 90, probe: 40, drill: 40 }
 const Y = new T.Vector3(0, 1, 0)
-const DOWN = new T.Vector3(0, 0, -1)
 const UI_MS = 120
 /** A glove fresh from the basin: faintly moist. */
 const BASE_WET = 0.22
@@ -339,6 +338,20 @@ export class SurgeonHands {
     this.setSoil(world ? 0.35 : BASE_WET, 0)
     this.refresh(true)
   }
+  /** The room was turned under the head: the shoulders stand somewhere else now. */
+  reseat() {
+    this.shoulderStep = NaN
+    const S = this.slots
+    if (!S) return
+    const sh = this.shoulders()
+    for (const s of [S.dom, S.sec]) {
+      s.shoulder.copy(sh[s.side])
+      s.other.copy(sh[s.side === 'right' ? 'left' : 'right'])
+      s.phiFresh = true
+      s.poseKey = ''
+    }
+    this.refresh(true)
+  }
   private get isDriven() {
     return !!this.world && this.tool === 'off'
   }
@@ -580,13 +593,13 @@ export class SurgeonHands {
     })
   }
 
-  /** Ring and little finger stretched towards the head until a pad touches it. Sets `slot.reach` and `slot.restMm`. */
-  private reachFor(slot: Slot, M: T.Matrix4) {
+  /** Ring and little finger stretched towards the head until a pad touches it. Sets `slot.reach` and `slot.restMm`, returns their room. */
+  private reachFor(slot: Slot, M: T.Matrix4): number {
     const d = slot.driven!
     if (!d.rest) {
       slot.reach = 0
       slot.restMm = null
-      return
+      return 99
     }
     const key = `${slot.id}:${slot.side}:${slot.blend > 0.5 ? 1 : 0}`
     let table = this.reachCache.get(key)
@@ -644,6 +657,7 @@ export class SurgeonHands {
     slot.restMm = g < 4.2 ? Math.max(0, g) : null
     // Nothing within reach: the fingers stay half curled, not stretched into the air.
     slot.reach = slot.restMm === null && nearest(table[Math.min(i, 4)]) >= 1.4 ? Math.min(i, 4) : i
+    return g
   }
 
   /** Re-pick instruments / hands (`full`) and place everything. */
@@ -913,7 +927,7 @@ export class SurgeonHands {
 
   private pole(slot: Slot) {
     const out = slot.shoulder.clone().sub(slot.other).normalize()
-    return DOWN.clone().addScaledVector(out, 0.45)
+    return this.room.up.clone().negate().addScaledVector(out, 0.45)
   }
 
   private placeAll(search: boolean) {
@@ -994,7 +1008,17 @@ export class SurgeonHands {
       slot.phiFresh = false
       slot.slide = 0
       if (slot.driven.roll === 'free') slot.slide = this.raise(slot, M(f.phi)).slide
-      this.reachFor(slot, M(f.phi)(slot.slide))
+      let room = this.reachFor(slot, M(f.phi)(slot.slide))
+      // The landmarks can miss a fingertip beside the edge of the wound: if even the curled fingers touch, the hand takes the handle higher.
+      if (slot.driven.roll === 'free' && room < 0.4) {
+        let best = { slide: slot.slide, room }
+        for (let slide = slot.slide + 1.5; slide <= SLIDE_UP && best.room < 0.4; slide += 1.5) {
+          room = this.reachFor(slot, M(f.phi)(slide))
+          if (room > best.room) best = { slide, room }
+        }
+        slot.slide = best.slide
+        this.reachFor(slot, M(f.phi)(slot.slide))
+      }
       H = this.pose(slot)!
     } else if (search) {
       let best = { cost: 1e9, phi: 0, slide: 0 }

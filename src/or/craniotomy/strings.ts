@@ -71,6 +71,13 @@ export const CRANIO_STRINGS = {
     hands_ghost: 'See-through',
     hands_off: 'No hands',
     gripTitle: 'Grip',
+    turn: 'Head turn',
+    turnField: 'Tilt of the field from vertical',
+    turnWhy:
+      'Turning the head to the other side brings the temple up, so the surgeon looks and drills down instead of sideways. Past about 45° the neck resists: a roll under the shoulder on the operated side turns the trunk as well.',
+    turnVein:
+      'Turning can narrow the jugular vein. In 20 supine patients the pressure in the head was higher when the head was turned to the side of the dominant transverse sinus (21.9 mmHg) than to the other side (16.7 mmHg). Keep the neck free and the head above the heart.',
+    turnSource: 'Khawari et al. 2023, doi:10.1007/s00701-023-05620-8. The angles are approximate teaching values.',
     gripAngle: 'Shaft',
     gripApprox: 'Approximate teaching values.',
     gripSize: 'Size (approximate)',
@@ -157,6 +164,13 @@ export const CRANIO_STRINGS = {
     hands_ghost: 'Shaffof',
     hands_off: 'Qo‘lsiz',
     gripTitle: 'Ushlash',
+    turn: 'Bosh burilishi',
+    turnField: 'Maydonning tikdan og‘ishi',
+    turnWhy:
+      'Bosh qarama-qarshi tomonga burilsa, chakka tepaga keladi: jarroh yondan emas, yuqoridan pastga qarab ishlaydi. Taxminan 45° dan keyin bo‘yin qarshilik qiladi: operatsiya tomonidagi yelka ostiga yostiqcha qo‘yilib, tana ham buriladi.',
+    turnVein:
+      'Burilish bo‘yinturuq venani toraytirishi mumkin. Chalqancha yotgan 20 bemorda bosh ustun ko‘ndalang sinus tomonga burilganda bosh ichi bosimi (21,9 mmHg) boshqa tomonga burilgandagidan (16,7 mmHg) yuqori bo‘lgan. Bo‘yin qisilmasin, bosh yurakdan balandroq tursin.',
+    turnSource: 'Khawari va b. 2023, doi:10.1007/s00701-023-05620-8. Burchaklar taxminiy, o‘quv uchun.',
     gripAngle: 'Dasta',
     gripApprox: 'Taxminiy o‘quv qiymatlari.',
     gripSize: 'O‘lchami (taxminiy)',

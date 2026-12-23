@@ -174,6 +174,7 @@ export const REFS = [
   'Pinar & Govsa 2006, doi:10.1007/s00276-006-0094-z',
   'Vogel et al. 2011 (perforator 9/1652 = 0.54 %), doi:10.3171/2011.3.JNS101310',
   'Brown et al. 2024, doi:10.1007/s10143-024-02307-1',
+  'Khawari et al. 2023, doi:10.1007/s00701-023-05620-8',
 ] as const
 
 // ── What the surgeon made ────────────────────────────────────────────

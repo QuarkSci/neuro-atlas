@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { bounds, unionSdf, type Shape } from './exposure'
 import { FIELD_HALF, type FieldFrame } from './fieldGrid'
+import { NECK_GLSL } from '../head/neck'
 
 /**
  * The openings as two RGBA textures of signed distances over the patch (0.5 = the edge, ±4 mm range), and the shader patch
@@ -48,6 +49,8 @@ export class FieldMask {
     uFu: { value: new T.Vector3(1, 0, 0) },
     uFv: { value: new T.Vector3(0, 0, 1) },
     uFr: { value: 80 },
+    /** 1 while the neck is twisted under the skin: what the atlas has below the skull base would stand out of it. */
+    uNeck: { value: 0 },
   }
   private restore: (() => void)[] = []
   private patched = new WeakSet<T.Material>()
@@ -140,12 +143,13 @@ export class FieldMask {
   if (${r.keep === 'outside' ? `fs${i} < 0.0` : `fs${i} > 0.0`}${r.cover ? ' || uCover > 0.5' : ''}) discard;${r.rim ? `\n  gFieldRim = 1.0 - smoothstep(0.2, 1.6, abs(fs${i}));` : ''}`
         })
         .join('\n  ')
+      const neck = world && rules.some((r) => r.keep === 'near') ? `if (uNeck > 0.5 && vFieldPos.y < ${NECK_GLSL('vFieldPos.z')}) discard;\n` : ''
       shader.fragmentShader = shader.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>\n${world ? 'varying vec3 vFieldPos;' : 'varying vec2 vFieldUv;'}\nuniform sampler2D uMask0, uMask1;\nuniform float uMaskOn, uFr, uCover;\nuniform vec3 uFc, uFn, uFu, uFv, uRim;\nfloat gFieldRim = 0.0;`,
+          `#include <common>\n${world ? 'varying vec3 vFieldPos;' : 'varying vec2 vFieldUv;'}\nuniform sampler2D uMask0, uMask1;\nuniform float uMaskOn, uFr, uCover, uNeck;\nuniform vec3 uFc, uFn, uFu, uFv, uRim;\nfloat gFieldRim = 0.0;`,
         )
-        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (uMaskOn > 0.5) { ${lookup}\n  ${test} }`)
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${neck}if (uMaskOn > 0.5) { ${lookup}\n  ${test} }`)
       if (rim)
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <color_fragment>',
@@ -153,7 +157,8 @@ export class FieldMask {
         )
     }
     // The id: a material that outlives the visit would otherwise get its old program back, still bound to the disposed mask's uniforms.
-    m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + `|field${this.id}:${rules.map((r) => r.ch + r.keep + (r.cover ? 'c' : '')).join('+')}:${source}:${rim ? 1 : 0}`
+    m.customProgramCacheKey = () =>
+      (prevKey ? prevKey.call(m) : '') + `|field${this.id}:${rules.map((r) => r.ch + r.keep + (r.cover ? 'c' : '')).join('+')}:${source}:${rim ? 1 : 0}`
     m.needsUpdate = true
     this.restore.push(() => {
       m.onBeforeCompile = prevCompile
