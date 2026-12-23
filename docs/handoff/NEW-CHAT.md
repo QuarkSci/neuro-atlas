@@ -1,4 +1,4 @@
-# Yangi chat va agentlar uchun: OR realizmi (2026-12-23)
+# Yangi chat va agentlar uchun: OR realizmi (2026-12-24)
 
 **Yangi chat ochsangiz:** pastdagi "1. Yagona Claude Code prompti" ni nusxalang. Antigravity uchun "2. Antigravity prompti".
 Avvalgi matn (eski promptlar bilan) git tarixida: `git show 22f37e8:docs/handoff/NEW-CHAT.md`.
@@ -7,15 +7,18 @@ Avvalgi matn (eski promptlar bilan) git tarixida: `git show 22f37e8:docs/handoff
 
 | Ish | Branch | Holat |
 |---|---|---|
-| Yig'ma branch | `int/rl` | bosh, qo'llar (ikkalasi 2-bosqich bilan), operatsiya maydoni, travma kraniotomiyasi, yangi asboblar, ho'l to'qima shaderi. Tekshirilgan, push qilingan (`25d3986`) |
+| Yig'ma branch | `int/rl` | bosh, qo'llar (ikkalasi 2-bosqich bilan), operatsiya maydoni, travma kraniotomiyasi, yangi asboblar, ho'l to'qima shaderi. travma kraniotomiyasida bosh yonga burilgan. Tekshirilgan, push qilingan (`1d5f930`) |
 | Bosh va teri, 2-bosqich (B-vazifa) | `rl/head-2` | ✅ `int/rl` da, hujjat `RL-B3.md` |
 | Jarroh qo'llari, 2-bosqich (A-vazifa) | `rl/hands-2` | ✅ `int/rl` da, hujjat `RL-C2.md` |
 | AG-24 jihozlari + AG-23 shaderi (C-vazifa) | `rl/integrate-ag` | ✅ `int/rl` da, hujjat `RL-E1.md` (nima olindi, nima olinmadi va nega) |
+| Bosh yonga burilgan holat | `rl/head-turn` | ✅ `int/rl` da, `sx/main` da hali YO'Q, hujjat `RL-F1.md` |
 | Asosiy OR | `sx/main` | ✅ `int/rl` foydalanuvchi roziligi bilan birlashtirildi (2026-12-23, `1b74082`); keyingi birlashtirish ham faqat rozilik bilan |
 | AG-22 boshi | `origin/ag/AG-22` | **birlashtirilmasin** (`RL-B2.md` dagi sabab) |
 
-### Tekshiruv natijalari (`int/rl`, 2026-12-23)
-- To'liq ro'yxat, 24 skript, `25d3986` da: hammasi xatosiz (craniotomy 63, hands3d 25, audit-exposure 24, audit-revisit 6, audit-wet 14).
+### Tekshiruv natijalari (`int/rl`)
+- 2026-12-24, bosh burilishi: to'liq ro'yxat, 26 skript (yangi: `audit-turn`, `audit-skin-turn`), xatosiz. Keyin 60° dagi xato tuzatildi va shu
+  faylga bog'liq 7 skript qayta o'tdi; `shot-craniotomy --turn 0|30|45|60` da 64 tadan. Qolgan skriptlar tuzatishdan keyin qayta yurgizilmagan.
+- 2026-12-23: to'liq ro'yxat, 24 skript, `25d3986` da: hammasi xatosiz (craniotomy 63, hands3d 25, audit-exposure 24, audit-revisit 6, audit-wet 14).
 - Bosh va qo'llar birlashganda chiqqan xato (dura kesishda ikki qo'l bir-biriga 2.2-2.6 mm kirardi) `3fa23f5` da tuzatildi.
 - Ho'l to'qima shaderi kadrni 2-7 % sekinlashtiradi (1x da median 13.1-14.9 → 13.3-15.5 ms). Sinash uchun `__orMode.wet(false)`.
 - Topilib tuzatilgan eski xato: xonaga ikkinchi kirishda suyak oynasida dura o'rniga atlas suyagi ko'rinardi (`fieldMask` shader kaliti).
@@ -24,10 +27,10 @@ Avvalgi matn (eski promptlar bilan) git tarixida: `git show 22f37e8:docs/handoff
 - Bu o'lchovlar headless Chrome + Mac GPU da. **Foydalanuvchining oddiy Chrome'ida tezlik va xotira sinalmagan.**
 
 ### Qolgan kamchiliklar
-Qo'llar: skalpel va perforatorda bilak 100 daraja atrofida bukiladi; kraniotom ushlagan qo'l ko'pincha tayanchsiz; qo'l oynaning katta
+Qo'llar: bosh 45° da bilak skalpelda 83°, perforatorda 72° gacha, lekin klips qo'ygichda 109°, qaychida 88°; 60° da ko'p asbobda 100° dan oshadi; kraniotom ushlagan qo'l ko'pincha tayanchsiz; qo'l oynaning katta
 qismini to'sadi (ayniqsa dura kesishda); bilak kuchli bukilganda qo'lqop bilan yeng orasida tor tirqish.
-Bosh: **yonga burilmagan**. Kerak bo'ladi: `operativeField.ts` `boneRest()`, `orMode.ts` dagi `UP`, `SurgeonHands` yelkalari, bo'yin tomirlari,
-`room.ts` (batafsil `RL-B3.md`); bitta yozuvchi qiladi. Soch chizig'i ortida yaqindan mayda nuqtalar.
+Bosh: faqat travma kraniotomiyasida buriladi (pterional hali to'g'ri); bo'yin mushaklari taranglashmaydi, yelka ostida yostiqcha yo'q;
+teri olingan ko'rinishda bo'yin tomirlari burilmagan. Soch chizig'i ortida yaqindan mayda nuqtalar.
 Ho'l to'qima effekti o'rtacha: miya qizg'ishroq, haqiqiydagidek yaltiramaydi (rang va yaltirash ko'z bilan tanlangan).
 Kraniotomiya: miya yuzasi tomirlari uzuq-uzuq, pulsatsiya yo'q; qon oqmaydi; loskut cheti qutidek; suyak oynasi og'ir travmadagidan kichik.
 
@@ -62,7 +65,7 @@ Manba: https://www.youtube.com/shorts/Cp74rEnwIVo (60 s, @Dr.Z_Neurosurgery izoh
 
 | Vaqt | Videodagi qadam | Ko'rinish belgisi | Bizda |
 |---|---|---|---|
-| ~4 s | Bemorni joylash, bosh qisqichi (Mayfield) | bosh yonga burilgan, qisqich shtiftlari | bor: 3 shtiftli qisqich; bosh yonga burilmagan |
+| ~4 s | Bemorni joylash, bosh qisqichi (Mayfield) | bosh yonga burilgan, qisqich shtiftlari | bor: 3 shtiftli qisqich, bosh 45° burilgan (0/30/45/60° tanlanadi) |
 | ~8 s | Tozalash, steril tayyorlash | sochi olingan silliq bosh | bor: sochi olingan holat |
 | ~12 s | Teriga lokal anestetik | to'q sariq antiseptik plyonka; faqat operatsiya sohasi ko'rinadi, atrofi ko'k choyshab | bor (choyshab, plyonka, anestetik) |
 | ~16 s | Ko'k Raney klipslari | kesma qirrasida qator klipslar (qon kamayishi uchun) | bor |
@@ -88,7 +91,8 @@ Videodagi holat travma kraniotomiyasi: bitta operatsiya boshidan oxirigacha, ket
 1. ✅ Qo'llar (A) va bosh (B) tugadi, `int/rl` ga birlashtirildi.
 2. ✅ C-vazifa (`rl/integrate-ag`) tugadi, `int/rl` ga birlashtirildi.
 3. ✅ `int/rl` → `sx/main` birlashtirildi. Foydalanuvchi o'z Chrome'idagi tezlik va ko'rinish haqida hali fikr yozmagan: so'rang.
-4. **Navbatdagi, foydalanuvchi tanlaydi:** boshni yonga burish; uzluksiz miya tomirlari (Antigravity, AG-25), pulsatsiya, qon oqishi; bilak bukilishi;
+4. ✅ Bosh yonga burildi (`RL-F1.md`), `int/rl` da. `sx/main` ga birlashtirish uchun foydalanuvchi roziligi kerak.
+5. **Navbatdagi, foydalanuvchi tanlaydi:** pterionalda ham boshni burish; uzluksiz miya tomirlari (Antigravity, `ag/AG-25` branchi bor, hali ko'rib chiqilmagan), pulsatsiya, qon oqishi; bilak bukilishi;
    `audit-anatomy --strict` (oxirgi marta 1/4).
 
 ---
