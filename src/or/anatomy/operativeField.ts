@@ -49,7 +49,6 @@ const DURA_FOLD = (135 * Math.PI) / 180
 const LEAF_FOLD = (172 * Math.PI) / 180
 /** Crown of the curved bone flap above the cloth it lies on, mm. */
 const BONE_CROWN_MM = 13
-const VESSEL_RAISE = 1.1
 const CRUCIATE_FOLD = (105 * Math.PI) / 180
 const BONE_LIFT_MM = 70
 
@@ -1337,12 +1336,15 @@ export class OperativeField {
       // Where the dura is open, cortical vessels may bulge above the level it had.
       if (proud < -0.25 || (proud < 2.5 && open.length && unionSdf(open, uv[0], uv[1]) < -0.8)) under[i] = 1
     }
-    // The middle meningeal artery is in the dura (painted there): it leaves the brain with it.
+    // The middle meningeal artery is in the dura (painted there): it leaves the brain with it. The new meshes name such vessels; in the old one
+    // they are told by where they run.
+    const dural = geo.userData.dural as [number, number][] | undefined
+    for (const [from, to] of dural ?? []) under.fill(0, from, to)
     const near = new Set<number>()
     const cell = (u: number, v: number) => Math.round(u + FIELD_HALF) * 1000 + Math.round(v + FIELD_HALF)
     for (let k = 0; k < this.arteries.length; k += 2)
       for (let du = -1; du <= 1; du++) for (let dv = -1; dv <= 1; dv++) near.add(cell(this.arteries[k] + du, this.arteries[k + 1] + dv))
-    for (let i = 0; i < pos.count; i++) {
+    for (let i = 0; i < pos.count && !dural; i++) {
       if (!under[i]) continue
       const uv = this.frame.uv(q.fromBufferAttribute(pos, i))!
       if (near.has(cell(uv[0], uv[1])) && q.distanceTo(this.frame.c) > this.rDura(uv[0], uv[1]) - 2.2) under[i] = 0
@@ -1355,16 +1357,17 @@ export class OperativeField {
         keep[n++] = src[t + 1]
         keep[n++] = src[t + 2]
       }
-    // The snapped tree is half sunk in the pial surface and reads as broken threads: where the cortex is open it is raised by its own radius.
+    // The old snapped tree is half sunk in the pial surface and reads as broken threads: where the cortex is open it is raised.
+    const raise = (geo.userData.raise as number | undefined) ?? 0
     let was: Float32Array | null = null
-    if (open.length) {
+    if (open.length && raise) {
       const at = pos as T.BufferAttribute
       was = Float32Array.from(at.array as Float32Array)
       for (let i = 0; i < pos.count; i++) {
         if (!under[i]) continue
         q.fromBufferAttribute(pos, i)
         const d = q.clone().sub(this.frame.c).normalize()
-        q.addScaledVector(d, VESSEL_RAISE)
+        q.addScaledVector(d, raise)
         pos.setXYZ(i, q.x, q.y, q.z)
       }
       at.needsUpdate = true
