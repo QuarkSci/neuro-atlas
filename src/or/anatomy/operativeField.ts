@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type { MeshBVH } from 'three-mesh-bvh'
+import { MeshBVH } from 'three-mesh-bvh'
 import type { BrainScene } from '@/scene/BrainScene'
 import type { OperatingRoom } from '../room'
 import { skinMaterial } from '../head/skin'
@@ -1525,12 +1525,11 @@ export class OperativeField {
     const hinge = this.frame!.point((inc[0][0] + inc[inc.length - 1][0]) / 2, (inc[0][1] + inc[inc.length - 1][1]) / 2, this.rScalp(0, 0)).sub(view.target)
     const fold = new T.Vector2(hinge.dot(right), hinge.dot(top)).normalize()
     const hc = room.toRoom(room.scalp.centre)
-    const ray = new T.Raycaster()
+    const cloth = this.cloth ? new MeshBVH(this.cloth.geometry) : null
+    const ray = new T.Ray(new T.Vector3(), up.clone().negate())
     const drop = (x: number, z: number) => {
-      ray.set(room.toScene(new T.Vector3(x, 500, z)), up.clone().negate())
-      const hits: T.Intersection[] = []
-      if (this.drape) T.Mesh.prototype.raycast.call(this.drape, ray, hits)
-      return hits.sort((a, b) => a.distance - b.distance)[0]?.point ?? null
+      ray.origin.copy(room.toScene(new T.Vector3(x, 500, z)))
+      return cloth?.raycastFirst(ray, T.DoubleSide)?.point ?? null
     }
     let best: { p: T.Vector3; n: T.Vector3; cost: number } | null = null
     for (let x = -300; x <= 300; x += 30)
@@ -1552,7 +1551,7 @@ export class OperativeField {
         if (n.dot(up) < 0) n.negate()
         const bump = Math.max(...q.map((k) => Math.abs(k!.clone().sub(p).dot(n))))
         const cost =
-          90 * Math.acos(Math.min(1, n.dot(up))) +
+          220 * Math.acos(Math.min(1, n.dot(up))) +
           2 * bump +
           500 * Math.max(0, a - 0.29, -0.08 - a) +
           500 * Math.max(0, Math.abs(b) - 0.17) +
@@ -1560,12 +1559,35 @@ export class OperativeField {
           70 * Math.max(0, new T.Vector2(a, b).normalize().dot(fold))
         if (!best || cost < best.cost) best = { p, n, cost }
       }
+    if (best) {
+      // Down until the rim touches: the crown's height is only a first guess for a curved piece of bone on a soft bed.
+      const turn = new T.Quaternion().setFromUnitVectors(this.bonePivot.clone().sub(this.frame!.c).normalize(), best.n)
+      const q = new T.Vector3()
+      let sink = -1e9
+      this.boneFlap?.traverse((o) => {
+        const pos = (o as T.Mesh).geometry?.getAttribute('position')
+        if (!pos) return
+        for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 300))) {
+          q.fromBufferAttribute(pos as T.BufferAttribute, i)
+            .sub(this.bonePivot)
+            .applyQuaternion(turn)
+            .add(best!.p)
+            .addScaledVector(best!.n, BONE_CROWN_MM)
+          const r = room.toRoom(q)
+          const c = drop(r.x, r.z)
+          if (c) sink = Math.max(sink, c.sub(q).dot(up))
+        }
+      })
+      if (sink > -200) best.p.addScaledVector(up, sink - 1.5)
+    }
     return (this.restAt = best ?? { p: site.clone().addScaledVector(up, -120), n: up.clone() })
   }
 
   /** The skin of a turned head hides the neck of the atlas, which stays straight; without skin the vessels are shown whole. */
   showNeck() {
     const { room } = this.d
+    // The realistic vessels come later than the room and may not be under the mask yet.
+    if (room.headTurn) this.patchReal()
     this.mask.uniforms.uNeck.value = room.headTurn && room.skinMode === 'on' ? 1 : 0
   }
   get room() {

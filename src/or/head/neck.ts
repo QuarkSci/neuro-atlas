@@ -15,9 +15,11 @@ const NECK_FULL = -262
 /** The skull base line, scene y as a function of scene z: under the occiput, under the ears, under the chin. */
 const LINE = { back: -72, front: 22, top: -58, slope: 1.32 }
 const lineY = (z: number) => LINE.top - LINE.slope * (Math.min(LINE.front, Math.max(LINE.back, z)) - LINE.back)
-/** The same line for a shader. */
+/** Veins lie a millimetre or two under the skin: they are cut this far above the line, where the skin has not moved at all, mm. */
+const NECK_CUT = 30
+/** The cut for a shader. */
 export const NECK_GLSL = (z: string) =>
-  `(${LINE.top.toFixed(1)} - ${LINE.slope.toFixed(3)} * (clamp(${z}, ${LINE.back.toFixed(1)}, ${LINE.front.toFixed(1)}) - (${LINE.back.toFixed(1)})))`
+  `(${(LINE.top + NECK_CUT).toFixed(1)} - ${LINE.slope.toFixed(3)} * (clamp(${z}, ${LINE.back.toFixed(1)}, ${LINE.front.toFixed(1)}) - (${LINE.back.toFixed(1)})))`
 
 export class NeckTwist {
   private rest: Float32Array

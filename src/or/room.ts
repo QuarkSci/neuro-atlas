@@ -98,6 +98,7 @@ function monitorTexture() {
 /** Height of the sheet over the body as a function of room x and z; beyond its edge a slope (mm per mm) down from the nearest part of it. */
 function bodyMap(pos: Float32Array) {
   const cell = 10,
+    level = 0.22,
     slope = 1.1
   const x0 = -900,
     z0 = -700,
@@ -109,6 +110,17 @@ function bodyMap(pos: Float32Array) {
       j = Math.round((pos[k + 2] - z0) / cell)
     for (let b = Math.max(0, j - 1); b <= Math.min(nz - 1, j + 1); b++)
       for (let a = Math.max(0, i - 1); a <= Math.min(nx - 1, i + 1); a++) H[b * nx + a] = Math.max(H[b * nx + a], pos[k + 1])
+  }
+  // Near the body the sheet is held up and stays almost level (a hand's breadth or two), then it falls.
+  for (let pass = 0; pass < 20; pass++) {
+    const o = H.slice()
+    for (let j = 1; j < nz - 1; j++)
+      for (let i = 1; i < nx - 1; i++) {
+        const k = j * nx + i
+        const side = Math.max(o[k - 1], o[k + 1], o[k - nx], o[k + nx]) - level * cell
+        const corner = Math.max(o[k - nx - 1], o[k - nx + 1], o[k + nx - 1], o[k + nx + 1]) - level * cell * Math.SQRT2
+        H[k] = Math.max(o[k], side, corner)
+      }
   }
   // Two sweeps of a chamfer transform spread the heights outwards.
   const from = (k: number, i: number, j: number, di: number, dj: number) => {
