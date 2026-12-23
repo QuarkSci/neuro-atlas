@@ -1,37 +1,65 @@
-# Yangi chat uchun: OR realizmi (2026-12-19)
+# Yangi chat va agentlar uchun: OR realizmi (2026-12-23)
 
-## Nima qayerda
+**Yangi chat ochsangiz:** pastdagi "1. Yagona Claude Code prompti" ni nusxalang. Antigravity uchun "2. Antigravity prompti".
+Avvalgi matn (eski promptlar bilan) git tarixida: `git show 22f37e8:docs/handoff/NEW-CHAT.md`.
+
+## Hozirgi holat
 
 | Ish | Branch | Holat |
 |---|---|---|
-| Asosiy OR (pial sirt, likvor, tomirlar) | `sx/main` | ishlaydi; `audit-anatomy --strict` 1/4 |
-| Real bemor boshi | `claude/rl-head-fab10b` → `int/rl` | handoff `RL-B2.md`; bo'yin, soch, lab, yuz qalinligi kamchilik |
-| Jarroh qo'llari (3D) | `claude/rl-hands-a95dbd` → `int/rl` | handoff `RL-C1.md`; neyroxirurg ko'rmagan |
-| Lokal ochish (operatsiya maydoni) | `claude/rl-open-6e9607` → `int/rl` | **tugamagan (WIP)**: audit, regressiya, hujjat yo'q; `headLayers.ts` va `duraOpen.ts` o'rniga `operativeField.ts` |
-| AG-22 boshi | `origin/ag/AG-22` | **birlashtirilmasin** (RL-B2 sababi bilan) |
-| AG-23 ho'l to'qima shaderi | `origin/ag/AG-23` | kodi tekshirildi (2026-12-19): **hali birlashtirilmasin**, pastdagi sabablar |
+| Yig'ma branch | `int/rl` | bosh (RL-B2), qo'llar (RL-C1), operatsiya maydoni (RL-D1), **travma kraniotomiyasi** (RL-D2), test vositalari. Tekshirilgan |
+| Bosh va teri, 2-bosqich | `rl/head-2` | kod tayyor, **birlashtirilmagan**: `RL-B3.md` yo'q, to'liq regressiya yo'q |
+| Jarroh qo'llari, 2-bosqich | `rl/hands-2` | kod ishlaydi, **birlashtirilmagan**: 3 ta test xatosi, `RL-C2.md` yo'q |
+| Operatsiya jihozlari (Antigravity) | `origin/ag/AG-24` | yangi, **tekshirilmagan**; faqat `src/or/props/` (11 modul), sahnaga ulanmagan |
+| Ho'l to'qima shaderi (Antigravity) | `origin/ag/AG-23` | 3 ta tuzatish kodda bor (SpotLight, soya, tinch holat koordinatasi); **sahnada sinalmagan** |
+| Asosiy OR | `sx/main` | `int/rl` hali birlashtirilmagan; faqat foydalanuvchi roziligi bilan |
+| AG-22 boshi | `origin/ag/AG-22` | **birlashtirilmasin** (`RL-B2.md` dagi sabab) |
 
-`int/rl` = `sx/main` + uchala agent ishi. `sx/main` ga hali birlashtirilmagan.
+To'rttala branch (`rl/head-2`, `rl/hands-2`, `ag/AG-23`, `ag/AG-24`) `int/rl` bilan alohida-alohida to'qnashuvsiz birlashadi; `rl/head-2` +
+`rl/hands-2` juftligi ham (2026-12-23, `git merge-tree`).
 
-### AG-23 ko'rib chiqish (kod o'qildi, 7 DOI Crossref'da tasdiqlandi, sahnada sinalmadi)
-Modul alohida fayl, `clearcoat: 0` va `clippingPlanes` qoidasi buzilmagan. Sahnaga ulashdan oldin tuzatiladi:
-1. Shader faqat Directional va Point chiroqni hisoblaydi; operatsiya lampasi esa `SpotLight` (`src/or/room.ts`), shuning
-   uchun ho'l yaltirash aynan asosiy chiroqqa javob bermaydi. `NUM_SPOT_LIGHTS` sikli kerak.
-2. Qo'shimcha yaltirash va chet nuri soyani hisobga olmaydi: burr teshigi ichida ham porlashi mumkin.
-3. Mikro-relyef dunyo koordinatasida: ag'darilayotgan loskutda naqsh "suzadi"; tinch holat koordinatasi kerak.
-Ulash kraniotomiya birlashgach qilinadi (bir xil materiallarga tegadi).
+### Tekshiruv natijalari
+- **`int/rl`** (2026-12-20, `6364fc2`; undan keyin faqat test vositalari qo'shildi): craniotomy 42, or 18, head 14, layers 13, tools 19,
+  evd 29, drill 21, dbs 19, skill 12, audit-exposure 24 — hammasi xatosiz. hands3d da "probe undefined" xatosi bor: bu ilova xatosi (asbob qo'l
+  modeli yuklanmasdan tanlansa, qo'lga tushmaydi), `rl/hands-2` da tuzatilgan.
+- **`rl/hands-2`** (2026-12-23, `7dbf74c`): or 18 xatosiz; craniotomy 63 o'tdi, **1 xato**; hands3d 23 o'tdi, **2 xato**:
+  1. `cr-craniotome`: qo'lning 2 nuqtasi maydonga 0.09 mm kirgan.
+  2. `bipolar` (o'ng va chap): tekislangandan keyin 9 nuqta asbob ichida (0.116 mm).
 
-## `int/rl` test natijasi
+  Kadr: qo'l bilan 33.8 ms, qo'lsiz 30.8 ms (median); sichqoncha harakati 3.6 ms (p95 10.2).
+- **`rl/head-2`** (2026-12-23, `bbc4e91`): audit-prep 10 xatosiz (shtiftlar suyakda, suyak 5.3–8.3 mm); audit-skin: 9 ko'rinishda
+  0–12 piksel sizadi (ko'z tirqishidagi tomirlar), bo'yin va kalla toza. Soch 105 ming uchburchak, +0.6 ms. shot-head 14, shot-or 18, shot-face xatosiz.
+- Bu o'lchovlar headless Chrome + Mac GPU da. **Foydalanuvchining oddiy Chrome'ida tezlik va xotira sinalmagan.**
 
-tsc va build o'tdi. 17 brauzer testi (2026-12-19, commit 60d7665):
-- **Xatosiz (baholaydigan 13 tasi):** or 18, head 14, layers 13, real 9, tools 19, evd 29, evd-ui 12, drill 21, drill-ui 15,
-  dbs 19, dbs-ui 16, skill 12 tekshiruv; face da sahifa xatosi yo'q.
-- **audit-pick** diff 0 (418 bir xil); **audit-lesions** 0 nomuvofiqlik (86 hudud).
-- **exposure** 3 kirish joyini yurgizdi, lekin u faqat rasm va o'lchov chiqaradi; baho `audit-exposure` da (RL-D1, tugamagan).
-- **hands3d** 25 o'tdi, 2 xato: birinchi asbob (probe) "undefined". Alohida yugurtirilganda probe o'tdi, ya'ni test qo'l
-  modeli yuklanishini kutmagan. `scripts/shot-hands3d.mjs` yuklanishni kutadigan qilinsin (4-vazifa).
+### Rasmlarda ko'rilgan kamchiliklar (2026-12-23)
+Qo'llar: qaychi va klips qo'ygichni barmoqlar halqadan ushlamagandek; kraniotomda barmoqlar yoyilib, erkin turibdi; yeng bilan qo'lqop orasida
+yalang'och bilak; anestetik shprits kesma boshlanganda ham joyida qolgan, teridagi do'mboqchalar haddan tashqari yirik.
+Bosh: soch va qosh nuqta-nuqta, cheti keskin; bosh travma kraniotomiyasida yonga burilmagan; sochli holatda tepada dumaloq olingan joy.
+Kraniotomiya: miya yuzasi tomirlari uzuq-uzuq, pulsatsiya yo'q; qon oqmaydi (faqat kichik dog'); loskut cheti qutidek; suyak oynasi 55 cm²,
+og'ir travmada odatda kattaroq. Batafsil: `RL-D2.md` (`int/rl` da).
 
-Mac Chrome'da tezlik (FPS) va xotira hech qaysi ishda sinalmagan.
+## Foydalanuvchi qarorlari (o'zgarmaydi)
+- Bitta Claude Code chati, ichida subagentlar (ruxsat berilgan). Antigravity alohida.
+- Asosiy qadamlar (kesma, burr teshiklari, suyak darchasi, durani ochish) qo'lda, o'lchov va xato oqibati bilan; qolganlari tugma bilan.
+- Gematoma hozircha yo'q: faqat ochish va yopish.
+- `int/rl` ga tekshirilgandan keyin birlashtirish mumkin; `sx/main` ga faqat foydalanuvchi roziligi bilan.
+- Kamera bilan qo'l/yuz kuzatuvi to'xtatilgan. Javoblar oddiy o'zbekcha.
+
+## Qoidalar va vositalar (hamma agent uchun)
+- Worktree sozlash: `public/meshes` ga symlink (`ln -s /Users/apple/Documents/Loyihalar/neuro-atlas/public/meshes public/meshes`; umumiy, mavjud
+  fayl ustidan YOZILMAYDI) va `cp -cR /Users/apple/Documents/Loyihalar/neuro-atlas-sx/node_modules node_modules` (vite keshi alohida bo'lsin).
+- **Brauzer testlari bir vaqtda bitta.** Parallel yursa Mac bandligidan "timeout" bilan yiqiladi, bu kod xatosi emas. Navbat, GPU va uzun kutish
+  tayyor (`int/rl`, `rl/head-2`, `rl/hands-2` da bor):
+  `NA_URL=http://localhost:<port>/ scripts/or-verify.sh <log-papka> [skript nomlari]` (nomsiz: to'liq ro'yxat);
+  bitta skript: `NA_GPU=1 scripts/or-lock.sh node --import ./scripts/or-preload.mjs scripts/<x>.mjs <papka>`.
+  tsc va build parallel yursa bo'ladi. Test paytida o'sha worktree'da fayl tahrirlanmaydi.
+- Fayllar bo'linadi: bir faylni ikki yozuvchi tahrirlamaydi; ko'pi bilan 2 ta yozuvchi subagent.
+- Muhim narsa vaqtinchalik papkada saqlanmaydi (kompyuter qayta yonganda o'chadi). Tez-tez commit va push (`--force` yo'q).
+- Limit tugab agent uzilsa: branch'dagi oxirgi commit va `git status` dan davom etiladi.
+- Commit oldidan: `npx tsc -p tsconfig.app.json --noEmit && npm run build && rm -rf dist`. Xabar o'zbekcha: nima va NEGA.
+- "Tayyor" demasdan oldin screenshot ko'riladi. Klinik raqam manbali (DOI Crossref bilan) yoki "taxminiy" deb yoziladi. CC BY-ND taqiq.
+- Har yangi funksiyada PhD/neyroxirurg darajasi ham bo'ladi.
+- Tegilmasin: `public/brand/` va `scripts/_x_tmp.mjs` (`master` papkasida, foydalanuvchining commit qilinmagan fayllari).
 
 ## Yangi yo'nalish: video asosida (foydalanuvchi talabi)
 
@@ -41,19 +69,19 @@ Manba: https://www.youtube.com/shorts/Cp74rEnwIVo (60 s, @Dr.Z_Neurosurgery izoh
 
 | Vaqt | Videodagi qadam | Ko'rinish belgisi | Bizda |
 |---|---|---|---|
-| ~4 s | Bemorni joylash, bosh qisqichi (Mayfield) | bosh yonga burilgan, qisqich shtiftlari | yo'q / tekshirish kerak |
-| ~8 s | Tozalash, steril tayyorlash | sochi olingan silliq bosh | bosh bor (RL-B2), tayyorlash qadami yo'q |
-| ~12 s | Teriga lokal anestetik | to'q sariq antiseptik plyonka; faqat operatsiya sohasi ko'rinadi, atrofi ko'k choyshab | yo'q |
-| ~16 s | Ko'k Raney klipslari | kesma qirrasida qator klipslar (qon kamayishi uchun) | tekshirish kerak |
-| ~20 s | Kesmani uzaytirish, arteriyani asrash | katta "savol belgisi" kesma, ko'rinib turgan arteriya | tekshirish kerak |
-| ~23–27 s | Teri loskutini oldinga ag'darish | qalin loskut buklanadi, sochiq qisqichlari tortib turadi | tekshirish kerak |
-| ~31–35 s | Burr teshiklari; perforator o'zi to'xtaydi | fil suyagi rangidagi silliq suyak, dumaloq teshiklar | burg'u mantiqi bor (SX-4) |
-| ~39 s | Kraniotom bilan suyak darchasi | suyak qopqog'i butunlay olinadi, chetida suyak qalinligi ko'rinadi | tekshirish kerak |
-| ~43 s | Suyak ostida dura | oqish-kulrang, tarang, tomirli parda | dura bor |
-| ~47 s | Durani o'tkir asbob bilan ochish | xoch shaklida kesma, qopqoqlar chetga | halqa-qopqoq bor, xoch kesma yo'q |
-| ~51 s | Miya ochiq, asosiy operatsiya | egatlar va yuza tomirlari | pial sirt bor |
-| ~55 s | Qatlamlarni yopish | dura qaytariladi | yo'q |
-| ~58 s | Suyak qopqog'ini plastinka-vint bilan mahkamlash | titan plastinka | yo'q |
+| ~4 s | Bemorni joylash, bosh qisqichi (Mayfield) | bosh yonga burilgan, qisqich shtiftlari | bor, `rl/head-2` da: 3 shtiftli qisqich; bosh yonga burilmagan |
+| ~8 s | Tozalash, steril tayyorlash | sochi olingan silliq bosh | bor, `rl/head-2` da: sochi olingan holat |
+| ~12 s | Teriga lokal anestetik | to'q sariq antiseptik plyonka; faqat operatsiya sohasi ko'rinadi, atrofi ko'k choyshab | bor (choyshab, plyonka, anestetik) |
+| ~16 s | Ko'k Raney klipslari | kesma qirrasida qator klipslar (qon kamayishi uchun) | bor |
+| ~20 s | Kesmani uzaytirish, arteriyani asrash | katta "savol belgisi" kesma, ko'rinib turgan arteriya | bor, qo'lda |
+| ~23–27 s | Teri loskutini oldinga ag'darish | qalin loskut buklanadi, sochiq qisqichlari tortib turadi | bor; loskut cheti juda to'g'ri |
+| ~31–35 s | Burr teshiklari; perforator o'zi to'xtaydi | fil suyagi rangidagi silliq suyak, dumaloq teshiklar | bor, qo'lda |
+| ~39 s | Kraniotom bilan suyak darchasi | suyak qopqog'i butunlay olinadi, chetida suyak qalinligi ko'rinadi | bor, qo'lda |
+| ~43 s | Suyak ostida dura | oqish-kulrang, tarang, tomirli parda | bor |
+| ~47 s | Durani o'tkir asbob bilan ochish | xoch shaklida kesma, qopqoqlar chetga | bor, qo'lda |
+| ~51 s | Miya ochiq, asosiy operatsiya | egatlar va yuza tomirlari | bor; tomirlar uzuq-uzuq, pulsatsiya yo'q |
+| ~55 s | Qatlamlarni yopish | dura qaytariladi | bor |
+| ~58 s | Suyak qopqog'ini plastinka-vint bilan mahkamlash | titan plastinka | bor |
 
 Videodagi holat travma kraniotomiyasi: bitta operatsiya boshidan oxirigacha, ketma-ket qadamlar bilan.
 
@@ -63,122 +91,87 @@ Videodagi holat travma kraniotomiyasi: bitta operatsiya boshidan oxirigacha, ket
   bilan; qolganlari (yopinchiq, anestetik, klips, yopish, plastinka) tugma bilan.
 - Gematoma hozircha yo'q: faqat ochish va yopish.
 
-### Taklif qilinadigan qabul mezoni
-Bitta "travma kraniotomiyasi" stsenariysi: yuqoridagi qadamlar tartib bilan, har qadamda bitta screenshot video kadri
-bilan yonma-yon. PhD darajasi: har qadamda o'lchov (kesma uzunligi, loskut asosi eni, teshiklar orasi, qopqoq
-maydoni, dura ochilishi) va xato qilinsa oqibati.
+## Keyingi qadamlar (tartib bilan)
+1. **Qo'llarni tugatish** (A-vazifa) va **boshni tugatish** (B-vazifa): ikki subagent, fayllari alohida.
+2. Ikkalasini tekshirib `int/rl` ga `--no-ff`, birga to'liq regressiya.
+3. **AG-24 va AG-23 ni tekshirib ulash** (C-vazifa): bitta yozuvchi, chunki kraniotomiya va materiallarga tegadi.
+4. Foydalanuvchi o'z Chrome'ida ko'radi (tezlik, ko'rinish), rozi bo'lsa `int/rl` → `sx/main`.
+5. Qolganlari: uzluksiz miya tomirlari (Antigravity, AG-25), pulsatsiya, qon oqishi, `audit-anatomy --strict` (oxirgi marta 1/4).
 
-## Keyingi qadamlar (reja o'zgartirishlari kelgach tasdiqlanadi)
-1. Foydalanuvchidan reja o'zgartirishlarini olish.
-2. RL-D1 ni tugatish (audit-exposure, regressiya, hujjat), keyin `int/rl` ni `sx/main` ga `--no-ff` (rozilik bilan).
-3. Video stsenariysi bo'yicha yetishmayotgan qadamlar.
-4. AG-23 ni tekshirish; bosh kamchiliklari.
+---
 
-"Tekshirish kerak" deganlari hujjat yozilayotganda koddan tekshirilmagan.
+# PROMPTLAR
 
-## Yagona Claude Code prompti (bitta chat, ichida subagentlar)
+## 1. Yagona Claude Code prompti
 
 ```text
-Neuro Atlas jarrohlik simulyatori. /Users/apple/Documents/Loyihalar/neuro-atlas/docs/handoff/NEW-CHAT.md ni o'qing.
-Siz yagona Claude Code chatisiz: ishni o'zingiz boshqarasiz va subagentlar (Agent tool) ishlatishingizga ruxsat beraman.
-Javoblar oddiy o'zbekcha. Avval mendan rejadagi o'zgartirishlarni so'rang, keyin qisqa reja ko'rsating.
-Tartib: (1) siz o'zingiz "Promptlar" 1-vazifa (testlar, tekshiruv); (2) subagent: 2-vazifa (video stsenariysi) — birinchi
-va eng muhimi; (3) u tugagach subagentlar: 3-vazifa (bosh) va 4-vazifa (qo'llar).
-Subagent qoidalari: har biriga o'z worktree'si (isolation: worktree) va int/rl dan o'z branchi; bir vaqtda ko'pi bilan 2 ta
-yozuvchi subagent, bir xil faylni ikkitasi tahrirlamaydi; brauzer testlari bir vaqtda bitta (Mac xotirasi); har subagentga
-NEW-CHAT.md dagi o'z vazifasining to'liq matnini bering. Subagent natijasini o'zingiz screenshot bilan tekshiring,
-keyin int/rl ga birlashtiring. sx/main ga faqat mening rozligim bilan.
+Neuro Atlas jarrohlik simulyatori. /Users/apple/Documents/Loyihalar/neuro-atlas/docs/handoff/NEW-CHAT.md ni to'liq o'qing.
+Siz yagona Claude Code chatisiz: ishni o'zingiz boshqarasiz, subagentlar (Agent tool) ishlatishingizga ruxsat beraman.
+Javoblar oddiy o'zbekcha. Avval mendan rejada o'zgarish bor-yo'qligini so'rang, keyin "Keyingi qadamlar" tartibida ishlang.
+Boshlashdan oldin holatni tekshiring: git fetch, git worktree list, har branchning oxirgi commiti va git status.
+(1) Ikki subagent: A-vazifa (qo'llar) va B-vazifa (bosh). Ularga hujjatdagi vazifa matnini va "Qoidalar va vositalar" bo'limini bering.
+Mavjud branch va worktree'da davom etsinlar. (2) Natijani o'zingiz screenshot va scripts/or-verify.sh bilan tekshirib, int/rl ga --no-ff
+birlashtiring. (3) Bitta subagent: C-vazifa. (4) Menga http://localhost:3021 da nimani ko'rishimni ayting.
+sx/main ga faqat mening rozligim bilan. Har bosqich oxirida NEW-CHAT.md dagi holatni yangilang.
 ```
 
-Antigravity bu chatga kirmaydi: unga 5-prompt alohida beriladi.
-
-## Promptlar
-
-### 1. Asosiy chat (rejalash va tekshiruv) — birinchi shuni oching
+### A-vazifa: jarroh qo'llarini tugatish
 
 ```text
-Neuro Atlas jarrohlik simulyatori, asosiy (integrator) rol. Papka /Users/apple/Documents/Loyihalar/neuro-atlas-sx, port 3021.
-UMUMIY: javoblar oddiy o'zbekcha, kod izohlari inglizcha. Avval docs/handoff/NEW-CHAT.md ni (master branchida) o'qing:
-video qadamlari jadvali sizning talabingiz. Video: https://www.youtube.com/shorts/Cp74rEnwIVo — ko'rinish va tartib namunasi,
-undan rasm yoki model olinmaydi. Faqat ochiq litsenziya (CC BY-ND taqiq). public/meshes worktree'lar uchun umumiy: mavjud fayl
-ustidan yozmang. sx/main va master ga o'zingiz birlashtirmang (hujjat bundan mustasno); o'z branchingizga bosqichma-bosqich
-commit va push qiling. Commit oldidan tsc + npm run build && rm -rf dist. Headless Chrome ba'zan "Target closed" bilan qulaydi,
-qayta yuguring; test paytida fayl tahrirlamang. "Tayyor" demasdan oldin screenshotni video qadami bilan yonma-yon solishtiring.
-VAZIFA: (1) avval mendan rejadagi o'zgartirishlarni so'rang va NEW-CHAT.md ni yangilang; (2) int/rl branchida testlarni
-yuguring (shot-or, head, layers, real, exposure, face, hands3d, tools, evd, evd-ui, drill, drill-ui, dbs, dbs-ui, skill,
-audit-pick, audit-lesions) va natijani yozing; (3) boshqa agentlar ishini AI.md 6.2 bo'yicha tekshirib, mening rozligim bilan
-sx/main ga --no-ff birlashtiring; (4) origin/ag/AG-23 (wetTissue.ts) ni tekshiring. ag/AG-22 birlashtirilmaydi.
-Boshqa agentlar ishlayotgan fayllarni (operativeField, src/or/head, src/or/hands3d) tahrirlamang.
+Branch rl/hands-2, worktree /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/agent-a0cc28233ab24fe1f (branch shu yerda ochiq,
+yangi worktree ochmang; u yo'q bo'lsa, branchdan yangisini oching), port 3023. O'qing: docs/handoff/NEW-CHAT.md (master), RL-C1.md, RL-D2.md.
+1) 3 test xatosi: cr-craniotome (qo'l maydonga 0.09 mm), bipolar o'ng va chap (9 nuqta 0.116 mm). Chegarani yumshatmang, pozani tuzating.
+2) Rasmdagi kamchiliklar: halqali asboblarda (qaychi, klips qo'ygich) barmoq halqada bo'lsin; kraniotomda tabiiy ushlash; yeng va qo'lqop
+orasidagi yalang'och bilak yopilsin; kesma boshlanganda shprits olib qo'yilsin, anestetik do'mboqchalari kichik bo'lsin.
+3) Regressiya: shot-hands3d shot-craniotomy shot-or shot-tools shot-drill shot-drill-ui shot-evd shot-dbs shot-skill.
+4) docs/handoff/RL-C2.md ("Oddiy tilda" bo'limi va siqilgan rasmlar bilan), commit, push.
+Fayllar: src/or/hands3d/, src/or/craniotomy/, src/or/orMode.ts, src/or/tools/, scripts/shot-hands3d.mjs, scripts/shot-craniotomy.mjs,
+pipeline/tools/hand_grips.py. src/or/head/, room.ts, scalp.ts, anatomy/, props/ ga tegmang.
+Hisobot: commit, sonlar, rasm yo'llari, qolgan kamchiliklar.
 ```
 
-### 2. Operatsiya ochilishi (video stsenariysi) — eng muhim
+### B-vazifa: bosh va terini tugatish
 
 ```text
-Neuro Atlas: "travma kraniotomiyasi" stsenariysi agenti. Branch int/rl dan yangi branch rl/craniotomy (alohida worktree), port 3024.
-UMUMIY: javoblar oddiy o'zbekcha, kod izohlari inglizcha. Avval docs/handoff/NEW-CHAT.md ni (master branchida) o'qing:
-video qadamlari jadvali sizning talabingiz. Video: https://www.youtube.com/shorts/Cp74rEnwIVo — ko'rinish va tartib namunasi,
-undan rasm yoki model olinmaydi. Faqat ochiq litsenziya (CC BY-ND taqiq). public/meshes worktree'lar uchun umumiy: mavjud fayl
-ustidan yozmang. sx/main va master ga o'zingiz birlashtirmang (hujjat bundan mustasno); o'z branchingizga bosqichma-bosqich
-commit va push qiling. Commit oldidan tsc + npm run build && rm -rf dist. Headless Chrome ba'zan "Target closed" bilan qulaydi,
-qayta yuguring; test paytida fayl tahrirlamang. "Tayyor" demasdan oldin screenshotni video qadami bilan yonma-yon solishtiring.
-O'QING: src/or/anatomy/operativeField.ts, exposure.ts, fieldGrid.ts, fieldMask.ts, scripts/shot-exposure.mjs va audit-exposure.mjs
-(bu tugamagan RL-D1 ishi).
-1-bosqich: RL-D1 ni tugating (audit-exposure 3 kirish joyida, regressiya, docs/handoff/RL-D1.md).
-2-bosqich: videodagi ketma-ketlik bitta stsenariy sifatida: steril yopinchiq (faqat operatsiya oynasi ochiq) va antiseptik
-plyonka; lokal anestetik; "savol belgisi" kesma; qirrada ko'k Raney klipslari; yuza chakka arteriyasi saqlanadi; qalin teri
-loskuti oldinga ag'dariladi va qisqichlarda turadi; burr teshiklari (perforator o'zi to'xtaydi); kraniotom bilan suyak
-qopqog'i olinadi (qirrada suyak qalinligi ko'rinadi); oqish-kulrang tomirli dura; xoch shaklida ochish; miya; yopish: dura,
-suyak qopqog'i, titan plastinka va vintlar.
-QABUL: har qadamda screenshot; qatlamlar orasida havo yo'q; faqat ochilgan zona ko'rinadi. PhD: kesma uzunligi, loskut asosi,
-teshiklar orasi, qopqoq maydoni, dura ochilishi va xato oqibati.
+Branch rl/head-2, worktree /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/agent-a54e98c11f30a9c4d (branch shu yerda ochiq,
+yangi worktree ochmang; u yo'q bo'lsa, branchdan yangisini oching), port 3022. O'qing: docs/handoff/NEW-CHAT.md (master), RL-B2.md, RL-D2.md.
+1) Rasmdagi kamchiliklar: soch va qosh nuqta-nuqta va cheti keskin (yumshoq, tolali o'tish); ko'z tirqishidan sizayotgan bir necha piksel tomir;
+sochli holatda tepadagi dumaloq olingan joy (operatsiya tanlanmaguncha bo'lmasin).
+2) Travma kraniotomiyasida bosh yonga burilgan holat (video ~4 s): atlas miyasi qimirlamaydi, xona/tana/kamera nisbatan buriladi. EVD, DBS,
+choyshab va asboblar buzilsa, qilmang va nima kerakligini yozing.
+3) src/scene/BrainScene.ts dagi polygonOffset o'zgarishi: xonadan chiqqanda har material avvalgi qiymatiga qaytishini tekshiring.
+4) Regressiya: audit-prep audit-skin shot-face shot-head shot-or shot-layers audit-exposure shot-craniotomy shot-evd shot-dbs;
+scripts/audit-head.py. 5) docs/handoff/RL-B3.md ("Oddiy tilda", oldin/keyin rasmlar), commit, push.
+Fayllar: src/or/head/, src/or/scalp.ts, src/or/room.ts, pipeline/tools/head*, bosh skriptlari; strings.ts, ORPanel.tsx, index.css ga faqat
+qo'shimcha. src/or/anatomy/, hands3d/, craniotomy/, orMode.ts, tools/, props/ ga tegmang.
+Hisobot: commit, sonlar, rasm yo'llari, qolgan kamchiliklar.
 ```
 
-### 3. Bosh va teri
+### C-vazifa: AG-24 jihozlari va AG-23 shaderini ulash (A va B birlashgandan keyin)
 
 ```text
-Neuro Atlas: bosh va teri realizmi agenti. Branch int/rl dan rl/head-2 (alohida worktree), port 3022.
-UMUMIY: javoblar oddiy o'zbekcha, kod izohlari inglizcha. Avval docs/handoff/NEW-CHAT.md ni (master branchida) o'qing:
-video qadamlari jadvali sizning talabingiz. Video: https://www.youtube.com/shorts/Cp74rEnwIVo — ko'rinish va tartib namunasi,
-undan rasm yoki model olinmaydi. Faqat ochiq litsenziya (CC BY-ND taqiq). public/meshes worktree'lar uchun umumiy: mavjud fayl
-ustidan yozmang. sx/main va master ga o'zingiz birlashtirmang (hujjat bundan mustasno); o'z branchingizga bosqichma-bosqich
-commit va push qiling. Commit oldidan tsc + npm run build && rm -rf dist. Headless Chrome ba'zan "Target closed" bilan qulaydi,
-qayta yuguring; test paytida fayl tahrirlamang. "Tayyor" demasdan oldin screenshotni video qadami bilan yonma-yon solishtiring.
-O'QING: docs/handoff/RL-B2.md, pipeline/tools/head_fit.py, src/or/head/.
-VAZIFA: RL-B2 dagi kamchiliklar: bo'yinda ko'rinib qolgan ko'k tomirlar; teridagi chiziqcha/nuqtalar; hajmli soch va qosh;
-lablar; yuzdagi yumshoq to'qima qalinligini manbaga keltirish (to'liq matnli manba, DOI Crossref bilan). Video 8-qadami:
-sochi olingan, tozalangan bosh, operatsiya holatida yonga burilgan va Mayfield qisqichida (3 shtift).
-src/or/anatomy/ ga tegmang (uni 2-agent tahrirlaydi).
+int/rl dan yangi branch rl/integrate-ag (alohida worktree), port 3024. O'qing: docs/handoff/NEW-CHAT.md (master), RL-D2.md,
+origin/ag/AG-24 dagi AG-24.md, origin/ag/AG-23 dagi AG-23.md, AI.md 6.2.
+1) Ikkala branchni ko'rib chiqing (diff, DOI Crossref'da, clearcoat 0, dispose), keyin o'z branchingizga oling.
+2) AG-24: har jihozni hozirgisi bilan yonma-yon rasmda solishtiring (klips, perforator, kraniotom, plastinka, qisqich, choyshab, plyonka).
+Faqat yaxshirog'ini src/or/craniotomy/props.ts dagi CraniotomyProps interfeysi orqali ulang. Qo'l ushlashlari asbob o'lchamiga bog'liq: asbob
+almashsa, hands audit qayta o'tsin. Choyshab va plyonka hozir bosh shakliga mos geometriya; gumbazsimon AG-24 varianti yomonroq bo'lsa, olmang.
+3) AG-23: wetTissue ni po'stloq, tomir, dura va loskut ostiga ulang; fieldMask va cutout shader yamoqlari bilan zanjirda ishlashini
+tekshiring. Kadr vaqtini oldin/keyin o'lchang (GPU, median/p95); sezilarli sekinlashsa, o'chirgich qo'ying.
+4) To'liq regressiya, docs/handoff/RL-E1.md, commit, push. Hisobot: nima olindi, nima olinmadi va nega.
 ```
 
-### 4. Jarroh qo'llari
+## 2. Antigravity prompti (AG-25, taklif: uzluksiz miya tomirlari)
 
 ```text
-Neuro Atlas: jarroh qo'llari agenti. Branch int/rl dan rl/hands-2 (alohida worktree), port 3023.
-UMUMIY: javoblar oddiy o'zbekcha, kod izohlari inglizcha. Avval docs/handoff/NEW-CHAT.md ni (master branchida) o'qing:
-video qadamlari jadvali sizning talabingiz. Video: https://www.youtube.com/shorts/Cp74rEnwIVo — ko'rinish va tartib namunasi,
-undan rasm yoki model olinmaydi. Faqat ochiq litsenziya (CC BY-ND taqiq). public/meshes worktree'lar uchun umumiy: mavjud fayl
-ustidan yozmang. sx/main va master ga o'zingiz birlashtirmang (hujjat bundan mustasno); o'z branchingizga bosqichma-bosqich
-commit va push qiling. Commit oldidan tsc + npm run build && rm -rf dist. Headless Chrome ba'zan "Target closed" bilan qulaydi,
-qayta yuguring; test paytida fayl tahrirlamang. "Tayyor" demasdan oldin screenshotni video qadami bilan yonma-yon solishtiring.
-O'QING: docs/handoff/RL-C1.md, src/or/hands3d/.
-VAZIFA: ko'rsatkich barmoq holati tabiiy bo'lsin; qo'l boshga tiralsin; qo'lqop ho'l va qonli yaltirasin; bipolyarning
-bayonet shakli; qo'llar bir-biriga va jihozlarga kirmasin. Video asboblarini ushlash: skalpel, klips qo'yish, perforator,
-kraniotom, pinset va qaychi (dura). Kamera bilan qo'l/yuz kuzatuvi hozircha to'xtatilgan.
-```
-
-### 5. Antigravity (AGY) — operatsiya jihozlari
-
-```text
-Neuro Atlas, Antigravity roli: operatsiya jihozlarini QURASIZ. Papka /Users/apple/Documents/Loyihalar/neuro-atlas-ag,
-branch ag/AG-24 (origin/sx/main dan), port 3020. O'QING: AI.md 2, 4, 5.1-5.3.
-UMUMIY: javoblar oddiy o'zbekcha, kod izohlari inglizcha. Avval docs/handoff/NEW-CHAT.md ni (master branchida) o'qing:
-video qadamlari jadvali sizning talabingiz. Video: https://www.youtube.com/shorts/Cp74rEnwIVo — ko'rinish va tartib namunasi,
-undan rasm yoki model olinmaydi. Faqat ochiq litsenziya (CC BY-ND taqiq). public/meshes worktree'lar uchun umumiy: mavjud fayl
-ustidan yozmang. sx/main va master ga o'zingiz birlashtirmang (hujjat bundan mustasno); o'z branchingizga bosqichma-bosqich
-commit va push qiling. Commit oldidan tsc + npm run build && rm -rf dist. Headless Chrome ba'zan "Target closed" bilan qulaydi,
-qayta yuguring; test paytida fayl tahrirlamang. "Tayyor" demasdan oldin screenshotni video qadami bilan yonma-yon solishtiring.
-VAZIFA: yangi papka src/or/props/ da protsedural (tashqi modelsiz) Three.js modullari: Mayfield qisqichi, ko'k Raney
-klipsi va qo'ygichi, sochiq qisqichi, perforator va kraniotom uchliklari, titan plastinka va vint, teshikli steril choyshab,
-antiseptik plyonka. Har biri: create(), dispose(), o'lcham mm da (manbali), demo sahifa va screenshot, uchburchak soni.
-Boshqa fayllarga tegmang; sahnaga ulashni Claude qiladi. Handoff: docs/handoff/AG-24.md.
+Neuro Atlas, Antigravity roli. Papka /Users/apple/Documents/Loyihalar/neuro-atlas-ag, port 3020, yangi branch ag/AG-25 (origin/int/rl dan).
+O'QING: AI.md 2, 4, 5.1-5.3; docs/handoff/NEW-CHAT.md (master); docs/handoff/AG-20.md, AG-19.md va RL-D2.md.
+MUAMMO: operatsiya oynasida miya yuzasi tomirlari uzuq-uzuq: AG-20 to'ri po'stloqqa botib ketadi; mustaqil audit tomirlarning
+12.3 % ini muallaq deb topgan (maqsad <= 5 %).
+VAZIFA: pipeline/tools/ da yangi skript: tomirlar pial yuza ustida uzluksiz yotsin (egat ustidan ko'prik bo'lib o'tishi mumkin, botmasin),
+daraxt uzilmasin, qalinligi silliq kamaysin, arteriya va vena ajralsin. Natija YANGI fayl nomida (public/meshes umumiy: mavjud faylga yozmang).
+Pulsatsiya uchun har nuqtaga faza/masofa atributi. src/ ga tegmang, sahnaga ulashni Claude qiladi.
+QABUL: scripts/audit-vessels.py va mustaqil o'lchov: muallaq <= 5 %, botgan qism foizi, uzilishlar soni, uchburchak soni; demo va screenshot.
+Javoblar oddiy o'zbekcha, kod izohlari inglizcha. Faqat ochiq litsenziya (CC BY-ND taqiq), DOI Crossref bilan. Commit oldidan tsc + build.
+Boshqa branchga birlashtirmang. Handoff: docs/handoff/AG-25.md.
 ```

@@ -62,13 +62,12 @@ GitHub: QuarkSci/neuro-atlas (akkaunt **QuarkSci**, git user `MuhammadYusuf-scie
 - Rejimlar: `explode | peel | learn`. Yangi dars/kesim → tegishli mavzuga (`topics.ts`) yozilsin; yangi tab ochilmaydi.
 - Pipeline vositalari: `pipeline/tools/slice_svg.py`, `landmarks.py` (`pipeline/.venv/bin/python`, repo ildizidan).
 
-## REALIZM (jarrohlik simulyatori, `sx/main`) — shu yerdan (2026-12-03)
+## REALIZM (jarrohlik simulyatori, `int/rl` → `sx/main`) — shu yerdan (2026-12-23)
 
-**Yagona hujjat: `docs/REALISM.md` 6-bo'lim** — bosqichlar jadvali (CC / AGY, holat), KEYINGI qadam va ikki primary prompt:
-6.2 Claude Code (`../neuro-atlas-sx`, port 3021), 6.3 Antigravity (`../neuro-atlas-ag`, port 3020, branch `origin/sx/main` dan).
-Holat: A-0 ✅, B-1 ✅, AG-19/20/21 birlashtirilgan, A-1 ✅, A-3/A-4 qisman (`audit-anatomy --strict` 1/4) — 2026-12-11.
-**KEYINGI (CC):** bosh uchun AG-22 yoki `rl-head` tanlovi; `rl-*` sessiyalarini tekshirib birlashtirish; A-3/A-4 qoldiqlari.
-**KEYINGI (AGY):** AG-23 (ho'l to'qima shaderi) va AG-22 (real bosh/yuz), parallel.
+**Yagona boshlanish hujjati: `docs/handoff/NEW-CHAT.md`** — holat, foydalanuvchi qarorlari, qoidalar, keyingi qadamlar va tayyor promptlar
+(bitta Claude Code chati + subagentlar; Antigravity alohida). Uzoq muddatli reja: `docs/REALISM.md`.
+Holat: travma kraniotomiyasi `int/rl` da ✅; `rl/hands-2` va `rl/head-2` tugatilishi kerak; `ag/AG-24` va `ag/AG-23` ulanmagan.
+Brauzer testlari faqat navbat bilan: `scripts/or-verify.sh` (`int/rl` da). `sx/main` ga faqat foydalanuvchi roziligi bilan.
 
 ## KEYINGI SESSIYA — shu yerdan boshlang (2026-11-22, ikki agent: Claude + Antigravity)
 
