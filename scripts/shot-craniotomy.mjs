@@ -3,7 +3,7 @@
  * RL-D2 trauma craniotomy, headless, driven like a surgeon would: the panel's own buttons and real mouse events on the canvas (press, drag,
  * hold). One screenshot per step, numeric checks on the way, then the errors (artery cut, burr plunge, fast craniotome), undo, jump, exit.
  *
- *   NA_URL=http://localhost:3024/ node scripts/shot-craniotomy.mjs <out-dir> [--quick] [--lang uz|en]
+ *   NA_URL=http://localhost:3024/ node scripts/shot-craniotomy.mjs <out-dir> [--quick] [--lang uz|en] [--turn 30]
  *
  * The page is laid out at 1286×800 CSS px and captured at 0.7 → 900×560 images.
  */
@@ -59,6 +59,12 @@ try {
   })
   check(opened, 'the procedure is in the panel')
   await page.waitForFunction(() => window.__orMode.trauma(), { timeout: 60000 })
+  // --turn 0|30|60: the same operation with the head turned less or more than the usual 45°.
+  if (args.includes('--turn')) {
+    const deg = +args[args.indexOf('--turn') + 1]
+    await page.evaluate((d) => [...document.querySelectorAll('[data-turn] .seg button')].find((b) => b.textContent === `${d}°`)?.click(), deg)
+    check(await page.evaluate((d) => window.__orMode.activeRoom().headTurn === d, deg), `the head is turned ${deg}°`)
+  }
   await page.evaluate(() => window.__orMode.applyCamera('surgeon', false))
   await sleep(2500)
 

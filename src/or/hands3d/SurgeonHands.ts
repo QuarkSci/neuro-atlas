@@ -593,13 +593,13 @@ export class SurgeonHands {
     })
   }
 
-  /** Ring and little finger stretched towards the head until a pad touches it. Sets `slot.reach` and `slot.restMm`. */
-  private reachFor(slot: Slot, M: T.Matrix4) {
+  /** Ring and little finger stretched towards the head until a pad touches it. Sets `slot.reach` and `slot.restMm`, returns their room. */
+  private reachFor(slot: Slot, M: T.Matrix4): number {
     const d = slot.driven!
     if (!d.rest) {
       slot.reach = 0
       slot.restMm = null
-      return
+      return 99
     }
     const key = `${slot.id}:${slot.side}:${slot.blend > 0.5 ? 1 : 0}`
     let table = this.reachCache.get(key)
@@ -657,6 +657,7 @@ export class SurgeonHands {
     slot.restMm = g < 4.2 ? Math.max(0, g) : null
     // Nothing within reach: the fingers stay half curled, not stretched into the air.
     slot.reach = slot.restMm === null && nearest(table[Math.min(i, 4)]) >= 1.4 ? Math.min(i, 4) : i
+    return g
   }
 
   /** Re-pick instruments / hands (`full`) and place everything. */
@@ -1007,7 +1008,17 @@ export class SurgeonHands {
       slot.phiFresh = false
       slot.slide = 0
       if (slot.driven.roll === 'free') slot.slide = this.raise(slot, M(f.phi)).slide
-      this.reachFor(slot, M(f.phi)(slot.slide))
+      let room = this.reachFor(slot, M(f.phi)(slot.slide))
+      // The landmarks can miss a fingertip beside the edge of the wound: if even the curled fingers touch, the hand takes the handle higher.
+      if (slot.driven.roll === 'free' && room < 0.4) {
+        let best = { slide: slot.slide, room }
+        for (let slide = slot.slide + 1.5; slide <= SLIDE_UP && best.room < 0.4; slide += 1.5) {
+          room = this.reachFor(slot, M(f.phi)(slide))
+          if (room > best.room) best = { slide, room }
+        }
+        slot.slide = best.slide
+        this.reachFor(slot, M(f.phi)(slot.slide))
+      }
       H = this.pose(slot)!
     } else if (search) {
       let best = { cost: 1e9, phi: 0, slide: 0 }
