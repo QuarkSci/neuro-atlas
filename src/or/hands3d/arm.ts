@@ -25,6 +25,8 @@ export function solveElbow(shoulder: T.Vector3, wrist: T.Vector3, pole: T.Vector
 
 const RINGS = 44
 const SIDES = 22
+/** How far the sleeve reaches into the glove, mm. */
+const INSIDE = 18
 
 /** The gown sleeve from the glove cuff to the shoulder: a tube along cuff → elbow → shoulder, rebuilt when the hand moves. */
 export class Sleeve {
@@ -57,11 +59,21 @@ export class Sleeve {
     this.mesh.name = 'gown-sleeve'
   }
 
-  /** `cuff`: where the glove cuff ends (sleeve starts), `fwd`: forearm direction elbow → wrist, `elbow`, `shoulder`: world mm. */
+  /**
+   * `cuff`: middle of the glove's edge, `fwd`: direction of the gloved forearm there (elbow → wrist), `elbow`, `shoulder`: world mm. The
+   * sleeve starts inside the glove, so that no skin shows between the two however the wrist is bent.
+   */
   update(cuff: T.Vector3, fwd: T.Vector3, elbow: T.Vector3, shoulder: T.Vector3, cuffR: number) {
     const back = fwd.clone().negate()
     const curve = new T.CatmullRomCurve3(
-      [cuff.clone(), cuff.clone().addScaledVector(back, 30), elbow.clone().lerp(cuff, 0.12), elbow.clone(), elbow.clone().lerp(shoulder, 0.14), shoulder.clone()],
+      [
+        cuff.clone().addScaledVector(back, -INSIDE),
+        cuff.clone().addScaledVector(back, 22),
+        elbow.clone().lerp(cuff, 0.12),
+        elbow.clone(),
+        elbow.clone().lerp(shoulder, 0.14),
+        shoulder.clone(),
+      ],
       false,
       'centripetal',
     )
@@ -86,7 +98,8 @@ export class Sleeve {
       b.crossVectors(tang, n)
       const s = (i / (RINGS - 1)) * total
       // Radius: a snug cuff inside the glove, a loose forearm, a fuller upper arm, rounded off at the shoulder.
-      let r = cuffR - 1.5 + Math.min(1, s / 90) * 11 + Math.min(1, s / 300) * 4
+      const out = Math.max(0, s - INSIDE)
+      let r = cuffR - 5 - Math.max(0, 1 - s / INSIDE) * 6 + Math.min(1, out / 14) * 3 + Math.min(1, out / 80) * 11.5 + Math.min(1, s / 300) * 4
       const toElbow = Math.abs(s - total * 0.46)
       r += Math.max(0, 1 - toElbow / 120) * 2
       const fromShoulder = total - s

@@ -214,20 +214,22 @@ export class Overlay {
   }
 
   private anaesthetic(k: number, show: boolean) {
-    // Wheals along the line as the needle walks it, the syringe at the last one.
-    const spots = this.along(this.f.proc!.window!, 15)
+    // Small wheals along the line as the needle walks it (about 5 mm across: approximate), the syringe at the last one. When the line is
+    // done the syringe goes back to the table: it must not stand in the field during the incision.
+    const spots = this.along(this.f.proc!.window!, 12)
     const n = show ? Math.round(k * spots.length) : 0
-    this.part('wheals', n ? String(n) : '', () => {
+    this.part('wheals', n ? `${n}${k < 1}` : '', () => {
       const own = new T.MeshPhysicalMaterial({ color: new T.Color(0xe2b08a), roughness: 0.4, metalness: 0, clearcoat: 0, transparent: true, opacity: 0.9 })
       const objs: T.Object3D[] = spots.slice(0, n).map(({ q, t }) => {
-        const g = new T.SphereGeometry(5.2, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2)
-        g.scale(1.25, 0.3, 1)
+        const g = new T.SphereGeometry(2.3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2)
+        g.scale(1.12, 0.3, 1)
         const m = new T.Mesh(g, own)
         const b = this.basisAt(q, t, this.onSurface('scalp'))
         m.matrixAutoUpdate = false
-        m.matrix.makeBasis(b.x, b.y, b.z).setPosition(b.p.addScaledVector(b.y, -0.35))
+        m.matrix.makeBasis(b.x, b.y, b.z).setPosition(b.p.addScaledVector(b.y, -0.12))
         return m
       })
+      if (k >= 1) return objs
       const last = spots[n - 1]
       const b = this.basisAt(last.q, last.t, this.onSurface('scalp'))
       const s = this.props.syringe()

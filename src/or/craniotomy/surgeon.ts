@@ -54,8 +54,10 @@ interface Swing {
   /** Candidates still to be tried, and the best so far. */
   queue: [number, number][]
   best: { a: number; e: number; cost: number }
+  /** Everything tried in this search, for the round handles that are checked again with the whole hand. */
+  tried: { a: number; e: number; cost: number }[]
 }
-const swing = (): Swing => ({ da: 0, de: 0, ga: 0, ge: 0, at: null, cost: 0, queue: [], best: { a: 0, e: 0, cost: 1e9 } })
+const swing = (): Swing => ({ da: 0, de: 0, ga: 0, ge: 0, at: null, cost: 0, queue: [], best: { a: 0, e: 0, cost: 1e9 }, tried: [] })
 
 export class SurgeonRig implements HandsWorld {
   private f: OperativeField
@@ -278,13 +280,16 @@ export class SurgeonRig implements HandsWorld {
     const first = make(s.da, s.de)
     const now = h?.fit(which, first)
     if (!h || !now) return make(0, 0)
+    const free = first.roll === 'free'
+    // The whole hand, not only its coarse points: a finger beside the tip is the first to touch the edge of the wound.
+    const tight = free ? h.spare(which, first) < CLEAR : now.clearMm < CLEAR
     const moved = s.at ? s.at.distanceTo(first.tip) : Infinity
-    if (moved > 12 || (moved > 2.5 && now.clearMm < CLEAR) || (moved > 5 && now.cost > s.cost + 0.35)) {
-      const now0 = !s.at || now.clearMm < 0
+    if (moved > 12 || (moved > 2.5 && tight) || (moved > 5 && now.cost > s.cost + 0.35)) {
+      const now0 = !s.at || (free ? tight : now.clearMm < 0)
       s.at = first.tip.clone()
       s.best = { a: 0, e: 0, cost: 1e9 }
       s.queue = []
-      const free = first.roll === 'free'
+      s.tried = []
       for (const e of free ? [0, 12, 24] : [0, 12, 26, 40]) for (const a of free ? [0, 60, -60, 120, -120, 180] : [0, 20, -20, 40, -40, 65, -65]) s.queue.push([a, e])
       if (now0) this.search(which, make, Infinity)
       if (moved === Infinity) ((s.da = s.ga), (s.de = s.ge))
@@ -295,7 +300,7 @@ export class SurgeonRig implements HandsWorld {
     const a = glide(s.da, s.ga),
       e = glide(s.de, s.ge)
     // On the way there the handle must not pass through anything: then it goes straight over.
-    const ok = (a === s.ga && e === s.ge) || h.fit(which, make(a, e))!.clearMm >= 0
+    const ok = (a === s.ga && e === s.ge) || (free ? h.spare(which, make(a, e)) >= CLEAR : h.fit(which, make(a, e))!.clearMm >= 0)
     s.da = ok ? a : s.ga
     s.de = ok ? e : s.ge
     return make(s.da, s.de)
@@ -309,10 +314,20 @@ export class SurgeonRig implements HandsWorld {
     while (s.queue.length && performance.now() - t0 < ms) {
       const [a, e] = s.queue.shift()!
       const c = h.fit(which, make(a, e))!.cost + Math.abs(a) * 0.006 + e * 0.012 + (Math.abs(a - s.da) + Math.abs(e - s.de)) * 0.003
+      s.tried.push({ a, e, cost: c })
       if (c < s.best.cost) s.best = { a, e, cost: c }
     }
     h.wide = false
     if (s.queue.length) return
+    if (make(0, 0).roll === 'free') {
+      // The easiest one with room for the whole hand; failing that, the one with the most room.
+      let most = -99
+      for (const t of s.tried.sort((x, y) => x.cost - y.cost)) {
+        const room = h.spare(which, make(t.a, t.e))
+        if (room > most) ((most = room), (s.best = t))
+        if (room >= CLEAR) break
+      }
+    }
     s.ga = s.best.a
     s.ge = s.best.e
     s.cost = s.best.cost

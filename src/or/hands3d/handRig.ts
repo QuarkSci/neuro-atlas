@@ -6,6 +6,9 @@ import * as T from 'three'
  * The left hand is the mirror image (z → −z, winding flipped, pose quaternions (x,y,z,w) → (−x,−y,z,w)).
  */
 
+/** Where the edge of the glove lies along the forearm, mm from the wrist joint (negative = towards the elbow). */
+export const GLOVE_END = -46
+
 export interface BoneMeta {
   name: string
   parent: string | null
@@ -87,7 +90,7 @@ export class Hand {
   readonly mirrored: boolean
   /** Rest direction of the forearm (towards the wrist) in the hand frame. */
   readonly armDir = new T.Vector3()
-  /** Forearm bone head (where the glove cuff ends and the sleeve starts), hand frame. */
+  /** Middle of the glove's edge (the sleeve comes out of it), hand frame. */
   readonly cuffAt = new T.Vector3()
   private q = new T.Quaternion()
   private samples: number[] = []
@@ -116,8 +119,12 @@ export class Hand {
       list.push(bone)
     }
     const fa = a.meta.bones[0]
-    this.cuffAt.copy(v3(fa.head))
-    this.armDir.copy(this.cuffAt).negate().normalize()
+    this.armDir.copy(v3(fa.head)).negate().normalize()
+    // The mesh runs on up the forearm; the glove ends just above the wrist (glove.ts cuts it off there) and the gown takes over.
+    const s = a.meta.sections.find((q) => q.x < GLOVE_END)!
+    const s0 = a.meta.sections[a.meta.sections.indexOf(s) - 1] ?? s
+    const w = s0 === s ? 0 : (GLOVE_END - s0.x) / (s.x - s0.x)
+    this.cuffAt.copy(v3([GLOVE_END, s0.cy + (s.cy - s0.cy) * w, s0.cz + (s.cz - s0.cz) * w]))
 
     const g = new T.BufferGeometry()
     const pos = new Float32Array(a.position)
@@ -140,6 +147,31 @@ export class Hand {
     this.root.updateMatrixWorld(true)
     this.mesh.bind(new T.Skeleton(list))
     this.sampleSet()
+  }
+
+  /** The glove's edge at rest: where the mesh crosses the plane x = GLOVE_END, as a closed ring of points (hand frame). */
+  cuffLoop(n = 40): T.Vector3[] {
+    const p = this.mesh.geometry.attributes.position,
+      ix = this.mesh.geometry.index!
+    const c = this.cuffAt
+    const hits: { a: number; r: number }[] = []
+    for (let i = 0; i < ix.count; i += 3)
+      for (let k = 0; k < 3; k++) {
+        const a = ix.getX(i + k),
+          b = ix.getX(i + ((k + 1) % 3))
+        const da = p.getX(a) - GLOVE_END,
+          db = p.getX(b) - GLOVE_END
+        if (da * db >= 0) continue
+        const t = da / (da - db)
+        const y = p.getY(a) + (p.getY(b) - p.getY(a)) * t - c.y,
+          z = p.getZ(a) + (p.getZ(b) - p.getZ(a)) * t - c.z
+        hits.push({ a: Math.atan2(z, y), r: Math.hypot(y, z) })
+      }
+    return Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2 - Math.PI
+      const r = Math.max(...hits.filter((h) => Math.abs(Math.atan2(Math.sin(h.a - a), Math.cos(h.a - a))) < (Math.PI * 1.6) / n).map((h) => h.r), 20)
+      return new T.Vector3(GLOVE_END + 1.4, c.y + r * Math.cos(a), c.z + r * Math.sin(a))
+    })
   }
 
   /** Vertex ids used to test the hand against the head: pads, knuckles and an even spread of the rest. */

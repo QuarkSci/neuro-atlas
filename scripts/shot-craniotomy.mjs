@@ -120,6 +120,8 @@ try {
     if (!a?.dominant) return null
     for (const d of [a.dominant, a.second].filter(Boolean)) {
       const w = (worst[d.instrument] ??= { n: 0, field: 99, glove: 0, mate: 99, sight: 99, inside: 0, rest: 0, wrist: 0, angle: [999, 0] })
+      if (d.minScalpClearMm < 0.4)
+        console.log(`    near the field: ${d.instrument} ${d.minScalpClearMm} mm at ${d.nearestBone}, slide ${d.slideMm}, roll ${d.rollDeg}, rest ${d.restMm}`)
       w.n++
       w.field = Math.min(w.field, d.minScalpClearMm)
       w.inside = Math.max(w.inside, d.insideScalp)
@@ -138,6 +140,55 @@ try {
     await page.evaluate(() => window.__scene.redraw())
     await sleep(250)
     await page.screenshot({ path: `${out}/hand-${name}.png` })
+    if (!args.includes('--no-close')) await closeUp(name)
+  }
+  /** The grip from beside the hand, square to the instrument's plane (the rings), without the panel and the line-of-sight fade. */
+  const closeUp = async (name) => {
+    const url = await page.evaluate(async () => {
+      const { fade } = await import('/src/or/hands3d/glove.ts')
+      const s = window.__scene,
+        h = window.__orMode.tools().hands,
+        slot = h.slots.dom
+      if (!slot.driven) return null
+      const V = s.camera.position.constructor
+      const y = new V(0, 1, 0).applyQuaternion(slot.driven.quat),
+        z = new V(0, 0, 1).applyQuaternion(slot.driven.quat)
+      const mid = slot.driven.tip.clone().addScaledVector(y, h.gripHeight() + 8)
+      const palm = new V(0, -1, 0).applyQuaternion(slot.hand.root.quaternion)
+      const back = s.camera.position.clone().sub(mid).normalize()
+      const under = z.multiplyScalar(Math.sign(z.dot(palm)) || 1)
+      const cams = [under.clone().addScaledVector(back, 0.35), back.clone().addScaledVector(y, 0.2), under.clone().addScaledVector(back, 0.8).addScaledVector(s.camera.up, -0.3)]
+      // A lamp at the camera: the underside of the grip lies in its own shadow.
+      let lamp = null
+      s.scene.traverse((o) => (lamp ??= o.isDirectionalLight ? o.clone() : null))
+      if (lamp) {
+        lamp.castShadow = false
+        lamp.intensity = 1.6
+        s.scene.add(lamp, lamp.target)
+      }
+      const cam = s.camera.clone(),
+        keep = h.updateFade
+      cam.fov = 24
+      cam.near = 20
+      cam.updateProjectionMatrix()
+      h.updateFade = () => (fade.core.value = 0)
+      const urls = cams.map((d) => {
+        cam.position.copy(mid).addScaledVector(d.normalize(), 520)
+        cam.lookAt(mid)
+        cam.updateMatrixWorld()
+        lamp?.position.copy(cam.position)
+        lamp?.target.position.copy(mid)
+        lamp?.target.updateMatrixWorld()
+        s.renderer.render(s.scene, cam)
+        return s.renderer.domElement.toDataURL('image/png')
+      })
+      if (lamp) s.scene.remove(lamp, lamp.target)
+      h.updateFade = keep
+      h.updateFade()
+      s.redraw()
+      return urls
+    })
+    for (const [i, u] of (url ?? []).entries()) fs.writeFileSync(`${out}/close-${name}-${['side', 'top', 'low'][i]}.png`, Buffer.from(u.split(',')[1], 'base64'))
   }
   const click = (sel) => page.evaluate((sel) => (document.querySelector(sel)?.click(), !!document.querySelector(sel)), sel)
   const act = async (name) => {

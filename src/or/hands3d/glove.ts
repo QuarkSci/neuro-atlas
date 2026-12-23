@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { GLOVE_END } from './handRig'
 
 /**
  * Materials of the operating-room hands.
@@ -131,6 +132,8 @@ export function gloveMaterial(): GloveMaterial {
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
+        // The hand mesh goes on up the forearm, the glove does not: above its edge is the gown.
+        if (vRest.x < ${GLOVE_END.toFixed(1)}) discard;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.94, 0.80, 0.66), vCrease.z * 0.30);
         // Wet latex is a shade deeper. Blood: a thin smear where the fingers work (pads, then the palm side of the finger), broken by
         // the glove's own wiping marks, and a few dried specks; never a uniform dye.
@@ -158,6 +161,8 @@ export function gloveMaterial(): GloveMaterial {
           float wr = 1.0 - smoothstep(0.9, 2.0, fp);
           float gr = 1.0 - smoothstep(0.18, 0.5, fp);
           float h = 0.36 * vCrease.y * (0.55 + 0.45 * cos(vCrease.x * 2.33)) * (0.75 + 0.5 * hNoise(vRest * 0.35)) * wr;
+          // Over the gown's cuff the glove is loose: shallow slack folds.
+          h += 1.3 * smoothstep(6.0, -16.0, vRest.x) * (hNoise(vRest * vec3(0.17, 0.06, 0.06) + 4.0) - 0.5) * wr;
           h += 0.016 * (hNoise(vRest * 2.7) - 0.5) * gr;
           h += 0.008 * (hNoise(vRest * vec3(9.0, 9.0, 1.2)) - 0.5) * gr;
           normal = hPerturb(-vViewPosition, normal, vec2(dFdx(h), dFdy(h)), faceDirection);
@@ -165,7 +170,7 @@ export function gloveMaterial(): GloveMaterial {
       )
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= fadeAlpha();')
   }
-  m.customProgramCacheKey = () => 'glove-v4'
+  m.customProgramCacheKey = () => 'glove-v5'
   return m as GloveMaterial
 }
 

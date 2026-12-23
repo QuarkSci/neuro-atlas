@@ -53,6 +53,8 @@ const ARM: [number, number][] = [
   [240, 44],
 ]
 const ONE = new T.Vector3(1, 1, 1)
+/** The back of a hand that may roll about the shaft faces the surgeon at least this much (cosine). */
+const FACING = 0.6
 /** How far up a round handle a driven hand may move to keep clear, mm. */
 const SLIDE_UP = 15
 const _q = new T.Vector3()
@@ -110,7 +112,7 @@ interface Capsule {
 /** Steps between the curled and the reaching little finger. */
 const REACH_N = 16
 /** Joint angles of the reaching ring and little finger (flexion per joint). */
-const REACH: Record<string, number> = { ring1: 0.92, ring2: 0.18, ring3: 0.12, pinky1: 0.9, pinky2: 0.12, pinky3: 0.1 }
+const REACH: Record<string, number> = { ring1: 0.92, ring2: 0.42, ring3: 0.2, pinky1: 0.94, pinky2: 0.36, pinky3: 0.18 }
 
 interface Slot {
   side: 'right' | 'left'
@@ -177,7 +179,7 @@ export class SurgeonHands {
   private rawWrist = new Map<Slot, T.Vector3>()
   private world: HandsWorld | null = null
   private drivenCache = new Map<string, { quats: Record<string, Quat4>; landmarks: T.Vector3[]; coarse: T.Vector3[] }>()
-  private reachCache = new Map<string, T.Vector3[][]>()
+  private reachCache = new Map<string, T.Vector3[][][]>()
 
   constructor(scene: BrainScene, room: OperatingRoom, engine: HandsEngine) {
     this.scene = scene
@@ -242,10 +244,9 @@ export class SurgeonHands {
     const glove = gloveMaterial()
     const hand = new Hand(this.asset!, side === 'left', glove)
     const sleeve = new Sleeve(this.gown)
-    const bead = new T.Mesh(new T.TorusGeometry(26.5, 2.6, 10, 40), glove)
+    // The rolled rim of the glove follows the real outline of its edge.
+    const bead = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(hand.cuffLoop(), true), 80, 1.3, 8, true), glove)
     bead.raycast = () => {}
-    bead.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), hand.armDir)
-    bead.position.copy(hand.cuffAt)
     hand.bones.get('forearm')!.add(bead)
     sleeve.mesh.onBeforeRender = () => this.updateFade()
     this.group.add(hand.root, sleeve.mesh)
@@ -443,6 +444,17 @@ export class SurgeonHands {
     const f = this.roll(slot, H, d.quat)
     return { clearMm: f.clear, wristDeg: (f.wrist * 180) / Math.PI, sightMm: f.sight, cost: f.cost, restMm: null }
   }
+  /** Room a hand would really have there: every landmark, after the slide up the handle. `fit` only looks at a coarse set. */
+  spare(which: 'dom' | 'sec', d: DrivenTool): number {
+    const S = this.slots
+    if (!S || !this.isDriven || !useHands3d.getState().on) return 99
+    const slot = S[which]
+    this.take(slot, d, (which === 'dom') === (useHands3d.getState().dominant === 'right') ? 'right' : 'left')
+    const H = this.pose(slot)
+    if (!H) return 99
+    const f = this.roll(slot, H, d.quat)
+    return this.raise(slot, (slide) => this.handMatrix(slot.tip, d.quat, f.phi, d.roll === 'free' ? slide : 0, H, ZERO)).clear
+  }
   /** The last placed dominant (or other) hand. */
   lastFit(which: 'dom' | 'sec' = 'dom'): HandFit | null {
     const s = this.slots?.[which]
@@ -482,10 +494,13 @@ export class SurgeonHands {
         seen = Math.min(seen, off(p) - r)
       }
       const wrist = this.wristAngle(slot, M)
+      // The surgeon looks at the back of the working hand, not into an upturned palm.
+      const back0 = p.setFromMatrixColumn(M, 1).dot(d.subVectors(eye, W).normalize())
       const low = slot.driven?.rest ? Math.min(1, Math.max(0, clear - 4) / 45) * 0.5 : 0
       const cost =
         wrist * wrist * 0.6 +
         Math.max(0, wrist - 1.05) * 4 +
+        (slot.driven?.roll === 'fixed' ? 0 : Math.max(0, FACING - back0) * 2.5) +
         (clear < keep ? 4 + (keep - clear) * 0.4 : 0) +
         (Math.max(0, SIGHT - seen) / SIGHT) * (slot === this.slots!.sec ? 3 : 1.3) +
         low
@@ -578,34 +593,48 @@ export class SurgeonHands {
     if (!table) {
       table = []
       const keep = slot.reach
-      // The skin that moves when these two fingers do, thinned out.
-      const some = Array.from({ length: Math.floor(slot.hand.meta.verts / 3) }, (_, i) => i * 3)
+      // The skin that moves when these two fingers do, in cells of 5 mm.
+      const every = Array.from({ length: slot.hand.meta.verts }, (_, i) => i)
       const at = (i: number) => {
         slot.reach = i
         this.pose(slot)
       }
       at(0)
-      const before = slot.hand.pointsLocal(some)
+      const before = slot.hand.pointsLocal(every)
       at(REACH_N)
-      const seen = new Set<string>()
-      const ids = slot.hand
-        .pointsLocal(some)
-        .map((q, i) => {
-          if (q.distanceTo(before[i]) < 4) return -1
-          const k = `${Math.round(q.x / 6)},${Math.round(q.y / 6)},${Math.round(q.z / 6)}`
-          return seen.has(k) ? -1 : (seen.add(k), some[i])
-        })
-        .filter((i) => i >= 0)
+      const cells = new Map<string, number[]>()
+      slot.hand.pointsLocal(every).forEach((q, i) => {
+        if (q.distanceTo(before[i]) < 4) return
+        const k = `${Math.round(q.x / 5)},${Math.round(q.y / 5)},${Math.round(q.z / 5)}`
+        const c = cells.get(k)
+        if (c) c.push(i)
+        else cells.set(k, [i])
+      })
+      const groups = [...cells.values()]
+      const flat = groups.flat()
       for (let i = 0; i <= REACH_N; i++) {
         at(i)
-        table.push(slot.hand.pointsLocal(ids))
+        const pts = slot.hand.pointsLocal(flat)
+        let n = 0
+        table.push(groups.map((g) => pts.slice(n, (n += g.length))))
       }
       slot.reach = keep
       this.reachCache.set(key, table)
     }
     const p = new T.Vector3()
-    // How near the two fingers are.
-    const nearest = (list: T.Vector3[]) => list.reduce((g, q) => Math.min(g, this.drivenClear(slot, p.copy(q).applyMatrix4(M))), 99)
+    const room = (q: T.Vector3) => this.drivenClear(slot, p.copy(q).applyMatrix4(M))
+    // How near the two fingers are. The bed drops by a centimetre at the edge of the wound, so a sample beside it says nothing about its
+    // neighbours: wherever a cell comes near the field all of its skin is looked at.
+    const nearest = (list: T.Vector3[][]) => {
+      let g = 99
+      for (const cell of list) {
+        const first = room(cell[0])
+        g = Math.min(g, first)
+        if (first < 14) for (let k = 1; k < cell.length; k++) g = Math.min(g, room(cell[k]))
+        if (g < 0) break
+      }
+      return g
+    }
     const free = (i: number) => nearest(table![i]) >= 1.4
     // From where the fingers are now: open them further while there is room, or curl them until there is.
     let i = Math.min(slot.reach, REACH_N)
@@ -841,6 +870,22 @@ export class SurgeonHands {
     return asm.multiply(local)
   }
 
+  /** A hand still too near something grips the round body a little further up: how far, and the room it has there (every landmark). */
+  private raise(slot: Slot, M: (slide: number) => T.Matrix4) {
+    const reach = slot.reach
+    slot.reach = 0
+    this.pose(slot)
+    let best = { slide: 0, clear: -99 }
+    for (let slide = 0; slide <= SLIDE_UP && best.clear <= 2.4; slide += 3) {
+      const at = M(slide)
+      let clear = 99
+      for (const q of slot.landmarks) if ((clear = Math.min(clear, this.drivenClear(slot, _q.copy(q).applyMatrix4(at)))) < best.clear) break
+      if (clear > best.clear) best = { slide, clear }
+    }
+    slot.reach = reach
+    return best
+  }
+
   private slideNeeded(slot: Slot, M0: (slide: number) => T.Matrix4, max: number) {
     let s = 0
     for (; s <= max; s += 5) {
@@ -948,17 +993,7 @@ export class SurgeonHands {
       if (slot.searched.distanceTo(slot.tip) > 20) slot.searched.copy(slot.tip)
       slot.phiFresh = false
       slot.slide = 0
-      // Still too near something: the hand grips the round body a little further up.
-      if (slot.driven.roll === 'free') {
-        const reach = slot.reach
-        slot.reach = 0
-        this.pose(slot)
-        for (; slot.slide < SLIDE_UP; slot.slide += 3) {
-          const at = M(f.phi)(slot.slide)
-          if (slot.landmarks.every((q) => this.drivenClear(slot, _q.copy(q).applyMatrix4(at)) > 2.4)) break
-        }
-        slot.reach = reach
-      }
+      if (slot.driven.roll === 'free') slot.slide = this.raise(slot, M(f.phi)).slide
       this.reachFor(slot, M(f.phi)(slot.slide))
       H = this.pose(slot)!
     } else if (search) {
@@ -997,7 +1032,8 @@ export class SurgeonHands {
     const wrist = slot.hand.setForearm(toward)
     slot.hand.root.updateMatrixWorld(true)
     const cuff = slot.hand.cuffAt.clone().applyQuaternion(slot.hand.bones.get('forearm')!.quaternion).applyMatrix4(slot.hand.root.matrixWorld)
-    slot.sleeve.update(cuff, f, E, slot.shoulder, 26)
+    const fore = slot.hand.armDir.clone().applyQuaternion(slot.hand.bones.get('forearm')!.quaternion).applyQuaternion(hq)
+    slot.sleeve.update(cuff, fore, E, slot.shoulder, 25)
     // Instrument.
     if (slot.inst) {
       const g = slot.inst.group
@@ -1143,7 +1179,8 @@ export class SurgeonHands {
         flatWorst = 0,
         inside = 0,
         scalp = 0,
-        minScalp = 99
+        minScalp = 99,
+        nearest = 0
       const ab = new T.Vector3(),
         ap = new T.Vector3(),
         c = new T.Vector3()
@@ -1152,7 +1189,10 @@ export class SurgeonHands {
         mesh.getVertexPosition(i, v)
         v.applyMatrix4(mesh.matrixWorld)
         const cl = this.clearance(v)
-        minScalp = Math.min(minScalp, cl)
+        if (cl < minScalp) {
+          minScalp = cl
+          nearest = i
+        }
         if (cl < 0) scalp++
         for (const m of mateCaps) mateMm = Math.min(mateMm, capDist(v, m))
         ap.subVectors(v, eye)
@@ -1198,6 +1238,8 @@ export class SurgeonHands {
         afterFlatteningWorstMm: +flatWorst.toFixed(3),
         insideScalp: scalp,
         minScalpClearMm: +minScalp.toFixed(2),
+        /** Bone of the vertex that comes nearest to the field. */
+        nearestBone: slot.hand.meta.bones[mesh.geometry.attributes.skinIndex.getX(nearest)]?.name,
         slideMm: +slot.slide.toFixed(1),
         /** Nearest to the other hand or its instrument (capsules); negative = inside. */
         otherHandMm: +mateMm.toFixed(2),
