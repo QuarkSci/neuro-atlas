@@ -24,7 +24,11 @@ const SLOT: Record<MaskChannel, [0 | 1, 'r' | 'g' | 'b' | 'a']> = {
 }
 const CH = { r: 0, g: 1, b: 2, a: 3 }
 
+/** Counts the masks of this page, see `customProgramCacheKey` in `patch`. */
+let masks = 0
+
 export class FieldMask {
+  private id = ++masks
   private data = [new Uint8Array(SIZE * SIZE * 4).fill(255), new Uint8Array(SIZE * SIZE * 4).fill(255)]
   private tex = this.data.map((d) => {
     const t = new T.DataTexture(d, SIZE, SIZE, T.RGBAFormat, T.UnsignedByteType)
@@ -148,7 +152,8 @@ export class FieldMask {
           '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uRim, gFieldRim * 0.85);',
         )
     }
-    m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + `|field:${rules.map((r) => r.ch + r.keep + (r.cover ? 'c' : '')).join('+')}:${source}:${rim ? 1 : 0}`
+    // The id: a material that outlives the visit would otherwise get its old program back, still bound to the disposed mask's uniforms.
+    m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + `|field${this.id}:${rules.map((r) => r.ch + r.keep + (r.cover ? 'c' : '')).join('+')}:${source}:${rim ? 1 : 0}`
     m.needsUpdate = true
     this.restore.push(() => {
       m.onBeforeCompile = prevCompile

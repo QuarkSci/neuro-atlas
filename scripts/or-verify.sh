@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/.." || exit 1
 D=${1:?log directory}; shift; mkdir -p "$D"; D=$(cd "$D" && pwd)
 export NA_URL=${NA_URL:-http://localhost:3021/} NA_GPU=${NA_GPU-1}
-[ $# -eq 0 ] && set -- shot-or shot-head shot-layers shot-real shot-exposure audit-exposure shot-craniotomy shot-face shot-hands3d shot-tools shot-evd shot-evd-ui shot-drill shot-drill-ui shot-dbs shot-dbs-ui shot-skill audit-pick audit-lesions
+[ $# -eq 0 ] && set -- shot-or shot-head shot-layers shot-real shot-exposure audit-exposure shot-craniotomy shot-face shot-hands3d shot-tools shot-evd shot-evd-ui shot-drill shot-drill-ui shot-dbs shot-dbs-ui shot-skill audit-prep audit-skin audit-materials audit-revisit audit-pick audit-lesions
 bad=0
 for n in "$@"; do
   a=("$D/$n")
