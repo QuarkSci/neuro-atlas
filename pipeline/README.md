@@ -142,6 +142,16 @@ node pipeline/tools/head_ao.mjs                        # bake ambient occlusion 
 pipeline/.venv/bin/python scripts/audit-head.py        # bone through skin, vault thickness (slow: several minutes)
 ```
 
+### RL-B3: the head in use (`public/or/head/head-b3.{bin,json}`)
+
+```
+pipeline/.venv/bin/python pipeline/tools/head_refit.py   # runs head_fit's fit(), then neck cover, lips, T-Table 2023 depths (≈ 4 min)
+node pipeline/tools/head_ao.mjs head-b3                  # bake ambient occlusion
+pipeline/.venv/bin/python scripts/audit-head.py          # bone through skin 0, vault, landmark depths against the table
+NA_URL=http://localhost:3019/ NA_GPU=1 node scripts/audit-skin.mjs <out>   # atlas pixels leaking through the skin
+NA_URL=http://localhost:3019/ NA_GPU=1 node scripts/audit-prep.mjs <out>   # clamp pins, shaved state, cost of the hair
+```
+
 ## Standalone preview (no app build)
 
 ```bash

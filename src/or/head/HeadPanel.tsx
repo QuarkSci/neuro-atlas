@@ -77,7 +77,13 @@ export function HeadPanel() {
       <div className="or-row">
         <span className="or-label">{t.headHair}</span>
         <div className="seg" role="group" aria-label={t.headHair}>
-          <button className={!(shaved || mustShave) ? 'active' : ''} disabled={mustShave} aria-pressed={!(shaved || mustShave)} onClick={() => useHead.setState({ shaved: false })} type="button">
+          <button
+            className={!(shaved || mustShave) ? 'active' : ''}
+            disabled={mustShave}
+            aria-pressed={!(shaved || mustShave)}
+            onClick={() => useHead.setState({ shaved: false })}
+            type="button"
+          >
             {t.headHairOn}
           </button>
           <button className={shaved || mustShave ? 'active' : ''} aria-pressed={shaved || mustShave} onClick={() => useHead.setState({ shaved: true })} type="button">

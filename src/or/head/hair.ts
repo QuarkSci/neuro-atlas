@@ -66,7 +66,13 @@ function subset(head: T.BufferGeometry, channel: 0 | 1, min: number, shells: num
   for (const k of ['position', 'normal', 'maskA', 'maskB']) g.setAttribute(k, head.getAttribute(k))
   g.setIndex(keep)
   g.instanceCount = shells
-  g.setAttribute('shell', new T.InstancedBufferAttribute(Float32Array.from({ length: shells }, (_, i) => (i + 1) / shells), 1))
+  g.setAttribute(
+    'shell',
+    new T.InstancedBufferAttribute(
+      Float32Array.from({ length: shells }, (_, i) => (i + 1) / shells),
+      1,
+    ),
+  )
   g.boundingSphere = head.boundingSphere
   return { geometry: g, triangles: (keep.length / 3) * shells }
 }

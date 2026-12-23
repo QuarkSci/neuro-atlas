@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-RL-B B-2 audit of the patient's head (public/or/head/head.{bin,json}) against the atlas skull.
+RL-B B-2 audit of the patient's head (public/or/head/<name>.{bin,json}; RL-B3: head-b3) against the atlas skull.
 
-  pipeline/.venv/bin/python scripts/audit-head.py [--json out.json]
+  pipeline/.venv/bin/python scripts/audit-head.py [--head head-b3] [--json out.json]
 
   - bone through the skin: 0 required (bone points whose outward ray from the head centre meets the skin before reaching them)
   - vault skin-to-outer-table distance (bone points over the cranial vault, Euclidean to the skin surface): median, p5, p95 (target 7.25 ± 1.5 mm)
-  - soft-tissue depth at the facial landmarks against the forensic means (Stephan & Simpson 2008; De Greef 2006)
+  - soft-tissue depth at the facial landmarks against the means of the 2023 T-Table (Stephan et al., doi:10.1007/s00414-023-03087-x), from the mesh's own json
   - mesh size (triangles ≤ 300 000), file size
 """
 import json
@@ -23,8 +23,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'pipeline/t
 import head_fit as hf  # noqa: E402
 
 ROOT = hf.ROOT
-meta = json.loads((ROOT / 'public/or/head/head.json').read_text())
-buf = (ROOT / 'public/or/head/head.bin').read_bytes()
+NAME = sys.argv[sys.argv.index('--head') + 1] if '--head' in sys.argv else 'head-b3'
+meta = json.loads((ROOT / f'public/or/head/{NAME}.json').read_text())
+buf = (ROOT / f'public/or/head/{NAME}.bin').read_bytes()
 
 
 def view(name, dtype):
@@ -53,7 +54,7 @@ dirs = v / r[:, None]
 keep = sample[:, 1] > bp[:, 1].min() - 5
 with tempfile.TemporaryDirectory() as tmp:
     sample[keep].astype(np.float32).tofile(f'{tmp}/pts.bin')
-    subprocess.run(['node', str(ROOT / 'scripts/head-rays.mjs'), f'{tmp}/pts.bin', f'{tmp}/clear.bin'], check=True)
+    subprocess.run(['node', str(ROOT / 'scripts/head-rays.mjs'), f'{tmp}/pts.bin', f'{tmp}/clear.bin', NAME], check=True)
     clear = np.fromfile(f'{tmp}/clear.bin', dtype=np.float32)
 # A hit more than 60 mm short is the far wall seen through the open neck, not the skin over the point.
 missed = int((np.isnan(clear) | (clear < -60)).sum())
@@ -77,13 +78,10 @@ res = {
     'vaultMm': {'median': round(float(np.median(dvault)), 2), 'p5': round(float(np.percentile(dvault, 5)), 2), 'p95': round(float(np.percentile(dvault, 95)), 2), 'n': int(vault.sum())},
     'globalMinMm': round(float(d_skin.min()), 2),
 }
-# Landmarks: soft-tissue depth = skin surface distance to the bony landmark.
-SL = hf.skull_landmarks(bones)
-res['landmarkDepthMm'] = {}
-for k, p in SL.items():
-    dd, _ = tree.query(p)
-    ref = hf.DEPTH.get(k.split('_')[0], hf.VAULT_MM)
-    res['landmarkDepthMm'][k] = {'depth': round(float(dd), 1), 'forensicMean': ref}
+# Landmarks: the depths recorded with the mesh, and how many lie within one SD of the table's mean.
+T = [t for t in meta.get('tissue', []) if t['mm'] is not None]
+res['landmarkDepthMm'] = {t['id']: {'before': t['beforeMm'], 'depth': t['mm'], 'table': f"{t['mean']} ± {t['sd']}", 'fitted': t['fitted']} for t in T}
+res['landmarksWithinSD'] = f"{sum(abs(t['mm'] - t['mean']) <= t['sd'] + 0.05 for t in T)}/{len(T)}"
 res['pass'] = bool(through == 0 and len(tris) <= 300000 and len(buf) <= 24e6 and abs(res['vaultMm']['median'] - hf.VAULT_MM) <= 1.5)
 print(json.dumps(res, indent=1))
 if '--json' in sys.argv:

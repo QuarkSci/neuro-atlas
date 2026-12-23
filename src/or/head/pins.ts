@@ -17,11 +17,11 @@ export const PIN_LIMITS = { boneMm: 5, sinusMm: 15, incisionMm: 20 } as const
 
 /** Scene directions from the head centre; the first pin is the single one, the other two sit on the rocker arm. */
 export const PINS: Record<PinSite, T.Vector3[]> = {
-  // Temporo-parietal, above the ears: leaves both frontal convexities free (EVD, DBS, frontal flap).
-  standard: [new T.Vector3(1, 0.42, -0.18), new T.Vector3(-1, 0.55, -0.34), new T.Vector3(-1, 0.3, 0.12)],
+  // Parietal bone above the ears: leaves both frontal convexities free (EVD, DBS, frontal flap).
+  standard: [new T.Vector3(0.97, 0.14, 0.21), new T.Vector3(-0.77, 0.53, -0.34), new T.Vector3(-0.93, 0.19, 0.3)],
   // Right frontotemporal flap: single pin on the left forehead, the pair behind the flap on the occiput and the parietal corner. Found by a
-  // search over the atlas skull: bone >= 5.5 mm, >= 14 mm from a dural sinus, >= 24 mm from the planned incision, squama avoided.
-  lateral: [new T.Vector3(0.66, 0.34, 0.66), new T.Vector3(-0.34, 0.29, -0.89), new T.Vector3(-0.74, -0.02, -0.67)],
+  // search over the atlas skull: bone >= 5 mm, >= 15 mm from a dural sinus, >= 24 mm from the planned incision, squama avoided.
+  lateral: [new T.Vector3(0.66, 0.34, 0.66), new T.Vector3(-0.23, 0.48, -0.84), new T.Vector3(-0.67, -0.02, -0.74)],
 }
 
 type Geo = T.BufferGeometry & { boundsTree?: MeshBVH }

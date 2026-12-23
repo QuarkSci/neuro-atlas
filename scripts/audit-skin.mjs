@@ -19,7 +19,11 @@ fs.mkdirSync(out, { recursive: true })
 const browser = await puppeteer.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
-  args: [...(process.env.NA_GPU ? ['--use-angle=metal', '--enable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--no-sandbox', '--hide-scrollbars'],
+  args: [
+    ...(process.env.NA_GPU ? ['--use-angle=metal', '--enable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
+    '--no-sandbox',
+    '--hide-scrollbars',
+  ],
   protocolTimeout: 600000,
 })
 let bad = 0
@@ -119,9 +123,15 @@ try {
           ray.setFromCamera(new V(((x + 0.5) / A.width) * 2 - 1, 1 - ((y + 0.5) / A.height) * 2, 0), cam)
           ray.firstHitOnly = true
           const skin = ray.intersectObject(room.scalpMesh, false)[0]
-          const hit = ray.intersectObjects(s.parts.filter((p) => p.mesh.visible).map((p) => p.mesh), false)[0]
+          const hit = ray.intersectObjects(
+            s.parts.filter((p) => p.mesh.visible).map((p) => p.mesh),
+            false,
+          )[0]
           const real = window.__orMode.real()
-          const hit2 = ray.intersectObjects([real.pial, real.vessels].filter((m) => m && m.visible), false)[0]
+          const hit2 = ray.intersectObjects(
+            [real.pial, real.vessels].filter((m) => m && m.visible),
+            false,
+          )[0]
           const h = [hit, hit2].filter(Boolean).sort((p, q) => p.distance - q.distance)[0]
           const front = h && (!skin || h.distance < skin.distance)
           if (front) geometry++
