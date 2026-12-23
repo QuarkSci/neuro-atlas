@@ -17,6 +17,7 @@ import { useTool } from './tools/useTool'
 import { LayerStack } from './anatomy/layerStack'
 import { OperativeField } from './anatomy/operativeField'
 import { RealAnatomy } from './anatomy/realMeshes'
+import { setWetTissue } from './anatomy/wetTissue'
 
 /** Atlas fields the room overrides while it is on (restored exactly on the way out). */
 const FORCED = { explode: 0, peel: 0, isolate: false, cutaway: false, autoRotate: false, sidebar: false } as const
@@ -427,4 +428,5 @@ if (import.meta.env.DEV)
     field: () => session?.field,
     trauma: () => session?.trauma,
     real: () => session?.real,
+    wet: (on: boolean) => (setWetTissue(on), activeScene()?.redraw()),
   }

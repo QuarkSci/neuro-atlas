@@ -3,6 +3,7 @@ import type { MeshBVH } from 'three-mesh-bvh'
 import type { BrainScene } from '@/scene/BrainScene'
 import type { OperatingRoom } from '../room'
 import { skinMaterial } from '../head/skin'
+import { patchWetTissueMaterial } from './wetTissue'
 import { EVD_PARAMS } from '../evd/params'
 import { findKocher } from '../evd/kocher'
 import { sceneWorld } from '../evd/world'
@@ -863,6 +864,9 @@ export class OperativeField {
         ],
         new T.Color(0xb9877d),
       )
+      // After the clone (a clone drops shader hooks). The leaves fold, so their relief follows the patch coordinates.
+      patchWetTissueMaterial(fixed, 'dura', { pulseAmp: 0, wetRoughness: 0.16 })
+      patchWetTissueMaterial(duraMat, 'dura', { pulseAmp: 0, wetRoughness: 0.16, restFromUvMm: 2 * FIELD_HALF })
       const s = boxSheet(fb, 1.2)
       this.duraSheet = this.mesh(
         this.geoFrom(s, (u, v) => [u, v, this.rDura(u, v)]),
@@ -911,7 +915,7 @@ export class OperativeField {
       const d = (u: number, v: number) => this.depths(u, v)
       const full = (u: number, v: number) => d(u, v).floor - 0.3
       this.underside ??= this.tex(TX.undersideTexture(TEMPORALIS, TEMPORALIS_APEX))
-      if (!this.mats.underside)
+      if (!this.mats.underside) {
         this.mats.underside = new T.MeshPhysicalMaterial({
           map: this.underside,
           bumpMap: this.underside,
@@ -922,6 +926,8 @@ export class OperativeField {
           side: T.DoubleSide,
           clippingPlanes: this.d.scene.sectionPlanes,
         })
+        patchWetTissueMaterial(this.mats.underside, 'fascia', { restFromUvMm: 2 * FIELD_HALF })
+      }
       this.flaps.skin = this.makeFlap(
         skinSpec,
         1.8,

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { patchWetTissueMaterial } from './wetTissue'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshBVH } from 'three-mesh-bvh'
 import type { BrainScene } from '@/scene/BrainScene'
@@ -154,6 +155,8 @@ export class RealAnatomy {
         }
         mat.customProgramCacheKey = () => 'pial-gyrus'
       } else if (labels) console.warn('[anatomy] pial labels do not match the mesh: gyrus tint off')
+      // A broader film highlight than the preset's: under one lamp the sharp one falls between the gyri and is hardly ever seen.
+      patchWetTissueMaterial(mat, 'cortex', { pulseAmp: 0, wetRoughness: 0.18, microStrength: 0.12, sssStrength: 0.2 })
       this.pial = new T.Mesh(pial, mat)
       this.pial.name = 'real-pial'
       this.pial.raycast = () => {}
@@ -169,6 +172,7 @@ export class RealAnatomy {
         metalness: 0,
         clippingPlanes: planes,
       })
+      patchWetTissueMaterial(mat, 'vessel', { pulseAmp: 0, wetRoughness: 0.1 })
       this.vessels = new T.Mesh(vessels, mat)
       this.vessels.name = 'real-vessels'
       this.vessels.raycast = () => {}

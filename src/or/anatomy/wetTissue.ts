@@ -11,7 +11,7 @@ import * as T from 'three'
  *  - Micro-relief uses UV-free 3D object-space procedural noise + Mikkelsen screen-space bump
  *    derivatives so atlas meshes without UVs still show organic micro-texture.
  */
-export type WetTissuePreset = 'cortex' | 'pia' | 'vessel' | 'dura' | 'skin'
+export type WetTissuePreset = 'cortex' | 'pia' | 'vessel' | 'dura' | 'skin' | 'fascia'
 
 export interface WetTissueConfig {
   /** Base sRGB albedo hex. */
@@ -132,7 +132,31 @@ export const WET_TISSUE_PRESETS: Record<WetTissuePreset, WetTissueConfig> = {
     pulseAmp: 0.0,
     envMapIntensity: 0.35,
   },
+  // Underside of a scalp flap: temporal fascia, galea and muscle, moist but not flooded.
+  fascia: {
+    color: '#b5746a',
+    roughness: 0.36,
+    wetness: 0.6,
+    wetRoughness: 0.1,
+    ior: 1.38,
+    sssColor: '#c8402c',
+    sssStrength: 0.2,
+    sssWrap: 0.45,
+    microScale: 0.45,
+    microStrength: 0.05,
+    fresnelRim: 0.1,
+    pulseAmp: 0,
+    envMapIntensity: 0.45,
+  },
 }
+
+/** The one switch of all wet materials (`setWetTissue`): a shared uniform, so no program is rebuilt when it is turned. */
+const uWetOn = { value: 1 }
+export const setWetTissue = (on: boolean) => void (uWetOn.value = on ? 1 : 0)
+export const wetTissueOn = () => uWetOn.value > 0.5
+
+/** How many times a material has been patched, see `customProgramCacheKey` below. */
+const patches = new WeakMap<T.Material, number>()
 
 const VEIN_OVERRIDE: Partial<WetTissueConfig> = {
   color: '#2f2e66',
@@ -167,6 +191,11 @@ export interface WetTissueOptions extends Partial<WetTissueConfig> {
   microScaleMultiplier?: number
   /** Initial perfusion offset in [-1, 1] (default 0). */
   perfusion?: number
+  /**
+   * Take the micro-relief from the `uv` attribute times this many mm instead of `position`: for sheets whose vertices are moved on the CPU (a folding
+   * flap), where the position is not a rest position and the relief would swim.
+   */
+  restFromUvMm?: number
 }
 
 export interface WetTissueMaterial extends T.MeshPhysicalMaterial {
@@ -187,6 +216,7 @@ varying vec3 vWetObjPos;
 varying vec3 vWetBasisX;
 varying vec3 vWetBasisY;
 varying vec3 vWetBasisZ;
+uniform float uWetOn;
 uniform float uWetness;
 uniform float uWetRoughness;
 uniform float uWetF0;
@@ -275,7 +305,7 @@ void wetEvalLight(
 
 const WET_COLOR_GLSL = /* glsl */ `
 #include <color_fragment>
-{
+if (uWetOn > 0.5) {
   // Subtle organic mottling and wet-film internal-reflection darkening (Jensen 1999).
   float wetMottle = wetFbm(vWetObjPos * (uMicroScale * 0.35));
   diffuseColor.rgb *= mix(0.92, 1.06, wetMottle);
@@ -292,7 +322,7 @@ const WET_COLOR_GLSL = /* glsl */ `
 
 const WET_NORMAL_GLSL = /* glsl */ `
 #include <normal_fragment_maps>
-if (uMicroStrength > 0.001) {
+if (uWetOn > 0.5 && uMicroStrength > 0.001) {
   // UV-free smooth 3D rest/object-space gradient transformed into view-space tangent plane.
   // Evaluating in rest-space prevents texture swimming on moving/folding flaps while avoiding 2x2 dFdx blockiness.
   vec3 og = wetGrad3(vWetObjPos * uMicroScale);
@@ -304,7 +334,7 @@ if (uMicroStrength > 0.001) {
 
 const WET_LIGHTS_END_GLSL = /* glsl */ `
 #include <lights_fragment_end>
-{
+if (uWetOn > 0.5) {
   vec3 wetN = normalize(normal);
   vec3 wetV = normalize(vViewPosition);
   vec3 wetGeomPos = -vViewPosition;
@@ -410,7 +440,8 @@ const WET_LIGHTS_END_GLSL = /* glsl */ `
   float rimF = uWetF0 + (1.0 - uWetF0) * pow(1.0 - NdotV, 4.0);
   vec3 wetRim = vec3(0.88, 0.93, 1.0) * rimF * uFresnelRim * uWetness * shadowRimMask * (0.35 + 0.65 * clamp(wetN.y * 0.5 + 0.5, 0.0, 1.0));
 
-  reflectedLight.directDiffuse += accSss;
+  // Scattered light has passed through the tissue: it takes the local colour, so painted vessels keep their contrast (dura).
+  reflectedLight.directDiffuse += accSss * mix(vec3(1.0), diffuseColor.rgb * 2.0, 0.85);
   reflectedLight.directSpecular += accSpec;
   reflectedLight.indirectSpecular += wetRim;
 }
@@ -456,15 +487,16 @@ export function patchWetTissueMaterial<M extends T.MeshStandardMaterial>(
     uPerfusion: { value: opts.perfusion ?? 0 },
   }
 
+  const rest = opts.restFromUvMm ? `vec3(uv * ${opts.restFromUvMm.toFixed(1)}, 0.0)` : 'position'
   const prevCompile = material.onBeforeCompile
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile?.call(material, shader, renderer)
-    Object.assign(shader.uniforms, uniforms)
+    Object.assign(shader.uniforms, uniforms, { uWetOn })
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWetObjPos;\nvarying vec3 vWetBasisX;\nvarying vec3 vWetBasisY;\nvarying vec3 vWetBasisZ;')
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nvWetObjPos = position;\nvWetBasisX = normalize(normalMatrix * vec3(1.0, 0.0, 0.0));\nvWetBasisY = normalize(normalMatrix * vec3(0.0, 1.0, 0.0));\nvWetBasisZ = normalize(normalMatrix * vec3(0.0, 0.0, 1.0));',
+        `#include <begin_vertex>\nvWetObjPos = ${rest};\nvWetBasisX = normalize(normalMatrix * vec3(1.0, 0.0, 0.0));\nvWetBasisY = normalize(normalMatrix * vec3(0.0, 1.0, 0.0));\nvWetBasisZ = normalize(normalMatrix * vec3(0.0, 0.0, 1.0));`,
       )
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${WET_COMMON_GLSL}`)
@@ -474,7 +506,11 @@ export function patchWetTissueMaterial<M extends T.MeshStandardMaterial>(
   }
 
   const prevKey = material.customProgramCacheKey?.bind(material)
-  const tag = `wet-${preset}${opts.vesselKind ? `-${opts.vesselKind}` : ''}`
+  // Presets differ only in uniforms, so they share a program. The count: a material patched again (it outlived a visit to the operating room) would
+  // otherwise get its old program back, bound to the old uniform objects.
+  const n = (patches.get(material) ?? 0) + 1
+  patches.set(material, n)
+  const tag = `wet${n}:${opts.restFromUvMm ?? 0}`
   material.customProgramCacheKey = () => (prevKey ? `${prevKey()}|${tag}` : tag)
   material.userData.wetPreset = preset
   material.userData.wetUniforms = uniforms

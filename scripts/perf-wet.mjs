@@ -2,13 +2,14 @@
 /**
  * Frame cost of the wet-tissue shader in the trauma craniotomy: the same picture drawn with it and without it in turns (each frame is waited for with
  * readPixels). Without the switch in the page (an older commit) only one column is measured.
- *   NA_URL=http://localhost:3024/ NA_GPU=1 scripts/or-lock.sh node --import ./scripts/or-preload.mjs scripts/perf-wet.mjs <out-dir> [rounds]
+ *   NA_URL=http://localhost:3024/ NA_GPU=1 scripts/or-lock.sh node --import ./scripts/or-preload.mjs scripts/perf-wet.mjs <out-dir> [rounds] [device pixel ratio]
  */
 import puppeteer from 'puppeteer-core'
 import fs from 'node:fs'
 
 const out = process.argv[2] ?? 'perf-wet-out'
 const rounds = +(process.argv[3] ?? 6)
+const dpr = +(process.argv[4] ?? 1)
 fs.mkdirSync(out, { recursive: true })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const browser = await puppeteer.launch({
@@ -19,7 +20,7 @@ const browser = await puppeteer.launch({
 let bad = 0
 try {
   const page = await browser.newPage()
-  await page.setViewport({ width: 1286, height: 800, deviceScaleFactor: 1 })
+  await page.setViewport({ width: 1286, height: 800, deviceScaleFactor: dpr })
   page.on('pageerror', (e) => (bad++, console.log('✗ page error', e.message)))
   page.on('console', (m) => m.type() === 'error' && (bad++, console.log('✗ console', m.text().slice(0, 900))))
   await page.goto(process.env.NA_URL ?? 'http://localhost:3019/', { waitUntil: 'networkidle0' })
