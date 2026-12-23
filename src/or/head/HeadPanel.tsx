@@ -44,8 +44,8 @@ const BONE: [string, { uz: string; en: string }][] = [
 ]
 const boneName = (id: string, lang: Lang) => BONE.find(([k]) => id.includes(k))?.[1][lang] ?? id
 
-/** Towards the Kocher region from the head centre (scene axes: +x = the patient's left). */
-const kocherDir = (side: 'right' | 'left') => new Vector3(side === 'right' ? -0.28 : 0.28, 0.88, 0.38)
+/** From the head centre towards the Kocher point the EVD session finds on this skull (scene axes: +x = the patient's left). */
+const kocherDir = (side: 'right' | 'left') => new Vector3(side === 'right' ? -0.285 : 0.285, 0.626, 0.726)
 
 export function HeadPanel() {
   const lang = useAtlas((s) => s.lang)

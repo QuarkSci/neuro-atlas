@@ -101,7 +101,7 @@ try {
     })
     const side = w ? (x > 0 ? 'left' : 'right') : null
     check(
-      side === want && (!w || off === null || off < w),
+      side === want && (!w || off === null || off < 15),
       `shaved patch, ${name}: ${side ?? 'none'}${w ? `, ${w} mm, centre ${off?.toFixed(0) ?? '?'} mm from the Kocher point` : ''}`,
     )
   }
