@@ -7,36 +7,28 @@ Avvalgi matn (eski promptlar bilan) git tarixida: `git show 22f37e8:docs/handoff
 
 | Ish | Branch | Holat |
 |---|---|---|
-| Yig'ma branch | `int/rl` | bosh (RL-B2), qo'llar (RL-C1), operatsiya maydoni (RL-D1), **travma kraniotomiyasi** (RL-D2), test vositalari. Tekshirilgan |
-| Bosh va teri, 2-bosqich | `rl/head-2` | kod tayyor, **birlashtirilmagan**: `RL-B3.md` yo'q, to'liq regressiya yo'q |
-| Jarroh qo'llari, 2-bosqich | `rl/hands-2` | kod ishlaydi, **birlashtirilmagan**: 3 ta test xatosi, `RL-C2.md` yo'q |
-| Operatsiya jihozlari (Antigravity) | `origin/ag/AG-24` | yangi, **tekshirilmagan**; faqat `src/or/props/` (11 modul), sahnaga ulanmagan |
-| Ho'l to'qima shaderi (Antigravity) | `origin/ag/AG-23` | 3 ta tuzatish kodda bor (SpotLight, soya, tinch holat koordinatasi); **sahnada sinalmagan** |
+| Yig'ma branch | `int/rl` | bosh, qo'llar (ikkalasi 2-bosqich bilan), operatsiya maydoni, travma kraniotomiyasi. Tekshirilgan, push qilingan (`3fa23f5`) |
+| Bosh va teri, 2-bosqich (B-vazifa) | `rl/head-2` | ✅ `int/rl` da, hujjat `RL-B3.md` |
+| Jarroh qo'llari, 2-bosqich (A-vazifa) | `rl/hands-2` | ✅ `int/rl` da, hujjat `RL-C2.md` |
+| AG-24 jihozlari + AG-23 shaderi (C-vazifa) | `rl/integrate-ag` | **ishlanmoqda** (2026-12-23 boshlandi), worktree `.claude/worktrees/rl-integrate-ag`, port 3024 |
 | Asosiy OR | `sx/main` | `int/rl` hali birlashtirilmagan; faqat foydalanuvchi roziligi bilan |
 | AG-22 boshi | `origin/ag/AG-22` | **birlashtirilmasin** (`RL-B2.md` dagi sabab) |
 
-To'rttala branch (`rl/head-2`, `rl/hands-2`, `ag/AG-23`, `ag/AG-24`) `int/rl` bilan alohida-alohida to'qnashuvsiz birlashadi; `rl/head-2` +
-`rl/hands-2` juftligi ham (2026-12-23, `git merge-tree`).
-
-### Tekshiruv natijalari
-- **`int/rl`** (2026-12-20, `6364fc2`; undan keyin faqat test vositalari qo'shildi): craniotomy 42, or 18, head 14, layers 13, tools 19,
-  evd 29, drill 21, dbs 19, skill 12, audit-exposure 24 — hammasi xatosiz. hands3d da "probe undefined" xatosi bor: bu ilova xatosi (asbob qo'l
-  modeli yuklanmasdan tanlansa, qo'lga tushmaydi), `rl/hands-2` da tuzatilgan.
-- **`rl/hands-2`** (2026-12-23, `7dbf74c`): or 18 xatosiz; craniotomy 63 o'tdi, **1 xato**; hands3d 23 o'tdi, **2 xato**:
-  1. `cr-craniotome`: qo'lning 2 nuqtasi maydonga 0.09 mm kirgan.
-  2. `bipolar` (o'ng va chap): tekislangandan keyin 9 nuqta asbob ichida (0.116 mm).
-
-  Kadr: qo'l bilan 33.8 ms, qo'lsiz 30.8 ms (median); sichqoncha harakati 3.6 ms (p95 10.2).
-- **`rl/head-2`** (2026-12-23, `bbc4e91`): audit-prep 10 xatosiz (shtiftlar suyakda, suyak 5.3–8.3 mm); audit-skin: 9 ko'rinishda
-  0–12 piksel sizadi (ko'z tirqishidagi tomirlar), bo'yin va kalla toza. Soch 105 ming uchburchak, +0.6 ms. shot-head 14, shot-or 18, shot-face xatosiz.
+### Tekshiruv natijalari (`int/rl`, 2026-12-23)
+- To'liq ro'yxat, 23 skript, `2189241` da: 22 tasi xatosiz. `shot-craniotomy` da 2 xato: dura kesishda ikki qo'l bir-biriga 2.2-2.6 mm kirardi.
+  `3fa23f5` da tuzatildi; undan keyin craniotomy 63, hands3d 25, audit-revisit 6 xatosiz (qolganlari qayta yurgizilmadi: o'zgarish faqat
+  `craniotomy/surgeon.ts` da).
+- Topilib tuzatilgan eski xato: xonaga ikkinchi kirishda suyak oynasida dura o'rniga atlas suyagi ko'rinardi (`fieldMask` shader kaliti).
+  Yangi test `audit-revisit` shuni qo'riqlaydi. `or-verify.sh` ro'yxatiga audit-prep, audit-skin, audit-materials, audit-revisit qo'shildi.
+- Sichqoncha harakati: median 4.6 ms, p95 16.8 (avval 3.1 / 8.4): qo'l endi to'liqroq tekshiriladi.
 - Bu o'lchovlar headless Chrome + Mac GPU da. **Foydalanuvchining oddiy Chrome'ida tezlik va xotira sinalmagan.**
 
-### Rasmlarda ko'rilgan kamchiliklar (2026-12-23)
-Qo'llar: qaychi va klips qo'ygichni barmoqlar halqadan ushlamagandek; kraniotomda barmoqlar yoyilib, erkin turibdi; yeng bilan qo'lqop orasida
-yalang'och bilak; anestetik shprits kesma boshlanganda ham joyida qolgan, teridagi do'mboqchalar haddan tashqari yirik.
-Bosh: soch va qosh nuqta-nuqta, cheti keskin; bosh travma kraniotomiyasida yonga burilmagan; sochli holatda tepada dumaloq olingan joy.
-Kraniotomiya: miya yuzasi tomirlari uzuq-uzuq, pulsatsiya yo'q; qon oqmaydi (faqat kichik dog'); loskut cheti qutidek; suyak oynasi 55 cm²,
-og'ir travmada odatda kattaroq. Batafsil: `RL-D2.md` (`int/rl` da).
+### Qolgan kamchiliklar
+Qo'llar: skalpel va perforatorda bilak 100 daraja atrofida bukiladi; kraniotom ushlagan qo'l ko'pincha tayanchsiz; qo'l oynaning katta
+qismini to'sadi (ayniqsa dura kesishda); bilak kuchli bukilganda qo'lqop bilan yeng orasida tor tirqish.
+Bosh: **yonga burilmagan**. Kerak bo'ladi: `operativeField.ts` `boneRest()`, `orMode.ts` dagi `UP`, `SurgeonHands` yelkalari, bo'yin tomirlari,
+`room.ts` (batafsil `RL-B3.md`); bitta yozuvchi qiladi. Soch chizig'i ortida yaqindan mayda nuqtalar.
+Kraniotomiya: miya yuzasi tomirlari uzuq-uzuq, pulsatsiya yo'q; qon oqmaydi; loskut cheti qutidek; suyak oynasi og'ir travmadagidan kichik.
 
 ## Foydalanuvchi qarorlari (o'zgarmaydi)
 - Bitta Claude Code chati, ichida subagentlar (ruxsat berilgan). Antigravity alohida.
@@ -69,8 +61,8 @@ Manba: https://www.youtube.com/shorts/Cp74rEnwIVo (60 s, @Dr.Z_Neurosurgery izoh
 
 | Vaqt | Videodagi qadam | Ko'rinish belgisi | Bizda |
 |---|---|---|---|
-| ~4 s | Bemorni joylash, bosh qisqichi (Mayfield) | bosh yonga burilgan, qisqich shtiftlari | bor, `rl/head-2` da: 3 shtiftli qisqich; bosh yonga burilmagan |
-| ~8 s | Tozalash, steril tayyorlash | sochi olingan silliq bosh | bor, `rl/head-2` da: sochi olingan holat |
+| ~4 s | Bemorni joylash, bosh qisqichi (Mayfield) | bosh yonga burilgan, qisqich shtiftlari | bor: 3 shtiftli qisqich; bosh yonga burilmagan |
+| ~8 s | Tozalash, steril tayyorlash | sochi olingan silliq bosh | bor: sochi olingan holat |
 | ~12 s | Teriga lokal anestetik | to'q sariq antiseptik plyonka; faqat operatsiya sohasi ko'rinadi, atrofi ko'k choyshab | bor (choyshab, plyonka, anestetik) |
 | ~16 s | Ko'k Raney klipslari | kesma qirrasida qator klipslar (qon kamayishi uchun) | bor |
 | ~20 s | Kesmani uzaytirish, arteriyani asrash | katta "savol belgisi" kesma, ko'rinib turgan arteriya | bor, qo'lda |
@@ -92,11 +84,11 @@ Videodagi holat travma kraniotomiyasi: bitta operatsiya boshidan oxirigacha, ket
 - Gematoma hozircha yo'q: faqat ochish va yopish.
 
 ## Keyingi qadamlar (tartib bilan)
-1. **Qo'llarni tugatish** (A-vazifa) va **boshni tugatish** (B-vazifa): ikki subagent, fayllari alohida.
-2. Ikkalasini tekshirib `int/rl` ga `--no-ff`, birga to'liq regressiya.
-3. **AG-24 va AG-23 ni tekshirib ulash** (C-vazifa): bitta yozuvchi, chunki kraniotomiya va materiallarga tegadi.
-4. Foydalanuvchi o'z Chrome'ida ko'radi (tezlik, ko'rinish), rozi bo'lsa `int/rl` → `sx/main`.
-5. Qolganlari: uzluksiz miya tomirlari (Antigravity, AG-25), pulsatsiya, qon oqishi, `audit-anatomy --strict` (oxirgi marta 1/4).
+1. ✅ Qo'llar (A) va bosh (B) tugadi, `int/rl` ga birlashtirildi.
+2. **C-vazifa** (`rl/integrate-ag`): tugagach tekshirib `int/rl` ga `--no-ff`. Uzilgan bo'lsa, branch'dagi oxirgi commitdan davom etiladi.
+3. Foydalanuvchi o'z Chrome'ida ko'radi (tezlik, ko'rinish), rozi bo'lsa `int/rl` → `sx/main`.
+4. Qolganlari: boshni yonga burish; uzluksiz miya tomirlari (Antigravity, AG-25), pulsatsiya, qon oqishi; bilak bukilishi;
+   `audit-anatomy --strict` (oxirgi marta 1/4).
 
 ---
 
@@ -115,7 +107,7 @@ birlashtiring. (3) Bitta subagent: C-vazifa. (4) Menga http://localhost:3021 da 
 sx/main ga faqat mening rozligim bilan. Har bosqich oxirida NEW-CHAT.md dagi holatni yangilang.
 ```
 
-### A-vazifa: jarroh qo'llarini tugatish
+### A-vazifa: jarroh qo'llarini tugatish (✅ bajarildi)
 
 ```text
 Branch rl/hands-2, worktree /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/agent-a0cc28233ab24fe1f (branch shu yerda ochiq,
@@ -130,7 +122,7 @@ pipeline/tools/hand_grips.py. src/or/head/, room.ts, scalp.ts, anatomy/, props/ 
 Hisobot: commit, sonlar, rasm yo'llari, qolgan kamchiliklar.
 ```
 
-### B-vazifa: bosh va terini tugatish
+### B-vazifa: bosh va terini tugatish (✅ bajarildi)
 
 ```text
 Branch rl/head-2, worktree /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/agent-a54e98c11f30a9c4d (branch shu yerda ochiq,
