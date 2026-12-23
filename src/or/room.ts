@@ -6,6 +6,7 @@ import { headScalp, type HeadAsset } from './head/headAsset'
 import { skinMaterial, type SkinUniforms } from './head/skin'
 import { HeadHair } from './head/hair'
 import { boneColumn, PINS, type PinSite } from './head/pins'
+import { NeckTwist, NECK_AXIS_Z } from './head/neck'
 
 /**
  * Procedural operating room, in scene millimetres.
@@ -94,6 +95,57 @@ function monitorTexture() {
   return t
 }
 
+/** Height of the sheet over the body as a function of room x and z; beyond its edge a slope (mm per mm) down from the nearest part of it. */
+function bodyMap(pos: Float32Array) {
+  const cell = 10,
+    slope = 1.1
+  const x0 = -900,
+    z0 = -700,
+    nx = 181,
+    nz = 250
+  const H = new Float32Array(nx * nz).fill(-1e4)
+  for (let k = 0; k < pos.length; k += 3) {
+    const i = Math.round((pos[k] - x0) / cell),
+      j = Math.round((pos[k + 2] - z0) / cell)
+    for (let b = Math.max(0, j - 1); b <= Math.min(nz - 1, j + 1); b++)
+      for (let a = Math.max(0, i - 1); a <= Math.min(nx - 1, i + 1); a++) H[b * nx + a] = Math.max(H[b * nx + a], pos[k + 1])
+  }
+  // Two sweeps of a chamfer transform spread the heights outwards.
+  const from = (k: number, i: number, j: number, di: number, dj: number) => {
+    const a = i + di,
+      b = j + dj
+    if (a >= 0 && a < nx && b >= 0 && b < nz) H[k] = Math.max(H[k], H[b * nx + a] - slope * cell * Math.hypot(di, dj))
+  }
+  for (let j = 0; j < nz; j++)
+    for (let i = 0; i < nx; i++)
+      for (const [a, b] of [
+        [-1, 0],
+        [-1, -1],
+        [0, -1],
+        [1, -1],
+      ])
+        from(j * nx + i, i, j, a, b)
+  for (let j = nz - 1; j >= 0; j--)
+    for (let i = nx - 1; i >= 0; i--)
+      for (const [a, b] of [
+        [1, 0],
+        [1, 1],
+        [0, 1],
+        [-1, 1],
+      ])
+        from(j * nx + i, i, j, a, b)
+  return (x: number, z: number) => {
+    const fx = Math.min(nx - 1.001, Math.max(0, (x - x0) / cell)),
+      fz = Math.min(nz - 1.001, Math.max(0, (z - z0) / cell))
+    const i = Math.floor(fx),
+      j = Math.floor(fz),
+      a = fx - i,
+      b = fz - j
+    const k = j * nx + i
+    return (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + nx] * (1 - a) + H[k + nx + 1] * a) * b
+  }
+}
+
 export class OperatingRoom {
   /** Room frame → atlas scene (see the file header). Add this, and only this, to the scene. */
   readonly group = new T.Group()
@@ -114,6 +166,20 @@ export class OperatingRoom {
   readonly scalpMesh: T.Mesh<T.BufferGeometry, T.MeshPhysicalMaterial>
   /** Head centre in room-frame mm and the table-end origin in scene mm. */
   readonly origin = new T.Vector3()
+  /**
+   * Turn of the head to the patient's left, degrees (0 = face up). The head and the brain keep their atlas coordinates: the room, the table
+   * and the body turn the other way about the neck's axis, and the skin of the neck twists between the two.
+   */
+  headTurn = 0
+  /** The room's up (away from the floor) in scene axes. */
+  readonly up = new T.Vector3(0, 0, 1)
+  /** After the room has turned: the camera's up and the surgeon's shoulders follow. */
+  onTurn: (() => void) | null = null
+  private neck: NeckTwist | null = null
+  private sheet!: T.Mesh
+  private drapeMat!: T.MeshStandardMaterial
+  private lampPos = new T.Vector3()
+  private body!: (x: number, z: number) => number
   /** Pin tips on the skull (room frame): one side single, the other side double, as the Mayfield clamp. */
   pins: T.Vector3[] = []
   private mayfield: Record<PinSite, { group: T.Group; pins: T.Vector3[] }>
@@ -137,13 +203,13 @@ export class OperatingRoom {
     const zTable = box.min.z - thickness - 35
     const yHead = this.scalp.chinY - 6 - 224 + 40
     this.origin.set(centre.x, yHead, zTable)
-    this.group.rotation.x = Math.PI / 2
-    this.group.position.copy(this.origin)
+    this.placeRoom()
     this.group.name = 'operating-room'
 
     const hc = this.toRoom(centre)
     this.buildShell()
     this.buildTable()
+    this.drapeMat = this.mat('#2f8a8c', { roughness: 0.95, side: T.DoubleSide })
     this.buildDrape()
     this.buildProps()
     this.scalpMesh = this.buildScalpMesh()
@@ -155,11 +221,50 @@ export class OperatingRoom {
     this.cone = lamp.cone
     this.lampGlow = lamp.glow
     this.screen = lamp.screen
+    this.aimLamp()
 
     this.group.traverse((o) => {
       if (o !== this.scalpMesh && (o as T.Mesh).isMesh) noRay(o)
     })
+    if (head) this.neck = new NeckTwist(this.scalp.geometry)
     this.setTheme('dark')
+  }
+
+  /** The room's pose for the present turn: supine (scene z up), then turned about the vertical axis of the neck. */
+  private placeRoom() {
+    const q = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -T.MathUtils.degToRad(this.headTurn))
+    const axis = new T.Vector3(this.scalp.centre.x, 0, NECK_AXIS_Z)
+    this.group.quaternion.setFromAxisAngle(new T.Vector3(1, 0, 0), Math.PI / 2).premultiply(q)
+    this.group.position.copy(this.origin).sub(axis).applyQuaternion(q).add(axis)
+    this.up.set(0, 0, 1).applyQuaternion(q)
+  }
+
+  /** Lift a scene point onto the covered body and table if it is below them: a sheet laid over both falls off their edges in a slope. */
+  overBody(p: T.Vector3, gap: number) {
+    const q = this.group.worldToLocal(p.clone())
+    const y = this.body(q.x, q.z) + gap
+    return q.y < y ? p.addScaledVector(this.up, y - q.y) : p
+  }
+
+  /** Turn the head to the patient's left by `deg` (only on the real head: the procedural one has no neck to twist). */
+  setTurn(deg: number) {
+    if (!this.neck || deg === this.headTurn) return
+    this.headTurn = deg
+    this.placeRoom()
+    this.neck.set(deg)
+    this.sheet.removeFromParent()
+    this.sheet.geometry.dispose()
+    this.buildDrape()
+    const hc = this.toRoom(this.scalp.centre)
+    for (const site of Object.keys(this.mayfield) as PinSite[]) {
+      this.mayfield[site].group.removeFromParent()
+      this.mayfield[site].group.traverse((o) => (o as T.Mesh).geometry?.dispose())
+      this.mayfield[site] = this.buildMayfield(hc, PINS[site])
+      this.mayfield[site].group.traverse(noRay)
+    }
+    this.setPins(this.clampSite)
+    this.aimLamp()
+    this.onTurn?.()
   }
 
   /** Room frame → scene. */
@@ -251,7 +356,6 @@ export class OperatingRoom {
    * simple body under it, hanging over the table's sides.
    */
   private buildDrape() {
-    const drape = this.mat('#2f8a8c', { roughness: 0.95, side: T.DoubleSide })
     const nx = 96,
       nz = 150,
       half = 352,
@@ -266,7 +370,7 @@ export class OperatingRoom {
       Z = X.slice(),
       H = X.slice(),
       min = X.slice()
-    const ray = new T.Ray(new T.Vector3(), new T.Vector3(0, 0, -1))
+    const ray = new T.Ray(new T.Vector3(), this.up.clone().negate())
     for (let j = 0; j <= nz; j++)
       for (let i = 0; i <= nx; i++) {
         const k = j * w + i
@@ -320,6 +424,7 @@ export class OperatingRoom {
       pos[k * 3 + 1] = H[k] + Math.max(0, soft) - hang * (60 + (ax - 305) * 4)
       pos[k * 3 + 2] = Z[k]
     }
+    this.body = bodyMap(pos)
     const index: number[] = []
     for (let j = 0; j < nz; j++)
       for (let i = 0; i < nx; i++) {
@@ -330,9 +435,11 @@ export class OperatingRoom {
     geo.setAttribute('position', new T.BufferAttribute(pos, 3))
     geo.setIndex(index)
     geo.computeVertexNormals()
-    const sheet = this.add(geo, drape, [0, 0, 0])
+    const sheet = this.add(geo, this.drapeMat, [0, 0, 0])
+    noRay(sheet)
     sheet.name = 'drape-body'
     sheet.receiveShadow = true
+    this.sheet = sheet
   }
 
   private buildProps() {
@@ -503,18 +610,15 @@ export class OperatingRoom {
 
   private buildLamp(hc: T.Vector3) {
     // Lamp head over the head end, arm to the ceiling; a spot light and a faint visible cone.
-    const lampPos = new T.Vector3(hc.x + 120, hc.y + 1050, hc.z + 350)
+    const lampPos = this.lampPos.set(hc.x + 120, hc.y + 1050, hc.z + 350)
     const body = this.mat('#dfe4e8', { roughness: 0.4, metalness: 0.3 })
     const glow = this.mat('#fff6e6', { emissive: new T.Color('#fff1d6'), emissiveIntensity: 2.2, roughness: 0.4 })
     const head = this.add(new T.CylinderGeometry(300, 300, 50, 48), body, [lampPos.x, lampPos.y, lampPos.z])
     this.add(new T.CylinderGeometry(260, 260, 8, 48), glow, [lampPos.x, lampPos.y - 27, lampPos.z])
     this.add(new T.CylinderGeometry(18, 18, ROOM.ceiling - lampPos.y, 12), body, [lampPos.x, (ROOM.ceiling + lampPos.y) / 2, lampPos.z])
     void head
-    const lampScene = this.toScene(lampPos)
-    const targetScene = this.scalp.centre.clone().add(new T.Vector3(0, 10, 18))
+    const len = this.lampAxis().from.distanceTo(this.lampAxis().to) + 80
     const spot = new T.SpotLight(0xfff0d9, 3.4, 0, 0.2, 0.55, 0)
-    spot.position.copy(lampScene)
-    spot.target.position.copy(targetScene)
     // Soft shadows of the face on itself (only the head casts; the renderer's shadow map is switched on with the room).
     spot.castShadow = true
     spot.shadow.mapSize.set(2048, 2048)
@@ -523,14 +627,11 @@ export class OperatingRoom {
     spot.shadow.bias = -0.0004
     spot.shadow.normalBias = 1.2
     spot.shadow.radius = 4
-    // The lamp and the head do not move: the shadow map is drawn once, not every frame.
+    // The lamp and the head move only when the head is turned (`aimLamp`): the shadow map is not drawn every frame.
     spot.shadow.autoUpdate = false
-    spot.shadow.needsUpdate = true
     const hemi = new T.HemisphereLight(0xdde9ee, 0x3a4248, 0.5)
-    hemi.position.set(0, 0, 1)
     this.lights.add(spot, spot.target, hemi)
     // The visible cone: additive, a gradient from the lamp to the table.
-    const len = lampScene.distanceTo(targetScene) + 80
     const radius = Math.tan(0.2) * len
     const geo = new T.ConeGeometry(radius, len, 40, 1, true)
     this.disposables.push(geo)
@@ -550,11 +651,25 @@ export class OperatingRoom {
     const cone = new T.Mesh(geo, cm)
     cone.raycast = () => {}
     cone.renderOrder = 6
-    const dir = targetScene.clone().sub(lampScene).normalize()
-    cone.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), dir)
-    cone.position.copy(lampScene).addScaledVector(dir, len / 2)
     this.lights.add(cone)
     return { spot, hemi, cone, glow, screen: this.screen }
+  }
+
+  /** The lamp hangs in the room, its beam ends on the head (scene mm). */
+  private lampAxis() {
+    return { from: this.toScene(this.lampPos), to: this.scalp.centre.clone().add(new T.Vector3(0, 10, 18)) }
+  }
+  private aimLamp() {
+    const { from, to } = this.lampAxis()
+    this.spot.position.copy(from)
+    this.spot.target.position.copy(to)
+    this.spot.shadow.needsUpdate = true
+    this.hemi.position.copy(this.up)
+    const dir = to.clone().sub(from)
+    const len = dir.length() + 80
+    dir.normalize()
+    this.cone.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), dir)
+    this.cone.position.copy(from).addScaledVector(dir, len / 2)
   }
 
   /** Dark theme: a dim room lit by the lamp; light theme: a bright room. */

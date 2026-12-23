@@ -37,7 +37,6 @@ const SHOULDER = { x: 185, down: 240, back: 70 }
 const CLEAR_MM = 3
 const MAX_SLIDE: Partial<Record<InstrumentId, number>> = { catheter: 90, probe: 40, drill: 40 }
 const Y = new T.Vector3(0, 1, 0)
-const DOWN = new T.Vector3(0, 0, -1)
 const UI_MS = 120
 /** A glove fresh from the basin: faintly moist. */
 const BASE_WET = 0.22
@@ -337,6 +336,20 @@ export class SurgeonHands {
     }
     this.group.visible = false
     this.setSoil(world ? 0.35 : BASE_WET, 0)
+    this.refresh(true)
+  }
+  /** The room was turned under the head: the shoulders stand somewhere else now. */
+  reseat() {
+    this.shoulderStep = NaN
+    const S = this.slots
+    if (!S) return
+    const sh = this.shoulders()
+    for (const s of [S.dom, S.sec]) {
+      s.shoulder.copy(sh[s.side])
+      s.other.copy(sh[s.side === 'right' ? 'left' : 'right'])
+      s.phiFresh = true
+      s.poseKey = ''
+    }
     this.refresh(true)
   }
   private get isDriven() {
@@ -913,7 +926,7 @@ export class SurgeonHands {
 
   private pole(slot: Slot) {
     const out = slot.shoulder.clone().sub(slot.other).normalize()
-    return DOWN.clone().addScaledVector(out, 0.45)
+    return this.room.up.clone().negate().addScaledVector(out, 0.45)
   }
 
   private placeAll(search: boolean) {

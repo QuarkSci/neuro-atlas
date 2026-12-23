@@ -32,6 +32,7 @@ import {
 } from './exposure'
 import { FIELD_HALF, FieldFrame, FieldGrid } from './fieldGrid'
 import { drapeSheet, type DrapeSheet } from './drapeSheet'
+import { HEAD_TURN } from '../head/neck'
 import { FieldMask } from './fieldMask'
 import { HEAD_FRACTIONS } from './headFractions'
 import type { LayerStack } from './layerStack'
@@ -48,8 +49,6 @@ const DURA_FOLD = (135 * Math.PI) / 180
 const LEAF_FOLD = (172 * Math.PI) / 180
 /** Crown of the curved bone flap above the cloth it lies on, mm. */
 const BONE_CROWN_MM = 13
-/** Where the bone flap waits, scene mm (x, y). */
-const BONE_REST = [-70, -205] as const
 const VESSEL_RAISE = 1.1
 const CRUCIATE_FOLD = (105 * Math.PI) / 180
 const BONE_LIFT_MM = 70
@@ -399,6 +398,8 @@ export class OperativeField {
   frame: FieldFrame | null = null
   grid: FieldGrid | null = null
   drapeOn = true
+  /** How far the head is turned for the trauma craniotomy, degrees; the next `plan` uses it. */
+  turn = HEAD_TURN
   /** The teaching view: the field stays out of the way and the global layer buttons act as before. */
   study = false
   onChange: (() => void) | null = null
@@ -569,6 +570,7 @@ export class OperativeField {
     const proc = { ...PROCEDURES[id] }
     this.dispose(false)
     const { room } = this.d
+    room.setTurn(id === 'trauma' ? this.turn : 0)
     const site = this.siteOf(proc, at)
     this.frame = new FieldFrame(room.scalp.centre, site, proc.vAxis)
     this.grid = new FieldGrid(this.frame, (dir) => room.scalp.surfaceAt(dir), this.d.skullGeos, this.d.cortexGeos)
@@ -619,6 +621,7 @@ export class OperativeField {
 
   close() {
     this.dispose(false)
+    this.d.room.setTurn(0)
     this.onChange?.()
   }
 
@@ -712,6 +715,7 @@ export class OperativeField {
     this.boneFlap = null
     this.cloth = null
     this.filmSheet = this.boneShade = null
+    this.restAt = null
     this.drape = this.duraSheet = this.arachSheet = this.periSheet = null
   }
 
@@ -812,7 +816,13 @@ export class OperativeField {
     // The drape: cloth over the whole head and everything around it, open over the field.
     {
       const b = this.bbox(this.extent, 0)
-      this.cloth = drapeSheet(P, openings(proc, zeroProgress()).drape, [(b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2], (dir) => this.d.room.scalp.surfaceAt(dir))
+      this.cloth = drapeSheet(
+        P,
+        openings(proc, zeroProgress()).drape,
+        [(b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2],
+        (dir) => this.d.room.scalp.surfaceAt(dir),
+        (p) => this.d.room.overBody(p, 7),
+      )
       this.drape = this.mesh(this.cloth.geometry, this.mats.drape, 0, 'field-drape')
       this.into.add(this.drape)
     }
@@ -1456,6 +1466,7 @@ export class OperativeField {
     // The head clamp is under the sheets.
     this.d.room.setPins(draped ? null : this.pins)
     this.mask.uniforms.uCover.value = draped ? 1 : 0
+    this.showNeck()
     this.onApply?.(this)
     this.d.scene.redraw()
     this.onChange?.()
@@ -1496,14 +1507,69 @@ export class OperativeField {
     this.boneShade.visible = t > 0.96
   }
 
-  /** A clear spot of the sheet over the table, beside the head and in the surgeon's view (found by a plumb line). */
+  /**
+   * Where the bone flap waits: a flat spot of the sheet outside the wound and inside the surgeon's view. Plumb lines are dropped on the cloth
+   * over a grid of places round the head, and the most level one that is clear of the field wins.
+   */
   private boneRest() {
     if (this.restAt) return this.restAt
-    const up = new T.Vector3(0, 0, 1)
-    const from = new T.Vector3(BONE_REST[0], BONE_REST[1], -60)
-    const ray = new T.Raycaster(from, up.clone().negate(), 0, 400)
-    const hit = ray.intersectObject(this.d.room.group, true).find((h) => h.object.visible && h.face)
-    return (this.restAt = { p: hit?.point ?? new T.Vector3(BONE_REST[0], BONE_REST[1], -155), n: up })
+    const { room } = this.d
+    const up = room.up
+    const view = this.pose('surgeon')!
+    const look = view.target.clone().sub(view.pos).normalize()
+    const right = look.clone().cross(up).normalize()
+    const top = right.clone().cross(look)
+    const site = this.frame!.point(0, 0, this.rScalp(0, 0))
+    // The turned-back scalp and its hooks stand on the hinge's side of the wound: the bone goes elsewhere, in plain sight.
+    const inc = this.proc!.incision
+    const hinge = this.frame!.point((inc[0][0] + inc[inc.length - 1][0]) / 2, (inc[0][1] + inc[inc.length - 1][1]) / 2, this.rScalp(0, 0)).sub(view.target)
+    const fold = new T.Vector2(hinge.dot(right), hinge.dot(top)).normalize()
+    const hc = room.toRoom(room.scalp.centre)
+    const ray = new T.Raycaster()
+    const drop = (x: number, z: number) => {
+      ray.set(room.toScene(new T.Vector3(x, 500, z)), up.clone().negate())
+      const hits: T.Intersection[] = []
+      if (this.drape) T.Mesh.prototype.raycast.call(this.drape, ray, hits)
+      return hits.sort((a, b) => a.distance - b.distance)[0]?.point ?? null
+    }
+    let best: { p: T.Vector3; n: T.Vector3; cost: number } | null = null
+    for (let x = -300; x <= 300; x += 30)
+      for (let z = -200; z <= 330; z += 30) {
+        const c = room.toScene(new T.Vector3(hc.x + x, hc.y, hc.z + z))
+        const s = c.clone().sub(view.pos)
+        // In the picture (tangents of the angles off its middle), not at its very edge and not under the panel on the left.
+        const at = (v: T.Vector3) => [v.dot(right) / v.dot(look), v.dot(top) / v.dot(look)]
+        if (Math.abs(at(s)[0]) > 0.6 || Math.abs(at(s)[1]) > 0.5) continue
+        const p = drop(hc.x + x, hc.z + z)
+        if (!p) continue
+        const [a, b] = at(p.clone().sub(view.pos))
+        const far = p.distanceTo(site)
+        if (far < 165) continue
+        const R = 42
+        const q = [drop(hc.x + x - R, hc.z + z), drop(hc.x + x + R, hc.z + z), drop(hc.x + x, hc.z + z - R), drop(hc.x + x, hc.z + z + R)]
+        if (q.some((k) => !k)) continue
+        const n = q[1]!.clone().sub(q[0]!).cross(q[3]!.clone().sub(q[2]!)).normalize()
+        if (n.dot(up) < 0) n.negate()
+        const bump = Math.max(...q.map((k) => Math.abs(k!.clone().sub(p).dot(n))))
+        const cost =
+          90 * Math.acos(Math.min(1, n.dot(up))) +
+          2 * bump +
+          500 * Math.max(0, a - 0.29, -0.08 - a) +
+          500 * Math.max(0, Math.abs(b) - 0.17) +
+          0.12 * far +
+          70 * Math.max(0, new T.Vector2(a, b).normalize().dot(fold))
+        if (!best || cost < best.cost) best = { p, n, cost }
+      }
+    return (this.restAt = best ?? { p: site.clone().addScaledVector(up, -120), n: up.clone() })
+  }
+
+  /** The skin of a turned head hides the neck of the atlas, which stays straight; without skin the vessels are shown whole. */
+  showNeck() {
+    const { room } = this.d
+    this.mask.uniforms.uNeck.value = room.headTurn && room.skinMode === 'on' ? 1 : 0
+  }
+  get room() {
+    return this.d.room
   }
 
   /** How far a burr hole has gone through the bone, 0..1. */

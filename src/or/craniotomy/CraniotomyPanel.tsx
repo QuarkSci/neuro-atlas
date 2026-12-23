@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useAtlas } from '@/store/useAtlas'
 import { OR_STRINGS } from '../strings'
-import { activeTrauma } from '../orMode'
+import { activeField, activeRoom, activeTrauma, applyCamera } from '../orMode'
+import { HEAD_TURNS } from '../head/neck'
 import { useOR } from '../useOR'
 import type { StepId } from '../anatomy/exposure'
 import { FAULT_TEXT, LIMITS, MANUAL, REFS, type FaultId } from './plan'
@@ -67,6 +68,43 @@ const UNIT: Partial<Record<FaultId, string>> = {
 const COLOR = { error: '#e5484d', warn: '#e2a336', note: '#5b9bd5' } as const
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
+/** Before the sheet goes on: how far the head is turned to the other side, and what that does to the field and to the veins. */
+function HeadTurn({ busy, t }: { busy: boolean; t: Strings }) {
+  const field = activeField()
+  const room = activeRoom()
+  if (!field?.frame || !room?.head) return null
+  const tilt = (Math.acos(field.frame.n.dot(room.up)) * 180) / Math.PI
+  const set = (deg: number) => {
+    if (deg === field.turn) return
+    // The operation is laid out again: the surgeon stands somewhere else.
+    field.turn = deg
+    field.plan('trauma')
+    applyCamera(useOR.getState().camera, true)
+  }
+  return (
+    <div className="cranio-grip" data-turn={field.turn}>
+      <div className="or-row">
+        <span className="or-label">{t.turn}</span>
+        <div className="seg" role="group" aria-label={t.turn}>
+          {HEAD_TURNS.map((deg) => (
+            <button key={deg} className={field.turn === deg ? 'active' : ''} aria-pressed={field.turn === deg} disabled={busy} onClick={() => set(deg)} type="button">
+              {deg}°
+            </button>
+          ))}
+        </div>
+      </div>
+      <details>
+        <summary>
+          {t.turnField}: {tilt.toFixed(0)}°
+        </summary>
+        <p className="or-hint">{t.turnWhy}</p>
+        <p className="or-hint">⚠ {t.turnVein}</p>
+        <p className="or-hint cranio-src">{t.turnSource}</p>
+      </details>
+    </div>
+  )
+}
+
 export function CraniotomyPanel() {
   const lang = useAtlas((s) => s.lang)
   useOR((s) => s.fieldRev)
@@ -110,6 +148,7 @@ export function CraniotomyPanel() {
         <strong>{step ? `${v.todo + 1}/${v.steps.length} · ${name(step)}` : t.done}</strong>
         {step && <p className="or-hint">{t[`help_${step}` as keyof Strings]}</p>}
         {step === 'main' && <p className="or-hint">{t.mainNote}</p>}
+        {step === 'drape' && <HeadTurn busy={v.busy} t={t} />}
         {step === 'burr' && (
           <div className="seg" role="group" aria-label={t.tool}>
             {(['perforator', 'burr'] as const).map((d) => (

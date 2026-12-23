@@ -90,7 +90,7 @@ export class SurgeonRig implements HandsWorld {
     this.target.copy(p.target)
     this.up.copy(f.frame!.n)
     const look = this.target.clone().sub(this.eye).normalize()
-    this.right.crossVectors(look, new T.Vector3(0, 0, 1)).normalize()
+    this.right.crossVectors(look, f.room.up).normalize()
     const down = new T.Vector3().crossVectors(look, this.right).normalize()
     this.base.dom.copy(this.right).multiplyScalar(0.62).addScaledVector(down, 0.78).normalize()
     this.base.sec.copy(this.right).multiplyScalar(-0.8).addScaledVector(down, 0.6).normalize()
