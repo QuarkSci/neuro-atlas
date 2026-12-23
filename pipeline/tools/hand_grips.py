@@ -6,6 +6,9 @@ Grip solver (RL-C1): for every instrument, the finger pose and the instrument's 
 
 Reads public/or/hands/right-hand.{json,bin} and src/or/hands3d/instruments.json, and writes src/or/hands3d/grips.json.
 Bones and instrument segments also meet as capsules: a thin blade could otherwise run through a finger between two skin vertices.
+NOTE: the grips in grips.json were picked from several runs while the terms were tuned (the bipolar one with two extra contact rails per blade
+that are not in instruments.json), so a new run gives similar poses, not the same ones. Solve into another file with `--only`, check that
+`flatInside` is 0 in every state and look at the hand before replacing a grip.
 The solver is a bounded least squares over 25 joint angles (thumb 3 + 1 + 1, every finger flexion x3 and abduction) and the
 instrument's pose in the hand (6). Terms: fingertip pads touch the instrument (signed distance 0) at the heights a
 surgeon uses; no skin vertex goes inside the instrument; fingers do not go inside each other; joints stay in their
