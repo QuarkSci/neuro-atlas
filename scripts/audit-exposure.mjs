@@ -49,6 +49,8 @@ try {
   // Paint what lies under the dura.
   await page.evaluate(() => {
     const real = window.__orMode.real()
+    // The fluid film adds its own highlights over the flat paint: off, like the sheen and the specular below.
+    window.__orMode.wet?.(false)
     for (const mesh of [real.pial, real.vessels]) {
       const m = mesh.material
       m.color.setRGB(0, 0, 0)
