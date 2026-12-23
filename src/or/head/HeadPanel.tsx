@@ -1,8 +1,9 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Vector3 } from 'three'
 import { create } from 'zustand'
 import { useAtlas, type Lang } from '@/store/useAtlas'
 import { activeScene } from '@/scene/sceneRef'
-import { activeField, activeRoom } from '../orMode'
+import { activeEvd, activeField, activeRoom } from '../orMode'
 import { useDbs } from '../dbs/useDbs'
 import { useEvd } from '../evd/useEvd'
 import { OR_STRINGS } from '../strings'
@@ -43,6 +44,9 @@ const BONE: [string, { uz: string; en: string }][] = [
 ]
 const boneName = (id: string, lang: Lang) => BONE.find(([k]) => id.includes(k))?.[1][lang] ?? id
 
+/** Towards the Kocher region from the head centre (scene axes: +x = the patient's left). */
+const kocherDir = (side: 'right' | 'left') => new Vector3(side === 'right' ? -0.28 : 0.28, 0.88, 0.38)
+
 export function HeadPanel() {
   const lang = useAtlas((s) => s.lang)
   const { shaved, site, data } = useHead()
@@ -57,14 +61,21 @@ export function HeadPanel() {
   // A craniotomy needs the whole head shaved here; a burr hole keeps the strip clipped round it. DBS is bilateral.
   const mustShave = dbs || (!!proc && proc.id !== 'kocher')
 
+  const [evdSide, setEvdSide] = useState<'right' | 'left'>('right')
+  useEffect(() => {
+    if (!evd) return
+    const off = activeEvd()?.session.subscribe((s) => setEvdSide(s.options.side))
+    return () => void off?.()
+  }, [evd])
+
   useEffect(() => {
     if (!room) return
     if (!proc) room.setPins(site)
     // The patch round a burr hole is clipped once that operation is chosen, not before.
-    const strip = proc?.id === 'kocher' && field?.frame && field.grid ? field.frame.point(0, 0, field.grid.scalp(0, 0)) : evd
+    const strip = proc?.id === 'kocher' && field?.frame && field.grid ? field.frame.point(0, 0, field.grid.scalp(0, 0)) : evd ? room.scalp.surfaceAt(kocherDir(evdSide)) : null
     room.setHair(shaved || mustShave, !proc, strip)
     activeScene()?.redraw()
-  }, [room, proc, field, rev, site, shaved, mustShave, evd])
+  }, [room, proc, field, rev, site, shaved, mustShave, evd, evdSide])
 
   const used: PinSite = proc ? (proc.id === 'pterional' || proc.id === 'trauma' ? 'lateral' : 'standard') : site
   const pins = useMemo(() => {

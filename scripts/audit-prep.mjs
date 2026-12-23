@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * RL-B3 head preparation, headless: the three clamp pins of each site (bone under the tip, distance to sinuses and to the trauma incision,
- * tip on the outer table), hair/shaved state, cost of the hair (triangles, ms per frame), and the panel with its tables.
+ * tip on the outer table), hair/shaved state, the clipped patch round a burr hole, cost of the hair (triangles, ms per frame), and the panel with its tables.
  *
  *   NA_URL=http://localhost:3022/ NA_GPU=1 node scripts/audit-prep.mjs <out-dir>
  */
@@ -89,6 +89,36 @@ try {
     await new Promise((r) => setTimeout(r, 2500))
     await page.screenshot({ path: `${out}/${name}.png` })
   }
+  // The clipped patch round a burr hole: none until that operation is chosen, gone again when it is closed.
+  const patch = async (name, act, want) => {
+    await page.evaluate(act)
+    await new Promise((r) => setTimeout(r, 1500))
+    // Scene +x is the patient's left; `want` is the side of the patch or null. The planned entry must lie inside it.
+    const [x, w, off] = await page.evaluate(() => {
+      const u = window.__orMode.activeRoom().skinUniforms.uShave.value
+      const k = window.__orMode.evd().session.kocher?.entry
+      return [u.x, u.w, k ? Math.hypot(u.x + k[0], u.y - k[2], u.z - k[1]) : null]
+    })
+    const side = w ? (x > 0 ? 'left' : 'right') : null
+    check(
+      side === want && (!w || off === null || off < w),
+      `shaved patch, ${name}: ${side ?? 'none'}${w ? `, ${w} mm, centre ${off?.toFixed(0) ?? '?'} mm from the Kocher point` : ''}`,
+    )
+  }
+  await patch('no operation', () => window.__head.setState({ shaved: false }), null)
+  await patch('EVD chosen', () => window.__evdUi.setState({ open: true }), 'right')
+  await page.evaluate(() => {
+    const s = window.__scene,
+      c = window.__orMode.activeRoom().scalp.centre
+    s.setUp(new c.constructor(0, 0, 1))
+    s.flyCamera(c.clone().add(new c.constructor(40, 600, 520)), c.clone(), { fov: 24, animate: false })
+  })
+  await shot('evd-patch')
+  await patch('EVD on the left', () => window.__orMode.evd().session.begin({ level: 1, side: 'left', laser: false }), 'left')
+  await patch('EVD on the right', () => window.__orMode.evd().session.begin({ level: 1, side: 'right', laser: false }), 'right')
+  await patch('EVD closed', () => window.__evdUi.setState({ open: false }), null)
+  await patch('Kocher burr hole planned', () => window.__orMode.field().plan('kocher'), 'right')
+  await patch('burr hole closed', () => window.__orMode.field().close(), null)
   await page.evaluate(() => window.__head.setState({ data: true }))
   await shot('panel-standard')
   const trauma = await page.evaluate(() => {

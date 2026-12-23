@@ -402,14 +402,13 @@ export class OperatingRoom {
   /**
    * Hair on the head or the whole head shaved and cleaned for the operation; `volume` is off while a field is open (hair must not
    * stand through the drape or the wound). Eyebrows stay on until the drape covers them. `strip`: the patch clipped round a burr hole
-   * (a scalp point, scene mm, or `true` for the right Kocher region); none until an operation is chosen.
+   * (a scalp point, scene mm); none until an operation is chosen.
    */
-  setHair(shaved: boolean, volume = true, strip: T.Vector3 | boolean = false) {
+  setHair(shaved: boolean, volume = true, strip: T.Vector3 | null = null) {
     this.shaved = shaved
     this.hairOn = volume
     if (this.skinUniforms) {
-      const at = strip === true ? this.scalp.surfaceAt(new T.Vector3(0.28, 0.88, 0.38)) : strip || null
-      this.skinUniforms.uShave.value.set(at?.x ?? 0, at?.y ?? 0, at?.z ?? 0, at ? SHAVED_STRIP_MM : 0)
+      this.skinUniforms.uShave.value.set(strip?.x ?? 0, strip?.y ?? 0, strip?.z ?? 0, strip ? SHAVED_STRIP_MM : 0)
     }
     this.applyHair()
   }

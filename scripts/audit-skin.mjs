@@ -5,7 +5,7 @@
  * on the CPU: an atlas triangle in front of the skin there is a real hole in the geometry ("geometry"), otherwise the rasterizer put a
  * hidden triangle in front ("raster").
  *
- *   NA_URL=http://localhost:3022/ [NA_GPU=1] node scripts/audit-skin.mjs <out-dir> [--views front,neck] [--expect 0]
+ *   NA_URL=http://localhost:3022/ [NA_GPU=1] node scripts/audit-skin.mjs <out-dir> [--views front,neck] [--expect 0]   (more leaking pixels than that in a view is a failure; 0 by default)
  */
 import puppeteer from 'puppeteer-core'
 import fs from 'node:fs'
@@ -145,7 +145,7 @@ try {
       v,
     )
     console.log(JSON.stringify(R))
-    if (argv.includes('--expect') && R.leaks > +opt('--expect', 0)) bad++
+    if (R.leaks > +opt('--expect', 0)) bad++
   }
 } finally {
   await browser.close()
