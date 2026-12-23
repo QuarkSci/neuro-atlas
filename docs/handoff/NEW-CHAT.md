@@ -11,7 +11,7 @@ Avvalgi matn (eski promptlar bilan) git tarixida: `git show 22f37e8:docs/handoff
 | Bosh va teri, 2-bosqich (B-vazifa) | `rl/head-2` | ✅ `int/rl` da, hujjat `RL-B3.md` |
 | Jarroh qo'llari, 2-bosqich (A-vazifa) | `rl/hands-2` | ✅ `int/rl` da, hujjat `RL-C2.md` |
 | AG-24 jihozlari + AG-23 shaderi (C-vazifa) | `rl/integrate-ag` | ✅ `int/rl` da, hujjat `RL-E1.md` (nima olindi, nima olinmadi va nega) |
-| Asosiy OR | `sx/main` | `int/rl` hali birlashtirilmagan; faqat foydalanuvchi roziligi bilan |
+| Asosiy OR | `sx/main` | ✅ `int/rl` foydalanuvchi roziligi bilan birlashtirildi (2026-12-23, `1b74082`); keyingi birlashtirish ham faqat rozilik bilan |
 | AG-22 boshi | `origin/ag/AG-22` | **birlashtirilmasin** (`RL-B2.md` dagi sabab) |
 
 ### Tekshiruv natijalari (`int/rl`, 2026-12-23)
@@ -87,8 +87,8 @@ Videodagi holat travma kraniotomiyasi: bitta operatsiya boshidan oxirigacha, ket
 ## Keyingi qadamlar (tartib bilan)
 1. ✅ Qo'llar (A) va bosh (B) tugadi, `int/rl` ga birlashtirildi.
 2. ✅ C-vazifa (`rl/integrate-ag`) tugadi, `int/rl` ga birlashtirildi.
-3. **Navbatdagi:** foydalanuvchi o'z Chrome'ida (http://localhost:3021) ko'radi (tezlik, ko'rinish), rozi bo'lsa `int/rl` → `sx/main`.
-4. Qolganlari: boshni yonga burish; uzluksiz miya tomirlari (Antigravity, AG-25), pulsatsiya, qon oqishi; bilak bukilishi;
+3. ✅ `int/rl` → `sx/main` birlashtirildi. Foydalanuvchi o'z Chrome'idagi tezlik va ko'rinish haqida hali fikr yozmagan: so'rang.
+4. **Navbatdagi, foydalanuvchi tanlaydi:** boshni yonga burish; uzluksiz miya tomirlari (Antigravity, AG-25), pulsatsiya, qon oqishi; bilak bukilishi;
    `audit-anatomy --strict` (oxirgi marta 1/4).
 
 ---
