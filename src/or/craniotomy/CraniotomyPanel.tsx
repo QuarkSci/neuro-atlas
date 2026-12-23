@@ -8,6 +8,10 @@ import { FAULT_TEXT, LIMITS, MANUAL, REFS, type FaultId } from './plan'
 import type { Measures, ScenarioView } from './scenario'
 import { CRANIO_STRINGS } from './strings'
 import { useCraniotomy } from './useCraniotomy'
+import { GRIPS, type GripId } from './grips'
+import { useHands3d } from '../hands3d/useHands3d'
+
+const STEP_GRIP: Partial<Record<StepId, GripId>> = { incision: 'scalpel', clips: 'clips', burr: 'perforator', saw: 'craniotome', duracut: 'scissors' }
 
 type Strings = (typeof CRANIO_STRINGS)['en']
 interface Row {
@@ -53,6 +57,7 @@ const UNIT: Partial<Record<FaultId, string>> = {
   ratio: '',
   midline: 'mm',
   plunge: 'mm',
+  tilt: '°',
   gap: 'mm',
   sinus: 'mm',
   smallBone: '%',
@@ -67,6 +72,8 @@ export function CraniotomyPanel() {
   useOR((s) => s.fieldRev)
   useCraniotomy((s) => s.rev)
   const message = useCraniotomy((s) => s.message)
+  const handsOn = useHands3d((s) => s.on)
+  const ghost = useHands3d((s) => s.ghost)
   const [copied, setCopied] = useState(false)
   const sc = activeTrauma()
   if (!sc) return null
@@ -77,6 +84,7 @@ export function CraniotomyPanel() {
   const step = v.steps[v.todo] as StepId | undefined
   const manual = !!step && MANUAL.includes(step)
   const table = rows(v.measures, t)
+  const grip = step && STEP_GRIP[step] ? GRIPS[STEP_GRIP[step]!] : null
 
   const copy = async () => {
     const lines = [
@@ -112,6 +120,39 @@ export function CraniotomyPanel() {
           </div>
         )}
         {manual && <output className="cranio-live" ref={(el) => void (sc.readout = el)} />}
+        {grip && (
+          <div className="cranio-grip">
+            <output ref={(el) => void (sc.gripOut = el)} />
+            <details>
+              <summary>
+                {t.gripTitle}: {grip.name[lang]}
+              </summary>
+              <p className="or-hint">{grip.support[lang]}</p>
+              <p className="or-hint">
+                {t.gripAngle}: {grip.range[0]}–{grip.range[1]}° {t[`to_${grip.surface}`]}. {step === 'burr' ? t.leanDrill : t.leanStroke}
+              </p>
+              <p className="or-hint">⚠ {grip.risk[lang]}</p>
+              <p className="or-hint cranio-src">{grip.source ?? t.gripApprox}</p>
+            </details>
+          </div>
+        )}
+        <div className="seg" role="group" aria-label={t.hands} title={t.handsKey}>
+          {(['solid', 'ghost', 'off'] as const).map((m) => {
+            const on = m === 'off' ? !handsOn : handsOn && ghost === (m === 'ghost')
+            return (
+              <button
+                key={m}
+                type="button"
+                data-hands={m}
+                className={on ? 'active' : ''}
+                aria-pressed={on}
+                onClick={() => useHands3d.setState({ on: m !== 'off', ghost: m === 'ghost' })}
+              >
+                {t[`hands_${m}`]}
+              </button>
+            )
+          })}
+        </div>
         {message && (
           <p className="or-hint cranio-msg" role="status">
             {message}

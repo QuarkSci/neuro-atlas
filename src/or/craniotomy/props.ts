@@ -17,6 +17,66 @@ export interface CraniotomyProps {
   scalpel(): T.Object3D
   perforator(): T.Object3D
   craniotome(): T.Object3D
+  /** Two-armed instruments: `userData.squeeze(f)` closes them, 0 = open, 1 = closed. The arms lie in the local xy plane. */
+  clipApplier(): T.Object3D
+  scissors(): T.Object3D
+  forceps(): T.Object3D
+}
+
+/** An instrument of two mirrored halves turning about `pivotY`: half(−1) and half(+1) are built in the instrument's own frame. */
+function twoArms(pivotY: number, open: number, half: (side: -1 | 1) => T.Object3D[], fixed: T.Object3D[] = []) {
+  const g = new T.Group()
+  const arms = ([-1, 1] as const).map((side) => {
+    const arm = new T.Group()
+    arm.position.y = pivotY
+    for (const o of half(side)) {
+      o.position.y -= pivotY
+      arm.add(o)
+    }
+    g.add(arm)
+    return { arm, side }
+  })
+  if (fixed.length) g.add(...fixed)
+  g.userData.squeeze = (f: number) => {
+    for (const { arm, side } of arms) arm.rotation.z = side * open * (1 - f)
+  }
+  g.userData.squeeze(0)
+  return g
+}
+/** A smooth bar through points with an elliptic section: `flat` < 1 thins it along z. */
+function bar(pts: [number, number, number][], r: number, mat: T.Material, flat = 1) {
+  const g = new T.TubeGeometry(
+    new T.CatmullRomCurve3(
+      pts.map((p) => new T.Vector3(...p)),
+      false,
+      'centripetal',
+    ),
+    Math.max(16, pts.length * 8),
+    r,
+    12,
+  )
+  if (flat !== 1) g.scale(1, 1, flat)
+  return new T.Mesh(g, mat)
+}
+/** Shanks and finger rings of a ring-handled instrument (contact shapes: `cr-applier`, `cr-scissors` in hands3d/instruments.json). */
+function ringHandle(side: -1 | 1, pivotY: number, ringY: number, mat: T.Material) {
+  const cx = 15.1 * side
+  const ring = new T.Mesh(new T.TorusGeometry(13.2, 1.7, 12, 40), mat)
+  ring.position.set(cx, ringY, 0)
+  return [
+    bar(
+      [
+        [1.6 * side, pivotY, 0],
+        [3.6 * side, pivotY + (ringY - pivotY) * 0.4, 0],
+        [6 * side, ringY - 27, 0],
+        [12.1 * side, ringY - 13.4, 0],
+      ],
+      2.3,
+      mat,
+      0.9,
+    ),
+    ring,
+  ]
 }
 
 const steel = () => new T.MeshPhysicalMaterial({ color: 0xd6dade, roughness: 0.3, metalness: 0.25, clearcoat: 0 })
@@ -208,6 +268,116 @@ export const defaultProps: CraniotomyProps = {
       [cyl(8, 9.5, 85, 23, 28), plain(0x3b444d, 0.45)],
       [cyl(9.8, 9.8, 5, 36, 28), plain(0x2f7fd6, 0.4)],
       [cyl(5, 4.5, 60, 108, 16), plain(0x23282d, 0.7)],
+    )
+  },
+
+  clipApplier() {
+    // Scalp-clip applying forceps, about 16 cm: two notched jaws hold one clip at the tip, box joint, ring handles.
+    const m = steel()
+    const joint = new T.Mesh(new T.CylinderGeometry(3.6, 3.6, 5.4, 24), m)
+    joint.rotation.x = Math.PI / 2
+    joint.position.y = 48
+    return twoArms(
+      48,
+      0.075,
+      (side) => {
+        const jaw = new T.Mesh(new T.BoxGeometry(1.4, 9, 7), m)
+        jaw.position.set(3.1 * side, 3.5, 0)
+        return [
+          jaw,
+          bar(
+            [
+              [3.2 * side, 6, 0],
+              [4 * side, 18, 0],
+              [3 * side, 36, 0],
+              [-1.2 * side, 50, 0],
+            ],
+            2.2,
+            m,
+          ),
+          ...ringHandle(side, 48, 142, m),
+        ]
+      },
+      [joint],
+    )
+  },
+
+  scissors() {
+    // Dural scissors: slender blades, the lower one blunt so that it slides under the dura.
+    const m = steel()
+    const joint = new T.Mesh(new T.CylinderGeometry(2.6, 2.6, 4.4, 24), m)
+    joint.rotation.x = Math.PI / 2
+    joint.position.y = 52
+    return twoArms(
+      52,
+      0.085,
+      (side) => {
+        const b = new T.Shape()
+        b.moveTo(0.15 * side, 0.4)
+        b.quadraticCurveTo(1.6 * side, 0.2, 2.1 * side, 6)
+        b.lineTo(3.4 * side, 34)
+        b.lineTo(2.6 * side, 54)
+        b.lineTo(-2.2 * side, 54)
+        b.lineTo(-0.2 * side, 34)
+        b.closePath()
+        const g = new T.ExtrudeGeometry(b, { depth: 1.2, bevelEnabled: true, bevelSize: 0.2, bevelThickness: 0.2, bevelSegments: 2 })
+        g.translate(0, 0, side < 0 ? -1.45 : 0.25)
+        return [new T.Mesh(g, m), ...ringHandle(side, 52, 150, m)]
+      },
+      [joint],
+    )
+  },
+
+  forceps() {
+    // Toothed thumb forceps, 15 cm: two flat springs joined at the end.
+    const m = steel()
+    const grip = plain(0x8d959c, 0.55)
+    const end = new T.Mesh(new T.CylinderGeometry(1.9, 2.5, 9, 20), m)
+    end.scale.x = 0.7
+    end.position.y = 153
+    return twoArms(
+      154,
+      0.035,
+      (side) => {
+        const s = new T.Shape()
+        const w: [number, number][] = [
+          [0.8, 0],
+          [1.5, 30],
+          [4.4, 50],
+          [4.4, 118],
+          [2, 152],
+        ]
+        s.moveTo(-w[0][0], w[0][1])
+        for (const [z, y] of w) s.lineTo(z, y)
+        for (const [z, y] of [...w].reverse()) s.lineTo(-z, y)
+        const g = new T.ExtrudeGeometry(s, { depth: 1.5, bevelEnabled: true, bevelSize: 0.25, bevelThickness: 0.25, bevelSegments: 2, steps: 1 })
+        g.rotateY(Math.PI / 2)
+        // Bow the spring: the blades stand 4 mm off the middle at the grip and meet at both ends.
+        const p = g.getAttribute('position')
+        for (let i = 0; i < p.count; i++) {
+          const y = p.getY(i)
+          const off = y < 50 ? 0.5 + (2.5 * y) / 50 : y < 118 ? 3 + (1.2 * (y - 50)) / 68 : 4.2 - (3.4 * (y - 118)) / 34
+          p.setX(i, side * (off - 0.75 + p.getX(i)))
+        }
+        if (side < 0) {
+          const ix = g.getIndex()
+          if (ix) for (let i = 0; i < ix.count; i += 3) ix.setXYZ(i, ix.getX(i), ix.getX(i + 2), ix.getX(i + 1))
+          else
+            for (let i = 0; i < p.count; i += 3) {
+              const b = [p.getX(i + 1), p.getY(i + 1), p.getZ(i + 1)]
+              p.setXYZ(i + 1, p.getX(i + 2), p.getY(i + 2), p.getZ(i + 2))
+              p.setXYZ(i + 2, b[0], b[1], b[2])
+            }
+        }
+        g.computeVertexNormals()
+        const ridges = Array.from({ length: 9 }, (_, i) => {
+          const r = new T.Mesh(new T.BoxGeometry(0.5, 1, 7.4), grip)
+          r.position.set(side * (4.25 + i * 0.07), 64 + i * 4, 0)
+          return r
+        })
+        return [new T.Mesh(g, m), ...ridges]
+      },
+      [end],
     )
   },
 }

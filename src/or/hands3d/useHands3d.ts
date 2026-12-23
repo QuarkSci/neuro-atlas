@@ -8,6 +8,8 @@ export type Second = 'suction' | 'retractor' | 'none'
 export interface Hands3dState {
   /** Draw the surgeon's hands and arms. */
   on: boolean
+  /** Craniotomy: draw the hands as ghosts, so that nothing behind them is lost. */
+  ghost: boolean
   /** What the dominant hand holds: `auto` = the instrument the ToolEngine is simulating (probe / catheter / drill). */
   held: Held
   second: Second
@@ -26,6 +28,7 @@ export interface Hands3dState {
 
 export const useHands3d = create<Hands3dState>((set) => ({
   on: true,
+  ghost: false,
   held: 'auto',
   second: 'suction',
   dominant: 'right',

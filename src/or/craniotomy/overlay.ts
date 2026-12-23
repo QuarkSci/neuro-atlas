@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { gapeMm, inPoly, pathLength, partialPath, type P2 } from '../anatomy/exposure'
 import type { OperativeField } from '../anatomy/operativeField'
+import type { GripId } from './grips'
 import { STA, type Fault, type Kerf } from './plan'
 import { defaultProps, disposeObject, type CraniotomyProps } from './props'
 
@@ -74,6 +75,8 @@ export class Overlay {
   readonly liveDura = new LiveLine(0x6e1411, 0.5)
   private parts = new Map<string, { key: string; objs: T.Object3D[] }>()
   private clipMesh: { outer: T.InstancedMesh; flap: T.InstancedMesh; at: { q: P2; n: P2 }[]; key: string } | null = null
+  /** Hooks and bands as capsules, for the hands to keep clear of. */
+  hookCaps: { a: T.Vector3; b: T.Vector3; r: number }[] = []
   private tools = new Map<string, T.Object3D>()
   private f: OperativeField
   private props: CraniotomyProps
@@ -211,20 +214,22 @@ export class Overlay {
   }
 
   private anaesthetic(k: number, show: boolean) {
-    // Wheals along the line as the needle walks it, the syringe at the last one.
-    const spots = this.along(this.f.proc!.window!, 15)
+    // Small wheals along the line as the needle walks it (about 5 mm across: approximate), the syringe at the last one. When the line is
+    // done the syringe goes back to the table: it must not stand in the field during the incision.
+    const spots = this.along(this.f.proc!.window!, 12)
     const n = show ? Math.round(k * spots.length) : 0
-    this.part('wheals', n ? String(n) : '', () => {
+    this.part('wheals', n ? `${n}${k < 1}` : '', () => {
       const own = new T.MeshPhysicalMaterial({ color: new T.Color(0xe2b08a), roughness: 0.4, metalness: 0, clearcoat: 0, transparent: true, opacity: 0.9 })
       const objs: T.Object3D[] = spots.slice(0, n).map(({ q, t }) => {
-        const g = new T.SphereGeometry(5.2, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2)
-        g.scale(1.25, 0.3, 1)
+        const g = new T.SphereGeometry(2.3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2)
+        g.scale(1.12, 0.3, 1)
         const m = new T.Mesh(g, own)
         const b = this.basisAt(q, t, this.onSurface('scalp'))
         m.matrixAutoUpdate = false
-        m.matrix.makeBasis(b.x, b.y, b.z).setPosition(b.p.addScaledVector(b.y, -0.35))
+        m.matrix.makeBasis(b.x, b.y, b.z).setPosition(b.p.addScaledVector(b.y, -0.12))
         return m
       })
+      if (k >= 1) return objs
       const last = spots[n - 1]
       const b = this.basisAt(last.q, last.t, this.onSurface('scalp'))
       const s = this.props.syringe()
@@ -354,6 +359,7 @@ export class Overlay {
     const p = this.f.progress,
       proc = this.f.proc!
     const on = p.flap >= 1 && p.skinclose === 0
+    if (!on) this.hookCaps = []
     this.part('hooks', on ? JSON.stringify(proc.incision) : '', () => {
       const spec = proc.incision
       const a = spec[spec.length - 1],
@@ -362,6 +368,7 @@ export class Overlay {
       const t: P2 = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
       const band = new T.MeshPhysicalMaterial({ color: 0xe9e4d8, roughness: 0.6, metalness: 0, clearcoat: 0 })
       const objs: T.Object3D[] = []
+      this.hookCaps = []
       for (const k of [0.22, 0.5, 0.78]) {
         // The free edge point whose projection on the base is at fraction k.
         const s = k * l
@@ -393,6 +400,8 @@ export class Overlay {
           d.normalize()
           return i ? c.clone().addScaledVector(d, Math.max(r - i * 3, this.f.clothRadius(d) + 1.6)) : q
         })
+        this.hookCaps.push({ a: top.clone(), b: eye.clone(), r: 3.4 })
+        for (let i = 1; i < run.length; i++) this.hookCaps.push({ a: run[i - 1], b: run[i], r: 1.2 })
         objs.push(hook, this.tube(run, 1.1, band, 4))
       }
       return objs
@@ -527,38 +536,26 @@ export class Overlay {
 
   // ── The instrument at the pointer ──────────────────────────────────
 
-  /** Pose the instrument of a manual step at a scene point (null hides it). `sink` pushes the tip below the surface. */
-  hold(id: 'scalpel' | 'perforator' | 'craniotome' | null, p?: T.Vector3, camera?: T.Camera, sink = 0, heading?: T.Vector3) {
-    for (const [k, o] of this.tools) o.visible = k === id && !!p
-    if (!id || !p || !camera) return
+  /** The model of an instrument (made on first use, hidden until `showTools`); `SurgeonRig` poses it. */
+  tool(id: GripId): T.Object3D {
     let o = this.tools.get(id)
     if (!o) {
-      o = this.props[id]()
+      o = id === 'clips' ? this.props.clipApplier() : this.props[id]()
+      o.name = `tool-${id}`
+      o.visible = false
       o.traverse((x) => (x.raycast = () => {}))
       this.tools.set(id, o)
       this.group.add(o)
     }
-    o.visible = true
-    const n = p.clone().sub(this.f.frame!.c).normalize()
-    // Held from the surgeon's lower right, so the working tip stays in view.
-    const right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
-    const down = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).negate()
-    const lean = id === 'scalpel' ? 0.95 : 0.22
-    const axis = n
-      .clone()
-      .addScaledVector(right, lean * 0.8)
-      .addScaledVector(down, lean * 0.6)
-      .normalize()
-    o.position.copy(p).addScaledVector(n, -sink)
-    const q = new T.Quaternion().setFromUnitVectors(up, axis)
-    if (heading && heading.lengthSq() > 0.01) {
-      // Turn the edge / footplate along the direction of travel.
-      const x = new T.Vector3(1, 0, 0).applyQuaternion(q)
-      const h = heading.clone().addScaledVector(axis, -heading.dot(axis)).normalize()
-      const a = Math.atan2(new T.Vector3().crossVectors(x, h).dot(axis), x.dot(h))
-      q.premultiply(new T.Quaternion().setFromAxisAngle(axis, a))
-    }
-    o.quaternion.copy(q)
+    return o
+  }
+  showTools(ids: GripId[]) {
+    for (const [k, o] of this.tools) o.visible = ids.includes(k as GripId)
+  }
+  /** A clip's place on the wound edge: patch point and the direction into the flap. */
+  clipAt(k: number): { q: P2; n: P2 } | null {
+    const at = this.clipMesh?.at
+    return at?.length ? at[Math.max(0, Math.min(at.length - 1, Math.floor(k * at.length)))] : null
   }
   spin(angle: number) {
     const o = this.tools.get('perforator')

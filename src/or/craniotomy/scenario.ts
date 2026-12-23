@@ -5,6 +5,10 @@ import { BONE_KERF_MM, cruciateFromCuts, inPoly, pathLength, polyArea, type P2, 
 import type { OperativeField } from '../anatomy/operativeField'
 import { Overlay } from './overlay'
 import { DRILL_S, LIMITS, MANUAL, PLAN, closedLoop, crossesArtery, edgeDistance, fitInside, selfCrosses, staDistance, tidy, type Fault, type Hole, type Kerf } from './plan'
+import { GRIPS, type GripId } from './grips'
+import { SurgeonRig } from './surgeon'
+import type { SurgeonHands } from '../hands3d/SurgeonHands'
+import { useHands3d } from '../hands3d/useHands3d'
 import { CRANIO_STRINGS, type CranioKey } from './strings'
 import { useCraniotomy } from './useCraniotomy'
 import { useOR } from '../useOR'
@@ -14,7 +18,7 @@ import { useTool } from '../tools/useTool'
 const ANIM_S: Partial<Record<StepId, number>> = {
   drape: 0.2,
   anaes: 1.4,
-  clips: 1.2,
+  clips: 4,
   flap: 1.6,
   boneoff: 1.5,
   duraflap: 1,
@@ -64,10 +68,15 @@ export interface ScenarioView {
  * operation (the flap is the one that was cut, the bone flap the one that was sawn); the other steps are a button. `undo` takes back the last stroke or
  * step, `jump` is for study: what is missing before the chosen step is filled in from the plan.
  */
+/** Instruments used with the hand steadied on the head. */
+const STEADY = new Set<GripId>(['craniotome', 'scissors'])
+
 export class TraumaScenario {
   readonly overlay: Overlay
   private f: OperativeField
   private scene: BrainScene
+  /** How the instruments are held, and the surgeon's hands (RL-C2). */
+  readonly rig: SurgeonRig
   private todo = 0
   private auto = new Set<StepId>()
   private faults: Fault[] = []
@@ -77,6 +86,11 @@ export class TraumaScenario {
   private tEnd: number | null = null
   /** The element the panel lends for live numbers (written directly, never through React). */
   readout: HTMLElement | null = null
+  gripOut: HTMLElement | null = null
+  private moved = 0
+  private snip = 0
+  private tiltFrom: { x: number; y: number } | null = null
+  private tiltMax = 0
 
   // What the surgeon made.
   private cut: P2[] = []
@@ -107,17 +121,20 @@ export class TraumaScenario {
   /** CPU time of the last pointer moves, ms (the test reads it). */
   readonly moveMs: number[] = []
 
-  constructor(scene: BrainScene, field: OperativeField) {
+  constructor(scene: BrainScene, field: OperativeField, hands: SurgeonHands | null = null) {
     this.scene = scene
     this.f = field
     this.host = scene.hostElement
     this.overlay = new Overlay(field)
     field.group.add(this.overlay.group)
+    this.rig = new SurgeonRig(field, this.overlay, hands)
     field.onApply = () => this.sync()
     this.host.addEventListener('pointerdown', this.onDown, true)
     this.host.addEventListener('pointermove', this.onMove, true)
     this.host.addEventListener('pointerup', this.onUp, true)
     this.host.addEventListener('pointercancel', this.onUp, true)
+    this.host.addEventListener('wheel', this.onWheel, { capture: true, passive: false })
+    window.addEventListener('keydown', this.onKey)
     this.f.setStep(this.steps[0], 0)
   }
 
@@ -145,6 +162,7 @@ export class TraumaScenario {
     useCraniotomy.setState((s) => ({ rev: s.rev + 1 }))
   }
   private sync() {
+    this.soil()
     const burrs = this.plannedHoles()
     this.overlay.apply({ guide: this.guide, faults: this.faults, kerfs: this.kerfs, plan: { burrs, bone: this.plannedBone(), dura: this.plannedDura() } })
   }
@@ -222,13 +240,15 @@ export class TraumaScenario {
   }
 
   private animate(s: StepId) {
-    const dur = (ANIM_S[s] ?? 1) * 1000
+    // Without hands there is nothing to watch while the clips go on.
+    const dur = (s === 'clips' && !useHands3d.getState().on ? 1.2 : (ANIM_S[s] ?? 1)) * 1000
     return new Promise<void>((done) => {
       const t0 = performance.now()
       const tick = () => {
         if (this.disposed) return
         const k = Math.min(1, (performance.now() - t0) / dur)
         this.f.setStep(s, k)
+        if (s === 'clips') this.clipDemo(k)
         if (k < 1) this.raf = requestAnimationFrame(tick)
         else {
           this.raf = 0
@@ -250,7 +270,8 @@ export class TraumaScenario {
       this.tEnd = performance.now()
       this.f.setStep(this.steps[this.steps.length - 1], 1)
     }
-    this.overlay.hold(null)
+    this.rig.hide()
+    this.rig.reset()
     this.bump()
   }
 
@@ -272,7 +293,8 @@ export class TraumaScenario {
       this.cut = this.cut.slice(0, this.strokes.pop() ?? 0)
       this.redrawLive()
     } else if (s === 'burr' && this.holes.length) {
-      this.holes.pop()
+      const gone = this.holes.pop()!
+      this.faults = this.faults.filter((x) => x.at !== gone.c)
       this.applyHoles()
     } else if (s === 'saw' && this.kerfs.length) {
       this.kerfs.pop()
@@ -397,6 +419,10 @@ export class TraumaScenario {
     this.fastRun = 0
     this.fastAt = null
     this.liveMm = 0
+    this.moved = 0
+    this.tiltMax = 0
+    this.tiltFrom = null
+    this.rig.tilt.set(0, 0, 0)
     if (s === 'incision') {
       // Only inside the drape window; past it the drag turns the view as usual.
       if (!this.inWindow(h.uv)) return
@@ -426,7 +452,7 @@ export class TraumaScenario {
       this.applyHoles()
       this.lastT = performance.now()
       this.overT = 0
-      this.overlay.hold('perforator', h.point, this.scene.camera)
+      this.tiltFrom = { x: e.clientX, y: e.clientY }
       this.drillLoop()
     } else if (s === 'saw') {
       if (!inPoly(u, v, this.proc.incision)) return
@@ -463,7 +489,7 @@ export class TraumaScenario {
     const t0 = performance.now()
     if (this.pointer >= 0 && e.pointerId === this.pointer) e.stopImmediatePropagation()
     if (!this.surface()) return
-    if (this.active === 'burr') return
+    if (this.active === 'burr') return this.tiltDrill(e)
     if (!this.active && e.buttons) return
     const h = this.hitAny(e)
     if (!h) {
@@ -483,13 +509,14 @@ export class TraumaScenario {
     return this.f.pick(this.ray.ray, this.surface()!)
   }
 
-  private instrument() {
-    return this.step === 'burr' ? 'perforator' : this.step === 'saw' ? 'craniotome' : 'scalpel'
+  private instrument(): GripId {
+    return this.step === 'burr' ? 'perforator' : this.step === 'saw' ? 'craniotome' : this.step === 'duracut' ? 'scissors' : 'scalpel'
   }
   private hover(h: { uv: P2; point: T.Vector3 } | null) {
     const zone = h && (this.step === 'incision' ? this.inWindow(h.uv) : inPoly(h.uv[0], h.uv[1], this.step === 'duracut' ? this.proc.bone! : this.proc.incision))
-    if (zone) this.overlay.hold(this.instrument(), h.point, this.scene.camera, 0, this.heading)
-    else this.overlay.hold(null)
+    if (zone) this.rig.present(this.instrument(), h.uv, h.point, this.heading)
+    else this.rig.hide()
+    this.writeGrip()
     this.host.style.cursor = zone ? 'crosshair' : ''
     this.scene.redraw()
   }
@@ -504,6 +531,8 @@ export class TraumaScenario {
     const d = Math.hypot(h.uv[0] - last[0], h.uv[1] - last[1])
     if (this.lastPt) {
       const mm = this.lastPt.distanceTo(h.point)
+      this.moved = mm
+      this.snip += mm
       // Pointer events come in bursts: the speed is taken over at least 70 ms of travel.
       this.runMm += mm
       const dt = (stamp - this.lastT) / 1000
@@ -529,7 +558,8 @@ export class TraumaScenario {
       else if (s === 'duracut') this.overlay.liveDura.add(h.point.clone().addScaledVector(n, 0.12), n)
       else this.f.mask.stamp('bone', { kind: 'path', pts: [last, h.uv], r: BONE_KERF_MM / 2 + 0.15 })
     }
-    this.overlay.hold(this.instrument(), h.point, this.scene.camera, s === 'saw' ? 2 : 0.5, this.heading)
+    // Scissors open and close once every 9 mm of cut.
+    this.rig.present(this.instrument(), h.uv, h.point, this.heading, { sink: s === 'saw' ? 2 : 0.5, mm: this.moved, close: 0.5 - 0.5 * Math.cos((this.snip / 9) * Math.PI * 2) })
     this.write()
     // A hole is reached: the pass is complete without letting go exactly on it.
     if (s === 'saw') {
@@ -539,8 +569,68 @@ export class TraumaScenario {
     this.scene.redraw()
   }
 
+  // ── The hands ──────────────────────────────────────────────────────
+
+  /** While the drill is pressed a sideways drag leans it, about one degree for three pixels. */
+  private tiltDrill(e: PointerEvent) {
+    if (!this.tiltFrom) return
+    const m = this.scene.camera.matrixWorld
+    const x = (e.clientX - this.tiltFrom.x) / 3,
+      y = (e.clientY - this.tiltFrom.y) / 3
+    this.rig.tilt.setFromMatrixColumn(m, 0).multiplyScalar(x).addScaledVector(new T.Vector3().setFromMatrixColumn(m, 1), -y)
+  }
+  /** The wheel raises or lowers the handle while an instrument is in the tissue (otherwise it zooms as usual). */
+  private onWheel = (e: WheelEvent) => {
+    if (!this.active || this.active === 'burr') return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    this.rig.lean = Math.max(-40, Math.min(40, this.rig.lean - Math.sign(e.deltaY) * 2))
+  }
+  private onKey = (e: KeyboardEvent) => {
+    const tag = (e.target as HTMLElement | null)?.tagName
+    if (e.key.toLowerCase() !== 'h' || e.metaKey || e.ctrlKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA') return
+    useHands3d.setState((s) => ({ on: !s.on }))
+    this.bump()
+  }
+  /** The applier walks along the wound edge while the clips appear: a short demonstration. */
+  private clipDemo(k: number) {
+    const c = this.overlay.clipAt(k)
+    if (!c || k >= 1 || !useHands3d.getState().on) return this.rig.hide()
+    const f = this.f.frame!,
+      r = this.f.surface('scalp')
+    const p = f.point(c.q[0], c.q[1], r(c.q[0], c.q[1]))
+    const into = f.point(c.q[0] + c.n[0], c.q[1] + c.n[1], r(c.q[0], c.q[1])).sub(p)
+    // Down on the edge, let go, up and on to the next place: nine times in all.
+    const beat = 0.5 - 0.5 * Math.cos(k * 9 * Math.PI * 2)
+    this.rig.present('clips', c.q, p, into, { sink: -2 - 9 * beat, close: beat > 0.3 ? 1 : beat / 0.3 })
+    this.writeGrip()
+  }
+  /** Gloves get wet and stained as the operation goes on: clean until the skin is cut. */
+  private soil() {
+    const at = (s: StepId) => this.todo > this.steps.indexOf(s)
+    const cut = at('incision') ? 1 : this.step === 'incision' && this.cut.length > 4 ? 0.5 : 0
+    this.rig.soil(0.35 + 0.3 * cut + (at('burr') ? 0.15 : 0), cut * (at('clips') ? 0.62 : 0.5))
+  }
+  /** Grip, angle and support of the instrument in use, written straight into the panel. */
+  private writeGrip() {
+    if (!this.gripOut) return
+    const g = this.rig.live
+    const lang = useAtlas.getState().lang
+    const t = CRANIO_STRINGS[lang]
+    let text = ''
+    if (g) {
+      const a = GRIPS[g.id]
+      const on = t[`on_${a.surface}`]
+      text = g.id === 'perforator' ? `${t.tiltOff} ${(90 - g.angle).toFixed(0)}°` : `${on} ${g.angle.toFixed(0)}°`
+      if (g.off) text += ' ⚠'
+      if (g.fit) text += ` · ${g.fit.restMm !== null ? `${t.restOn} · ` : STEADY.has(g.id) ? `${t.restOff} · ` : ''}${t.wrist} ${g.fit.wristDeg.toFixed(0)}°`
+    }
+    if (this.gripOut.textContent !== text) this.gripOut.textContent = text
+  }
+
   /** Live numbers next to the help text. */
   private write() {
+    this.writeGrip()
     if (!this.readout) return
     const t = CRANIO_STRINGS[useAtlas.getState().lang]
     const s = this.active
@@ -651,7 +741,8 @@ export class TraumaScenario {
       if (x) x.value = h.pastMm
     }
     const turning = h.depth < 1 || h.tool === 'burr'
-    this.overlay.hold('perforator', f.frame!.point(u, v, f.surface('bone')(u, v)), this.scene.camera, bone * h.depth + Math.min(6, h.pastMm))
+    this.rig.present('perforator', h.c, f.frame!.point(u, v, f.surface('bone')(u, v)), this.heading, { sink: bone * h.depth + Math.min(6, h.pastMm) })
+    if (h.depth < 1 && this.rig.live) this.tiltMax = Math.max(this.tiltMax, 90 - this.rig.live.angle)
     if (turning) this.overlay.spin(now * 0.03)
     this.write()
     this.scene.redraw()
@@ -661,6 +752,8 @@ export class TraumaScenario {
     const h = this.holes[this.holes.length - 1]
     // Barely touched the bone: not a hole.
     if (h && h.depth < 0.08) this.holes.pop()
+    else if (h && this.tiltMax > 90 - GRIPS.perforator.range[0]) this.faults.push({ id: 'tilt', step: 'burr', level: 'warn', at: h.c, value: this.tiltMax })
+    this.rig.tilt.set(0, 0, 0)
     this.applyHoles()
     this.bump()
   }
@@ -837,6 +930,9 @@ export class TraumaScenario {
   dispose() {
     this.disposed = true
     cancelAnimationFrame(this.raf)
+    this.rig.dispose()
+    this.host.removeEventListener('wheel', this.onWheel, true)
+    window.removeEventListener('keydown', this.onKey)
     this.host.removeEventListener('pointerdown', this.onDown, true)
     this.host.removeEventListener('pointermove', this.onMove, true)
     this.host.removeEventListener('pointerup', this.onUp, true)
