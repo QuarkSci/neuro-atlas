@@ -4,6 +4,7 @@ import { useAtlas, type Lang } from '@/store/useAtlas'
 import { activeScene } from '@/scene/sceneRef'
 import { activeField, activeRoom } from '../orMode'
 import { useDbs } from '../dbs/useDbs'
+import { useEvd } from '../evd/useEvd'
 import { OR_STRINGS } from '../strings'
 import { useOR } from '../useOR'
 import { pinReport, type PinSite } from './pins'
@@ -48,6 +49,7 @@ export function HeadPanel() {
   const rev = useOR((s) => s.fieldRev)
   const view = useOR((s) => s.view)
   const dbs = useDbs((s) => s.open)
+  const evd = useEvd((s) => s.open)
   const t = OR_STRINGS[lang]
   const room = activeRoom()
   const field = activeField()
@@ -58,9 +60,11 @@ export function HeadPanel() {
   useEffect(() => {
     if (!room) return
     if (!proc) room.setPins(site)
-    room.setHair(shaved || mustShave, !proc)
+    // The patch round a burr hole is clipped once that operation is chosen, not before.
+    const strip = proc?.id === 'kocher' && field?.frame && field.grid ? field.frame.point(0, 0, field.grid.scalp(0, 0)) : evd
+    room.setHair(shaved || mustShave, !proc, strip)
     activeScene()?.redraw()
-  }, [room, proc, rev, site, shaved, mustShave])
+  }, [room, proc, field, rev, site, shaved, mustShave, evd])
 
   const used: PinSite = proc ? (proc.id === 'pterional' || proc.id === 'trauma' ? 'lateral' : 'standard') : site
   const pins = useMemo(() => {

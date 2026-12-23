@@ -98,9 +98,10 @@ ${NOISE}`,
   // Beard shadow (shaved this morning): blue-grey tone plus stubble dots.
   float dots = smoothstep(0.55, 0.8, vnoise(p * 2.2)) * (1.0 - far);
   c = mix(c, c * vec3(0.80, 0.82, 0.86), beard * (0.45 + 0.35 * dots));
-  // Hair: short (≈ 4 mm), irregular hairline; the shaved field shows only stubble.
-  float hl = hairD + (fbm3(p * 0.22) - 0.5) * 0.30 + (vnoise(p * 1.4) - 0.5) * 0.28;
-  float hair = smoothstep(0.46, 0.95, hl);
+  // Hair: short (≈ 4 mm), irregular hairline that thins out over the skin (the single hairs there are in strands.ts); the shaved field
+  // shows only stubble.
+  float hl = hairD + (fbm3(p * 0.22) - 0.5) * 0.24 * (1.0 - smoothstep(0.9, 1.0, hairD));
+  float hair = smoothstep(0.38, 1.0, hl);
   float sh = uShaved > 0.5 ? 1.0 : uShave.w > 0.0 ? 1.0 - smoothstep(uShave.w - 5.0, uShave.w + 3.0, distance(p, uShave.xyz)) : 0.0;
   float strands = vnoise(p * vec3(2.4, 1.1, 2.4)) * 0.6 + vnoise(p * 4.7) * 0.4;
   vec3 hairCol = uHair * (0.75 + 0.6 * strands);
@@ -112,7 +113,7 @@ ${NOISE}`,
   c = mix(c, hairCol, cover);
   // Eyebrows: strands along the brow, sparse at its ends.
   float bs = vnoise(vec3(p.x * 0.45, p.y * 2.2, p.z * 2.2)) * 0.65 + vnoise(p * 2.1) * 0.35;
-c = mix(c, c * vec3(0.62, 0.58, 0.56), clamp(brow * (0.35 + 0.4 * smoothstep(0.3, 0.65, bs)), 0.0, 0.6)); // the hairs themselves are in hair.ts
+  c = mix(c, c * vec3(0.62, 0.58, 0.56), smoothstep(0.1, 1.0, brow) * (0.3 + 0.2 * bs)); // the hairs themselves are in hair.ts
   // Closed eyes: the lash line.
   c = mix(c, mix(c * 0.35, uHair, 0.5), smoothstep(0.7, 1.0, lash) * (0.55 + 0.35 * vnoise(vec3(p.x * 3.2, p.y * 0.4, p.z * 0.4))));
   skinHair = max(cover, brow * 0.6);
@@ -169,6 +170,6 @@ reflectedLight.indirectSpecular *= mix(1.0, skinAO, uDetail);`,
       )
   }
   const key = material.customProgramCacheKey.bind(material)
-  material.customProgramCacheKey = () => key() + '|skin-b3'
+  material.customProgramCacheKey = () => key() + '|skin-b3d'
   return { material, uniforms }
 }

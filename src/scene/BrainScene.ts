@@ -426,7 +426,8 @@ export class BrainScene {
           color: material.userData.base.clone().multiplyScalar(0.82),
           side: T.BackSide,
           clippingPlanes: this.clipPlanes,
-          polygonOffset: true,
+          // Off inside the operating room (see setOrMode), also for a layer that is loaded there.
+          polygonOffset: !this.orActive,
           polygonOffsetFactor: -4,
           polygonOffsetUnits: -4,
         }),

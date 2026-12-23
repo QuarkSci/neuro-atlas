@@ -65,6 +65,30 @@ export function preloadHead(): Promise<HeadAsset | null> {
 /** The head if it has finished loading (the operating room opens synchronously). */
 export const headIfLoaded = () => loaded
 
+/** The painted hair mask ends within one triangle: averaged over the neighbours a few times, the hairline thins out over 1-2 cm instead. */
+function softHairline(mask: Uint8Array, index: ArrayLike<number>) {
+  const n = mask.length / 4
+  let v = Float32Array.from({ length: n }, (_, i) => mask[i * 4])
+  for (let pass = 0; pass < 4; pass++) {
+    const sum = v.slice()
+    const count = new Float32Array(n).fill(1)
+    for (let i = 0; i < index.length; i += 3) {
+      const a = index[i],
+        b = index[i + 1],
+        c = index[i + 2]
+      sum[a] += v[b] + v[c]
+      sum[b] += v[a] + v[c]
+      sum[c] += v[a] + v[b]
+      count[a] += 2
+      count[b] += 2
+      count[c] += 2
+    }
+    v = sum.map((x, i) => x / count[i])
+  }
+  for (let i = 0; i < n; i++) mask[i * 4] = Math.round(v[i])
+  return mask
+}
+
 function decode(meta: HeadMeta, bin: ArrayBuffer) {
   const at = (k: keyof HeadMeta['layout']) => meta.layout[k]
   const q = new Uint16Array(bin, at('position')[0], at('position')[1] / 2)
@@ -78,7 +102,7 @@ function decode(meta: HeadMeta, bin: ArrayBuffer) {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.BufferAttribute(pos, 3))
   g.setIndex(new T.BufferAttribute(new Uint32Array(bin, at('index')[0], at('index')[1] / 4), 1))
-  g.setAttribute('maskA', new T.BufferAttribute(new Uint8Array(bin, at('maskA')[0], at('maskA')[1]), 4, true))
+  g.setAttribute('maskA', new T.BufferAttribute(softHairline(new Uint8Array(bin, at('maskA')[0], at('maskA')[1]).slice(), g.index!.array), 4, true))
   g.setAttribute('maskB', new T.BufferAttribute(new Uint8Array(bin, at('maskB')[0], at('maskB')[1]), 4, true))
   g.computeVertexNormals()
   g.computeBoundingBox()

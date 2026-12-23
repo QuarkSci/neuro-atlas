@@ -22,6 +22,8 @@ import { boneColumn, PINS, type PinSite } from './head/pins'
 export const TABLE_HEIGHT = 950
 /** Head end of the table-top, room z: at the shoulders. */
 const TABLE_HEAD = -165
+/** Radius of the patch clipped round a burr hole (approximate). */
+const SHAVED_STRIP_MM = 48
 const ROOM = { x: 2900, zMin: -2700, zMax: 3500, ceiling: 1900 }
 
 /** Layers of the head, outside in: skin, skin as a ghost over the skull, skull alone, brain alone. */
@@ -364,9 +366,6 @@ export class OperatingRoom {
     if (this.head) {
       const { material, uniforms } = skinMaterial()
       this.skinUniforms = uniforms
-      // The shaved surgical field over the right Kocher region (the microscope preset's site).
-      const site = this.scalp.surfaceAt(new T.Vector3(0.28, 0.88, 0.38))
-      uniforms.uShave.value.set(site.x, site.y, site.z, 48)
       this.disposables.push(material, this.scalp.geometry)
       const mesh = new T.Mesh(this.scalp.geometry, material)
       mesh.name = 'scalp'
@@ -402,11 +401,16 @@ export class OperatingRoom {
 
   /**
    * Hair on the head or the whole head shaved and cleaned for the operation; `volume` is off while a field is open (hair must not
-   * stand through the drape or the wound). Eyebrows stay on until the drape covers them.
+   * stand through the drape or the wound). Eyebrows stay on until the drape covers them. `strip`: the patch clipped round a burr hole
+   * (a scalp point, scene mm, or `true` for the right Kocher region); none until an operation is chosen.
    */
-  setHair(shaved: boolean, volume = true) {
+  setHair(shaved: boolean, volume = true, strip: T.Vector3 | boolean = false) {
     this.shaved = shaved
     this.hairOn = volume
+    if (this.skinUniforms) {
+      const at = strip === true ? this.scalp.surfaceAt(new T.Vector3(0.28, 0.88, 0.38)) : strip || null
+      this.skinUniforms.uShave.value.set(at?.x ?? 0, at?.y ?? 0, at?.z ?? 0, at ? SHAVED_STRIP_MM : 0)
+    }
     this.applyHair()
   }
   get isShaved() {
@@ -417,7 +421,7 @@ export class OperatingRoom {
     this.skinUniforms.uShaved.value = this.shaved ? 1 : 0
     const bare = this.skin === 'on' && this.clampSite !== null
     this.hair.hair.visible = bare && this.hairOn && !this.shaved
-    this.hair.brows.visible = bare
+    this.hair.brows.visible = this.hair.lids.visible = bare
   }
 
   /** Mayfield-type skull clamp: one pin against a pair on a rocker arm, a C-frame round the free side of the head, a post to the table. */
