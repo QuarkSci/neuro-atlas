@@ -132,6 +132,9 @@ export function CraniotomyPanel() {
                 {t.gripAngle}: {grip.range[0]}–{grip.range[1]}° {t[`to_${grip.surface}`]}. {step === 'burr' ? t.leanDrill : t.leanStroke}
               </p>
               <p className="or-hint">⚠ {grip.risk[lang]}</p>
+              <p className="or-hint">
+                {t.gripSize}: {grip.size[lang]}
+              </p>
               <p className="or-hint cranio-src">{grip.source ?? t.gripApprox}</p>
             </details>
           </div>

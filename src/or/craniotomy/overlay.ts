@@ -558,8 +558,7 @@ export class Overlay {
     return at?.length ? at[Math.max(0, Math.min(at.length - 1, Math.floor(k * at.length)))] : null
   }
   spin(angle: number) {
-    const o = this.tools.get('perforator')
-    for (const c of o?.children.slice(0, 2) ?? []) c.rotation.y = angle
+    for (const c of (this.tools.get('perforator')?.userData.spin ?? []) as T.Object3D[]) c.rotation.y = angle
   }
 
   dispose() {

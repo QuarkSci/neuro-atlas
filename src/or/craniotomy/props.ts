@@ -1,9 +1,11 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { craniotomeModel, dogbone, perforatorModel, scalpelModel, syringeModel } from './models'
 
 /**
  * Procedural consumables and instruments of the trauma craniotomy (no models, no downloads; sizes in mm, approximate trade sizes).
- * `CraniotomyProps` is the whole contract with the scene: a better set (Antigravity's `src/or/props/`) replaces `defaultProps` and nothing else.
+ * `CraniotomyProps` is the whole contract with the scene: another set replaces `defaultProps` and nothing else.
+ * Compared with Antigravity's AG-24 set on 2026-12-23: what was better there is in `models.ts`, the rest stayed (docs/handoff/RL-E1.md).
  *
  * Local frames: clip: x along the skin edge, y outward (up), z into the tissue, origin on the skin edge. Plate / cover: y up, x across the
  * kerf, origin on the outer table. Instruments: tip at the origin, shaft along +y.
@@ -15,6 +17,7 @@ export interface CraniotomyProps {
   towelHook(): T.Object3D
   syringe(): T.Object3D
   scalpel(): T.Object3D
+  /** `userData.spin`: the parts that turn. */
   perforator(): T.Object3D
   craniotome(): T.Object3D
   /** Two-armed instruments: `userData.squeeze(f)` closes them, 0 = open, 1 = closed. The arms lie in the local xy plane. */
@@ -83,11 +86,6 @@ const steel = () => new T.MeshPhysicalMaterial({ color: 0xd6dade, roughness: 0.3
 const titanium = () => new T.MeshPhysicalMaterial({ color: 0xd3d6dc, roughness: 0.34, metalness: 0.2, clearcoat: 0 })
 const plain = (color: number, roughness = 0.5) => new T.MeshPhysicalMaterial({ color, roughness, metalness: 0, clearcoat: 0 })
 
-const cyl = (r0: number, r1: number, len: number, y: number, seg = 24) => {
-  const g = new T.CylinderGeometry(r1, r0, len, seg)
-  g.translate(0, y + len / 2, 0)
-  return g
-}
 const group = (...m: [T.BufferGeometry, T.Material][]) => {
   const g = new T.Group()
   for (const [geo, mat] of m) g.add(new T.Mesh(geo, mat))
@@ -160,21 +158,10 @@ export const defaultProps: CraniotomyProps = {
   },
 
   plate() {
-    // Straight four-hole mini-plate with a scalloped outline.
-    const at: [number, number][] = [
-      [-7.2, 0],
-      [-3, 0],
-      [3, 0],
-      [7.2, 0],
-    ]
-    const s = new T.Shape()
-    const xs = at.map((p) => p[0])
-    s.moveTo(xs[0] - 2, 0)
-    for (const x of xs) s.absarc(x, 0, 2, Math.PI, 0, true)
-    for (const x of xs.slice().reverse()) s.absarc(x, 0, 2, 0, -Math.PI, true)
+    const { shape, at } = dogbone()
     const holes = at.map(([x, y]) => [x, y, 0.95] as [number, number, number])
     const ti = titanium()
-    return group([flat(s, holes, 0.55), ti], [mergeGeometries(screws(at, 0.6))!, steel()], [mergeGeometries(slots(at, 0.6))!, plain(0x3a3f45)])
+    return group([flat(shape, holes, 0.55), ti], [mergeGeometries(screws(at, 0.6))!, steel()], [mergeGeometries(slots(at, 0.6))!, plain(0x3a3f45)])
   },
 
   burrCover() {
@@ -203,73 +190,10 @@ export const defaultProps: CraniotomyProps = {
     return group([new T.TubeGeometry(c, 40, 0.75, 8), steel()], [eye, steel()])
   },
 
-  syringe() {
-    const glass = new T.MeshPhysicalMaterial({ color: 0xdfe9ee, roughness: 0.15, metalness: 0, clearcoat: 0, transparent: true, opacity: 0.45 })
-    return group(
-      [cyl(0.35, 0.35, 34, 0, 10), steel()],
-      [cyl(1.6, 3, 7, 34, 18), plain(0x4a90d9)],
-      [cyl(6.4, 6.4, 58, 42, 28), glass],
-      [cyl(5.7, 5.7, 26, 43, 28), plain(0xf3f6ef, 0.2)],
-      [cyl(1.2, 1.2, 50, 69, 10), plain(0xf2f4f5)],
-      [cyl(11, 11, 2, 100, 28), plain(0xf2f4f5)],
-      [cyl(7.5, 7.5, 2.4, 118, 28), plain(0xf2f4f5)],
-    )
-  },
-
-  scalpel() {
-    // No. 10 blade on a flat no. 3 handle.
-    const b = new T.Shape()
-    b.moveTo(0, 0)
-    b.quadraticCurveTo(5.5, 5, 5, 15)
-    b.lineTo(4.4, 27)
-    b.lineTo(-1.2, 27)
-    b.lineTo(-0.6, 5)
-    b.closePath()
-    const blade = new T.ExtrudeGeometry(b, { depth: 0.4, bevelEnabled: false, curveSegments: 12 })
-    blade.translate(0, 0, -0.2)
-    const h = new T.Shape()
-    h.moveTo(-1.6, 22)
-    h.lineTo(4.8, 22)
-    h.quadraticCurveTo(6.4, 50, 5.6, 130)
-    h.lineTo(-1.8, 130)
-    h.quadraticCurveTo(-3, 60, -1.6, 22)
-    const handle = new T.ExtrudeGeometry(h, { depth: 2.6, bevelEnabled: true, bevelSize: 0.4, bevelThickness: 0.4, bevelSegments: 2 })
-    handle.translate(0, 0, -1.3)
-    return group([blade, new T.MeshPhysicalMaterial({ color: 0xe3e8ec, roughness: 0.18, metalness: 0.6, clearcoat: 0, side: T.DoubleSide })], [handle, steel()])
-  },
-
-  perforator() {
-    // Clutched perforator: inner point, 14 mm fluted outer cutter, Hudson shank, air drill.
-    const cutter = new T.CylinderGeometry(6.8, 5.6, 9, 6)
-    cutter.translate(0, 6.5, 0)
-    return group(
-      [cyl(0.6, 4, 2.6, 0, 6), steel()],
-      [cutter, steel()],
-      [cyl(6.9, 6.9, 13, 11, 32), plain(0x8b929a, 0.35)],
-      [cyl(3.4, 3.4, 20, 24, 20), steel()],
-      [cyl(9, 12, 14, 44, 28), steel()],
-      [cyl(14, 14, 90, 58, 32), plain(0x3b444d, 0.45)],
-      [cyl(14.4, 14.4, 5, 76, 32), plain(0xc7a13a, 0.4)],
-      [cyl(6, 5, 60, 148, 16), plain(0x23282d, 0.7)],
-    )
-  },
-
-  craniotome() {
-    // Side-cutting bit inside a footplate guard that rides under the bone.
-    const foot = new T.BoxGeometry(7, 0.9, 2.6)
-    foot.translate(2, -7.4, 0)
-    const post = new T.BoxGeometry(1.1, 17, 2.4)
-    post.translate(-1.9, 1, 0)
-    return group(
-      [foot, steel()],
-      [post, steel()],
-      [cyl(0.8, 0.9, 15, -6.8, 8), plain(0x9aa2a9, 0.3)],
-      [cyl(4.2, 6.5, 14, 9, 24), steel()],
-      [cyl(8, 9.5, 85, 23, 28), plain(0x3b444d, 0.45)],
-      [cyl(9.8, 9.8, 5, 36, 28), plain(0x2f7fd6, 0.4)],
-      [cyl(5, 4.5, 60, 108, 16), plain(0x23282d, 0.7)],
-    )
-  },
+  syringe: syringeModel,
+  scalpel: scalpelModel,
+  perforator: perforatorModel,
+  craniotome: craniotomeModel,
 
   clipApplier() {
     // Scalp-clip applying forceps, about 16 cm: two notched jaws hold one clip at the tip, box joint, ring handles.
