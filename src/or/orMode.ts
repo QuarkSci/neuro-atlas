@@ -71,8 +71,6 @@ export const activeTrauma = () => session?.trauma ?? null
 /** The realistic pial surface and vessels (A-1, A-4) of the live session. */
 export const activeReal = () => session?.real ?? null
 
-const UP = new T.Vector3(0, 0, 1)
-
 /** Eye and target of a camera preset, in scene mm. */
 export function presetPose(room: OperatingRoom, preset: Exclude<OrCamera, 'free'>) {
   // Once an operation is planned both views look at its field.
@@ -192,7 +190,14 @@ export function enterOR(): boolean {
   if (s.anatomy) scene.scene.add(s.anatomy.group)
   if (s.field) scene.scene.add(s.field.group)
   scene.setOrMode(true)
-  scene.setUp(UP)
+  scene.setUp(room.up)
+  // The head is turned for some operations: the view keeps the floor below, the surgeon stands on it.
+  room.onTurn = () => {
+    scene.setUp(room.up)
+    s.field?.showNeck()
+    s.tools.hands?.reseat()
+    scene.redraw()
+  }
   cam.clearViewOffset()
   c.minDistance = 40
   c.maxDistance = 2200
@@ -215,6 +220,7 @@ export function enterOR(): boolean {
       if (!session) return
       if (st.skin !== prev.skin) {
         room.setSkin(st.skin)
+        s.field?.showNeck()
         s.anatomy?.setSkin(st.skin)
         showLayers(st.skin)
       }

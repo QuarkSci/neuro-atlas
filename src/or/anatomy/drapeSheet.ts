@@ -27,7 +27,7 @@ export interface DrapeSheet {
   radiusAt: (dir: T.Vector3) => number
 }
 
-export function drapeSheet(frame: FieldFrame, window: Shape[], centre: P2, scalpAt: (dir: T.Vector3) => T.Vector3): DrapeSheet {
+export function drapeSheet(frame: FieldFrame, window: Shape[], centre: P2, scalpAt: (dir: T.Vector3) => T.Vector3, over?: (p: T.Vector3) => T.Vector3): DrapeSheet {
   const n = frame.dir(centre[0], centre[1])
   const eu = frame.u.clone().addScaledVector(n, -frame.u.dot(n)).normalize()
   const ev = new T.Vector3().crossVectors(n, eu)
@@ -116,7 +116,7 @@ export function drapeSheet(frame: FieldFrame, window: Shape[], centre: P2, scalp
   }
 
   const rows = 64
-  const flare = 16
+  const flare = 44
   const pos: number[] = [],
     uv: number[] = [],
     idx: number[] = []
@@ -143,9 +143,11 @@ export function drapeSheet(frame: FieldFrame, window: Shape[], centre: P2, scalp
           .addScaledVector(out, len * 0.86)
           .addScaledVector(n, -len * 0.42 + 14 * smooth01(t * 3) * Math.sin(phi * 11 + 2 * Math.sin(phi * 3)) + 5 * smooth01(t * 3) * Math.sin(phi * 29))
       }
+      // The body on the table lies under the sheet too.
+      if (over && k > 8) over(P)
       pos.push(P.x, P.y, P.z)
       const rel = P.clone().sub(frame.c)
-      const h = Math.acos(Math.max(-1, Math.min(1, rel.dot(n) / rel.length()))) * 100 + (k > rows + 1 ? (k - rows - 1) * 22 : 0)
+      const h = Math.acos(Math.max(-1, Math.min(1, rel.dot(n) / rel.length()))) * 100 + (k > rows + 1 ? (k - rows - 1) * (352 / flare) : 0)
       uv.push((h * Math.cos(phi)) / 40, (h * Math.sin(phi)) / 40)
     }
   const W = N_PHI + 1
