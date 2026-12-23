@@ -7,20 +7,20 @@ Avvalgi matn (eski promptlar bilan) git tarixida: `git show 22f37e8:docs/handoff
 
 | Ish | Branch | Holat |
 |---|---|---|
-| Yig'ma branch | `int/rl` | bosh, qo'llar (ikkalasi 2-bosqich bilan), operatsiya maydoni, travma kraniotomiyasi. Tekshirilgan, push qilingan (`3fa23f5`) |
+| Yig'ma branch | `int/rl` | bosh, qo'llar (ikkalasi 2-bosqich bilan), operatsiya maydoni, travma kraniotomiyasi, yangi asboblar, ho'l to'qima shaderi. Tekshirilgan, push qilingan (`25d3986`) |
 | Bosh va teri, 2-bosqich (B-vazifa) | `rl/head-2` | ✅ `int/rl` da, hujjat `RL-B3.md` |
 | Jarroh qo'llari, 2-bosqich (A-vazifa) | `rl/hands-2` | ✅ `int/rl` da, hujjat `RL-C2.md` |
-| AG-24 jihozlari + AG-23 shaderi (C-vazifa) | `rl/integrate-ag` | **ishlanmoqda** (2026-12-23 boshlandi), worktree `.claude/worktrees/rl-integrate-ag`, port 3024 |
+| AG-24 jihozlari + AG-23 shaderi (C-vazifa) | `rl/integrate-ag` | ✅ `int/rl` da, hujjat `RL-E1.md` (nima olindi, nima olinmadi va nega) |
 | Asosiy OR | `sx/main` | `int/rl` hali birlashtirilmagan; faqat foydalanuvchi roziligi bilan |
 | AG-22 boshi | `origin/ag/AG-22` | **birlashtirilmasin** (`RL-B2.md` dagi sabab) |
 
 ### Tekshiruv natijalari (`int/rl`, 2026-12-23)
-- To'liq ro'yxat, 23 skript, `2189241` da: 22 tasi xatosiz. `shot-craniotomy` da 2 xato: dura kesishda ikki qo'l bir-biriga 2.2-2.6 mm kirardi.
-  `3fa23f5` da tuzatildi; undan keyin craniotomy 63, hands3d 25, audit-revisit 6 xatosiz (qolganlari qayta yurgizilmadi: o'zgarish faqat
-  `craniotomy/surgeon.ts` da).
+- To'liq ro'yxat, 24 skript, `25d3986` da: hammasi xatosiz (craniotomy 63, hands3d 25, audit-exposure 24, audit-revisit 6, audit-wet 14).
+- Bosh va qo'llar birlashganda chiqqan xato (dura kesishda ikki qo'l bir-biriga 2.2-2.6 mm kirardi) `3fa23f5` da tuzatildi.
+- Ho'l to'qima shaderi kadrni 2-7 % sekinlashtiradi (1x da median 13.1-14.9 → 13.3-15.5 ms). Sinash uchun `__orMode.wet(false)`.
 - Topilib tuzatilgan eski xato: xonaga ikkinchi kirishda suyak oynasida dura o'rniga atlas suyagi ko'rinardi (`fieldMask` shader kaliti).
   Yangi test `audit-revisit` shuni qo'riqlaydi. `or-verify.sh` ro'yxatiga audit-prep, audit-skin, audit-materials, audit-revisit qo'shildi.
-- Sichqoncha harakati: median 4.6 ms, p95 16.8 (avval 3.1 / 8.4): qo'l endi to'liqroq tekshiriladi.
+- Sichqoncha harakati: median 4.4 ms, p95 18.5 (avval 3.1 / 8.4): qo'l endi to'liqroq tekshiriladi.
 - Bu o'lchovlar headless Chrome + Mac GPU da. **Foydalanuvchining oddiy Chrome'ida tezlik va xotira sinalmagan.**
 
 ### Qolgan kamchiliklar
@@ -28,6 +28,7 @@ Qo'llar: skalpel va perforatorda bilak 100 daraja atrofida bukiladi; kraniotom u
 qismini to'sadi (ayniqsa dura kesishda); bilak kuchli bukilganda qo'lqop bilan yeng orasida tor tirqish.
 Bosh: **yonga burilmagan**. Kerak bo'ladi: `operativeField.ts` `boneRest()`, `orMode.ts` dagi `UP`, `SurgeonHands` yelkalari, bo'yin tomirlari,
 `room.ts` (batafsil `RL-B3.md`); bitta yozuvchi qiladi. Soch chizig'i ortida yaqindan mayda nuqtalar.
+Ho'l to'qima effekti o'rtacha: miya qizg'ishroq, haqiqiydagidek yaltiramaydi (rang va yaltirash ko'z bilan tanlangan).
 Kraniotomiya: miya yuzasi tomirlari uzuq-uzuq, pulsatsiya yo'q; qon oqmaydi; loskut cheti qutidek; suyak oynasi og'ir travmadagidan kichik.
 
 ## Foydalanuvchi qarorlari (o'zgarmaydi)
@@ -85,8 +86,8 @@ Videodagi holat travma kraniotomiyasi: bitta operatsiya boshidan oxirigacha, ket
 
 ## Keyingi qadamlar (tartib bilan)
 1. ✅ Qo'llar (A) va bosh (B) tugadi, `int/rl` ga birlashtirildi.
-2. **C-vazifa** (`rl/integrate-ag`): tugagach tekshirib `int/rl` ga `--no-ff`. Uzilgan bo'lsa, branch'dagi oxirgi commitdan davom etiladi.
-3. Foydalanuvchi o'z Chrome'ida ko'radi (tezlik, ko'rinish), rozi bo'lsa `int/rl` → `sx/main`.
+2. ✅ C-vazifa (`rl/integrate-ag`) tugadi, `int/rl` ga birlashtirildi.
+3. **Navbatdagi:** foydalanuvchi o'z Chrome'ida (http://localhost:3021) ko'radi (tezlik, ko'rinish), rozi bo'lsa `int/rl` → `sx/main`.
 4. Qolganlari: boshni yonga burish; uzluksiz miya tomirlari (Antigravity, AG-25), pulsatsiya, qon oqishi; bilak bukilishi;
    `audit-anatomy --strict` (oxirgi marta 1/4).
 
@@ -139,7 +140,7 @@ qo'shimcha. src/or/anatomy/, hands3d/, craniotomy/, orMode.ts, tools/, props/ ga
 Hisobot: commit, sonlar, rasm yo'llari, qolgan kamchiliklar.
 ```
 
-### C-vazifa: AG-24 jihozlari va AG-23 shaderini ulash (A va B birlashgandan keyin)
+### C-vazifa: AG-24 jihozlari va AG-23 shaderini ulash (✅ bajarildi)
 
 ```text
 int/rl dan yangi branch rl/integrate-ag (alohida worktree), port 3024. O'qing: docs/handoff/NEW-CHAT.md (master), RL-D2.md,
