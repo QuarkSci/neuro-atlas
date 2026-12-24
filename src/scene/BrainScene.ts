@@ -234,7 +234,7 @@ export class BrainScene {
   private modelBox = new T.Box3()
   private modelCentre = new T.Vector3()
   private modelRadius = 100
-  private seed = 0
+  private seeds = new Map<string, number>()
   /** Screen-space AO: built on first use (its code is a separate chunk), skipped while the camera moves. */
   private aoPipe: {
     pass: import('three/examples/jsm/postprocessing/GTAOPass.js').GTAOPass
@@ -410,7 +410,7 @@ export class BrainScene {
     for (const { part, geometry } of geometries) {
       if (this.byId.has(part.id)) continue
       geometry.computeBoundsTree()
-      const material = createPartMaterial(part.system, part.layer, this.seed++, part.id)
+      const material = createPartMaterial(part.system, part.layer, this.seedOf(part), part.id)
       material.clippingPlanes = this.clipPlanes
       const mesh = new T.Mesh(geometry, material)
       mesh.name = part.id
@@ -519,6 +519,14 @@ export class BrainScene {
     this.markerLayer.remove()
     this.lessonLayer.remove()
     el.remove()
+  }
+
+  /** One seed per structure, whatever its side: a left/right pair gets the same shade. */
+  private seedOf(part: Part) {
+    const key = `${part.layer}:${part.concept.replace(/left|right/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '')}`
+    let s = this.seeds.get(key)
+    if (s === undefined) this.seeds.set(key, (s = this.seeds.size))
+    return s
   }
 
   /**
