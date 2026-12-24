@@ -55,6 +55,8 @@ export interface AtlasState {
   mode: Mode
   /** Depth of the peel: 0 shows every shell, 1 only the innermost. Exclusive with explode/isolate. */
   peel: number
+  /** While peeling: keep the outline of the brain as faint glass around what is left. */
+  outline: boolean
   view: View
   autoRotate: boolean
   /** Master switch for the cross-section planes below (the "Kesim" panel). */
@@ -99,6 +101,7 @@ export interface AtlasState {
   setIsolate: (v: boolean) => void
   setExplode: (v: number) => void
   setMode: (m: Mode) => void
+  setOutline: (on: boolean) => void
   setPeel: (v: number) => void
   setView: (v: View) => void
   setAutoRotate: (v: boolean) => void
@@ -194,6 +197,7 @@ const sceneDefaults = {
   explode: 0,
   mode: 'explode' as Mode,
   peel: 0,
+  outline: false,
   view: 'three-quarter' as View,
   autoRotate: false,
   cutaway: false,
@@ -372,6 +376,7 @@ export const useAtlas = create<AtlasState>((set) => ({
       // A null cut returns to the overview of all level markers.
       ...(sectionCut ? {} : { view: 'lateral' as View, resetTick: s.resetTick + 1 }),
     })),
+  setOutline: (outline) => set({ outline }),
   setPeel: (peel) => set({ peel: Math.max(0, Math.min(1, peel)), explode: 0, isolate: false }),
   setView: (view) => set((s) => ({ view, resetTick: s.resetTick + 1, autoRotate: false })),
   setAutoRotate: (autoRotate) => set({ autoRotate }),

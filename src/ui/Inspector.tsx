@@ -135,6 +135,14 @@ export function Inspector() {
                 {t.atlasRef}
                 <strong>{part.ref ?? part.id}</strong>
               </span>
+              {part.depth && part.depth[1] > 0 && (
+                <span title={t.fromSurfaceNote}>
+                  {t.fromSurface}
+                  <strong>
+                    {part.depth[0].toFixed(0)}–{part.depth[1].toFixed(0)} mm
+                  </strong>
+                </span>
+              )}
               {mni && (
                 <span>
                   {t.mni}

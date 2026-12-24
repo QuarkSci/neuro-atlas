@@ -1,0 +1,582 @@
+{
+"g-third-ventricle": [
+7.2,
+38.5
+],
+"g-fourth-ventricle": [
+2.8,
+26.9
+],
+"g-left-angular-gyrus": [
+0.4,
+29.8
+],
+"g-right-angular-gyrus": [
+0.4,
+29.5
+],
+"g-anterior-commissure": [
+17.6,
+20.3
+],
+"g-brachium-of-left-superior-colliculus": [
+25.0,
+32.2
+],
+"g-brachium-of-right-superior-colliculus": [
+25.3,
+32.0
+],
+"g-cerebral-aqueduct": [
+22.1,
+26.5
+],
+"g-commissure-of-fornix-of-forebrain": [
+32.1,
+47.6
+],
+"g-corpus-callosum": [
+16.5,
+56.4
+],
+"g-habenula": [
+31.4,
+34.0
+],
+"g-left-inferior-frontal-gyrus": [
+0.4,
+27.6
+],
+"g-right-inferior-frontal-gyrus": [
+0.4,
+26.1
+],
+"g-left-insula": [
+8.5,
+39.8
+],
+"g-right-insula": [
+8.8,
+39.7
+],
+"g-left-internal-capsule": [
+12.2,
+49.3
+],
+"g-right-internal-capsule": [
+13.2,
+49.2
+],
+"g-interventricular-foramen": [
+30.8,
+30.8
+],
+"g-left-amygdala": [
+5.3,
+22.4
+],
+"g-left-caudate-nucleus": [
+9.7,
+51.5
+],
+"g-left-choroid-plexus-of-cerebral-hemisphere": [
+34.6,
+34.6
+],
+"g-right-choroid-plexus-of-cerebral-hemisphere": [
+34.4,
+34.4
+],
+"g-left-globus-pallidus": [
+16.1,
+37.5
+],
+"g-white-matter-of-left-temporal-lobe": [
+0.4,
+54.6
+],
+"g-left-hippocampus-proper": [
+8.7,
+34.6
+],
+"g-hypothalamus": [
+0.4,
+18.2
+],
+"g-brachium-of-left-inferior-colliculus": [
+22.8,
+27.6
+],
+"g-left-inferior-colliculus": [
+21.8,
+28.4
+],
+"g-left-lateral-geniculate-body": [
+17.0,
+25.4
+],
+"g-left-lateral-ventricle": [
+9.9,
+54.8
+],
+"g-left-medulla-oblongata": [
+0.4,
+13.8
+],
+"g-right-medulla-oblongata": [
+0.4,
+14.1
+],
+"g-left-pons": [
+0.4,
+25.5
+],
+"g-right-pons": [
+0.4,
+25.7
+],
+"g-left-putamen": [
+15.5,
+39.9
+],
+"g-left-stria-medullaris-of-thalamus": [
+34.6,
+39.2
+],
+"g-left-stria-terminalis": [
+15.0,
+45.2
+],
+"g-left-superior-colliculus": [
+26.3,
+31.4
+],
+"g-tuber-cinereum": [
+0.8,
+12.1
+],
+"g-left-cerebellum": [
+0.4,
+41.4
+],
+"g-right-cerebellum": [
+0.4,
+41.4
+],
+"g-left-thalamus": [
+18.1,
+44.6
+],
+"g-left-middle-frontal-gyrus": [
+0.4,
+28.2
+],
+"g-right-middle-frontal-gyrus": [
+0.4,
+26.6
+],
+"g-left-middle-temporal-gyrus": [
+0.4,
+28.0
+],
+"g-right-middle-temporal-gyrus": [
+0.4,
+24.5
+],
+"g-pineal-body": [
+32.7,
+39.6
+],
+"g-pituitary-gland": [
+0.0,
+0.0
+],
+"g-left-postcentral-gyrus": [
+0.4,
+36.6
+],
+"g-right-postcentral-gyrus": [
+0.4,
+36.9
+],
+"g-posterior-commissure": [
+27.6,
+30.8
+],
+"g-left-precentral-gyrus": [
+0.4,
+38.3
+],
+"g-right-precentral-gyrus": [
+0.4,
+38.6
+],
+"g-right-caudate-nucleus": [
+11.1,
+52.1
+],
+"g-right-globus-pallidus": [
+17.6,
+38.2
+],
+"g-white-matter-of-right-temporal-lobe": [
+0.4,
+54.8
+],
+"g-right-hippocampus-proper": [
+9.8,
+34.4
+],
+"g-brachium-of-right-inferior-colliculus": [
+22.5,
+27.6
+],
+"g-right-inferior-colliculus": [
+21.8,
+28.3
+],
+"g-right-lateral-geniculate-body": [
+18.0,
+25.8
+],
+"g-right-lateral-ventricle": [
+11.1,
+55.1
+],
+"g-left-medial-geniculate-body": [
+21.8,
+27.3
+],
+"g-right-medial-geniculate-body": [
+23.3,
+27.8
+],
+"g-right-putamen": [
+15.3,
+39.5
+],
+"g-right-stria-medullaris-of-thalamus": [
+34.0,
+39.8
+],
+"g-right-stria-terminalis": [
+16.7,
+45.9
+],
+"g-right-superior-colliculus": [
+26.3,
+31.4
+],
+"g-right-thalamus": [
+19.0,
+45.1
+],
+"g-right-amygdala": [
+6.6,
+23.7
+],
+"g-septum-of-telencephalon": [
+20.4,
+49.6
+],
+"g-left-superior-frontal-gyrus": [
+0.4,
+44.9
+],
+"g-right-superior-frontal-gyrus": [
+0.4,
+46.2
+],
+"g-left-supramarginal-gyrus": [
+0.4,
+41.3
+],
+"g-right-supramarginal-gyrus": [
+0.4,
+39.9
+],
+"g-right-precuneus": [
+0.4,
+41.2
+],
+"g-left-precuneus": [
+0.4,
+41.3
+],
+"g-right-superior-parietal-lobule": [
+0.4,
+29.3
+],
+"g-left-superior-parietal-lobule": [
+0.4,
+29.7
+],
+"g-right-anterior-orbital-gyrus": [
+0.4,
+9.8
+],
+"g-left-anterior-orbital-gyrus": [
+0.4,
+10.4
+],
+"g-right-lateral-orbital-gyrus": [
+0.4,
+19.8
+],
+"g-left-lateral-orbital-gyrus": [
+0.4,
+20.5
+],
+"g-right-medial-orbital-gyrus": [
+0.4,
+22.1
+],
+"g-left-medial-orbital-gyrus": [
+0.4,
+22.6
+],
+"g-right-posterior-orbital-gyrus": [
+0.4,
+15.1
+],
+"g-left-posterior-orbital-gyrus": [
+0.4,
+15.0
+],
+"g-right-straight-gyrus": [
+0.4,
+17.3
+],
+"g-left-straight-gyrus": [
+0.4,
+18.6
+],
+"g-right-cingulate-gyrus": [
+12.1,
+53.1
+],
+"g-left-cingulate-gyrus": [
+12.1,
+53.1
+],
+"g-right-cuneus": [
+0.4,
+41.0
+],
+"g-left-cuneus": [
+0.4,
+40.7
+],
+"g-right-fusiform-gyrus": [
+0.4,
+41.8
+],
+"g-left-fusiform-gyrus": [
+0.4,
+41.3
+],
+"g-right-inferior-temporal-gyrus": [
+0.4,
+26.7
+],
+"g-left-inferior-temporal-gyrus": [
+0.4,
+26.6
+],
+"g-right-lateral-occipital-gyrus": [
+0.4,
+25.3
+],
+"g-left-lateral-occipital-gyrus": [
+0.4,
+26.0
+],
+"g-right-lingual-gyrus": [
+0.4,
+41.6
+],
+"g-left-lingual-gyrus": [
+0.4,
+41.1
+],
+"g-right-parahippocampal-gyrus": [
+0.4,
+44.9
+],
+"g-left-parahippocampal-gyrus": [
+0.4,
+44.3
+],
+"g-right-superior-occipital-gyrus": [
+0.4,
+17.6
+],
+"g-left-superior-occipital-gyrus": [
+0.4,
+18.2
+],
+"g-right-superior-temporal-gyrus": [
+0.4,
+40.9
+],
+"g-left-superior-temporal-gyrus": [
+0.4,
+41.6
+],
+"g-left-substantia-nigra": [
+8.5,
+22.7
+],
+"g-right-substantia-nigra": [
+9.1,
+22.6
+],
+"g-left-subthalamic-nucleus": [
+18.1,
+26.4
+],
+"g-right-subthalamic-nucleus": [
+18.6,
+26.7
+],
+"g-right-anterior-nucleus-of-hypothalamus": [
+14.6,
+14.6
+],
+"g-left-anterior-nucleus-of-hypothalamus": [
+13.8,
+13.8
+],
+"g-mammillary-body": [
+8.5,
+13.6
+],
+"g-right-mammillothalamic-tract-of-hypothalamus": [
+12.9,
+20.3
+],
+"g-left-mammillothalamic-tract-of-hypothalamus": [
+12.1,
+20.3
+],
+"g-right-red-nucleus": [
+13.8,
+19.2
+],
+"g-left-red-nucleus": [
+13.6,
+19.3
+],
+"g-right-arcuate-nucleus-of-hypothalamus": [
+8.1,
+8.1
+],
+"g-left-arcuate-nucleus-of-hypothalamus": [
+8.1,
+8.1
+],
+"g-right-paraventricular-nucleus-of-hypothalamus": [
+19.0,
+19.0
+],
+"g-left-paraventricular-nucleus-of-hypothalamus": [
+16.4,
+19.7
+],
+"g-right-ventromedial-nucleus-of-hypothalamus": [
+9.0,
+12.5
+],
+"g-left-ventromedial-nucleus-of-hypothalamus": [
+8.0,
+11.9
+],
+"g-right-lateral-hypothalamic-nucleus": [
+12.2,
+19.9
+],
+"g-left-lateral-hypothalamic-nucleus": [
+11.3,
+19.1
+],
+"g-right-lateral-preoptic-nucleus": [
+10.4,
+17.0
+],
+"g-left-lateral-preoptic-nucleus": [
+9.2,
+16.9
+],
+"g-right-suprachiasmatic-nucleus": [
+9.2,
+12.1
+],
+"g-left-suprachiasmatic-nucleus": [
+8.4,
+10.9
+],
+"g-right-supraoptic-nucleus": [
+10.3,
+10.5
+],
+"g-left-supraoptic-nucleus": [
+9.4,
+10.7
+],
+"g-right-medial-preoptic-nucleus": [
+10.1,
+16.4
+],
+"g-left-medial-preoptic-nucleus": [
+9.6,
+16.4
+],
+"g-right-posterior-nucleus-of-hypothalamus": [
+13.9,
+17.9
+],
+"g-left-posterior-nucleus-of-hypothalamus": [
+13.2,
+18.8
+],
+"g-right-dorsomedial-nucleus-of-hypothalamus": [
+13.3,
+16.7
+],
+"g-left-dorsomedial-nucleus-of-hypothalamus": [
+14.2,
+14.2
+],
+"g-right-fornix-of-forebrain": [
+11.0,
+46.9
+],
+"g-left-fornix-of-forebrain": [
+11.0,
+46.5
+],
+"g-periventricular-nucleus": [
+13.8,
+17.7
+],
+"g-left-optic-tract": [
+5.1,
+24.7
+],
+"g-right-optic-tract": [
+6.0,
+25.6
+],
+"g-optic-chiasm": [
+0.4,
+9.7
+],
+"g-right-cerebral-crus": [
+2.8,
+26.9
+],
+"g-left-cerebral-crus": [
+2.8,
+26.5
+]
+}

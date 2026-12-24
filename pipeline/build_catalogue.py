@@ -150,6 +150,12 @@ if SULCI.exists() and not SOURCE:
                           sulcus=s['sulcus'], meshSource=dict(title='Derived from BodyParts3D 4.3: the surface half-way between the neighbouring gyri · CC BY-SA 2.1 JP',
                                                               url='https://lifesciencedb.jp/bp3d/')))
 
+# ── Depth below the brain surface (pipeline/depth.py) ───────────────────
+DEPTH = ROOT / 'data/gross_depth.json'
+if DEPTH.exists() and not SOURCE:
+    for pid, d in json.load(open(DEPTH)).items():
+        by_id[pid]['depth'] = d
+
 # ── Julich-Brain ────────────────────────────────────────────────────────
 groups = {}
 for p in J:
