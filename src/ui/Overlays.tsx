@@ -1,3 +1,4 @@
+import { QuarkSciSeal } from './Brand'
 import { useEffect, useRef } from 'react'
 import { Activity, ArrowUpRight } from 'lucide-react'
 import { PART_BY_ID, SYSTEM_BY_ID } from '@/data'
@@ -19,10 +20,11 @@ export function Footer() {
   )
 }
 
-/** Authorship line, pinned to the bottom-right corner on every screen size. */
+/** The maker's seal, pinned to the bottom-right corner. */
 export function Credit() {
-  const t = useT()
-  return <div className="studio-credit">{t.credit}</div>
+  // The learn strip is wide: on narrower windows the seal steps up out of its way.
+  const learn = useAtlas((s) => s.mode === 'learn')
+  return <QuarkSciSeal className={learn ? 'studio-credit above-strip' : 'studio-credit'} />
 }
 
 export function Loading() {

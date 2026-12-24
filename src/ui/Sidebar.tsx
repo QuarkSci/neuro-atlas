@@ -10,13 +10,13 @@ import type { LayerId, SystemId } from '@/data/types'
 import { useL, useT } from '@/i18n'
 import { LAYER_COLORS } from '@/scene/materials'
 import { useAtlas } from '@/store/useAtlas'
-import { Mark } from './Header'
+import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
 
 /** Distance the sheet must be pulled down before release dismisses it (phone). */
 const DISMISS_PX = 90
 
-const CORTEX: SystemId[] = ['telencephalon']
+const CORTEX: SystemId[] = ['telencephalon', 'sulci']
 const DEEP: SystemId[] = ['basal-ganglia', 'diencephalon', 'brainstem', 'cerebellum', 'ventricles', 'white-matter', 'cranial-nerves']
 const populated = (ids: SystemId[]) => ids.filter((id) => ALL_SYSTEM_IDS.includes(id))
 
@@ -223,12 +223,12 @@ export function Sidebar() {
       <div className="sheet-grabber" {...handleProps} />
       <header className="side-head">
         <button className="side-mark" onClick={() => setAboutOpen(true)} aria-label={t.about} title={t.about}>
-          <Mark />
+          <QuarkMark size={27} />
         </button>
         <div className="side-brand">
-          <strong>{t.title}</strong>
+          <QuarkWordmark />
           <span>
-            {t.metaPieces(LEAF_PARTS.length)} · {t.metaSpace}
+            {t.title} · {t.metaPieces(LEAF_PARTS.length)}
           </span>
         </div>
         <button className="sheet-round" onClick={close} aria-label={t.close}>

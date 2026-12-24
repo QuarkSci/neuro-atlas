@@ -3,6 +3,7 @@ import { ArrowUpRight, X } from 'lucide-react'
 import { LAYERS } from '@/data'
 import { useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
+import { QuarkSciSeal } from './Brand'
 
 const MORE = [
   { title: 'siibra — EBRAINS atlas toolsuite', url: 'https://siibra-python.readthedocs.io/' },
@@ -44,7 +45,7 @@ export function About() {
               {s.title} <ArrowUpRight size={14} />
             </a>
           ))}
-          <p className="about-credit">{t.credit}</p>
+          <QuarkSciSeal className="about-credit" />
         </div>
       </section>
     </>

@@ -11,6 +11,7 @@ export interface L10n {
 
 export type SystemId =
   | 'telencephalon'
+  | 'sulci'
   | 'basal-ganglia'
   | 'diencephalon'
   | 'brainstem'
@@ -90,6 +91,12 @@ export interface Part {
   role?: L10n
   clinical?: L10n
   facts?: L10n[]
+  /** Surgical / research-level note. */
+  expert?: L10n
+  /** Measured on this model (pipeline/sulci.py): buried area (mm²), depth below the closed surface (mm), the gyri that form the banks. */
+  sulcus?: { area: number; depthMax: number; depthMean: number; banks: string[] }
+  /** Nearest and farthest point below the closed brain surface, mm (pipeline/depth.py). */
+  depth?: [number, number]
   sources?: Source[]
   /** Set when description/role/clinical were inherited from a family or group entry. */
   inheritedContent?: boolean

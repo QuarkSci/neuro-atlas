@@ -5,6 +5,7 @@ import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from 'three-
 import type { LayerId, Part, SystemId } from '@/data/types'
 import { DEPTH_LEVELS, coveredIds, depthOf } from '@/data'
 import type { ClipAxis, ClipState, View } from '@/store/useAtlas'
+import { BrainOutline } from './outline'
 import { inventoryLayout, separationVector } from './explode'
 import { createGround } from './ground'
 import type { LoadedGeometry } from './loader'
@@ -15,6 +16,7 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { SECTIONS, scenePlane, type Section } from '@/data/sections'
 import { buildCap } from './caps'
+import { TissueCap } from './tissueCap'
 import { chainLoops, decimate, planeBasis, sliceSegments, smoothLoop, unionOutline } from './slice'
 import type { Mode } from '@/store/useAtlas'
 import type { LessonStage, Mni } from '@/data/lessons'
@@ -26,6 +28,11 @@ T.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree
 T.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree
 T.Mesh.prototype.raycast = acceleratedRaycast
 
+/** Solid brain tissue, as opposed to nerves, vessels and coverings. */
+/** Index of the cerebral cortex among the depth shells. */
+const CORTEX_SHELL = DEPTH_LEVELS.findIndex((d) => d.rank === 2)
+const TISSUE_SYSTEMS = new Set<SystemId>(['telencephalon', 'sulci', 'white-matter', 'basal-ganglia', 'ventricles', 'diencephalon', 'brainstem', 'cerebellum'])
+
 export interface SceneSnapshot {
   visible: SystemId[]
   layers: LayerId[]
@@ -34,6 +41,8 @@ export interface SceneSnapshot {
   explode: number
   /** 0 = every shell shown, 1 = only the innermost (see data DEPTH_LEVELS). */
   peel: number
+  /** Keep the peeled-off cortex as a faint outline. */
+  outline: boolean
   view: View
   autoRotate: boolean
   cutaway: boolean
@@ -225,6 +234,13 @@ export class BrainScene {
   /** Filled cut faces (caps.ts): rebuilt once the planes and the visible parts have stopped changing. */
   private capsGroup: T.Group | null = null
   private capsKey = ''
+  /** The brain's own cut faces, from the tissue volume: these follow the plane at once. */
+  private tissueGroup: T.Group | null = null
+  private tissueKey = ''
+  private tissue = new TissueCap(() => {
+    this.capsVis++
+    this.dirty = true
+  })
   private capsAt = 0
   private capsBuilt = true
   private capsVis = 0
@@ -232,9 +248,11 @@ export class BrainScene {
   private labelLayer: HTMLDivElement
   /** Assembled bounds of the whole model. */
   private modelBox = new T.Box3()
+  /** Built the first time it is asked for. */
+  private brainOutline: BrainOutline | null = null
   private modelCentre = new T.Vector3()
   private modelRadius = 100
-  private seed = 0
+  private seeds = new Map<string, number>()
   /** Screen-space AO: built on first use (its code is a separate chunk), skipped while the camera moves. */
   private aoPipe: {
     pass: import('three/examples/jsm/postprocessing/GTAOPass.js').GTAOPass
@@ -251,6 +269,8 @@ export class BrainScene {
   private framedOnce = false
   /** Smoothed peel depth that chases the store value. */
   private peel = 0
+  /** Camera as the last automatic framing left it: tells a user's own zoom or pan from a mere turn. */
+  private lastFit = { distance: 0, target: new T.Vector3() }
   private lastFitPeel = 0
   // ── Lessons ──
   private lessonActive = false
@@ -411,7 +431,7 @@ export class BrainScene {
     for (const { part, geometry } of geometries) {
       if (this.byId.has(part.id)) continue
       geometry.computeBoundsTree()
-      const material = createPartMaterial(part.system, part.layer, this.seed++, part.id)
+      const material = createPartMaterial(part.system, part.layer, this.seedOf(part), part.id)
       material.clippingPlanes = this.clipPlanes
       const mesh = new T.Mesh(geometry, material)
       mesh.name = part.id
@@ -428,7 +448,8 @@ export class BrainScene {
           clippingPlanes: this.clipPlanes,
           // Off inside the operating room (see setOrMode), also for a layer that is loaded there.
           polygonOffset: !this.orActive,
-          polygonOffsetFactor: -4,
+          // Units only: a slope factor pulls steep walls millimetres forward, through the cut face.
+          polygonOffsetFactor: 0,
           polygonOffsetUnits: -4,
         }),
       )
@@ -489,6 +510,9 @@ export class BrainScene {
 
   dispose() {
     this.disposed = true
+    this.clearTissue()
+    this.tissue.dispose()
+    this.brainOutline?.dispose()
     cancelAnimationFrame(this.frame)
     window.clearTimeout(this.aoTimer)
     if (this.aoPipe) {
@@ -521,6 +545,17 @@ export class BrainScene {
     this.markerLayer.remove()
     this.lessonLayer.remove()
     el.remove()
+  }
+
+  /** One seed per structure, whatever its side: a left/right pair gets the same shade. */
+  private seedOf(part: Part) {
+    const key = `${part.layer}:${part.concept
+      .replace(/left|right/g, '')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')}`
+    let s = this.seeds.get(key)
+    if (s === undefined) this.seeds.set(key, (s = this.seeds.size))
+    return s
   }
 
   /**
@@ -567,6 +602,50 @@ export class BrainScene {
     this.capsGroup = null
   }
 
+  private clearTissue() {
+    if (!this.tissueGroup) return
+    this.scene.remove(this.tissueGroup)
+    for (const o of this.tissueGroup.children as T.Mesh[]) {
+      o.geometry.dispose()
+      ;(o.material as T.Material).dispose()
+    }
+    this.tissueGroup = null
+  }
+
+  /** Repaints the tissue faces for the current planes; true when they carry the brain's section. */
+  private updateTissue(s: SceneSnapshot, active: number[], key: string): boolean {
+    const on = key !== '' && this.tissue.ready
+    const want = on ? `${key}@${s.colorMode}` : ''
+    if (want !== this.tissueKey) {
+      this.tissueKey = want
+      this.clearTissue()
+      if (on) {
+        const byId = new Map(this.parts.map((p) => [p.id, p]))
+        const selected = new Set(s.selected)
+        this.tissue.paint((id) => {
+          const p = byId.get(id)
+          if (!p) return null
+          const own = /substantia-nigra|red-nucleus/.test(id) ? p.mesh.material.userData.looks.real.color : undefined
+          return { visible: p.mesh.visible, selected: selected.has(id), colour: p.mesh.material.userData.base as T.Color, tone: own }
+        })
+        if (this.tissue.anyShown) {
+          this.tissueGroup = new T.Group()
+          for (const k of active)
+            this.tissueGroup.add(
+              this.tissue.face(
+                this.clipPlanes[k],
+                this.clipPlanes.filter((_, j) => j !== k),
+                s.colorMode === 'atlas' ? 1 : 0,
+              ),
+            )
+          this.scene.add(this.tissueGroup)
+        }
+      }
+      this.dirty = true
+    }
+    return on
+  }
+
   private updateCaps(s: SceneSnapshot, visibilityChanged: boolean) {
     const active = [0, 1, 2, 3].filter((i) => this.clipPlanes[i].constant < 1e4)
     const want = active.length > 0 && !s.lesson && this.amount < 0.02 && this.peel < 0.005
@@ -579,6 +658,7 @@ export class BrainScene {
           })
           .join('|') + `#${this.capsVis}`
       : ''
+    const tissue = this.updateTissue(s, active, key)
     if (key !== this.capsKey) {
       this.capsKey = key
       this.capsAt = performance.now()
@@ -604,7 +684,7 @@ export class BrainScene {
     for (const k of active) {
       const plane = this.clipPlanes[k]
       const parts = this.parts
-        .filter((p) => p.mesh.visible && plane.intersectsBox(p.bounds))
+        .filter((p) => p.mesh.visible && plane.intersectsBox(p.bounds) && !(tissue && this.tissue.has(p.id)))
         .map((p) => ({ geometry: p.mesh.geometry, colour: (p.mesh.material.userData.base as T.Color).clone().multiplyScalar(0.92) }))
       const geometry = buildCap(parts, plane)
       if (!geometry) continue
@@ -808,6 +888,7 @@ export class BrainScene {
     const distance = Math.max(radius / Math.sin(vfov), radius / Math.sin(hfov)) * margin
     this.controls.maxDistance = Math.max(3000, distance * 3)
     const dir = view instanceof T.Vector3 ? view : this.viewDirection(view)
+    this.lastFit = { distance, target: centre.clone() }
     this.goTo(centre.clone().addScaledVector(dir, distance), centre, animate)
   }
 
@@ -830,8 +911,41 @@ export class BrainScene {
     return box
   }
 
+  /** Fades the brain's outline in once the cortex has been peeled off, and out again. */
+  private updateOutline(s: SceneSnapshot, dt: number, recolour: boolean) {
+    const gone = T.MathUtils.clamp(this.peel * Math.max(1, DEPTH_LEVELS.length - 1) - CORTEX_SHELL, 0, 1)
+    const want = s.outline && s.mode === 'peel' && !s.isolate && !s.cutaway && !s.lesson ? gone : 0
+    if (!this.brainOutline) {
+      if (!want) return
+      this.brainOutline = new BrainOutline(this.parts.filter((p) => p.layer === 'gross' && p.system === 'telencephalon' && p.depth === CORTEX_SHELL).map((p) => p.mesh.geometry))
+      this.scene.add(this.brainOutline.group)
+    }
+    const now = this.brainOutline.strength
+    if (now === want && !recolour) return
+    this.brainOutline.set(Math.abs(now - want) < 0.004 ? want : T.MathUtils.damp(now, want, 9, dt), s.theme === 'dark')
+    this.dirty = true
+  }
+
+  /** What peeling has left, without the long nerves and vessels that would shrink it to a dot in the frame. */
+  private peelBox() {
+    const box = new T.Box3()
+    for (const p of this.parts) if (p.mesh.visible && TISSUE_SYSTEMS.has(p.system)) box.union(p.bounds)
+    return box.isEmpty() ? this.visibleBox() : box
+  }
+
+  /**
+   * Refit after a shell has gone, from where the user is looking now. If they
+   * have zoomed or panned since the last framing, that view is theirs: leave it.
+   */
+  private reframePeeled(s: SceneSnapshot) {
+    const offset = this.camera.position.clone().sub(this.controls.target)
+    const { distance, target } = this.lastFit
+    if (distance && !this.fly && (Math.abs(offset.length() / distance - 1) > 0.02 || this.controls.target.distanceTo(target) > 1)) return
+    this.frameFor(s, true, offset.normalize())
+  }
+
   /** Choose the framing for the current mode: assembled, exploded or isolated. */
-  private frameFor(s: SceneSnapshot, animate: boolean) {
+  private frameFor(s: SceneSnapshot, animate: boolean, dir?: T.Vector3) {
     if (s.lesson && this.frameLesson(s.lesson, animate)) return
     if (s.isolate) {
       const box = this.visibleBox()
@@ -845,16 +959,24 @@ export class BrainScene {
         return
       }
       if (s.peel > 0.01) {
-        const box = this.visibleBox()
-        if (!box.isEmpty()) this.fitBox(box, s.view, this.insets(), animate, 0.8)
+        const box = s.outline ? this.modelBox : this.peelBox()
+        if (!box.isEmpty()) this.fitBox(box, dir ?? s.view, this.insets(), animate, 0.68)
         return
       }
       // The whole model, whatever is toggled: switching systems should not
       // make the camera jump around.
-      this.fitBox(this.modelBox, s.view, this.insets(), animate, 0.68)
+      this.fitBox(this.modelBox, dir ?? s.view, this.insets(), animate, 0.68)
       return
     }
-    const box = this.visibleBox()
+    // The vagus runs half a metre down to the abdomen: while the parts are still near their places, what trails far
+    // below the brain is left out of the frame. The inventory at the end of the slider needs every part whole.
+    const near = this.modelBox.clone().expandByScalar(30 + 600 * T.MathUtils.smoothstep(this.amount, 0.4, 0.9))
+    const box = new T.Box3()
+    for (const p of this.parts) {
+      if (!p.mesh.visible) continue
+      const b = p.bounds.clone().intersect(near)
+      if (!b.isEmpty()) box.union(b.translate(p.mesh.position))
+    }
     if (!box.isEmpty()) this.fitBox(box, this.amount > 0.8 ? 'front' : s.view, this.insets(), animate, 0.75)
   }
 
@@ -1092,7 +1214,8 @@ export class BrainScene {
 
   /** Every loaded structure's geometry (with its BVH), for the instrument engine's distance queries. */
   toolTargets() {
-    return this.parts.map((p) => ({ id: p.id, system: p.system, geometry: p.mesh.geometry as T.BufferGeometry & { boundsTree?: import('three-mesh-bvh').MeshBVH } }))
+    // A sulcus is a space between gyri, drawn as a surface: no instrument touches it.
+    return this.parts.filter((p) => p.system !== 'sulci').map((p) => ({ id: p.id, system: p.system, geometry: p.mesh.geometry as T.BufferGeometry & { boundsTree?: import('three-mesh-bvh').MeshBVH } }))
   }
 
   /** The shared section planes: layers added outside the atlas parts (src/or/anatomy) clip with the same array. */
@@ -1208,10 +1331,26 @@ export class BrainScene {
     const hits = this.raycaster.intersectObjects(candidates, false)
     // Respect the clip planes: a hit clipped away on any active plane is
     // invisible and must not be selectable.
-    for (const hit of hits) {
-      if (this.clipPlanes.every((p) => p.constant >= 1e4 || p.distanceToPoint(hit.point) >= 0)) return hit.object.name
+    const shown = (q: T.Vector3) => this.clipPlanes.every((p) => p.constant >= 1e4 || p.distanceToPoint(q) >= -1e-3)
+    const hit = hits.find((q) => shown(q.point))
+    // The cut face of the brain is a painted plane, not a mesh: ask the volume what is there.
+    if (this.tissueGroup) {
+      const q = new T.Vector3()
+      let near: { id: string; d: number } | null = null
+      for (const plane of this.clipPlanes) {
+        if (plane.constant >= 1e4 || !this.raycaster.ray.intersectPlane(plane, q) || !shown(q)) continue
+        const d = q.distanceTo(this.raycaster.ray.origin)
+        const id: string | null = !near || d < near.d ? this.tissue.at(q) : null
+        if (id) near = { id, d }
+      }
+      if (near && (!hit || hit.distance > near.d - 0.05)) {
+        // A vessel or nerve cut across: the ray enters through its own cut face and first meets its far wall.
+        const tube = hit && !this.tissue.has(hit.object.name) && hit.distance - near.d < 8 && hit.normal && hit.normal.dot(this.raycaster.ray.direction) > 0
+        const inTube = tube && hits.filter((h) => h.object === hit.object && h.distance > near.d).length % 2 === 1
+        return inTube ? hit.object.name : near.id
+      }
     }
-    return null
+    return hit?.object.name ?? null
   }
 
   private setHovered(id: string | null) {
@@ -1961,6 +2100,7 @@ export class BrainScene {
       this.dirty = true
     }
     this.ground.visible = !s.isolate && this.amount < 0.45 && !this.orActive
+    this.updateOutline(s, dt, first || last.theme !== s.theme)
     this.updateCaps(s, visibilityChanged)
     if (lessonEnded) this.frameFor(s, true)
 
@@ -2005,7 +2145,9 @@ export class BrainScene {
       // Once the shells have settled, refit so the (smaller) remaining
       // structures fill the frame, and hand the pivot to them.
       this.lastFitPeel = this.peel
-      this.frameFor(s, true)
+      this.reframePeeled(s)
+    } else if (!first && last.outline !== s.outline && s.peel > 0.01) {
+      this.reframePeeled(s)
     }
 
     // Lesson flow particles run continuously.

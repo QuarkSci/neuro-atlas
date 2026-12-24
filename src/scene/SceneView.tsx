@@ -30,6 +30,7 @@ const snapshot = (s: AtlasState): SceneSnapshot => ({
   isolate: s.isolate,
   explode: s.explode,
   peel: s.peel,
+  outline: s.outline,
   view: s.view,
   autoRotate: s.autoRotate,
   cutaway: s.cutaway,

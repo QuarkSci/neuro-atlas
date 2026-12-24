@@ -465,9 +465,22 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .drag-handle:active, .drag-handle-h:active { cursor: grabbing; }
 .drag-handle::after, .drag-handle-h::after { content: ''; position: absolute; top: 7px; left: 50%; width: 30px; height: 3px; border-radius: 2px; background: var(--fa-line); transform: translateX(-50%); }
 
-.studio-credit { position: absolute; right: var(--gap-edge); bottom: 12px; z-index: 2; font-size: 11px; color: var(--fa-muted); opacity: 0.75; pointer-events: none; letter-spacing: 0.1px; }
+.studio-credit { position: absolute; right: var(--gap-edge); bottom: 9px; z-index: 2; }
+@media (max-width: 1240px) { .studio-credit.above-strip { bottom: 78px; } }
+/* Brand: the light and the dark artwork of both kits, picked by the theme. */
+.quark-mark { --quark-ink: #0b0e14; --quark-teal-top: #14b8a6; display: block; overflow: visible; }
+.dark .quark-mark { --quark-ink: #ffffff; --quark-teal-top: #2dd4bf; }
+.quark-word { font-weight: 600; letter-spacing: -0.021em; color: #0b0e14; white-space: nowrap; }
+.quark-word i { font-style: normal; font-weight: 300; color: #475569; }
+.dark .quark-word { color: #ffffff; }
+.dark .quark-word i { color: #94b5b2; }
+.quarksci { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; letter-spacing: -0.2px; color: var(--foreground); opacity: 0.82; transition: opacity 0.18s; }
+.quarksci:hover, .quarksci:focus-visible { opacity: 1; }
+.quarksci img { width: 26px; height: 26px; }
+.quarksci .on-dark, .dark .quarksci .on-light { display: none; }
+.dark .quarksci .on-dark { display: block; }
 .studio-footer { right: 200px; }
-.about-credit { margin-top: 18px; font-size: 12px; color: var(--fa-muted); }
+.about-credit { margin-top: 18px; }
 .inherited-note { font-size: 11px; color: var(--fa-muted); margin: 0 0 8px; padding: 6px 9px; border-radius: 8px; background: var(--fa-fill); }
 .structure-latin { font-style: italic; font-size: 12.5px; color: var(--fa-muted); margin-top: 4px; }
 /* The inspector carries paragraphs of text over a busy 3D scene, so its
@@ -481,7 +494,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 }
 @media (max-width: 640px) {
   /* The dock spans the full width on a phone; the credit tucks under the top bar instead. */
-  .studio-credit { bottom: auto; top: calc(var(--gap-edge) + var(--ctl-h) + 10px); right: var(--gap-edge); font-size: 10px; }
+  .studio-credit { bottom: auto; top: calc(var(--gap-edge) + var(--ctl-h) + 10px); right: var(--gap-edge); }
 }
 
 /* ── Cross-section atlas ─────────────────────────────────────────────── */
@@ -867,7 +880,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .identity-mark { width: var(--bar-h); height: var(--bar-h); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fa-accent); flex-shrink: 0; transition: scale 0.55s var(--lg-spring); }
 .identity-mark:active { scale: 1.12; transition-duration: 0.14s; }
 .identity-text { pointer-events: none; }
-.identity h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.3px; line-height: 1.15; }
+.identity h1 { font-size: 18px; line-height: 1.15; }
 .identity-meta { font-size: 11.5px; color: var(--fa-muted); }
 
 .bar-icon { display: inline-flex; align-items: center; justify-content: center; width: var(--bar-h); height: var(--tab-h); border-radius: 999px; color: color-mix(in oklab, var(--foreground) 88%, transparent); flex-shrink: 0; }
@@ -917,8 +930,9 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .side-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 6px; }
 .side-mark { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fa-accent); background: var(--fa-fill); flex-shrink: 0; }
 .side-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
-.side-brand strong { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
-.side-brand span { font-size: 11.5px; color: var(--fa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-brand .quark-word { font-size: 17px; color: #0b0e14; }
+.dark .side-brand .quark-word { color: #ffffff; }
+.side-brand > span:last-child { font-size: 11.5px; color: var(--fa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .side-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 12px; scrollbar-width: thin; scrollbar-color: var(--fa-line) transparent; }
 .side-title { font-size: 12.5px; font-weight: 600; color: var(--fa-muted); margin: 16px 2px 8px; }
 .side-hint { font-size: 12px; line-height: 1.45; color: var(--fa-muted); margin: -2px 2px 10px; }
@@ -1640,3 +1654,62 @@ html.or-on .bottom-dock, html.or-on .studio-credit { display: none; }
 .head-data thead th { text-align: right; font-size: 11px; }
 .head-data td { white-space: nowrap; padding-left: 8px; }
 .head-data td.warn { color: #e2a336; font-weight: 700; }
+
+/* ── The strip's slider: a readout over a rail with its stops on the track ── */
+.strip-wrap { position: relative; display: flex; min-width: 0; max-width: 100%; }
+.strip-wrap > .tool-strip { min-width: 0; min-height: 56px; }
+/* Small type over red vessels: a denser body than the buttons' glass. */
+.strip-wrap > .tool-strip.glass { background: color-mix(in oklab, var(--background) 52%, transparent); }
+.rail { display: flex; flex-direction: column; gap: 1px; width: clamp(180px, 25vw, 320px); min-width: 0; padding: 0 2px; }
+.rail-read { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 18px; padding: 0 8px; }
+.rail-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 18px; color: var(--foreground); }
+.rail-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-name > svg { flex: none; color: var(--fa-muted); transition: rotate 0.25s; }
+.rail-name[aria-expanded='true'] > svg { rotate: 180deg; }
+.rail-empty { padding: 0 16px; }
+.rail-detail { flex: none; font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--fa-muted); }
+.swatch { flex: none; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 0.5px color-mix(in oklab, #000 25%, transparent); }
+.rail-track { position: relative; height: 24px; }
+.rail-track input[type='range'] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 24px; margin: 0; background: none; cursor: pointer; --stop: calc(19px + (100% - 38px) * var(--v, 0)); touch-action: none; }
+.rail-track input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--fa-accent) var(--stop), color-mix(in oklab, var(--ink) 16%, transparent) var(--stop)); }
+.rail-track input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--fa-accent) var(--stop), color-mix(in oklab, var(--ink) 16%, transparent) var(--stop)); }
+.rail-track input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 38px; height: 22px; margin-top: -8px; border-radius: 999px; background: #fff; box-shadow: 0 0.5px 4px color-mix(in oklab, #000 16%, transparent), 0 4px 10px color-mix(in oklab, #000 16%, transparent); transition: scale 0.4s var(--lg-spring), background 0.2s, box-shadow 0.2s; }
+.rail-track input[type='range']::-moz-range-thumb { width: 38px; height: 22px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0.5px 4px color-mix(in oklab, #000 16%, transparent), 0 4px 10px color-mix(in oklab, #000 16%, transparent); }
+.rail-track input[type='range']:active::-webkit-slider-thumb { scale: 1.1; }
+.rail-track input[type='range']:focus { outline: none; }
+.rail-track input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--fa-accent-soft), 0 1px 4px color-mix(in oklab, #000 30%, transparent); }
+.rail-track input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--fa-accent-soft), 0 1px 4px color-mix(in oklab, #000 30%, transparent); }
+.rail-stop { position: absolute; top: 12px; width: 4px; height: 4px; border-radius: 50%; translate: -50% -50%; pointer-events: none; background: color-mix(in oklab, var(--ink) 42%, transparent); }
+.rail-stop.passed { background: color-mix(in oklab, #fff 85%, transparent); }
+.tool-strip.peeling { gap: 4px; }
+.tool-strip.peeling > .seg { margin-right: 4px; }
+.tool-strip .bar-icon.step:disabled { opacity: 0.3; }
+
+.shell-menu { top: auto; bottom: calc(100% + 10px); right: auto; left: 50%; translate: -50% 0; width: min(348px, calc(100vw - 2 * var(--edge))); max-height: calc(100dvh - 190px); overflow-y: auto; transform-origin: 50% 100%; }
+.shell-head { padding: 8px 12px 6px; font-size: 11.5px; color: var(--fa-muted); }
+.shell-menu .menu-item { flex: none; min-height: 44px; }
+.shell-menu .menu-item.gone .swatch, .shell-menu .menu-item.gone .shell-name { opacity: 0.45; }
+.shell-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.shell-name small { font-size: 11px; color: var(--fa-muted); }
+
+@media (max-width: 1100px) {
+  .studio:has(.inspector.open) .tool-strip .seg-item span, .studio:has(.lesson-panel) .tool-strip .seg-item span { display: none; }
+}
+@media (max-width: 767px) {
+  .strip-wrap { width: 100%; }
+  .rail { flex: 1; width: auto; }
+  .tool-strip .bar-icon.step { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-name > svg, .rail-track input[type='range']::-webkit-slider-thumb { transition: none; }
+}
+
+/* The operating room's button carries its name where there is room for it. */
+.bar-icon.or-button { width: auto; min-width: 38px; padding: 0 12px; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+@media (max-width: 1240px) {
+  .bar-icon.or-button { padding: 0 10px; }
+  .bar-icon.or-button > span { display: none; }
+}
+/* Over the busy, half-dark room the bars need a body of their own to stay readable. */
+html.or-on .tab-bar.glass, html.or-on .view-group.glass { background: color-mix(in oklab, var(--background) 78%, transparent); }
+html.or-on .identity-text { display: none; }

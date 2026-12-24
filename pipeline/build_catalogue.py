@@ -6,9 +6,9 @@ Julich areas, a parent group (the nucleus / gyrus named in parentheses).
 Duplicate BodyParts3D names on the same side keep the higher-resolution mesh;
 same name on opposite sides (e.g. two "Pons" halves) become left/right.
 
-Usage: python3 pipeline/build_catalogue.py
+Usage: python3 pipeline/build_catalogue.py [--source OUT]   (--source: without complete_sides.py's fixes, into OUT)
 """
-import json, pathlib, re
+import json, pathlib, re, sys
 from collections import defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -45,9 +45,11 @@ def gross_system(name):
             return sys_
 
 def side_of(name, centroid):
-    if re.match(r'^(Left|Right)\b', name):
-        return name.split()[0].lower()
     x = centroid[0]
+    # A side anywhere in the name counts ("Trunk of left ... artery", also run together: "rightpericallosal").
+    m = re.search(r'\b(left|right)', name, re.I)
+    if m:
+        return m.group(1).lower()
     return 'left' if x < -4 else 'right' if x > 4 else 'midline'
 
 parts = []
@@ -56,6 +58,10 @@ parts = []
 by_name = defaultdict(list)
 for p in G:
     by_name[p['name']].append(p)
+# The source names the brachia of the superior colliculi after the opposite side.
+for a, b in [('Brachium of left superior colliculus', 'Brachium of right superior colliculus')]:
+    if by_name[a] and by_name[a][0]['centroid'][0] > 0:
+        by_name[a], by_name[b] = by_name[b], by_name[a]
 for name, group in by_name.items():
     # Two meshes with the same name: mirrored halves become left/right,
     # same-side duplicates keep the more detailed mesh.
@@ -100,6 +106,55 @@ if MIRRORED.exists():
             meshSource=dict(title=f"BodyParts3D 4.3 · mirrored from the {'right' if p['side'] == 'left' else 'left'} side (the source models it on one side only) · CC BY-SA 2.1 JP",
                             url='https://lifesciencedb.jp/bp3d/'),
         ))
+
+# ── Both sides complete (pipeline/complete_sides.py) ────────────────────
+SIDES = ROOT / 'data/gross_sides.json'
+SOURCE = sys.argv[sys.argv.index('--source') + 1] if '--source' in sys.argv else None
+MIRROR_NOTE = "BodyParts3D 4.3 · {} mirrored from the {} side (the source models it on one side only) · CC BY-SA 2.1 JP"
+if SIDES.exists() and not SOURCE:
+    S = json.load(open(SIDES))
+    by_id = {p['id']: p for p in parts}
+    geo = ('mesh', 'faces', 'bbox', 'centroid')
+    for i in S['drop']:
+        parts.remove(by_id.pop(i))
+    for i, c in S['change'].items():
+        p = by_id[i]
+        p.update({k: c[k] for k in geo})
+        if c['how'] == 'split':  # both halves are source geometry: no longer a mirrored twin
+            p.pop('mirrorOf', None)
+            p.pop('meshSource', None)
+        elif c['how'].startswith('twin') and 'mirrorOf' not in p:
+            what = {'twin': 'mesh', 'twin-pieces': 'missing pieces', 'twin-branches': 'left branches'}[c['how']]
+            p['meshSource'] = dict(title=MIRROR_NOTE.format(what, 'right' if p['side'] != 'right' else 'left'), url='https://lifesciencedb.jp/bp3d/')
+    for a in S['add']:
+        n, like = a['name'], by_id[a['like']]
+        pid = f"g-{slug(n)}"
+        assert pid not in by_id, f'side twin collides: {pid}'
+        q = dict(id=pid, name={'en': n}, system=like['system'], layer='gross', side=a['side'],
+                 concept=slug(re.sub(r'^(Left|Right) ', '', n)), **{k: a[k] for k in geo}, ref=like['ref'])
+        if 'mirrorOf' in a:
+            q.update(mirrorOf=a['mirrorOf'], meshSource=dict(title=MIRROR_NOTE.format('mesh', 'right' if a['side'] == 'left' else 'left'), url='https://lifesciencedb.jp/bp3d/'))
+        parts.append(q)
+        by_id[pid] = q
+    # Names the source got wrong or ran together (ids stay, so links and saved views keep working).
+    by_id['g-trunk-of-rightpericallosal-artery']['name']['en'] = 'Trunk of right pericallosal artery'
+    for sd in ('left', 'right'):  # filed as "temporal lobe", but the mesh is the white matter of the whole hemisphere
+        by_id[f'g-white-matter-of-{sd}-temporal-lobe']['name']['en'] = f'White matter of {sd} cerebral hemisphere'
+
+# ── Sulci: the surfaces between neighbouring gyri (pipeline/sulci.py) ───
+SULCI = ROOT / 'data/gross_sulci.json'
+if SULCI.exists() and not SOURCE:
+    for s in json.load(open(SULCI)):
+        parts.append(dict(id=f"g-{slug(s['name'])}", name={'en': s['name']}, system='sulci', layer='gross', side=s['side'],
+                          concept=slug(re.sub(r'^(Left|Right) ', '', s['name'])), mesh=s['mesh'], centroid=s['centroid'], bbox=s['bbox'], faces=s['faces'],
+                          sulcus=s['sulcus'], meshSource=dict(title='Derived from BodyParts3D 4.3: the surface half-way between the neighbouring gyri · CC BY-SA 2.1 JP',
+                                                              url='https://lifesciencedb.jp/bp3d/')))
+
+# ── Depth below the brain surface (pipeline/depth.py) ───────────────────
+DEPTH = ROOT / 'data/gross_depth.json'
+if DEPTH.exists() and not SOURCE:
+    for pid, d in json.load(open(DEPTH)).items():
+        by_id[pid]['depth'] = d
 
 # ── Julich-Brain ────────────────────────────────────────────────────────
 groups = {}
@@ -182,7 +237,7 @@ for layer, (sys_, prefix, groups_) in SUB.items():
 lo = [min(p['bbox'][0][i] for p in parts if 'bbox' in p) for i in range(3)]
 hi = [max(p['bbox'][1][i] for p in parts if 'bbox' in p) for i in range(3)]
 
-out = ROOT / 'src/data/parts.json'
+out = pathlib.Path(SOURCE) if SOURCE else ROOT / 'src/data/parts.json'
 out.write_text(json.dumps(dict(bbox=[lo, hi], parts=parts), ensure_ascii=False, separators=(',', ':')))
 from collections import Counter
 print(len(parts), 'parts ->', out, f'({out.stat().st_size // 1024} KB)')

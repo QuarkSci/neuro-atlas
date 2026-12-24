@@ -3,6 +3,7 @@ import { Box, Check, Ellipsis, Hand, Info, ScanFace, Languages, Palette, SunMoon
 import { LEAF_PARTS } from '@/data'
 import { useT } from '@/i18n'
 import { useAtlas, type View } from '@/store/useAtlas'
+import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
 import { useAI } from '@/ai/useAI'
 import { useHands } from '@/hands/useHands'
@@ -13,17 +14,6 @@ import { toggleOR } from '@/or/orMode'
 
 const VIEWS: View[] = ['three-quarter', 'lateral', 'front', 'top']
 
-/** The atlas mark: a brain in profile. */
-export function Mark({ size = '64%' }: { size?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9.5 3.5a3 3 0 0 0-3 3 3 3 0 0 0-2 4.5 3 3 0 0 0 1 5 3 3 0 0 0 4 2.5V3.5Z" />
-      <path d="M14.5 3.5a3 3 0 0 1 3 3 3 3 0 0 1 2 4.5 3 3 0 0 1-1 5 3 3 0 0 1-4 2.5V3.5Z" />
-      <path d="M9.5 18.5v2M14.5 18.5v2M6.5 6.5c1 .5 2 .5 3 0M17.5 6.5c-1 .5-2 .5-3 0" />
-    </svg>
-  )
-}
-
 /** Wordmark in the top-left corner while the sidebar (which carries its own) is closed. */
 export function Identity() {
   const t = useT()
@@ -33,12 +23,14 @@ export function Identity() {
   return (
     <header className="identity">
       <button className="identity-mark glass lens" onClick={() => setAboutOpen(true)} aria-label={t.about} title={t.about}>
-        <Mark />
+        <QuarkMark />
       </button>
       <div className="identity-text">
-        <h1>{t.title}</h1>
+        <h1>
+          <QuarkWordmark />
+        </h1>
         <div className="identity-meta">
-          {t.metaPieces(LEAF_PARTS.length)} <span>·</span> {t.metaSpace}
+          {t.title} <span>·</span> {t.metaPieces(LEAF_PARTS.length)}
         </div>
       </div>
     </header>
@@ -117,6 +109,7 @@ export function ViewGroup() {
   return (
     <div className="view-wrap" ref={wrap}>
       <div className="view-group glass lens" role="toolbar" aria-label={t.viewControls}>
+        <OrButton onOpen={() => setOpen(null)} />
         <button
           className={`bar-icon ${open === 'view' ? 'active' : ''}`}
           onClick={() => setOpen(open === 'view' ? null : 'view')}
@@ -189,7 +182,6 @@ export function ViewGroup() {
             <RotateCw size={16} className="menu-trail" />
           </button>
           <HandsMenuItem onDone={() => setOpen(null)} />
-          <OrMenuItem onDone={() => setOpen(null)} />
           <div className="menu-sep" />
           <div className="menu-row">
             <span className="menu-label">
@@ -291,27 +283,31 @@ function HandsMenuItem({ onDone }: { onDone: () => void }) {
   )
 }
 
-/** "More" menu: the virtual operating room (SX-1). */
-function OrMenuItem({ onDone }: { onDone: () => void }) {
+/** The virtual operating room, one tap from anywhere: the study tab steps aside for it. */
+function OrButton({ onOpen }: { onOpen: () => void }) {
   const lang = useAtlas((s) => s.lang)
-  const mode = useAtlas((s) => s.mode)
   const on = useOR((s) => s.on)
+  const loaded = useAtlas((s) => s.progress >= 100)
   const t = OR_STRINGS[lang]
   return (
     <button
-      role="menuitemcheckbox"
-      aria-checked={on}
-      className="menu-item"
-      disabled={mode === 'learn' && !on}
-      title={mode === 'learn' && !on ? t.unavailable : undefined}
+      className={`bar-icon or-button ${on ? 'active' : ''}`}
+      disabled={!loaded}
       onClick={() => {
-        toggleOR()
-        onDone()
+        onOpen()
+        const a = useAtlas.getState()
+        if (!on && a.mode === 'learn') {
+          a.setMode('explode')
+          // The scene drops the lesson on its next frame; the room opens on the one after.
+          requestAnimationFrame(() => requestAnimationFrame(() => void toggleOR()))
+        } else toggleOR()
       }}
+      aria-pressed={on}
+      aria-label={t.menu}
+      title={t.menu}
     >
-      <span className="menu-check">{on && <Check size={15} />}</span>
-      {t.menu}
-      <Stethoscope size={16} className="menu-trail" />
+      <Stethoscope size={18} />
+      <span>{t.menu}</span>
     </button>
   )
 }

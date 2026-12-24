@@ -27,6 +27,7 @@ interface Preset {
  */
 const ATLAS: Record<SystemId, Preset> = {
   telencephalon: { color: '#cfa08f', roughness: 0.62 },
+  sulci: { color: '#8d4a44', roughness: 0.6 },
   'basal-ganglia': { color: '#c98fb4', roughness: 0.6 },
   diencephalon: { color: '#d39c69', roughness: 0.6 },
   brainstem: { color: '#c7b78a', roughness: 0.6 },
@@ -45,6 +46,8 @@ const TISSUE_SHEEN = '#ffd6c8'
 const REAL: Record<SystemId, Preset> = {
   // Pial surface of the cortex: grey matter seen through a film of CSF.
   telencephalon: { color: '#ad8a80', roughness: 0.27, sheen: 0.2, sheenColor: TISSUE_SHEEN, env: 0.7 },
+  // The shadowed depth of a groove, pia and small vessels.
+  sulci: { color: '#5a2c28', roughness: 0.55, env: 0.25 },
   // Deep grey nuclei are a browner, duller grey than cortex.
   'basal-ganglia': { color: '#9c786c', roughness: 0.36, sheen: 0.22, sheenColor: TISSUE_SHEEN, env: 0.55 },
   diencephalon: { color: '#a48272', roughness: 0.36, sheen: 0.22, sheenColor: TISSUE_SHEEN, env: 0.55 },

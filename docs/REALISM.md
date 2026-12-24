@@ -94,6 +94,9 @@ Har bir paket: screenshot (qora + yorug'), kadr byudjeti o'lchovi, referens bila
 
 ## 6. Holat, bosqichlar va keyingi qadam (yangilandi 2026-12-11)
 
+> **2026-12-23: joriy holat va amaldagi promptlar `docs/handoff/NEW-CHAT.md` da.** Quyidagi jadval va 6.2–6.3 promptlari tarix uchun; ular bo'yicha
+> ish boshlamang. O'zgargani: bosh uchun `rl-head` tanlandi (AG-22 birlashtirilmaydi), AG-23 va AG-24 keldi, `rl-*` ishlari `int/rl` da.
+
 ### 6.1 Bosqichlar xaritasi (kim, holat)
 
 | # | Bosqich | Kim | Holat | Natija / qayerda |
