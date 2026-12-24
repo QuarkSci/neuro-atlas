@@ -75,7 +75,13 @@ Brauzer testlari faqat navbat bilan: `scripts/or-verify.sh` (`int/rl` da). `sx/m
 Branch `atlas/pro-or` (= `int/rl` + `atlas/pro`), worktree `.claude/worktrees/atlas-pro`; tafsilot `docs/HISTORY.md` "ATLAS-PRO".
 Chap/o'ng to'liq, `sulci` tizimi (20 juft egat), uzluksiz kesim hajmi (`tissueCap.ts`), chuqurlik boshqaruvi, logo, operatsiya xonasi tugmasi.
 Meshlar: `public/meshes/{gross/sides,gross/sulci,volume}` (retsept `pipeline/README.md` 10). `sx/main`/`master` ga faqat rozilik bilan.
-**UI-PRO ✅** (`atlas/ui-pro`, birlashtirilmagan; `docs/HISTORY.md` "UI-PRO 1–3"): shisha ✅ — `src/scene/glassPass.ts` (linza sahnada chiziladi, Safari'da ham; `liquidGlass.ts` yo'q,
+**Jarrohlik yo'lagi ✅** (`atlas/corridor`, birlashtirilmagan; `docs/HISTORY.md` "YO'LAK"): rejim `corridor`, `src/scene/corridor.ts` (hisob), `corridorLink.ts` (3D), `src/ui/CorridorPanel.tsx`,
+`src/store/useCorridor.ts`; tayyor yo'llar qo'lda yozilmaydi — `scripts/export-corridors.mjs`; tekshiruv `scripts/shot-corridor.mjs <papka> --dump p.json` → `pipeline/tools/check_corridors.py p.json`.
+
+**Kub menyusi va silliq o'tish ✅** (`atlas/view-cube` = `atlas/corridor` + shu, birlashtirilmagan; `docs/HISTORY.md` "KUB"): `src/scene/glide.ts` (kamera yo'li), `src/ui/ViewCube.tsx`,
+`cutSlide.ts`; rasmlar `scripts/export-views.mjs` → `public/views/`; tekshiruv `scripts/shot-views.mjs <papka>`.
+
+**UI-PRO ✅** (`atlas/ui-pro`, `int/rl` ga birlashtirilgan `88644d7`; `docs/HISTORY.md` "UI-PRO 1–3"): shisha ✅ — `src/scene/glassPass.ts` (linza sahnada chiziladi, Safari'da ham; `liquidGlass.ts` yo'q,
 `html.lg-gl`); tugma ichidan ochilish ✅ — har ochiladigan panel `src/ui/MorphPanel.tsx` + `data-opens` orqali (o'z transition'i yozilmaydi); ranglar ✅ — bitta manba `src/data/colours.ts` (`pipeline/palette.py` → `colours.json`; qo'lda rang yozilmaydi), tekshiruv `scripts/audit-colours.mjs`. Foydalanuvchi **Safari** da ishlaydi: ko'rinishni WebKit'da ham tekshiring.
 Ochiq qaror: "Tarqatish" (Explode) o'rniga nima bo'ladi — foydalanuvchi javobisiz o'zgartirilmaydi.
 

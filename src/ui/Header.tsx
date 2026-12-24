@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Box, Check, Ellipsis, Eye, Hand, Info, ScanFace, Languages, Palette, SunMoon, Sun, PanelLeft, RotateCw, Search, Slice, Sparkles, Stethoscope } from 'lucide-react'
 import { LEAF_PARTS } from '@/data'
 import { useT } from '@/i18n'
-import { useAtlas, type View } from '@/store/useAtlas'
+import { useAtlas } from '@/store/useAtlas'
 import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
 import { Switch } from '@/components/ui/switch'
 import { ColourKey } from './ColourKey'
+import { ViewCube } from './ViewCube'
+import { slideCutAway } from './cutSlide'
 import type { ColorBasis } from '@/data/colours'
 import { useAI } from '@/ai/useAI'
 import { useHands } from '@/hands/useHands'
@@ -17,7 +19,6 @@ import { useOR } from '@/or/useOR'
 import { toggleOR } from '@/or/orMode'
 
 const BASES: ColorBasis[] = ['structure', 'system', 'lobe', 'supply']
-const VIEWS: View[] = ['three-quarter', 'lateral', 'front', 'top']
 
 /** Wordmark in the top-left corner while the sidebar (which carries its own) is closed. */
 export function Identity() {
@@ -98,7 +99,6 @@ export function TabBar() {
 export function ViewGroup() {
   const t = useT()
   const {
-    view,
     setView,
     explode,
     cutaway,
@@ -195,24 +195,16 @@ export function ViewGroup() {
           <Ellipsis size={19} />
         </button>
       </div>
-      <MorphPanel open={open === 'view'} from={viewBtn} className="menu" role="menu" aria-label={t.viewMenu}>
-        {VIEWS.map((v) => (
-          <button
-            key={v}
-            role="menuitemradio"
-            aria-checked={view === v}
-            className="menu-item"
-            disabled={frontOnly && v !== 'front'}
-            onClick={() => {
-              if (cutaway) setCutaway(false)
-              setView(v)
-              setOpen(null)
-            }}
-          >
-            <span className="menu-check">{view === v && <Check size={15} />}</span>
-            {t.views[v]}
-          </button>
-        ))}
+      <MorphPanel open={open === 'view'} from={viewBtn} className="menu view-menu" role="menu" aria-label={t.viewMenu}>
+        <ViewCube
+          frontOnly={frontOnly}
+          onPick={(v) => {
+            slideCutAway()
+            setView(v)
+            // On a phone the menu lies over the model it is turning.
+            if (matchMedia('(max-width: 767px)').matches) setOpen(null)
+          }}
+        />
       </MorphPanel>
       <MorphPanel open={open === 'more'} from={moreBtn} shape={`${colorMode}-${colorBasis}-${sidebar}`} className="menu" role="menu" aria-label={t.more}>
         <button role="menuitemcheckbox" aria-checked={autoRotate} className="menu-item" disabled={explode >= 0.4 || isolate} onClick={() => setAutoRotate(!autoRotate)}>
@@ -354,9 +346,9 @@ function OrButton({ onOpen }: { onOpen: () => void }) {
       onClick={() => {
         onOpen()
         const a = useAtlas.getState()
-        if (!on && a.mode === 'learn') {
+        if (!on && (a.mode === 'learn' || a.mode === 'corridor')) {
           a.setMode('explode')
-          // The scene drops the lesson on its next frame; the room opens on the one after.
+          // The scene drops the lesson (or the corridor's cut) on its next frame; the room opens on the one after.
           requestAnimationFrame(() => requestAnimationFrame(() => void toggleOR()))
         } else toggleOR()
       }}

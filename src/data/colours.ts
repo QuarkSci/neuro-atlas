@@ -63,6 +63,11 @@ const darker = (hex: string) =>
     )
     .join('')
 
+/** Vessels drawn over cut tissue as a warning, not as part of the model: the same bright pair on every palette. */
+export const VESSEL_OVERLAY: Partial<Record<SystemId, string>> = { arteries: '#ff5147', veins: '#5f7dff' }
+/** The corridor's own tint: a tool, never a tissue colour. */
+export const CORRIDOR_TINT = '#38b6ff'
+
 /** Colour of a gross structure, and whether it is its own (a shared group colour may be shaded a little per structure). */
 export function grossColor(id: string, system: SystemId, look: ColorLook): { hex: string; own: boolean } {
   const name = plainName(id)

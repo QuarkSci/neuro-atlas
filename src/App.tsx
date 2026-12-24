@@ -11,6 +11,7 @@ import { QuizPanel } from '@/ui/QuizPanel'
 import { LessonPanel } from '@/ui/LessonPanel'
 import { BottomBar } from '@/ui/BottomBar'
 import { Inspector } from '@/ui/Inspector'
+import { CorridorPanel } from '@/ui/CorridorPanel'
 import { About } from '@/ui/About'
 import { Credit, Footer, HoverLabel, Loading } from '@/ui/Overlays'
 import { AIPanel } from '@/ui/AIPanel'
@@ -65,6 +66,7 @@ export default function App() {
       <Credit />
       <HoverLabel />
       <Loading />
+      <CorridorPanel />
       <Inspector />
       <About />
       <QuizPanel />

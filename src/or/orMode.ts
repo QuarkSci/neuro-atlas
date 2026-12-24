@@ -91,7 +91,7 @@ export function enterOR(): boolean {
   const scene = activeScene()
   if (!scene || session) return false
   const atlas = useAtlas.getState()
-  if (atlas.mode === 'learn' || atlas.sectionId) return false
+  if (atlas.mode === 'learn' || atlas.mode === 'corridor' || atlas.sectionId) return false
   const meshes = SKULL_IDS.map((id) => scene.partMesh(id)).filter((m): m is NonNullable<typeof m> => !!m)
   if (meshes.length < 8) return false
 

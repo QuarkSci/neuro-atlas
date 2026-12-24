@@ -14,6 +14,8 @@ export interface PlateScreen {
   plate: string
   tab: 'structures' | 'level' | 'lesion'
   view: string
+  /** MRI contrast shown (and its orientation when turned to the scanner's), in the MRI view. */
+  mri?: string
   /** Structure picked on the drawn plate (section structure id). */
   picked: string | null
   /** Region picked on the atlas / real cut (part id). */

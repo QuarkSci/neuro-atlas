@@ -7,6 +7,7 @@ import { registerSnapshot } from './capture'
 import { setActiveScene } from './sceneRef'
 import { BrainScene, type SceneSnapshot } from './BrainScene'
 import { loadGeometries } from './loader'
+import { linkCorridor } from './corridorLink'
 import { SECTIONS } from '@/data/sections'
 import { LESSON_BY_ID, lessonStage, type LessonStage } from '@/data/lessons'
 import { TOPIC_BY_ID } from '@/data/topics'
@@ -75,6 +76,7 @@ export function SceneView() {
     const { setProgress, setError } = store.getState()
     let scene: BrainScene | null = null
     let cancelled = false
+    let unlink = () => {}
     let lang = store.getState().lang
     const loaded = new Set<LayerId>()
     const loading = new Set<LayerId>()
@@ -140,6 +142,7 @@ export function SceneView() {
         scene.setState(snapshot(store.getState()))
         registerSnapshot((max) => scene!.snapshot(max))
         setActiveScene(scene)
+        unlink = linkCorridor(scene)
         if (import.meta.env.DEV) (window as unknown as { __scene: BrainScene }).__scene = scene
         setProgress(100)
         for (const l of neededLayers(store.getState())) void loadLayer(l)
@@ -164,6 +167,7 @@ export function SceneView() {
       unsubscribe()
       registerSnapshot(null)
       setActiveScene(null)
+      unlink()
       scene?.dispose()
     }
   }, [])

@@ -1,3 +1,5 @@
+import { useCorridor } from '@/store/useCorridor'
+import { mainRuns } from '@/scene/corridor'
 import { LAYER_BY_ID, PART_BY_ID, SYSTEM_BY_ID } from '@/data'
 import { LESSON_BY_ID } from '@/data/lessons'
 import { LEVEL_BY_ID, signature } from '@/data/lesions'
@@ -43,8 +45,25 @@ export function brief(): Brief {
   const chip: string[] = []
 
   // ── 3D scene
-  const tab = a.mode === 'learn' ? 'Learn tab (topics, lessons, plates)' : `Atlas tab (3D explorer, ${a.mode === 'peel' ? 'depth/peel' : 'explode'} mode)`
+  const tab =
+    a.mode === 'learn'
+      ? 'Learn tab (topics, lessons, plates)'
+      : `Atlas tab (3D explorer, ${a.mode === 'peel' ? 'depth/peel' : a.mode === 'corridor' ? 'surgical corridor' : 'explode'} mode)`
   lines.push(`App: ${tab}. 3D view: ${a.view}. Atlas layers shown: ${a.layers.map((l) => LAYER_BY_ID.get(l)?.name.en ?? l).join(', ')}.`)
+  const co = useCorridor.getState()
+  if (a.mode === 'corridor' && co.path) {
+    const depth = co.at * co.path.length
+    const partName = (id: string) => (id ? (PART_BY_ID.get(id)?.name.en ?? id) : 'subarachnoid space')
+    lines.push(
+      `Surgical corridor (model values, teaching only): ${co.route ? `ready route ${co.route}, ${co.side}` : 'chosen by the user'}; ${co.path.length.toFixed(0)} mm from cortex to target, tube ${co.diameter} mm wide, tip at ${depth.toFixed(0)} mm. ` +
+        `Tissue on the way: ${mainRuns(co.path)
+          .map((r) => `${partName(r.id)} ${r.from.toFixed(0)}–${r.to.toFixed(0)}`)
+          .join(', ')}. Nearest vessels to the axis: ${co.path.vessels
+          .slice(0, 5)
+          .map((v) => `${partName(v.id)} ${v.mm.toFixed(1)} mm at depth ${v.at.toFixed(0)}`)
+          .join(', ')}.`,
+    )
+  }
   if (a.topic) lines.push(`Topic open: ${nm(TOPIC_BY_ID.get(a.topic)?.title)}.`)
 
   const parts = a.selected.map((id) => PART_BY_ID.get(id)).filter((p): p is Part => !!p)
@@ -101,8 +120,9 @@ export function brief(): Brief {
       nissl: 'Nissl-stain style',
       atlas: 'atlas cut (MNI meshes)',
       real: 'real BigBrain histology',
+      mri: pl.mri?.startsWith('7t') ? '7 T ex vivo MRI (synthesized FLASH, grey matter brighter than white)' : 'MRI (ICBM 2009b average brain)',
     }
-    lines.push(`Cross-section plate open: ${sec.code} "${nm(sec.title)}" (${sec.orientation.en}); showing the ${views[pl.view] ?? pl.view}; side tab: ${pl.tab}.`)
+    lines.push(`Cross-section plate open: ${sec.code} "${nm(sec.title)}" (${sec.orientation.en}); showing the ${views[pl.view] ?? pl.view}${pl.mri ? `, contrast ${pl.mri}` : ''}; side tab: ${pl.tab}.`)
     const picked = pl.picked ? STRUCTURE_BY_ID.get(pl.picked) : undefined
     if (picked) {
       lines.push(`  Picked on the plate: ${nm(picked.name)} — ${cut(picked.info.en, 350)}${picked.lesion ? ` Lesion: ${cut(picked.lesion.en, 250)}` : ''}`)

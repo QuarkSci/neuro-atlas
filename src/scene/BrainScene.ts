@@ -1,3 +1,4 @@
+import { Glide, type Pose } from './glide'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -227,6 +228,7 @@ export class BrainScene {
   private rimLight!: T.DirectionalLight
   private fillLight!: T.DirectionalLight
   private env: T.Texture
+  private glide: Glide | null = null
   private fly: { pos: T.Vector3; target: T.Vector3; t: number; fov?: { from: number; to: number } } | null = null
   private isolateKey = ''
   private layoutKey = ''
@@ -363,7 +365,7 @@ export class BrainScene {
     this.camera.position.copy(this.modelCentre).add(new T.Vector3(300, 150, 350))
     c.addEventListener('change', () => (this.dirty = true))
     c.addEventListener('start', () => {
-      this.fly = null
+      this.letGo()
       this.interacting = true
     })
     // While the camera moves frames are plain; the occlusion pass joins once it has rested.
@@ -800,6 +802,12 @@ export class BrainScene {
         return new T.Vector3(1, 0.06, 0).normalize()
       case 'top':
         return new T.Vector3(0.02, 1, 0.14).normalize()
+      case 'right':
+        return new T.Vector3(-1, 0.06, 0).normalize()
+      case 'back':
+        return new T.Vector3(0, 0.06, -1).normalize()
+      case 'bottom':
+        return new T.Vector3(0.02, -1, 0.21).normalize()
       default:
         return new T.Vector3(0.75, 0.32, 0.6).normalize()
     }
@@ -915,26 +923,53 @@ export class BrainScene {
       availH = Math.max(80, bottom - top)
     const centre = box.getCenter(new T.Vector3())
     const radius = Math.max(4, box.getSize(new T.Vector3()).length() / 2)
-    this.camera.setViewOffset(w, h, w / 2 - (left + right) / 2, h / 2 - (top + bottom) / 2, w, h)
+    const offset: [number, number] = [w / 2 - (left + right) / 2, h / 2 - (top + bottom) / 2]
     const vfov = T.MathUtils.degToRad(this.camera.fov / 2) * (availH / h)
     const hfov = Math.atan(Math.tan(T.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect) * (availW / w)
     const distance = Math.max(radius / Math.sin(vfov), radius / Math.sin(hfov)) * margin
     this.controls.maxDistance = Math.max(3000, distance * 3)
     const dir = view instanceof T.Vector3 ? view : this.viewDirection(view)
     this.lastFit = { distance, target: centre.clone() }
-    this.goTo(centre.clone().addScaledVector(dir, distance), centre, animate)
+    this.goTo(centre.clone().addScaledVector(dir, distance), centre, animate, offset)
   }
 
-  private goTo(pos: T.Vector3, target: T.Vector3, animate: boolean) {
-    if (!animate) {
+  private goTo(pos: T.Vector3, target: T.Vector3, animate: boolean, offset?: [number, number]) {
+    if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const now = this.pose()
+      const d = new T.Spherical().setFromVector3(pos.clone().sub(target))
+      this.glide = new Glide(
+        now,
+        { azimuth: d.theta, polar: d.phi, distance: d.radius, target: target.toArray(), offset: offset ?? this.glide?.goal.offset ?? now.offset },
+        this.glide,
+      )
+      this.fly = null
+    } else {
+      if (offset) this.shiftFrame(offset)
       this.camera.position.copy(pos)
       this.controls.target.copy(target)
       this.controls.update()
       this.fly = null
-    } else {
-      this.fly = { pos, target, t: 0 }
+      this.glide = null
     }
     this.dirty = true
+  }
+
+  /** Where the camera is, the way a glide describes it. */
+  private pose(): Pose {
+    const s = new T.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target))
+    return { azimuth: s.theta, polar: s.phi, distance: s.radius, target: this.controls.target.toArray(), offset: [this.camera.view?.offsetX ?? 0, this.camera.view?.offsetY ?? 0] }
+  }
+
+  private shiftFrame([x, y]: [number, number]) {
+    const w = this.host.clientWidth,
+      h = this.host.clientHeight
+    this.camera.setViewOffset(w, h, x, y, w, h)
+  }
+
+  /** The user has taken the camera: it stops where it is, only the frame finishes settling. */
+  private letGo() {
+    this.fly = null
+    if (this.glide) this.glide.released = true
   }
 
   /** Bounding box of the currently visible parts at their current offsets. */
@@ -1012,12 +1047,17 @@ export class BrainScene {
   private reframePeeled(s: SceneSnapshot) {
     const offset = this.camera.position.clone().sub(this.controls.target)
     const { distance, target } = this.lastFit
-    if (distance && !this.fly && (Math.abs(offset.length() / distance - 1) > 0.02 || this.controls.target.distanceTo(target) > 1)) return
+    if (distance && !this.fly && !this.glide && (Math.abs(offset.length() / distance - 1) > 0.02 || this.controls.target.distanceTo(target) > 1)) return
     this.frameFor(s, true, offset.normalize())
   }
 
   /** Choose the framing for the current mode: assembled, exploded or isolated. */
   private frameFor(s: SceneSnapshot, animate: boolean, dir?: T.Vector3) {
+    if (this.corridorView && s.mode === 'corridor' && !s.isolate) {
+      const picked = this.last && this.last.view !== s.view
+      this.fitBox(this.corridorView.box, dir ?? (picked ? s.view : this.corridorView.dir), this.insets(), animate, 1)
+      return
+    }
     if (s.lesson && this.frameLesson(s.lesson, animate)) return
     if (s.isolate) {
       const box = this.visibleBox()
@@ -1156,8 +1196,19 @@ export class BrainScene {
       c.target.add(pan)
     }
     c.update()
-    this.fly = null
+    this.letGo()
     this.dirty = true
+  }
+
+  /** The way the camera is looking, for the view cube. */
+  viewRotation() {
+    return new T.Matrix4().makeRotationFromQuaternion(this.camera.quaternion).transpose().elements
+  }
+
+  /** Degrees round from the front (the subject's left positive) and up from the horizon. */
+  viewAngles() {
+    const p = this.pose()
+    return { round: T.MathUtils.radToDeg(p.azimuth), up: 90 - T.MathUtils.radToDeg(p.polar) }
   }
 
   // ── External pointers (hand tracking, src/hands) ─────────────────────
@@ -1190,7 +1241,7 @@ export class BrainScene {
     offset.setFromSpherical(sph).applyQuaternion(q.clone().invert())
     this.camera.position.copy(c.target).add(offset)
     this.camera.lookAt(c.target)
-    this.fly = null
+    this.letGo()
     this.dirty = true
   }
 
@@ -1200,7 +1251,7 @@ export class BrainScene {
     const offset = this.camera.position.clone().sub(c.target)
     const d = T.MathUtils.clamp(offset.length() * factor, c.minDistance, c.maxDistance)
     this.camera.position.copy(c.target).add(offset.setLength(d))
-    this.fly = null
+    this.letGo()
     this.dirty = true
   }
 
@@ -1216,6 +1267,8 @@ export class BrainScene {
 
   /** The atlas backdrop, ground, lights and crease shadows step aside for the room. */
   setOrMode(on: boolean, settle?: { explode: number; peel: number }) {
+    if (this.glide) this.shiftFrame(this.glide.goal.offset)
+    this.glide = null
     this.orActive = on
     // The room needs the assembled head at once, and leaving it must not make the atlas refit the camera
     // (it would chase an explode / peel change): both take their values instantly, with no framing.
@@ -1252,6 +1305,10 @@ export class BrainScene {
   /** Camera to `pos` looking at `target`, optionally with a new field of view. */
   flyCamera(pos: T.Vector3, target: T.Vector3, o: { fov?: number; animate?: boolean } = {}) {
     const animate = o.animate !== false
+    if (this.glide) {
+      this.shiftFrame(this.glide.goal.offset)
+      this.glide = null
+    }
     if (animate) {
       this.fly = { pos: pos.clone(), target: target.clone(), t: 0, fov: o.fov === undefined ? undefined : { from: this.camera.fov, to: o.fov } }
       this.dirty = true
@@ -1298,6 +1355,48 @@ export class BrainScene {
   /** The shared section planes: layers added outside the atlas parts (src/or/anatomy) clip with the same array. */
   get sectionPlanes() {
     return this.clipPlanes
+  }
+
+  // ── Surgical corridor (scene/corridorLink) ──────────────────────────
+  private corridorView: { box: T.Box3; dir: T.Vector3 } | null = null
+  private corridorOn = false
+
+  /** The tissue volume behind the cut faces; asking for it starts the download. */
+  get tissueState(): 'ready' | 'loading' | 'failed' {
+    return this.tissue.ready ? 'ready' : this.tissue.broken ? 'failed' : 'loading'
+  }
+
+  /** The structure at an MNI point, whether or not it is on screen; null outside the brain. */
+  tissueAt(p: readonly [number, number, number]) {
+    return this.tissue.at({ x: -p[0], y: p[2], z: p[1] }, true)
+  }
+
+  /** Corridor mode: the plane that opens the path (null: whole brain, while an entry is being chosen) and where to look from. */
+  setCorridor(on: boolean, cut: { plane: T.Plane; box: T.Box3; dir: T.Vector3 } | null) {
+    const was = this.corridorOn
+    this.corridorOn = on
+    // In the learn tab the fourth plane belongs to the section cut.
+    if (!this.cutKey) {
+      if (cut) this.clipPlanes[3].copy(cut.plane)
+      else if (on || was) this.clipPlanes[3].constant = 1e5
+    }
+    if (cut) {
+      this.corridorView = { box: cut.box, dir: cut.dir }
+      if (this.state) this.fitBox(cut.box, cut.dir, this.insets(), true, 1)
+    } else if (!on) this.corridorView = null
+    this.dirty = true
+  }
+
+  /** The visible cut face under (x, y): the point and the tissue there. */
+  pickFace(x: number, y: number): { point: T.Vector3; id: string } | null {
+    return this.withEye(() => {
+      const w = this.host.clientWidth,
+        h = this.host.clientHeight
+      this.raycaster.setFromCamera(new T.Vector2((x / w) * 2 - 1, -(y / h) * 2 + 1), this.camera)
+      const point = this.raycaster.ray.intersectPlane(this.clipPlanes[3], new T.Vector3())
+      const id = point && this.clipPlanes[3].constant < 1e4 ? this.tissue.at(point) : null
+      return point && id ? { point, id } : null
+    })
   }
 
   /** Ask for a redraw (the room animates lights and screens on its own). */
@@ -2338,7 +2437,20 @@ export class BrainScene {
       this.dirty = true
     }
 
-    // Camera fly-to.
+    // Camera to another view.
+    if (this.glide) {
+      // A long frame (a panel mounting, shaders compiling) slows the glide down rather than making it skip.
+      const p = this.glide.step(Math.min(dt, 1 / 30))
+      if (!this.glide.released) {
+        this.controls.target.fromArray(p.target)
+        this.camera.position.setFromSphericalCoords(p.distance, p.polar, p.azimuth).add(this.controls.target)
+      }
+      this.shiftFrame(p.offset)
+      if (this.glide.done) this.glide = null
+      this.dirty = true
+    }
+
+    // The operating room's own camera moves.
     if (this.fly) {
       this.fly.t = Math.min(1, this.fly.t + dt / 0.75)
       const k = 1 - Math.pow(1 - this.fly.t, 3)
@@ -2420,6 +2532,7 @@ export class BrainScene {
       !s.isolate &&
       !s.lesson &&
       !this.cutKey &&
+      !this.corridorOn &&
       !s.sectionId
     )
   }

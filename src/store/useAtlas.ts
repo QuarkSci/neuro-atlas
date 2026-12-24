@@ -7,7 +7,8 @@ import { ALL_SYSTEM_IDS, LAYER_BY_ID } from '@/data'
 
 export type Lang = 'en' | 'uz'
 export type Theme = 'dark' | 'light'
-export type View = 'three-quarter' | 'lateral' | 'front' | 'top'
+/** `lateral` is the subject's left side, the textbook one. */
+export type View = 'three-quarter' | 'lateral' | 'front' | 'top' | 'right' | 'back' | 'bottom'
 export type Panel = 'search' | null
 /** Which control the bottom dock shows: explode slider, peel slider or the cross-section atlas. */
 /**
@@ -15,7 +16,7 @@ export type Panel = 'search' | null
  * cross-section plates (data/topics). Lessons and plates used to be two
  * tabs; they are one now so a topic is found in one place.
  */
-export type Mode = 'explode' | 'peel' | 'learn'
+export type Mode = 'explode' | 'peel' | 'corridor' | 'learn'
 export type Focus = { kind: 'concept'; id: string } | { kind: 'part'; id: string }
 
 /** One of the three orthogonal cross-section planes. */
@@ -350,6 +351,8 @@ export const useAtlas = create<AtlasState>((set) => ({
       // Leaving it: drop the cut and hand back whatever was shown before.
       if (s.mode === 'learn')
         return { ...base, sectionCut: null, sectionId: null, visible: s.sectionsPrevVisible ?? s.visible, sectionsPrevVisible: null, resetTick: s.resetTick + 1 }
+      // The corridor makes its own cut and needs the model whole around it.
+      if (mode === 'corridor') return { ...base, cutaway: false, autoRotate: false, selected: [], focus: null, inspectorOpen: false, panel: null }
       return base
     }),
   openSection: (sectionId) => set((s) => ({ sectionId, panel: null, sidebar: sectionId && isPhone() ? false : s.sidebar })),

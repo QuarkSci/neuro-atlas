@@ -23,7 +23,7 @@
   - *Qidiruv va Inspector* — o'zbek (`uz`), ingliz (`en`) va lotin (`la`, *Terminologia Anatomica*) tillarida nomlar, ta'rif, vazifa, klinik ahamiyati va tasdiqlangan ilmiy manbalar (DOI / NCBI).
 - **O'rganish va 22 ta ko'ndalang kesim plastinkasi:**
   - Uzunchoq miya (`U1–U4`), ko'prik (`K1–K3`), o'rta miya (`O1–O3`), talamus (`T1–T2`), gipotalamus (`G1–G4`), bazal yadrolar (`B1–B5`) va miyacha (`Mc`),
-  - 5 xil ko'rinish: *Sxema*, *Mielin*, *Nissl*, *Atlas (MNI meshlar kesimi)* va *Real kesim* (BigBrain 100 mkm gistologiyasi ustida atlas konturlari), zoom va to'liq ekran,
+  - 6 xil ko'rinish: *Sxema*, *Mielin*, *Nissl*, *Atlas (MNI meshlar kesimi)*, *Real kesim* (BigBrain 100 mkm gistologiyasi ustida atlas konturlari) va *MRI* (T1, T2, PD, 7T; bo'yalgan kesimga o'tish slayderi, klinik ko'rinish, masofa o'lchash, DBS nishonlari), zoom va to'liq ekran,
   - 3D qadamma-qadam interaktiv darslar (qorinchalar va likvor yo'li, qadoqsimon tana, limbik/Papez halqasi, o'tkazuvchi yo'llar).
 - **O'tkazuvchi yo'llar va shikastlanish simulyatori:**
   - Kortikospinal (`CST`), orqa ustun–medial lemnisk (`DCML`), spinotalamik (`ALS`) va trigeminotalamik yo'llar,
@@ -86,7 +86,7 @@ gh release create meshes-v1 /tmp/meshes-draco.tar.gz \
   - *Trilingual Search & Inspector* (`uz` / `en` / `la`) with curated descriptions, functions, clinical correlates, and verified DOI / NCBI citations.
 - **22 Cross-Section Plates & Step-by-Step 3D Lessons:**
   - Medulla (`U1–U4`), Pons (`K1–K3`), Midbrain (`O1–O3`), Thalamus (`T1–T2`), Hypothalamus (`G1–G4`), Basal Ganglia (`B1–B5`), and Cerebellum (`Mc`),
-  - 5 synchronized views per level: *Schematic*, *Myelin stain*, *Nissl stain*, *Atlas MNI mesh cut*, and *Real histology* (BigBrain 100 µm slices with overlaid atlas contours),
+  - 6 synchronized views per level: *Schematic*, *Myelin stain*, *Nissl stain*, *Atlas MNI mesh cut*, *Real histology* (BigBrain 100 µm slices with overlaid atlas contours), and *MRI* (T1, T2, PD, 7T; fade to the stained slice, scanner view, ruler, DBS targets),
   - Guided 3D lessons on ventricles & CSF flow, corpus callosum, limbic/Papez circuit, and major tracts.
 - **Pathway Tracer & Lesion Simulator:**
   - Corticospinal (`CST`), dorsal column–medial lemniscus (`DCML`), spinothalamic (`ALS`), and trigeminothalamic pathways,

@@ -24,7 +24,7 @@ import type { ToolCall, ToolResult, ToolSpec } from './types'
  * as an action chip.
  */
 
-const VIEWS: View[] = ['three-quarter', 'lateral', 'front', 'top']
+const VIEWS: View[] = ['three-quarter', 'lateral', 'right', 'front', 'back', 'top', 'bottom']
 const plateList = SECTIONS.filter((s) => s.plane || focalPlate(s))
   .map((s) => `${s.code}=${s.title.en.split(' — ')[0]}`)
   .join('; ')

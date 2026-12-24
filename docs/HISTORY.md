@@ -1673,3 +1673,50 @@ Talab: "atlasda ranglar bir biriga juda juda yaqin". Sabab: rang tizimdan olinib
   oddiy Atlas 31 ta.
 - **Tekshiruv.** tsc, build ✓; `or-verify.sh` 27/27; `audit-glass` 0; `audit-pick` 0 (GPU'da ham); `audit-lesions` 0; `audit-sections` 15/7 avvalgidek; WebKit va
   390×800 da ko'rildi. Sinalmagan: haqiqiy telefon, Safari ilovasining o'zi, Firefox.
+
+## YO'LAK — jarrohlik yo'lagi (2026-12-24, `atlas/corridor`)
+
+Foydalanuvchi qarori: "Tarqatish" joyida qoladi, "Yo'lak" pastki panelda uchinchi bo'lim (`mode: 'corridor'`).
+- **Hisob** (`src/scene/corridor.ts`, MNI mm): yo'l chiziq miyaga birinchi kirgan joydan nishongacha; har 0,25 mm da to'qima hajmidan (0,9 mm) tuzilma,
+  har tomirgacha eng qisqa masofa (`nearest`: masofa 1 mm da 1 mm dan tez kamaymaydi, shuning uchun sakrab o'tish xavfsiz), quvur ichidagi hajm ulushlari.
+- **3D** (`corridorLink.ts`): 4-kesim tekisligi yo'l bo'ylab, operator tomoni olinadi; quvur, uchi, nishon, 13 mm ichidagi tomirlar.
+  Nuqta tanlash `tapOverride` orqali: kirish — butun miya yuzasida, nishon — kesim yuzasida yoki ro'yxatdan.
+- **Karta** (`CorridorPanel.tsx`, `corridorEye.ts`): yo'lak ichidan ko'rinish, kesiladigan to'qimalar, yaqin tomirlar; PhD: MNI, AC–PC burchaklari, hajmlar.
+  Namunada ichki ko'rinish ko'zgudagidek teskari edi (belgilar to'g'ri, tomonlar almashgan) — to'g'rilandi: o'ng × tepa = kuzatuvchi tomonga.
+- **Tayyor yo'llar** (`corridors.json`, `export-corridors.mjs`): Kocher, STN, GPi, Vim, ikki tomon. Frazier va Keen yo'q: ular uchun inion va eshituv
+  yo'lini modelda ishonchli topish kerak. SABOQ: birinchi hisob faqat manba burchaklariga tayangan edi va Vim kirishi toj chokidan 19–20 mm orqaga,
+  harakat po'stlog'iga tushgan. Mustaqil hisob buni topmaydi (sonlar to'g'ri, reja noto'g'ri), rasm ko'rsatdi. Endi kirish suyak belgilaridan (yon masofa,
+  chokdan oldinda), harakat po'stlog'i va tomirlardan xoli; burchak farqi (Vim 8–11°) kartada yozilgan. Model AC–PC si 32 mm (adabiyotda 23–28).
+  GPi nishoni modeldagi rangpar shardan 4–5 mm chetda, STN yadro chetida — kartada yozilgan.
+- 140 xil tomir nomiga o'zbekcha nom (`vesselNames.ts`), "yarim shar oq moddasi" ham.
+- Tekshiruv: `shot-corridor.mjs` (foydalanuvchidek), `check_corridors.py` (xom fayllardan, umumiy kodsiz).
+
+## KUB — ko'rinishlar orasida silliq o'tish va kub menyusi (2026-12-24, `atlas/view-cube`)
+
+Foydalanuvchi: "bir ko'rinishdan ikkinchisiga o'tsa otilib o'tyapti". Sabab: har kadrda joriy joydan `lerp` (ulushi o'sib boradi, shuning uchun
+yo'lning 90 % i 0,13 s da) va to'g'ri chiziq (kamera miyaga 27 % gacha yaqinlashardi); kadr siljishi (`setViewOffset`) bir zumda.
+- **`src/scene/glide.ts`**: azimut, balandlik, masofa (log), burilish markazi va kadr siljishi 5-darajali egri chiziq bilan; boshida mavjud tezlik saqlanadi,
+  yo'lda boshqa ko'rinish bosilsa ham silkinmaydi. 17–18° → 2–5° bir kadrda, masofa o'zgarmaydi. Foydalanuvchi ushlasa `letGo()`: faqat kadr joylashadi.
+  `prefers-reduced-motion` da o'tish bir zumda. Amaliyot xonasi kamerasi (`flyCamera`) o'zgarmagan.
+- **`cutSlide.ts`**: ko'rinish tanlansa kesim asta yopiladi, joyi eslab qolinadi.
+- **`ViewCube.tsx`**: kamera bilan aylanadigan kub (sudrasa model aylanadi), 6 tomon rasmi + ¾, burchak; `View` ga `right | back | bottom` qo'shildi, AI vositasida ham.
+  SABOQ: ichma-ich `preserve-3d` + `backface-visibility` WebKit rasmida buzildi. Endi har tomon alohida joylashadi, orqadagisi hisob bilan yashiriladi.
+- Tekshiruv: `scripts/shot-views.mjs`. WebKit'da bir marta menyu o'zi yopilgan, qayta sinovda takrorlanmadi, sababi noma'lum.
+
+## KESIMDA MRI — plastinkalarning oltinchi ko'rinishi (2026-12-24, `atlas/section-mri`)
+
+Foydalanuvchi g'oyasi: "kesimlarda MRI ko'rinish qo'shsak". Namuna (3 kesim) ma'qullangach to'liq qilindi.
+- **Tasvir:** T1, T2, PD — ICBM 2009b (ko'p odam o'rtachasi, 0,5 mm); 7T — bitta donor miyasi (Edlow 2019, 0,2 mm, CC0). 19 plastinka, 75 rasm, 0,85 MB.
+  U1 yo'q (hajm tugaydi), U2 da 7T yo'q (namuna shu yerda kesilgan) → T2 ochiladi. Kesish `mri_slices.py`: ilovaning o'z tekisligi, shuning uchun konturlar
+  o'z-o'zidan mos; o'zaro axborot bilan o'lchangan siljish 7T↔T2: o'rta miya 0, ko'prik va bazal yadrolar 0,75 mm.
+- **Slayder** MRI ↔ BigBrain: qiymat `--blend` CSS o'zgaruvchisida, React holatida emas (har surishda butun kesim qayta chizilmaydi).
+- **Klinik ko'rinish** (`slicePlane.ts`): miya ustuni kesimlari sxemada dorsal tepada; tomografda old tomon tepada. b → −b, o'ng tomon chapda qoladi.
+  B5 sxemasi boshidan old tomoni bilan tepada chizilgan, atlas kesimi esa dorsal tepada chiqardi: yuqori/pastki so'zlar Atlas va Real ko'rinishlarda ham
+  TESKARI edi. Endi kesim sxemaga moslab ag'dariladi, `shot-mri.mjs` barcha plastinkalarda so'zlarni MNI bilan solishtiradi.
+- **O'lchash:** ikki nuqta, mm; ikki uchining MNI koordinatasi ham.
+- **DBS nishonlari** (`targets.ts`): STN, GPi, Vim — Horn 2017, 1-jadval, shu shablonning o'zida. SABOQ: avval yo'lakdagi nuqtalar qo'yilgan edi, ular 3D modelning
+  AC–PC si (32 mm; shablonda 28) bo'yicha hisoblangan va MRI'da GPi rangpar shardan tashqariga tushgan. Rasm ko'rsatdi, sonlar emas.
+  E'lon qilingan nuqtalar o'z plastinkasidan (B4, B3, T1) 0,4 mm uzoqda chiqdi: tekisliklar to'g'riligining mustaqil tasdig'i.
+- **Telefon:** asboblar bir qatorli, yon tomonga suriladigan bo'ldi; avval ular kesimni 40 px gacha siqib qo'yardi.
+- Tekshiruv: `scripts/shot-mri.mjs` (`--lang en --theme light --w 390 --h 800` bilan ham).
+- Qolgan imkoniyatlar: 7T ning 0,1 mm asli (4,7 GB, yuklanmagan); o'choqning MRI'dagi ko'rinishi (T2/FLAIR, DWI vaqt bo'yicha).
