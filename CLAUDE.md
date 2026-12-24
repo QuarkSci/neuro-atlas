@@ -75,8 +75,8 @@ Brauzer testlari faqat navbat bilan: `scripts/or-verify.sh` (`int/rl` da). `sx/m
 Branch `atlas/pro-or` (= `int/rl` + `atlas/pro`), worktree `.claude/worktrees/atlas-pro`; tafsilot `docs/HISTORY.md` "ATLAS-PRO".
 Chap/o'ng to'liq, `sulci` tizimi (20 juft egat), uzluksiz kesim hajmi (`tissueCap.ts`), chuqurlik boshqaruvi, logo, operatsiya xonasi tugmasi.
 Meshlar: `public/meshes/{gross/sides,gross/sulci,volume}` (retsept `pipeline/README.md` 10). `sx/main`/`master` ga faqat rozilik bilan.
-**Navbatdagi ish: `docs/handoff/UI-PRO.md`** (`atlas/ui-pro`): shisha ✅ — `src/scene/glassPass.ts` (linza sahnada chiziladi, Safari'da ham; `liquidGlass.ts` yo'q,
-`html.lg-gl`); tugma ichidan ochilish ✅ — har ochiladigan panel `src/ui/MorphPanel.tsx` + `data-opens` orqali (o'z transition'i yozilmaydi); qoldi: ranglar farqi. Foydalanuvchi **Safari** da ishlaydi: ko'rinishni WebKit'da ham tekshiring.
+**UI-PRO ✅** (`atlas/ui-pro`, birlashtirilmagan; `docs/HISTORY.md` "UI-PRO 1–3"): shisha ✅ — `src/scene/glassPass.ts` (linza sahnada chiziladi, Safari'da ham; `liquidGlass.ts` yo'q,
+`html.lg-gl`); tugma ichidan ochilish ✅ — har ochiladigan panel `src/ui/MorphPanel.tsx` + `data-opens` orqali (o'z transition'i yozilmaydi); ranglar ✅ — bitta manba `src/data/colours.ts` (`pipeline/palette.py` → `colours.json`; qo'lda rang yozilmaydi), tekshiruv `scripts/audit-colours.mjs`. Foydalanuvchi **Safari** da ishlaydi: ko'rinishni WebKit'da ham tekshiring.
 Ochiq qaror: "Tarqatish" (Explode) o'rniga nima bo'ladi — foydalanuvchi javobisiz o'zgartirilmaydi.
 
 ## KEYINGI SESSIYA — shu yerdan boshlang (2026-11-22, ikki agent: Claude + Antigravity)
@@ -177,8 +177,8 @@ Tayyor: 0–4c bosqichlar, BG-1, 3 dars + 3 yo'l darsi va shikastlanish simulyat
 **Hozirgi yo'nalish — realizm (foydalanuvchi talabi 2026-11-14):** butun ko'rinishni iloji
 boricha real qilish. Reja (har biri alohida sessiya va commit):
 - **R1** ✅ yorug'lik/material: `colorMode: 'real' | 'atlas'` (store, `na:colors`, standart `real`;
-  yuqori paneldagi tomchi/palitra tugmasi). `materials.ts` — `ATLAS`/`REAL` presetlari, `REAL_BY_ID`
-  (qora modda, qizil yadro, ...), `applyColorMode()`; `BrainScene` — `RIGS` (tone mapping + chiroqlar).
+  yuqori paneldagi tomchi/palitra tugmasi). `materials.ts` — `ATLAS`/`REAL` yuza presetlari, ranglar `src/data/colours.ts` da,
+  `applyColorMode()`; `BrainScene` — `RIGS` (tone mapping + chiroqlar).
   Parcellation qatlamlari ikkala rejimda xarita rangini saqlaydi. Keyingisi — **R2**.
 - **R2** chuqurlik: egatlarda ambient occlusion (vertexga pishirilgan yoki SSAO), yumshoq soyalar.
 - **R3** kesim yuzalari: 3D kesimda kulrang/oq modda ko'rinishi; Mielin/Nissl'ni preparatga yaqinlashtirish.

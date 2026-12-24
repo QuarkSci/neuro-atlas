@@ -35,8 +35,6 @@ export type Side = 'left' | 'right' | 'midline'
 export interface System {
   id: SystemId
   name: L10n
-  /** Accent used for UI dots and part materials. */
-  color: string
   description: L10n
 }
 

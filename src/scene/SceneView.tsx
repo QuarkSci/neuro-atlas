@@ -46,6 +46,8 @@ const snapshot = (s: AtlasState): SceneSnapshot => ({
   lessonPick: s.mode === 'learn' ? (s.lessonPick?.id ?? null) : null,
   topicSections: s.mode === 'learn' && s.topic ? (TOPIC_BY_ID.get(s.topic)?.sections ?? null) : null,
   colorMode: s.colorMode,
+  colorBasis: s.colorBasis,
+  safeColors: s.safeColors,
   ao: s.ao,
   theme: s.theme,
 })

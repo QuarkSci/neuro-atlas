@@ -2,6 +2,8 @@ import { QuarkSciSeal } from './Brand'
 import { useEffect, useRef } from 'react'
 import { Activity, ArrowUpRight } from 'lucide-react'
 import { PART_BY_ID, SYSTEM_BY_ID } from '@/data'
+import { groupName } from '@/data/colours'
+import { useColorLook } from './ColourKey'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
 
@@ -70,14 +72,16 @@ export function HoverLabel() {
     window.addEventListener('pointermove', move)
     return () => window.removeEventListener('pointermove', move)
   }, [])
+  const look = useColorLook()
   const part = hovered ? PART_BY_ID.get(hovered) : undefined
   const system = part ? SYSTEM_BY_ID.get(part.system) : undefined
+  const group = part ? groupName(part, look) : null
   return (
     <div ref={el} className="part-hover" role="tooltip" hidden={!part} style={{ left: 0, top: 0 }}>
       {part && (
         <>
           {l(part.name)}
-          <span className="sub">{system ? l(system.name) : ''}</span>
+          <span className="sub">{group ? l(group) : system ? l(system.name) : ''}</span>
         </>
       )}
     </div>

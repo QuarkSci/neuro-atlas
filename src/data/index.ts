@@ -6,19 +6,16 @@ export const SYSTEMS: System[] = [
   {
     id: 'telencephalon',
     name: { en: 'Telencephalon', uz: 'Oxirgi miya', la: 'Telencephalon' },
-    color: '#e0b7a8',
     description: { en: 'Cerebral cortex and the limbic structures of the two hemispheres.', uz: "Bosh miya po'stlog'i va ikki yarim sharning limbik tuzilmalari." },
   },
   {
     id: 'sulci',
     name: { en: 'Sulci', uz: 'Egatlar', la: 'Sulci cerebri' },
-    color: '#8d4a44',
     description: { en: 'The grooves between the gyri, from the opening on the surface down to the fundus.', uz: "Pushtalar orasidagi egatlar: yuzadagi og'zidan tubigacha." },
   },
   {
     id: 'basal-ganglia',
     name: { en: 'Basal ganglia', uz: 'Bazal yadrolar', la: 'Nuclei basales' },
-    color: '#c98fb4',
     description: {
       en: 'Striatum (caudate, putamen, nucleus accumbens) and pallidum (globus pallidus, ventral pallidum). Their loop partners — subthalamic nucleus and substantia nigra — sit in the diencephalon and midbrain.',
       uz: "Striatum (dumli yadro, putamen, accumbens yadrosi) va pallidum (rangpar shar, ventral pallidum). Halqa sheriklari — subtalamik yadro va qora modda — oraliq va o'rta miyada joylashgan.",
@@ -27,7 +24,6 @@ export const SYSTEMS: System[] = [
   {
     id: 'diencephalon',
     name: { en: 'Diencephalon', uz: 'Oraliq miya', la: 'Diencephalon' },
-    color: '#d9a066',
     description: {
       en: 'Thalamus, hypothalamus, epithalamus and subthalamus, between the hemispheres and the brainstem.',
       uz: 'Talamus, gipotalamus, epitalamus va subtalamus — yarim sharlar bilan miya ustuni orasida.',
@@ -36,52 +32,44 @@ export const SYSTEMS: System[] = [
   {
     id: 'brainstem',
     name: { en: 'Brainstem', uz: 'Miya ustuni', la: 'Truncus encephali' },
-    color: '#c2b280',
     description: { en: 'Midbrain, pons and medulla oblongata.', uz: "O'rta miya, ko'prik va uzunchoq miya." },
   },
   {
     id: 'cerebellum',
     name: { en: 'Cerebellum', uz: 'Miyacha', la: 'Cerebellum' },
-    color: '#a8c5a0',
     description: { en: 'Cerebellar hemispheres, vermis and deep nuclei.', uz: 'Miyacha yarim sharlari, chuvalchang va chuqur yadrolar.' },
   },
   {
     id: 'ventricles',
     name: { en: 'Ventricles', uz: 'Qorinchalar', la: 'Ventriculi' },
-    color: '#7fb8d6',
     description: { en: 'The cerebrospinal-fluid spaces inside the brain.', uz: "Miya ichidagi orqa miya suyuqligi bo'shliqlari." },
   },
   {
     id: 'white-matter',
     name: { en: 'White matter', uz: 'Oq modda', la: 'Substantia alba' },
-    color: '#e8e2d6',
     description: { en: 'Commissures, capsules and fibre tracts.', uz: 'Komissuralar, kapsulalar va tola traktlari.' },
   },
   {
     id: 'cranial-nerves',
     name: { en: 'Cranial nerves', uz: 'Bosh miya nervlari', la: 'Nervi craniales' },
-    color: '#f2d06b',
     description: { en: 'The twelve cranial nerve pairs.', uz: "O'n ikki juft bosh miya nervi." },
   },
   {
     id: 'arteries',
     name: { en: 'Arteries', uz: 'Arteriyalar', la: 'Arteriae' },
-    color: '#d8524e',
     description: { en: 'Cerebral arterial supply.', uz: "Miyaning arterial qon ta'minoti." },
   },
   {
     id: 'veins',
     name: { en: 'Veins & sinuses', uz: 'Venalar va sinuslar', la: 'Venae et sinus' },
-    color: '#5f6fc4',
     description: { en: 'Cerebral veins and dural venous sinuses.', uz: 'Miya venalari va qattiq parda venoz sinuslari.' },
   },
   {
     id: 'meninges',
     name: { en: 'Meninges', uz: 'Miya pardalari', la: 'Meninges' },
-    color: '#b9a9c9',
     description: { en: 'Dura, arachnoid and pia mater.', uz: "Qattiq, o'rgimchak to'r va yumshoq pardalar." },
   },
-  { id: 'skull', name: { en: 'Skull', uz: 'Bosh suyagi', la: 'Cranium' }, color: '#ded7c6', description: { en: 'Neurocranium.', uz: 'Neyrokranium.' } },
+  { id: 'skull', name: { en: 'Skull', uz: 'Bosh suyagi', la: 'Cranium' }, description: { en: 'Neurocranium.', uz: 'Neyrokranium.' } },
 ]
 
 export const LAYERS: Layer[] = [
@@ -295,10 +283,8 @@ const SHELLS: DepthLevel[] = [
   { rank: 8, name: { en: 'Brainstem & cerebellar nuclei', uz: 'Miya ustuni va miyacha yadrolari' } },
 ]
 
-/** One swatch per rank above: the colour of its leading system. */
-export const SHELL_COLOR = (['skull', 'arteries', 'telencephalon', 'white-matter', 'basal-ganglia', 'ventricles', 'diencephalon', 'brainstem', 'cerebellum'] as SystemId[]).map(
-  (id) => SYSTEMS.find((s) => s.id === id)!.color,
-)
+/** The system each rank above is known by; its colours are the shell's swatch. */
+export const SHELL_SYSTEM: SystemId[] = ['skull', 'arteries', 'telencephalon', 'white-matter', 'basal-ganglia', 'ventricles', 'diencephalon', 'brainstem', 'cerebellum']
 
 /** Nuclei buried inside the brainstem/cerebellar envelope: the last shell the peel slider reaches. */
 const DEEP_HINDBRAIN =
@@ -358,7 +344,8 @@ export interface ShownShell {
   /** Index in DEPTH_LEVELS. */
   index: number
   name: L10n
-  color: string
+  /** Whose colours the swatch shows. */
+  system: SystemId
   /** Structures of this shell on screen. */
   count: number
 }
@@ -373,7 +360,7 @@ export function shownShells(visible: SystemId[], layers: LayerId[]): ShownShell[
     if (!sys.has(p.system) || !lay.has(p.layer) || covered.has(p.id)) continue
     const index = depthOf(p.id)
     let s = out.get(index)
-    if (!s) out.set(index, (s = { index, name: DEPTH_LEVELS[index].name, color: SHELL_COLOR[DEPTH_LEVELS[index].rank], count: 0 }))
+    if (!s) out.set(index, (s = { index, name: DEPTH_LEVELS[index].name, system: SHELL_SYSTEM[DEPTH_LEVELS[index].rank], count: 0 }))
     s.count++
   }
   return [...out.values()].sort((a, b) => a.index - b.index)

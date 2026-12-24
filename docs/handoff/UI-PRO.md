@@ -1,6 +1,6 @@
 # UI-PRO — shisha, tugma animatsiyasi, ranglar (yangi chat uchun, 2026-12-24)
 
-Foydalanuvchining uch talabi, uning so'zlari bilan. 1-vazifa ✅ va 2-vazifa ✅ (`atlas/ui-pro`, hamma brauzerda); 3 (ranglar) boshlanmagan — keyingi ish. 2-vazifaning tafsiloti: `docs/HISTORY.md` "UI-PRO 2".
+Foydalanuvchining uch talabi, uning so'zlari bilan. 1-vazifa ✅ va 2-vazifa ✅ (`atlas/ui-pro`, hamma brauzerda); 3-vazifa (ranglar) ✅. Tafsilot: `docs/HISTORY.md` "UI-PRO 2", "UI-PRO 3". Qoldi: foydalanuvchi ko'rigi va birlashtirishga roziligi.
 Hammasi professional darajada bo'lsin, "qancha ketishidan qat'iy nazar".
 
 1. "liquid glass o'zgarib qolgan, transparency ni oshirish kerak, oldin unday emasdi, imkon qadar haqiqiy liquid glass ga yaqin qilish kerak"
@@ -86,7 +86,7 @@ Oddiy tugmalarda (ochiladigan narsasi yo'q) bosilish fizikasi: hozirgi `scale 0.
 
 ## 3. Ranglar
 
-**O'lchov** (`python3 scripts/audit-palette.py`, CIEDE2000, 13 tizim = 78 juft; 10 dan kichik bo'lsa ko'z zo'rg'a ajratadi):
+**O'lchov** (`eski holat; hozir `pipeline/.venv/bin/python scripts/audit-palette.py``, CIEDE2000, 13 tizim = 78 juft; 10 dan kichik bo'lsa ko'z zo'rg'a ajratadi):
 
 | Rejim | farqi < 10 | farqi < 20 | Eng yaqinlari |
 |---|---|---|---|

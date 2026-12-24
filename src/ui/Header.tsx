@@ -1,11 +1,14 @@
 import { MorphPanel } from './MorphPanel'
 import { useEffect, useRef, useState } from 'react'
-import { Box, Check, Ellipsis, Hand, Info, ScanFace, Languages, Palette, SunMoon, Sun, PanelLeft, RotateCw, Search, Slice, Sparkles, Stethoscope } from 'lucide-react'
+import { Box, Check, Ellipsis, Eye, Hand, Info, ScanFace, Languages, Palette, SunMoon, Sun, PanelLeft, RotateCw, Search, Slice, Sparkles, Stethoscope } from 'lucide-react'
 import { LEAF_PARTS } from '@/data'
 import { useT } from '@/i18n'
 import { useAtlas, type View } from '@/store/useAtlas'
 import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
+import { Switch } from '@/components/ui/switch'
+import { ColourKey } from './ColourKey'
+import type { ColorBasis } from '@/data/colours'
 import { useAI } from '@/ai/useAI'
 import { useHands } from '@/hands/useHands'
 import { HAND_STRINGS } from '@/hands/strings'
@@ -13,6 +16,7 @@ import { OR_STRINGS } from '@/or/strings'
 import { useOR } from '@/or/useOR'
 import { toggleOR } from '@/or/orMode'
 
+const BASES: ColorBasis[] = ['structure', 'system', 'lobe', 'supply']
 const VIEWS: View[] = ['three-quarter', 'lateral', 'front', 'top']
 
 /** Wordmark in the top-left corner while the sidebar (which carries its own) is closed. */
@@ -93,9 +97,31 @@ export function TabBar() {
  */
 export function ViewGroup() {
   const t = useT()
-  const { view, setView, explode, cutaway, setCutaway, autoRotate, setAutoRotate, isolate, lang, setLang, setAboutOpen, colorMode, setColorMode, ao, setAo, theme, setTheme } =
-    useAtlas()
+  const {
+    view,
+    setView,
+    explode,
+    cutaway,
+    setCutaway,
+    autoRotate,
+    setAutoRotate,
+    isolate,
+    lang,
+    setLang,
+    setAboutOpen,
+    colorMode,
+    setColorMode,
+    colorBasis,
+    setColorBasis,
+    safeColors,
+    setSafeColors,
+    ao,
+    setAo,
+    theme,
+    setTheme,
+  } = useAtlas()
   const [open, setOpen] = useState<'view' | 'more' | null>(null)
+  const sidebar = useAtlas((s) => s.sidebar)
   const aiOpen = useAI((s) => s.open)
   const toggleAI = useAI((s) => s.toggle)
   const wrap = useRef<HTMLDivElement>(null)
@@ -188,7 +214,7 @@ export function ViewGroup() {
           </button>
         ))}
       </MorphPanel>
-      <MorphPanel open={open === 'more'} from={moreBtn} className="menu" role="menu" aria-label={t.more}>
+      <MorphPanel open={open === 'more'} from={moreBtn} shape={`${colorMode}-${colorBasis}-${sidebar}`} className="menu" role="menu" aria-label={t.more}>
         <button role="menuitemcheckbox" aria-checked={autoRotate} className="menu-item" disabled={explode >= 0.4 || isolate} onClick={() => setAutoRotate(!autoRotate)}>
           <span className="menu-check">{autoRotate && <Check size={15} />}</span>
           {t.autoRotate}
@@ -222,6 +248,25 @@ export function ViewGroup() {
             </button>
           </div>
         </div>
+        {colorMode === 'atlas' && (
+          <div className="menu-sub">
+            <div className="seg wide" role="group" aria-label={t.colourBy}>
+              {BASES.map((b) => (
+                <button key={b} className={colorBasis === b ? 'active' : ''} aria-pressed={colorBasis === b} title={t.basisHint[b]} onClick={() => setColorBasis(b)}>
+                  {t.basisShort[b]}
+                </button>
+              ))}
+            </div>
+            {/* The sidebar carries the same key, with its sources, when it is open. */}
+            {!sidebar && <ColourKey brief />}
+            <label className="menu-row">
+              <span className="menu-label">
+                <Eye size={15} /> {t.safeColours}
+              </span>
+              <Switch checked={safeColors} onCheckedChange={setSafeColors} aria-label={t.safeColours} />
+            </label>
+          </div>
+        )}
         <div className="menu-row">
           <span className="menu-label">
             <Sun size={15} /> {t.creaseShadows}

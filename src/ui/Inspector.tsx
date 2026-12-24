@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { ArrowUpRight, ChevronRight, CornerLeftUp, Focus, X } from 'lucide-react'
 import { CONCEPT_BY_ID, LAYER_BY_ID, PART_BY_ID, SYSTEM_BY_ID, childrenOf, conceptLeafIds, leafIds, parentOf, sulciOf } from '@/data'
+import { grossColor, supplyOf } from '@/data/colours'
+import { LAYER_COLORS } from '@/scene/materials'
+import { useColorLook } from './ColourKey'
 import type { Part } from '@/data/types'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
@@ -39,6 +42,9 @@ export function Inspector() {
     return () => window.removeEventListener('keydown', key)
   }, [open, setInspectorOpen])
 
+  const look = useColorLook()
+  const accent = part ? (part.layer === 'gross' ? grossColor(part.id, part.system, look).hex : LAYER_COLORS[part.layer]) : undefined
+  const supply = part ? supplyOf(part) : []
   const goPart = (p: Part) => selectParts(leafIds(p.id), { kind: 'part', id: p.id })
   const mni = part?.centroid ? part.centroid.map((v) => v.toFixed(0)).join(', ') : null
 
@@ -56,7 +62,7 @@ export function Inspector() {
       {part && (
         <>
           <div className="detail-header">
-            <div className="detail-accent" style={{ background: system?.color }} />
+            <div className="detail-accent" style={{ background: accent }} />
             <div className="eyebrow">
               {system ? l(system.name) : ''} <span style={{ opacity: 0.5 }}>·</span> {concept && members.length > 1 ? t.conceptBadge : t.sides[part.side]}
             </div>
@@ -146,6 +152,13 @@ export function Inspector() {
                 {t.atlasRef}
                 <strong>{part.ref ?? part.id}</strong>
               </span>
+              {supply.length > 0 && (
+                <span title={t.supplyNote}>
+                  {t.supply}
+                  <strong>{l(supply[0].name)}</strong>
+                  {supply[1] && <small>{t.supplyShared(l(supply[1].name))}</small>}
+                </span>
+              )}
               {part.depth && part.depth[1] > 0 && (
                 <span title={t.fromSurfaceNote}>
                   {t.fromSurface}

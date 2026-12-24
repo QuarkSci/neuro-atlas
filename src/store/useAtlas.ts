@@ -2,7 +2,7 @@ import { TOPICS } from '@/data/topics'
 import { PATHWAY_BY_ID } from '@/data/pathways'
 import { create } from 'zustand'
 import type { LayerId, SystemId } from '@/data/types'
-import type { ColorMode } from '@/scene/materials'
+import type { ColorBasis, ColorMode } from '@/data/colours'
 import { ALL_SYSTEM_IDS, LAYER_BY_ID } from '@/data'
 
 export type Lang = 'en' | 'uz'
@@ -40,6 +40,10 @@ export interface AtlasState {
   theme: Theme
   /** Fresh-tissue colours and lighting, or the didactic atlas palette. A preference: survives reset. */
   colorMode: ColorMode
+  /** What the atlas colours stand for. A preference too. */
+  colorBasis: ColorBasis
+  /** Atlas palette that also reads with red-green colour blindness. */
+  safeColors: boolean
   /** Contact shadows in the creases (screen-space AO) — a preference, off by default on phones. */
   ao: boolean
   /** Systems currently shown. */
@@ -93,6 +97,8 @@ export interface AtlasState {
   setLang: (l: Lang) => void
   setTheme: (t: Theme) => void
   setColorMode: (m: ColorMode) => void
+  setColorBasis: (b: ColorBasis) => void
+  setSafeColors: (on: boolean) => void
   setAo: (on: boolean) => void
   toggleSystem: (id: SystemId) => void
   showOnly: (ids: SystemId[]) => void
@@ -167,6 +173,19 @@ const initialAo = (): boolean => {
     if (v) return v === '1'
   } catch {}
   return typeof window === 'undefined' || !window.matchMedia('(max-width: 767px)').matches
+}
+
+const read = (key: string): string | null => {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+const initialBasis = (): ColorBasis => {
+  const b = read('na:color-basis')
+  return b === 'system' || b === 'lobe' || b === 'supply' ? b : 'structure'
 }
 
 const initialColorMode = (): ColorMode => {
@@ -249,6 +268,8 @@ export const useAtlas = create<AtlasState>((set) => ({
   lang: initialLang(),
   theme: initialTheme(),
   colorMode: initialColorMode(),
+  colorBasis: initialBasis(),
+  safeColors: read('na:safe-colors') === '1',
   ao: initialAo(),
   sidebar: initialSidebar(),
   ...sceneDefaults,
@@ -281,6 +302,18 @@ export const useAtlas = create<AtlasState>((set) => ({
       localStorage.setItem('na:colors', colorMode)
     } catch {}
     set({ colorMode })
+  },
+  setColorBasis: (colorBasis) => {
+    try {
+      localStorage.setItem('na:color-basis', colorBasis)
+    } catch {}
+    set({ colorBasis })
+  },
+  setSafeColors: (safeColors) => {
+    try {
+      localStorage.setItem('na:safe-colors', safeColors ? '1' : '0')
+    } catch {}
+    set({ safeColors })
   },
   toggleSystem: (id) =>
     set((s) => ({

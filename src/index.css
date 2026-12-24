@@ -1701,3 +1701,21 @@ html.or-on .bottom-dock, html.or-on .studio-credit { display: none; }
 html.or-on .tab-bar.glass, html.or-on .view-group.glass { background: color-mix(in oklab, var(--background) 78%, transparent); }
 html.or-on .identity-text { display: none; }
 
+
+/* Colour choices ------------------------------------------------------- */
+.menu { max-height: calc(100dvh - 84px); }
+/* On a phone the tab bar sits at the bottom. */
+@media (max-width: 767px) { .menu { max-height: calc(100dvh - 156px); } }
+.menu > .morph-body { max-height: inherit; overflow-y: auto; scrollbar-width: none; }
+.menu-sub { padding: 2px 6px 4px 12px; }
+.menu-sub .seg.wide > button:not(.seg-item) { flex: 1; padding: 0 9px; }
+.menu-sub > .menu-row { padding: 0; cursor: pointer; }
+.colour-key { display: grid; gap: 1px; margin-top: 6px; }
+.colour-key button { display: flex; align-items: center; gap: 9px; min-height: 30px; padding: 0 8px; border-radius: 10px; font-size: 12.5px; text-align: left; color: var(--foreground); }
+.colour-key button:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.colour-key .swatch { width: 11px; height: 11px; }
+.colour-key p { max-width: 270px; margin: 4px 8px 4px; font-size: 11px; line-height: 1.4; color: var(--fa-muted); }
+.sidebar .colour-key { margin: 0 -8px; }
+.sidebar .system-dot { width: 10px; height: 10px; }
+.structure-meta small { display: block; margin-top: 2px; font-size: 11px; }
+@media (pointer: coarse) { .colour-key button { min-height: 40px; } }

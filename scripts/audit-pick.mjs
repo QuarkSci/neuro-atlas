@@ -3,7 +3,8 @@
  * Picking audit under a clip plane: over a grid on the sagittal (medial)
  * cut, compares what BrainScene.pick() names with the nearest surface
  * actually drawn there (every hit of every mesh, first one on the kept side
- * of all planes). Any mismatch means hover / tap names the wrong structure.
+ * of all planes; on the brain's own cut face, the structure of the tissue
+ * volume painted there, which is not the mesh behind it). Any mismatch means hover / tap names the wrong structure.
  *
  *   node scripts/audit-pick.mjs        → {"same": N, "diff": 0, "ex": {}} expected
  */
@@ -25,7 +26,9 @@ const res = await p.evaluate(() => {
     s.raycaster.firstHitOnly = false
     const hits = s.raycaster.intersectObjects(s.parts.filter((q) => q.mesh.visible).map((q) => q.mesh), false)
     const ok = hits.find((hh) => s.clipPlanes.every((pl) => pl.constant >= 1e4 || pl.distanceToPoint(hh.point) >= 0))
-    const ref = ok ? ok.object.name : null
+    const face = s.tissueGroup && s.raycaster.ray.intersectPlane(s.clipPlanes[0], s.camera.position.clone())
+    const drawn = face && (!ok || ok.distance >= s.raycaster.ray.origin.distanceTo(face) - 0.35) ? s.tissue.at(face) : null
+    const ref = drawn ?? (ok ? ok.object.name : null)
     if (cur === ref) same++
     else { diff++; const k = `${ref} -> shown as ${cur}`; ex[k] = (ex[k] || 0) + 1 }
   }

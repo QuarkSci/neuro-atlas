@@ -3,14 +3,15 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from 'three-mesh-bvh'
 import type { LayerId, Part, SystemId } from '@/data/types'
-import { DEPTH_LEVELS, SHELL_COLOR, coveredIds, depthOf } from '@/data'
+import { DEPTH_LEVELS, SHELL_SYSTEM, coveredIds, depthOf } from '@/data'
+import { systemColors, type ColorBasis, type ColorMode } from '@/data/colours'
 import type { ClipAxis, ClipState, View } from '@/store/useAtlas'
 import { ShellGhost } from './outline'
 import { restRect } from '@/ui/morph'
 import { inventoryLayout, separationVector } from './explode'
 import { createGround } from './ground'
 import type { LoadedGeometry } from './loader'
-import { applyColorMode, createPartMaterial, tint, type ColorMode, type PartMaterial } from './materials'
+import { applyColorMode, createPartMaterial, tint, type PartMaterial } from './materials'
 import { PointerTap } from './PointerTap'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
@@ -70,6 +71,9 @@ export interface SceneSnapshot {
   theme: 'dark' | 'light'
   /** Fresh-tissue look or the didactic atlas palette (see materials.ts). */
   colorMode: ColorMode
+  /** What the atlas colours stand for, and whether they are the colour-blind-safe set. */
+  colorBasis: ColorBasis
+  safeColors: boolean
   /** Screen-space ambient occlusion on (still frames of the assembled model only). */
   ao: boolean
 }
@@ -169,6 +173,9 @@ const RIGS: Record<ColorMode, { tone: T.ToneMapping; exposure: number; hemi: num
 
 /** Systems whose extent defines the model for camera framing. */
 const BRAIN_SYSTEMS = new Set<SystemId>(['telencephalon', 'basal-ganglia', 'diencephalon', 'brainstem', 'cerebellum', 'ventricles', 'white-matter'])
+
+/** Systems made of white matter show their own atlas colour on a cut; the core of a gyrus only a hint of it. */
+const WHITE_TINT: Partial<Record<SystemId, number>> = { 'white-matter': 1, brainstem: 0.8, diencephalon: 0.8 }
 
 /** Slider fraction where separation ends and the inventory grid begins. */
 const SPLIT = 0.5
@@ -444,7 +451,10 @@ export class BrainScene {
     for (const { part, geometry } of geometries) {
       if (this.byId.has(part.id)) continue
       geometry.computeBoundsTree()
-      const material = createPartMaterial(part.system, part.layer, this.seedOf(part), part.id)
+      const material = createPartMaterial(part.system, part.layer, this.seedOf(part), part.id, {
+        basis: this.last?.colorBasis ?? 'structure',
+        safe: this.last?.safeColors ?? false,
+      })
       material.clippingPlanes = this.clipPlanes
       const mesh = new T.Mesh(geometry, material)
       mesh.name = part.id
@@ -629,7 +639,7 @@ export class BrainScene {
   /** Repaints the tissue faces for the current planes; true when they carry the brain's section. */
   private updateTissue(s: SceneSnapshot, active: number[], key: string): boolean {
     const on = key !== '' && this.tissue.ready
-    const want = on ? `${key}@${s.colorMode}` : ''
+    const want = on ? `${key}@${s.colorMode}:${s.colorBasis}:${s.safeColors}` : ''
     if (want !== this.tissueKey) {
       this.tissueKey = want
       this.clearTissue()
@@ -640,7 +650,7 @@ export class BrainScene {
           const p = byId.get(id)
           if (!p) return null
           const own = /substantia-nigra|red-nucleus/.test(id) ? p.mesh.material.userData.looks.real.color : undefined
-          return { visible: p.mesh.visible, selected: selected.has(id), colour: p.mesh.material.userData.base as T.Color, tone: own }
+          return { visible: p.mesh.visible, selected: selected.has(id), colour: p.mesh.material.userData.base as T.Color, tone: own, tint: WHITE_TINT[p.system] }
         })
         if (this.tissue.anyShown) {
           this.tissueGroup = new T.Group()
@@ -974,7 +984,7 @@ export class BrainScene {
       if (was === want && !recolour) continue
       const c = new T.Color(s.theme === 'dark' ? '#b9d2ff' : '#3f5c8c')
       // Each shell leans towards its own swatch, so nested ones can be told apart; the cortex keeps the neutral blue.
-      if (shell !== CORTEX_SHELL) c.lerp(new T.Color(SHELL_COLOR[DEPTH_LEVELS[shell].rank]), 0.62)
+      if (shell !== CORTEX_SHELL) c.lerp(new T.Color(systemColors(SHELL_SYSTEM[DEPTH_LEVELS[shell].rank], { mode: s.colorMode, basis: s.colorBasis, safe: s.safeColors })[0]), 0.62)
       ghost.view.set(Math.abs(was - want) < 0.004 ? want : T.MathUtils.damp(was, want, 9, dt), c)
       this.dirty = true
     }
@@ -2159,7 +2169,8 @@ export class BrainScene {
       u.pad.value.set(th.ground)
       u.sky.value.set(th.clear)
     }
-    if (first || last.colorMode !== s.colorMode || last.theme !== s.theme) {
+    const repaint = first || last.colorBasis !== s.colorBasis || last.safeColors !== s.safeColors
+    if (repaint || last.colorMode !== s.colorMode || last.theme !== s.theme) {
       const rig = RIGS[s.colorMode]
       this.renderer.toneMapping = rig.tone
       this.renderer.toneMappingExposure = rig.exposure
@@ -2168,6 +2179,7 @@ export class BrainScene {
       this.rimLight.intensity = rig.rim
       this.fillLight.intensity = rig.fill
       for (const p of this.parts) {
+        if (repaint) p.mesh.material.userData.recolor({ basis: s.colorBasis, safe: s.safeColors })
         const color = applyColorMode(p.mesh.material, s.colorMode)
         // In a lesson `base` holds a teaching colour; the mode's colour waits in atlasBase.
         if (p.atlasBase) p.atlasBase.copy(color)
@@ -2257,7 +2269,7 @@ export class BrainScene {
       this.dirty = true
     }
     this.ground.visible = !s.isolate && this.amount < 0.45 && !this.orActive
-    this.updateGhosts(s, dt, first || last.theme !== s.theme)
+    this.updateGhosts(s, dt, first || last.theme !== s.theme || last.colorMode !== s.colorMode || last.colorBasis !== s.colorBasis || last.safeColors !== s.safeColors)
     this.updateCaps(s, visibilityChanged)
     if (lessonEnded) this.frameFor(s, true)
 

@@ -1652,3 +1652,24 @@ qayta chiziladi; katta panelda cheti aniq, o'rtasi 14 px xiralikda (chorak o'lch
 - **Tekshiruv.** tsc, build ✓; `or-verify.sh` 27/27; `audit-glass` 0; `audit-lesions` 0; `audit-sections` 15 toza / 7 ustma-ust va `audit-pick` oddiy 0 / GPU 55 (ikkalasi avvalgidek).
   Har panel ochish/yarim yo'l/yopish, telefon o'lchami, harakat kamaytirilgan rejim, WebKit (WKWebView) da ko'rildi. Sinalmagan: haqiqiy telefon, Safari ilovasining o'zi, Firefox.
   QOIDA: test ketayotganda `docs/*.md` va `scripts/` ga ham tegilmaydi — Tailwind ularni kuzatadi va sahifa qayta yuklanadi.
+
+## UI-PRO 3 — atlas ranglari (2026-12-24, `atlas/ui-pro`)
+
+Talab: "atlasda ranglar bir biriga juda juda yaqin". Sabab: rang tizimdan olinib, tasodifiy `seed` bilan ozgina surilardi, qo'shnilar esa hisobga olinmasdi.
+- **Bitta manba:** `pipeline/palette.py` → `src/data/colours.json` → `src/data/colours.ts` (`grossColor`, `systemColors`, `colorKey`, `supplyOf`). Model, kesim,
+  gologramma, ro'yxat/qidiruv/inspektor nuqtalari shundan. `SYSTEMS[].color` va `SHELL_COLOR` olib tashlandi. `materials.ts` da faqat yuza (g'adir-budurlik) qoldi.
+- **Hisob:** kim kimga tegishi o'lchanadi (`palette_contacts.json`: to'qima hajmi + mesh yuzalari 1.5 mm, 514 juft; qayta olish — `export-part-points.mjs`),
+  so'ng ranglar shu graf ustida tanlanadi (CIEDE2000, deuteranopiya/protanopiya bilan). Har bo'lak/tizim o'z tus oralig'ida qoladi. Ishga tushirish ~20 s.
+- **Real:** pushtalar farqi ataylab yengil (kuchlisi sinaldi — miya yamoqli chiqdi); yadrolar, miya ustuni, miyacha tabiiy tusda ajraladi.
+- **Kesim** (`tissueCap.ts`): Atlas'da kulrang modda to'liq rang, pushta ichidagi oq modda och (`tint` 0.34), nomli yo'llar va miya ustuni o'z rangida (`WHITE_TINT`).
+- **Tadqiqotchi uchun:** rang asosi (tuzilma | tizim | bo'lak | arteriya havzasi), izoh ro'yxati (bosilsa modelda yonadi), rang ajratolmaydiganlar palitrasi,
+  inspektorda "Asosiy arteriya" va chegara sohasi. Havzalar butun tuzilma bo'yicha soddalashtirilgan: Tatu 1996, 1998; Liu 2023 (DOI'lar Crossref'da tekshirilgan;
+  Tatu matni ochiq emas, pushtalar bo'yicha taqsimot umumiy qabul qilingan sxema — 🟡 mutaxassis ko'rigi kerak).
+- **`audit-pick` 55 farq hal bo'ldi:** hammasi kesim yuzasida, ilova chizilgan to'qimani to'g'ri aytardi, test esa orqadagi mesh bilan solishtirardi. Test tuzatildi.
+- `g-white-matter-of-left-temporal-lobe` id'si chalg'itadi: bu butun yarim sharning oq moddasi, shuning uchun bo'lak va havza rangini olmaydi.
+- **Ekrandagi o'lchov:** `scripts/audit-colours.mjs` (screenshot pikseli + `pick`), qo'shni juftlar farqi 10 dan kam: Atlas yon 27 → 2, o'rta kesim 25 → 4, old 16 → 1,
+  gorizontal 26 → 1. Real yon 24 → 20 (5 dan kami 14 → 5); Real kesimda
+  5 dan kami 24/16/23 → 14/11/13: qolgani asosan oq modda yo'llari, ular tabiatda ham bir xil. Xavfsiz palitra deuteranopiyada (`--safe --cvd deut`) to'rt ko'rinishda 18 ta,
+  oddiy Atlas 31 ta.
+- **Tekshiruv.** tsc, build ✓; `or-verify.sh` 27/27; `audit-glass` 0; `audit-pick` 0 (GPU'da ham); `audit-lesions` 0; `audit-sections` 15/7 avvalgidek; WebKit va
+  390×800 da ko'rildi. Sinalmagan: haqiqiy telefon, Safari ilovasining o'zi, Firefox.

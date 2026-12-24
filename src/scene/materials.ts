@@ -1,16 +1,13 @@
 import * as T from 'three'
+import { grossColor, type ColorLook, type ColorMode } from '@/data/colours'
 import type { LayerId, SystemId } from '@/data/types'
 
 /**
- * `atlas`: the didactic palette — every system its own saturated hue, like a
- * printed atlas. `real`: tissue as it looks in a fresh specimen — grey and
- * white matter, arterial red, venous blue-purple, pearly nerves, ivory bone —
- * with a moist surface.
+ * Surfaces. `atlas`: matt, like a printed atlas. `real`: tissue as it looks
+ * in a fresh specimen, with a moist surface. The colours live in
+ * `@/data/colours`.
  */
-export type ColorMode = 'real' | 'atlas'
-
 interface Preset {
-  color: string
   roughness: number
   /** Soft-tissue fuzz at grazing angles (0 = off). Cheap stand-in for subsurface scatter. */
   sheen?: number
@@ -26,60 +23,43 @@ interface Preset {
  * from low roughness + environment reflections instead.
  */
 const ATLAS: Record<SystemId, Preset> = {
-  telencephalon: { color: '#cfa08f', roughness: 0.62 },
-  sulci: { color: '#8d4a44', roughness: 0.6 },
-  'basal-ganglia': { color: '#c98fb4', roughness: 0.6 },
-  diencephalon: { color: '#d39c69', roughness: 0.6 },
-  brainstem: { color: '#c7b78a', roughness: 0.6 },
-  cerebellum: { color: '#a9c3a0', roughness: 0.62 },
-  ventricles: { color: '#7fb8d6', roughness: 0.35 },
-  'white-matter': { color: '#e6dfd2', roughness: 0.7 },
-  'cranial-nerves': { color: '#f0cf6e', roughness: 0.55 },
-  arteries: { color: '#d8524e', roughness: 0.45 },
-  veins: { color: '#5f6fc4', roughness: 0.45 },
-  meninges: { color: '#b9a9c9', roughness: 0.7 },
-  skull: { color: '#ded7c6', roughness: 0.8 },
+  telencephalon: { roughness: 0.62 },
+  sulci: { roughness: 0.6 },
+  'basal-ganglia': { roughness: 0.6 },
+  diencephalon: { roughness: 0.6 },
+  brainstem: { roughness: 0.6 },
+  cerebellum: { roughness: 0.62 },
+  ventricles: { roughness: 0.35 },
+  'white-matter': { roughness: 0.7 },
+  'cranial-nerves': { roughness: 0.55 },
+  arteries: { roughness: 0.45 },
+  veins: { roughness: 0.45 },
+  meninges: { roughness: 0.7 },
+  skull: { roughness: 0.8 },
 }
 
 const TISSUE_SHEEN = '#ffd6c8'
 
 const REAL: Record<SystemId, Preset> = {
-  // Pial surface of the cortex: grey matter seen through a film of CSF.
-  telencephalon: { color: '#ad8a80', roughness: 0.27, sheen: 0.2, sheenColor: TISSUE_SHEEN, env: 0.7 },
-  // The shadowed depth of a groove, pia and small vessels.
-  sulci: { color: '#5a2c28', roughness: 0.55, env: 0.25 },
-  // Deep grey nuclei are a browner, duller grey than cortex.
-  'basal-ganglia': { color: '#9c786c', roughness: 0.36, sheen: 0.22, sheenColor: TISSUE_SHEEN, env: 0.55 },
-  diencephalon: { color: '#a48272', roughness: 0.36, sheen: 0.22, sheenColor: TISSUE_SHEEN, env: 0.55 },
-  // The brainstem surface is myelinated fibre: creamy white.
-  brainstem: { color: '#a99e8d', roughness: 0.32, sheen: 0.15, sheenColor: '#ffe2c8', env: 0.55 },
-  cerebellum: { color: '#a37f76', roughness: 0.29, sheen: 0.2, sheenColor: TISSUE_SHEEN, env: 0.7 },
-  // Casts of CSF spaces: clear, straw-tinted fluid.
-  ventricles: { color: '#9db6bd', roughness: 0.16, env: 0.9 },
-  'white-matter': { color: '#a9a195', roughness: 0.36, sheen: 0.12, sheenColor: '#fff0dc', env: 0.5 },
-  'cranial-nerves': { color: '#c4b99d', roughness: 0.34, sheen: 0.1, sheenColor: '#fff3d0', env: 0.55 },
-  arteries: { color: '#a8231d', roughness: 0.3, env: 0.9 },
-  veins: { color: '#43437c', roughness: 0.32, env: 0.9 },
-  // Dura: dense, pearly connective tissue.
-  meninges: { color: '#b3a8a2', roughness: 0.44, sheen: 0.2, sheenColor: '#ffffff', env: 0.55 },
-  skull: { color: '#bdb5a4', roughness: 0.66, env: 0.4 },
+  telencephalon: { roughness: 0.27, sheen: 0.2, sheenColor: TISSUE_SHEEN, env: 0.7 },
+  sulci: { roughness: 0.55, env: 0.25 },
+  'basal-ganglia': { roughness: 0.36, sheen: 0.22, sheenColor: TISSUE_SHEEN, env: 0.55 },
+  diencephalon: { roughness: 0.36, sheen: 0.22, sheenColor: TISSUE_SHEEN, env: 0.55 },
+  brainstem: { roughness: 0.32, sheen: 0.15, sheenColor: '#ffe2c8', env: 0.55 },
+  cerebellum: { roughness: 0.29, sheen: 0.2, sheenColor: TISSUE_SHEEN, env: 0.7 },
+  ventricles: { roughness: 0.16, env: 0.9 },
+  'white-matter': { roughness: 0.36, sheen: 0.12, sheenColor: '#fff0dc', env: 0.5 },
+  'cranial-nerves': { roughness: 0.34, sheen: 0.1, sheenColor: '#fff3d0', env: 0.55 },
+  arteries: { roughness: 0.3, env: 0.9 },
+  veins: { roughness: 0.32, env: 0.9 },
+  meninges: { roughness: 0.44, sheen: 0.2, sheenColor: '#ffffff', env: 0.55 },
+  skull: { roughness: 0.66, env: 0.4 },
 }
 
-/** Gross structures whose fresh-tissue colour differs from the rest of their system. */
-const REAL_BY_ID: [RegExp, Partial<Preset>][] = [
-  // Neuromelanin.
-  [/substantia-nigra/, { color: '#4a3a35' }],
-  // Iron and dense capillaries.
-  [/red-nucleus/, { color: '#b0685d' }],
-  // "Pale globe": heavily myelinated.
-  [/globus-pallidus/, { color: '#b09c8c' }],
-  [/choroid-plexus/, { color: '#a44a41', roughness: 0.5 }],
-  [/pituitary-gland/, { color: '#ab786c' }],
-  [/pineal-body/, { color: '#b48c7c' }],
-  // Fibre bundles filed under grey systems.
-  [/cerebral-crus|mammillothalamic-tract|stria-medullaris|stria-terminalis|brachium-of|fornix|commissure|optic-(tract|chiasm)/, { color: '#aaa08f' }],
-  // Dural venous sinuses: blood seen through dura.
-  [/sinus/, { color: '#4b4f84', roughness: 0.4 }],
+/** Gross structures that differ from the rest of their system: a duller surface, or venous blood seen through dura. */
+const REAL_BY_ID: [RegExp, Partial<Preset>, string?][] = [
+  [/choroid-plexus/, { roughness: 0.5 }],
+  [/sinus/, { roughness: 0.4 }, '#4b4f84'],
 ]
 
 /** Each parcellation gets its own tint so overlapping layers stay tellable apart. */
@@ -94,7 +74,11 @@ export const LAYER_COLORS: Record<LayerId, string> = {
   bstem: '#e2a35a',
   suit: '#6fd6b8',
 }
-const LAYER_TINT: Partial<Record<LayerId, T.Color>> = Object.fromEntries(Object.entries(LAYER_COLORS).filter(([k]) => k !== 'gross').map(([k, v]) => [k, new T.Color(v)]))
+const LAYER_TINT: Partial<Record<LayerId, T.Color>> = Object.fromEntries(
+  Object.entries(LAYER_COLORS)
+    .filter(([k]) => k !== 'gross')
+    .map(([k, v]) => [k, new T.Color(v)]),
+)
 
 export const HIGHLIGHT = new T.Color('#0088ff')
 export const HOVER = new T.Color('#9fd0ff')
@@ -108,43 +92,45 @@ interface Look {
 }
 
 export interface PartMaterial extends T.MeshPhysicalMaterial {
-  userData: { base: T.Color; looks: Record<ColorMode, Look> }
+  userData: {
+    base: T.Color
+    looks: Record<ColorMode, Look>
+    /** Repaints the atlas look for another grouping or palette. */
+    recolor: (colors: Omit<ColorLook, 'mode'>) => void
+  }
 }
 
 function look(p: Preset, color: T.Color): Look {
   return { color, roughness: p.roughness, sheen: p.sheen ?? 0, sheenColor: new T.Color(p.sheenColor ?? '#000000'), env: p.env ?? 0.7 }
 }
 
-/** One physically-based material per part so selection and hover can tint individually. */
-export function createPartMaterial(system: SystemId, layer: LayerId, seed: number, id = ''): PartMaterial {
-  const atlasPreset = ATLAS[system]
-  let realPreset = REAL[system]
-  const atlas = new T.Color(atlasPreset.color)
-  let real: T.Color
+/** Colour of a part in a look. `seed` shades structures that share a group's colour, so their borders still read. */
+function partColor(system: SystemId, layer: LayerId, seed: number, id: string, look: ColorLook): T.Color {
   const tintColor = LAYER_TINT[layer]
   if (tintColor) {
     // Parcellation areas must be tellable apart at a glance: spread hues
     // around the layer's own colour (golden-ratio stepping keeps neighbours
-    // apart) with a little lightness variation, like a printed atlas.
+    // apart) with a little lightness variation, like a printed atlas. A
+    // parcellation is a map painted on the tissue: it keeps its map colours
+    // in both modes and only takes the moist surface.
     const hsl = { h: 0, s: 0, l: 0 }
     tintColor.getHSL(hsl)
     const step = (seed * 0.6180339887) % 1
-    atlas.setHSL((hsl.h + (step - 0.5) * 0.38 + 1) % 1, 0.62, 0.46 + (((seed * 7) % 5) - 2) * 0.04)
-    // A parcellation is a map painted on the tissue: it keeps its map
-    // colours in both modes and only takes the moist surface.
-    real = atlas.clone()
-  } else {
-    // Neighbouring gross structures get slightly different shades so borders read.
-    atlas.offsetHSL(((seed % 17) - 8) / 300, 0, ((seed % 7) - 3) / 60)
-    for (const [re, patch] of REAL_BY_ID) {
-      if (re.test(id)) {
-        realPreset = { ...realPreset, ...patch }
-        break
-      }
-    }
-    // Real tissue is far more uniform; a trace of variation keeps gyri apart.
-    real = new T.Color(realPreset.color).offsetHSL(((seed % 17) - 8) / 900, 0, ((seed % 7) - 3) / 160)
+    return new T.Color().setHSL((hsl.h + (step - 0.5) * 0.38 + 1) % 1, 0.62, 0.46 + (((seed * 7) % 5) - 2) * 0.04)
   }
+  const { hex, own } = grossColor(id, system, look)
+  const patch = look.mode === 'real' ? REAL_BY_ID.find(([re]) => re.test(id))?.[2] : undefined
+  const c = new T.Color(patch ?? hex)
+  if (own) return c
+  return look.mode === 'real' ? c.offsetHSL(((seed % 17) - 8) / 900, 0, ((seed % 7) - 3) / 160) : c.offsetHSL(0, 0, ((seed % 7) - 3) / 60)
+}
+
+/** One physically-based material per part so selection and hover can tint individually. */
+export function createPartMaterial(system: SystemId, layer: LayerId, seed: number, id: string, colors: Omit<ColorLook, 'mode'>): PartMaterial {
+  const atlasPreset = ATLAS[system]
+  const realPreset = { ...REAL[system], ...(LAYER_TINT[layer] ? null : REAL_BY_ID.find(([re]) => re.test(id))?.[1]) }
+  const color = (mode: ColorMode) => partColor(system, layer, seed, id, { ...colors, mode })
+  const atlas = color('atlas')
   const m = new T.MeshPhysicalMaterial({
     color: atlas,
     metalness: 0,
@@ -153,7 +139,11 @@ export function createPartMaterial(system: SystemId, layer: LayerId, seed: numbe
     side: T.DoubleSide,
     envMapIntensity: 0.7,
   }) as PartMaterial
-  m.userData = { base: atlas.clone(), looks: { atlas: look(atlasPreset, atlas.clone()), real: look(realPreset, real) } }
+  m.userData = {
+    base: atlas.clone(),
+    looks: { atlas: look(atlasPreset, atlas.clone()), real: look(realPreset, color('real')) },
+    recolor: (c) => void m.userData.looks.atlas.color.copy(partColor(system, layer, seed, id, { ...c, mode: 'atlas' })),
+  }
   return m
 }
 

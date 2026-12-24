@@ -9,6 +9,8 @@ import { BANK_TOPICS } from '@/quiz/engine'
 import type { LayerId, SystemId } from '@/data/types'
 import { useL, useT } from '@/i18n'
 import { LAYER_COLORS } from '@/scene/materials'
+import { swatch, systemColors } from '@/data/colours'
+import { ColourKey, useColorLook } from './ColourKey'
 import { useAtlas } from '@/store/useAtlas'
 import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
@@ -61,6 +63,7 @@ function AtlasList() {
   const t = useT()
   const l = useL()
   const { visible, layers, isolate, selected, toggleSystem, showOnly, toggleLayer } = useAtlas()
+  const look = useColorLook()
   const setsRef = useRef<HTMLDivElement>(null)
   const blobRef = useRef<HTMLSpanElement>(null)
   useLens(setsRef, blobRef, '.seg-item')
@@ -104,12 +107,19 @@ function AtlasList() {
           ))}
         </div>
 
+        {look.mode === 'atlas' && (look.basis === 'lobe' || look.basis === 'supply') && (
+          <>
+            <h3 className="side-title">{t.basis[look.basis]}</h3>
+            <ColourKey />
+          </>
+        )}
+
         <h3 className="side-title">{t.systems}</h3>
         <div className="system-list">
           {ACTIVE_SYSTEMS.map((s) => (
             <div className={`system-row ${visible.includes(s.id) ? 'enabled' : ''}`} key={s.id}>
               <button className="system-name" title={t.showOnly(l(s.name))} onClick={() => showOnly([s.id])}>
-                <span className="system-dot" style={{ background: s.color }} />
+                <span className="system-dot" style={{ background: swatch(systemColors(s.id, look)) }} />
                 {l(s.name)}
                 <span className="system-count">{counts.bySystem[s.id]}</span>
               </button>

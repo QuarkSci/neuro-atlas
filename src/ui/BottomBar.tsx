@@ -18,6 +18,8 @@ import {
   X,
 } from 'lucide-react'
 import { DEPTH_LEVELS, shownShells, type ShownShell } from '@/data'
+import { systemColors } from '@/data/colours'
+import { useColorLook } from './ColourKey'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
 import { SECTION_BY_ID } from '@/data/sections'
@@ -112,6 +114,7 @@ function DepthControl({ onList, listOpen, shells, listBtn }: { onList: () => voi
   const l = useL()
   const { peel, setPeel, outline, setOutline } = useAtlas()
   const go = useShellTravel(shells)
+  const look = useColorLook()
   const last = shells.length - 1
   const at = shellPosition(shells, peel)
   const here = shells[Math.round(at)]
@@ -134,7 +137,7 @@ function DepthControl({ onList, listOpen, shells, listBtn }: { onList: () => voi
         valueText={l(here.name)}
         title={
           <button ref={listBtn} className="rail-name" onClick={onList} aria-haspopup="menu" aria-expanded={listOpen} title={t.peelShowing}>
-            <i className="swatch" style={{ background: here.color }} />
+            <i className="swatch" style={{ background: systemColors(here.system, look)[0] }} />
             <span>{l(here.name)}</span>
             <ChevronDown size={13} />
           </button>
@@ -204,6 +207,7 @@ function ShellList({ shells }: { shells: ShownShell[] }) {
   const l = useL()
   const { peel, outline, ghostsOff, toggleGhost } = useAtlas()
   const go = useShellTravel(shells)
+  const look = useColorLook()
   const here = Math.round(shellPosition(shells, peel))
   return (
     <>
@@ -214,7 +218,7 @@ function ShellList({ shells }: { shells: ShownShell[] }) {
           <div key={s.index} className="shell-row">
             <button role="menuitemradio" aria-checked={i === here} className={`menu-item ${i < here ? 'gone' : ''}`} onClick={() => go(i)}>
               <span className="menu-check">{i === here && <Check size={15} />}</span>
-              <i className="swatch" style={{ background: s.color }} />
+              <i className="swatch" style={{ background: systemColors(s.system, look)[0] }} />
               <span className="shell-name">
                 {l(s.name)}
                 <small>{t.structures(s.count)}</small>

@@ -86,7 +86,7 @@ void main() {
   ivec3 c0 = ivec3(floor(g));
   vec3 t = fract(g);
   vec4 own = vec4(0.0), tone = vec4(0.0);
-  float chosen = 0.0;
+  float chosen = 0.0, tint = 0.0;
   for (int k = 0; k < 8; k++) {
     ivec3 o = ivec3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
     vec3 b = mix(1.0 - t, t, vec3(o));
@@ -94,6 +94,7 @@ void main() {
     int l = labelAt(c0 + o);
     vec4 p = paint(l, 0), m = paint(l, 1);
     own += vec4(p.rgb * p.a, p.a) * weight;
+    tint += paint(l, 2).r * weight;
     if (m.a > 0.25 && m.a < 0.75) tone += vec4(m.rgb, 1.0) * weight;
     if (m.a > 0.75) chosen += weight;
   }
@@ -111,6 +112,8 @@ void main() {
   vec3 white = mix(vec3(0.80, 0.725, 0.62), vec3(0.885, 0.825, 0.735), coarse) * (0.965 + 0.07 * grain);
   vec3 cortex = mix(vec3(0.60, 0.425, 0.375), vec3(0.68, 0.505, 0.445), coarse) * (0.94 + 0.12 * grain);
   if (tone.a > 0.0) cortex = mix(cortex, tone.rgb / tone.a * (0.92 + 0.16 * grain), smoothstep(0.2, 0.7, tone.a));
+  // Grey matter leans to its structure's own tissue tone; white matter stays ivory.
+  if (tone.a <= 0.0) cortex = mix(cortex, own.rgb * (0.92 + 0.16 * grain), 0.75 * (1.0 - atlas));
   vec3 col = mix(white, cortex, inGrey * greyness);
   // Cut vessels of the white matter: sparse dark points.
   vec3 cell = floor(mni / 3.4);
@@ -118,10 +121,11 @@ void main() {
   float dotR = 0.13 + 0.17 * hash(cell + 5.0);
   col = mix(col, vec3(0.40, 0.13, 0.11), (1.0 - smoothstep(dotR, dotR + 0.12 + w, distance(mni, at))) * step(0.62, hash(cell + 71.0)) * (1.0 - inGrey) * 0.6);
 
-  // Atlas colours: the structure's own colour, with the tissue still readable underneath.
+  // Atlas colours: full in the grey matter, a pale tint of it in the white matter of a gyrus (tint: named tracts keep theirs), with the tissue still readable underneath.
   if (atlas > 0.0) {
     float lum = dot(col, vec3(0.3, 0.55, 0.15));
-    col = mix(col, own.rgb * (0.62 + 0.55 * lum), 0.72 * atlas);
+    vec3 paper = mix(vec3(0.95, 0.93, 0.88), own.rgb, tint);
+    col = mix(col, mix(paper, own.rgb, inGrey) * (0.80 + 0.28 * lum), 0.92 * atlas);
   }
 
   // Pia and the shadow inside sulci; ventricle: a dark wet hollow, lighter near its wall.
@@ -155,6 +159,8 @@ export interface TissueLook {
   colour: T.Color
   /** Fixed tone of a nucleus that does not look like cortex (substantia nigra, red nucleus). */
   tone?: T.Color
+  /** How much of its atlas colour its white matter takes (0–1). */
+  tint?: number
 }
 
 export class TissueCap {
@@ -170,7 +176,7 @@ export class TissueCap {
 
   constructor(onReady: () => void) {
     this.onReady = onReady
-    this.palette = new T.DataTexture(new Uint8Array(256 * 2 * 4), 256, 2, T.RGBAFormat)
+    this.palette = new T.DataTexture(new Uint8Array(256 * 3 * 4), 256, 3, T.RGBAFormat)
     this.palette.minFilter = this.palette.magFilter = T.NearestFilter
   }
 
@@ -230,6 +236,8 @@ export class TissueCap {
       const l = look(id)
       if (!l?.visible) this.hiddenIds.add(i)
       put(i * 4, l?.colour ?? srgb, l?.visible ? 255 : 0)
+      put((512 + i) * 4, srgb.setRGB(0, 0, 0), 255)
+      d[(512 + i) * 4] = (l?.tint ?? 0.34) * 255
       put((256 + i) * 4, l?.tone ?? srgb.set(0x808080), l?.selected ? 255 : l?.tone ? 128 : 0)
     }
     this.palette.needsUpdate = true
