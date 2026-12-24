@@ -466,6 +466,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .drag-handle::after, .drag-handle-h::after { content: ''; position: absolute; top: 7px; left: 50%; width: 30px; height: 3px; border-radius: 2px; background: var(--fa-line); transform: translateX(-50%); }
 
 .studio-credit { position: absolute; right: var(--gap-edge); bottom: 9px; z-index: 2; }
+@media (max-width: 1240px) { .studio-credit.above-strip { bottom: 78px; } }
 /* Brand: the light and the dark artwork of both kits, picked by the theme. */
 .quark-mark { --quark-ink: #0b0e14; --quark-teal-top: #14b8a6; display: block; overflow: visible; }
 .dark .quark-mark { --quark-ink: #ffffff; --quark-teal-top: #2dd4bf; }

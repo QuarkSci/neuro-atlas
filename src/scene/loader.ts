@@ -14,7 +14,7 @@ import type { Part } from '@/data/types'
 export const MNI_TO_SCENE = new T.Matrix4().set(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1)
 
 const rawMeshBase = (import.meta.env.VITE_MESH_BASE as string | undefined)?.trim()
-const MESHES_URL = rawMeshBase ? (rawMeshBase.endsWith('/') ? rawMeshBase : `${rawMeshBase}/`) : `${import.meta.env.BASE_URL}meshes/`
+export const MESHES_URL = rawMeshBase ? (rawMeshBase.endsWith('/') ? rawMeshBase : `${rawMeshBase}/`) : `${import.meta.env.BASE_URL}meshes/`
 
 let sharedDracoLoader: DRACOLoader | null = null
 

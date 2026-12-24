@@ -15,6 +15,7 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { SECTIONS, scenePlane, type Section } from '@/data/sections'
 import { buildCap } from './caps'
+import { TissueCap } from './tissueCap'
 import { chainLoops, decimate, planeBasis, sliceSegments, smoothLoop, unionOutline } from './slice'
 import type { Mode } from '@/store/useAtlas'
 import type { LessonStage, Mni } from '@/data/lessons'
@@ -225,6 +226,13 @@ export class BrainScene {
   /** Filled cut faces (caps.ts): rebuilt once the planes and the visible parts have stopped changing. */
   private capsGroup: T.Group | null = null
   private capsKey = ''
+  /** The brain's own cut faces, from the tissue volume: these follow the plane at once. */
+  private tissueGroup: T.Group | null = null
+  private tissueKey = ''
+  private tissue = new TissueCap(() => {
+    this.capsVis++
+    this.dirty = true
+  })
   private capsAt = 0
   private capsBuilt = true
   private capsVis = 0
@@ -426,7 +434,8 @@ export class BrainScene {
           side: T.BackSide,
           clippingPlanes: this.clipPlanes,
           polygonOffset: true,
-          polygonOffsetFactor: -4,
+          // Units only: a slope factor pulls steep walls millimetres forward, through the cut face.
+          polygonOffsetFactor: 0,
           polygonOffsetUnits: -4,
         }),
       )
@@ -487,6 +496,8 @@ export class BrainScene {
 
   dispose() {
     this.disposed = true
+    this.clearTissue()
+    this.tissue.dispose()
     cancelAnimationFrame(this.frame)
     window.clearTimeout(this.aoTimer)
     if (this.aoPipe) {
@@ -523,7 +534,10 @@ export class BrainScene {
 
   /** One seed per structure, whatever its side: a left/right pair gets the same shade. */
   private seedOf(part: Part) {
-    const key = `${part.layer}:${part.concept.replace(/left|right/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '')}`
+    const key = `${part.layer}:${part.concept
+      .replace(/left|right/g, '')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')}`
     let s = this.seeds.get(key)
     if (s === undefined) this.seeds.set(key, (s = this.seeds.size))
     return s
@@ -573,6 +587,50 @@ export class BrainScene {
     this.capsGroup = null
   }
 
+  private clearTissue() {
+    if (!this.tissueGroup) return
+    this.scene.remove(this.tissueGroup)
+    for (const o of this.tissueGroup.children as T.Mesh[]) {
+      o.geometry.dispose()
+      ;(o.material as T.Material).dispose()
+    }
+    this.tissueGroup = null
+  }
+
+  /** Repaints the tissue faces for the current planes; true when they carry the brain's section. */
+  private updateTissue(s: SceneSnapshot, active: number[], key: string): boolean {
+    const on = key !== '' && this.tissue.ready
+    const want = on ? `${key}@${s.colorMode}` : ''
+    if (want !== this.tissueKey) {
+      this.tissueKey = want
+      this.clearTissue()
+      if (on) {
+        const byId = new Map(this.parts.map((p) => [p.id, p]))
+        const selected = new Set(s.selected)
+        this.tissue.paint((id) => {
+          const p = byId.get(id)
+          if (!p) return null
+          const own = /substantia-nigra|red-nucleus/.test(id) ? p.mesh.material.userData.looks.real.color : undefined
+          return { visible: p.mesh.visible, selected: selected.has(id), colour: p.mesh.material.userData.base as T.Color, tone: own }
+        })
+        if (this.tissue.anyShown) {
+          this.tissueGroup = new T.Group()
+          for (const k of active)
+            this.tissueGroup.add(
+              this.tissue.face(
+                this.clipPlanes[k],
+                this.clipPlanes.filter((_, j) => j !== k),
+                s.colorMode === 'atlas' ? 1 : 0,
+              ),
+            )
+          this.scene.add(this.tissueGroup)
+        }
+      }
+      this.dirty = true
+    }
+    return on
+  }
+
   private updateCaps(s: SceneSnapshot, visibilityChanged: boolean) {
     const active = [0, 1, 2, 3].filter((i) => this.clipPlanes[i].constant < 1e4)
     const want = active.length > 0 && !s.lesson && this.amount < 0.02 && this.peel < 0.005
@@ -585,6 +643,7 @@ export class BrainScene {
           })
           .join('|') + `#${this.capsVis}`
       : ''
+    const tissue = this.updateTissue(s, active, key)
     if (key !== this.capsKey) {
       this.capsKey = key
       this.capsAt = performance.now()
@@ -610,7 +669,7 @@ export class BrainScene {
     for (const k of active) {
       const plane = this.clipPlanes[k]
       const parts = this.parts
-        .filter((p) => p.mesh.visible && plane.intersectsBox(p.bounds))
+        .filter((p) => p.mesh.visible && plane.intersectsBox(p.bounds) && !(tissue && this.tissue.has(p.id)))
         .map((p) => ({ geometry: p.mesh.geometry, colour: (p.mesh.material.userData.base as T.Color).clone().multiplyScalar(0.92) }))
       const geometry = buildCap(parts, plane)
       if (!geometry) continue
@@ -984,10 +1043,26 @@ export class BrainScene {
     const hits = this.raycaster.intersectObjects(candidates, false)
     // Respect the clip planes: a hit clipped away on any active plane is
     // invisible and must not be selectable.
-    for (const hit of hits) {
-      if (this.clipPlanes.every((p) => p.constant >= 1e4 || p.distanceToPoint(hit.point) >= 0)) return hit.object.name
+    const shown = (q: T.Vector3) => this.clipPlanes.every((p) => p.constant >= 1e4 || p.distanceToPoint(q) >= -1e-3)
+    const hit = hits.find((q) => shown(q.point))
+    // The cut face of the brain is a painted plane, not a mesh: ask the volume what is there.
+    if (this.tissueGroup) {
+      const q = new T.Vector3()
+      let near: { id: string; d: number } | null = null
+      for (const plane of this.clipPlanes) {
+        if (plane.constant >= 1e4 || !this.raycaster.ray.intersectPlane(plane, q) || !shown(q)) continue
+        const d = q.distanceTo(this.raycaster.ray.origin)
+        const id: string | null = !near || d < near.d ? this.tissue.at(q) : null
+        if (id) near = { id, d }
+      }
+      if (near && (!hit || hit.distance > near.d - 0.05)) {
+        // A vessel or nerve cut across: the ray enters through its own cut face and first meets its far wall.
+        const tube = hit && !this.tissue.has(hit.object.name) && hit.distance - near.d < 8 && hit.normal && hit.normal.dot(this.raycaster.ray.direction) > 0
+        const inTube = tube && hits.filter((h) => h.object === hit.object && h.distance > near.d).length % 2 === 1
+        return inTube ? hit.object.name : near.id
+      }
     }
-    return null
+    return hit?.object.name ?? null
   }
 
   private setHovered(id: string | null) {
