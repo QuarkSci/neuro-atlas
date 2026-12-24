@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { patchWetTissueMaterial } from './wetTissue'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { MeshBVH } from 'three-mesh-bvh'
 import type { BrainScene } from '@/scene/BrainScene'
 import { MESHES_URL, MNI_TO_SCENE } from '@/scene/loader'
@@ -9,19 +10,31 @@ import { CRANIAL_LAYER_BY_ID } from './layers'
 
 type Geo = T.BufferGeometry & { boundsTree?: MeshBVH }
 
-/** Pipeline outputs (gitignored, `pipeline/README.md` 6–8): AG-19 pial surface, AG-21 pia shell, AG-20 snapped + grown vessels. */
-export const REAL_MESHES = { pial: 'gross/pial-unified.glb', pia: 'gross/meninges-pia.glb', vessels: 'gross/vessels-snapped.glb' } as const
+/** Pipeline outputs (gitignored, `pipeline/README.md` 6–8): AG-19 pial surface, AG-21 pia shell, RL-G1 smoothed vessel trees (AG-25). */
+export const REAL_MESHES = { pial: 'gross/pial-unified.glb', pia: 'gross/meninges-pia.glb', vessels: 'gross/vessels-pial-smooth.glb' } as const
+/** The AG-20 vessels, for a machine where the new trees have not been built. Half sunk in the cortex: raised by this much where it is open, mm. */
+const OLD_VESSELS = { path: 'gross/vessels-snapped.glb', raise: 1.1 }
 
-/** One GLB → one geometry in scene mm (MNI → scene baked in, like the atlas loader). Null when the file is missing (meshes not built). */
+/** One GLB (all its meshes) → one geometry in scene mm (MNI → scene baked in, like the atlas loader). Null when the file is missing (meshes not built). */
 export async function loadRealGeometry(path: string): Promise<Geo | null> {
   try {
     const gltf = await new GLTFLoader().loadAsync(MESHES_URL + path)
-    let g: T.BufferGeometry | null = null
+    const parts: T.BufferGeometry[] = []
+    const dural: [number, number][] = []
+    let n = 0
     gltf.scene.traverse((o) => {
-      if (!g && o instanceof T.Mesh) g = (o.geometry as T.BufferGeometry).clone().applyMatrix4(o.matrixWorld)
+      if (!(o instanceof T.Mesh)) return
+      const g = (o.geometry as T.BufferGeometry).clone().applyMatrix4(o.matrixWorld)
+      const end = n + g.attributes.position.count
+      if (o.name.startsWith('dural')) dural.push([n, end])
+      n = end
+      parts.push(g)
     })
-    if (!g) return null
-    const geo = g as Geo
+    if (!parts.length) return null
+    const geo = (parts.length > 1 ? mergeGeometries(parts) : parts[0]) as Geo | null
+    if (!geo) return null
+    // Vertex ranges of the vessels of the dura (they leave the brain with it).
+    if (dural.length) geo.userData.dural = dural
     geo.applyMatrix4(MNI_TO_SCENE)
     if (!geo.attributes.normal) geo.computeVertexNormals()
     geo.computeBoundingBox()
@@ -32,6 +45,14 @@ export async function loadRealGeometry(path: string): Promise<Geo | null> {
     console.warn(`[anatomy] ${path} unavailable:`, (e as Error).message)
     return null
   }
+}
+
+async function loadVessels(): Promise<Geo | null> {
+  const g = await loadRealGeometry(REAL_MESHES.vessels)
+  if (g) return g
+  const old = await loadRealGeometry(OLD_VESSELS.path)
+  if (old) old.userData.raise = OLD_VESSELS.raise
+  return old
 }
 
 /** Atlas meshes kept for picking and the tools but not drawn: colour and depth writes off, restored exactly on dispose. */
@@ -122,7 +143,7 @@ export class RealAnatomy {
     const [pial, pia, vessels, labels] = await Promise.all([
       loadRealGeometry(REAL_MESHES.pial),
       loadRealGeometry(REAL_MESHES.pia),
-      loadRealGeometry(REAL_MESHES.vessels),
+      loadVessels(),
       import('../../../data/gross_pial_labels.json').then((m) => m.default as { parts: string[]; labels: number[] }).catch(() => null),
     ])
     if (this.disposed) return

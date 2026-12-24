@@ -130,6 +130,17 @@ pipeline/.venv/bin/python pipeline/tools/pial_vessels_grow.py          # standal
 pipeline/.venv/bin/python scripts/audit-vessels.py                     # verifies >=95% adherence <=0.5mm, 0 self-intersections, <=1.5x faces
 ```
 
+### 8b. Continuous vessel trees (AG-25 + RL-G1), used by the operating room
+
+```bash
+pipeline/.venv/bin/python pipeline/tools/pial_vessels_v2.py       # AG-25 on its own → public/meshes/gross/vessels-pial.glb (not needed for the next line)
+pipeline/.venv/bin/python pipeline/tools/pial_vessels_smooth.py   # → public/meshes/gross/vessels-pial-smooth.glb (~15 s): arteries, veins, dural-arteries, dural-veins
+pipeline/.venv/bin/python scripts/audit-vessel-gap.py public/meshes/gross/vessels-pial-smooth.glb      # floating ≤ 5 % (exact distance)
+pipeline/.venv/bin/python scripts/audit-vessel-breaks.py public/meshes/gross/vessels-pial-smooth.glb   # how many pieces can be seen
+```
+
+Without this file the room falls back to `vessels-snapped.glb`.
+
 ## 9. Patient head for the operating room (RL-B B-2)
 
 Input: `data/raw/mpfb2/base.obj` — CC0, from
