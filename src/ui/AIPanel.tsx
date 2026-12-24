@@ -34,6 +34,7 @@ import { SECTION_BY_ID } from '@/data/sections'
 import { brief } from '@/ai/context'
 import { useScreen } from '@/ai/screen'
 import { useAtlas } from '@/store/useAtlas'
+import { MorphPanel } from './MorphPanel'
 import { useShallow } from 'zustand/react/shallow'
 
 const TX = {
@@ -179,13 +180,14 @@ export function AIPanel() {
   const { open, view, setOpen, setView, clear, messages, provider } = useAI()
   useEffect(() => {
     if (!open) return
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    // The attachment menu inside the panel takes its own Escape first.
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.ai-attach-menu.open') && setOpen(false)
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [open, setOpen])
 
   return (
-    <aside className={`ai-panel glass ${open ? 'open' : ''}`} aria-hidden={!open} aria-label={l(TX.title)}>
+    <MorphPanel open={open} from="ai" keep className="ai-panel" role="complementary" aria-label={l(TX.title)}>
       <header className="ai-head">
         <span className="ai-title">
           <Sparkles size={16} /> {view === 'accounts' ? l(TX.accounts) : l(TX.title)}
@@ -210,7 +212,7 @@ export function AIPanel() {
         </span>
       </header>
       {view === 'accounts' ? <Accounts /> : provider ? <Chat /> : <Connect />}
-    </aside>
+    </MorphPanel>
   )
 }
 
@@ -602,6 +604,7 @@ function AttachButton() {
   const [error, setError] = useState('')
   const file = useRef<HTMLInputElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
+  const btn = useRef<HTMLButtonElement>(null)
   const attach = useAI((s) => s.attach)
   useEffect(() => {
     if (!open) return
@@ -634,23 +637,29 @@ function AttachButton() {
   }
   return (
     <div className="ai-attach" ref={wrap}>
-      <button type="button" className="ai-attach-btn" onClick={() => (setOpen(!open), setError(''))} aria-label={l(TX.attach)} title={error || l(TX.attach)} aria-expanded={open}>
+      <button
+        ref={btn}
+        type="button"
+        className="ai-attach-btn"
+        onClick={() => (setOpen(!open), setError(''))}
+        aria-label={l(TX.attach)}
+        title={error || l(TX.attach)}
+        aria-expanded={open}
+      >
         {busy ? <LoaderCircle size={15} className="spin" /> : <ImagePlus size={16} />}
       </button>
-      {open && (
-        <div className="ai-attach-menu menu glass" role="menu">
-          <button type="button" role="menuitem" className="menu-item" onClick={take3d}>
-            <Box size={14} /> {l(TX.shot3d)}
-          </button>
-          <button type="button" role="menuitem" className="menu-item" onClick={takePlate} disabled={!hasPlate}>
-            <Layers size={14} /> {l(TX.shotPlate)}
-          </button>
-          <button type="button" role="menuitem" className="menu-item" onClick={() => (setOpen(false), file.current?.click())}>
-            <FileImage size={14} /> {l(TX.shotFile)}
-          </button>
-          <small>{l(TX.shotPaste)}</small>
-        </div>
-      )}
+      <MorphPanel open={open} from={btn} className="ai-attach-menu menu" role="menu">
+        <button type="button" role="menuitem" className="menu-item" onClick={take3d}>
+          <Box size={14} /> {l(TX.shot3d)}
+        </button>
+        <button type="button" role="menuitem" className="menu-item" onClick={takePlate} disabled={!hasPlate}>
+          <Layers size={14} /> {l(TX.shotPlate)}
+        </button>
+        <button type="button" role="menuitem" className="menu-item" onClick={() => (setOpen(false), file.current?.click())}>
+          <FileImage size={14} /> {l(TX.shotFile)}
+        </button>
+        <small>{l(TX.shotPaste)}</small>
+      </MorphPanel>
       <input
         ref={file}
         type="file"

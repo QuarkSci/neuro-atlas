@@ -2,7 +2,7 @@ import { TOPICS } from '@/data/topics'
 import { PATHWAY_BY_ID } from '@/data/pathways'
 import { create } from 'zustand'
 import type { LayerId, SystemId } from '@/data/types'
-import type { ColorMode } from '@/scene/materials'
+import type { ColorBasis, ColorMode } from '@/data/colours'
 import { ALL_SYSTEM_IDS, LAYER_BY_ID } from '@/data'
 
 export type Lang = 'en' | 'uz'
@@ -40,6 +40,10 @@ export interface AtlasState {
   theme: Theme
   /** Fresh-tissue colours and lighting, or the didactic atlas palette. A preference: survives reset. */
   colorMode: ColorMode
+  /** What the atlas colours stand for. A preference too. */
+  colorBasis: ColorBasis
+  /** Atlas palette that also reads with red-green colour blindness. */
+  safeColors: boolean
   /** Contact shadows in the creases (screen-space AO) — a preference, off by default on phones. */
   ao: boolean
   /** Systems currently shown. */
@@ -55,6 +59,10 @@ export interface AtlasState {
   mode: Mode
   /** Depth of the peel: 0 shows every shell, 1 only the innermost. Exclusive with explode/isolate. */
   peel: number
+  /** While peeling: keep the outline of the brain as faint glass around what is left. */
+  outline: boolean
+  /** Shells (DEPTH_LEVELS index) whose hologram is switched off one by one. */
+  ghostsOff: number[]
   view: View
   autoRotate: boolean
   /** Master switch for the cross-section planes below (the "Kesim" panel). */
@@ -89,6 +97,8 @@ export interface AtlasState {
   setLang: (l: Lang) => void
   setTheme: (t: Theme) => void
   setColorMode: (m: ColorMode) => void
+  setColorBasis: (b: ColorBasis) => void
+  setSafeColors: (on: boolean) => void
   setAo: (on: boolean) => void
   toggleSystem: (id: SystemId) => void
   showOnly: (ids: SystemId[]) => void
@@ -99,6 +109,8 @@ export interface AtlasState {
   setIsolate: (v: boolean) => void
   setExplode: (v: number) => void
   setMode: (m: Mode) => void
+  setOutline: (on: boolean) => void
+  toggleGhost: (shell: number) => void
   setPeel: (v: number) => void
   setView: (v: View) => void
   setAutoRotate: (v: boolean) => void
@@ -163,6 +175,19 @@ const initialAo = (): boolean => {
   return typeof window === 'undefined' || !window.matchMedia('(max-width: 767px)').matches
 }
 
+const read = (key: string): string | null => {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+const initialBasis = (): ColorBasis => {
+  const b = read('na:color-basis')
+  return b === 'system' || b === 'lobe' || b === 'supply' ? b : 'structure'
+}
+
 const initialColorMode = (): ColorMode => {
   try {
     if (localStorage.getItem('na:colors') === 'atlas') return 'atlas'
@@ -194,6 +219,8 @@ const sceneDefaults = {
   explode: 0,
   mode: 'explode' as Mode,
   peel: 0,
+  outline: false,
+  ghostsOff: [] as number[],
   view: 'three-quarter' as View,
   autoRotate: false,
   cutaway: false,
@@ -241,6 +268,8 @@ export const useAtlas = create<AtlasState>((set) => ({
   lang: initialLang(),
   theme: initialTheme(),
   colorMode: initialColorMode(),
+  colorBasis: initialBasis(),
+  safeColors: read('na:safe-colors') === '1',
   ao: initialAo(),
   sidebar: initialSidebar(),
   ...sceneDefaults,
@@ -273,6 +302,18 @@ export const useAtlas = create<AtlasState>((set) => ({
       localStorage.setItem('na:colors', colorMode)
     } catch {}
     set({ colorMode })
+  },
+  setColorBasis: (colorBasis) => {
+    try {
+      localStorage.setItem('na:color-basis', colorBasis)
+    } catch {}
+    set({ colorBasis })
+  },
+  setSafeColors: (safeColors) => {
+    try {
+      localStorage.setItem('na:safe-colors', safeColors ? '1' : '0')
+    } catch {}
+    set({ safeColors })
   },
   toggleSystem: (id) =>
     set((s) => ({
@@ -372,6 +413,8 @@ export const useAtlas = create<AtlasState>((set) => ({
       // A null cut returns to the overview of all level markers.
       ...(sectionCut ? {} : { view: 'lateral' as View, resetTick: s.resetTick + 1 }),
     })),
+  setOutline: (outline) => set({ outline }),
+  toggleGhost: (shell) => set((s) => ({ ghostsOff: s.ghostsOff.includes(shell) ? s.ghostsOff.filter((x) => x !== shell) : [...s.ghostsOff, shell] })),
   setPeel: (peel) => set({ peel: Math.max(0, Math.min(1, peel)), explode: 0, isolate: false }),
   setView: (view) => set((s) => ({ view, resetTick: s.resetTick + 1, autoRotate: false })),
   setAutoRotate: (autoRotate) => set({ autoRotate }),

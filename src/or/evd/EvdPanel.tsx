@@ -226,7 +226,7 @@ export function EvdPanel({ api, onClose }: EvdPanelProps) {
   )
 
   return (
-    <aside className="or-panel glass" aria-label={t.title} style={{ maxHeight: 'calc(100vh - 120px)', overflowY: 'auto', width: 312 }}>
+    <div className="or-body" role="group" aria-label={t.title}>
       <header className="or-head">
         <strong>{t.title}</strong>
         {snap.running && (
@@ -691,6 +691,6 @@ export function EvdPanel({ api, onClose }: EvdPanelProps) {
       <p className="or-scale" role="note" style={{ borderTop: '1px solid color-mix(in oklab, var(--ink) 10%, transparent)', paddingTop: 6 }}>
         {EVD_DISCLAIMER.text[lang]}
       </p>
-    </aside>
+    </div>
   )
 }

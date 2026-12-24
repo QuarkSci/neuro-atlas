@@ -171,13 +171,13 @@ try {
   })
   await sleep(800)
   const tabClicked = await page.evaluate(() => {
-    const b = [...document.querySelectorAll('.evd-dock button')].find((x) => /^(history|tarix)\b/i.test(x.textContent.trim()))
+    const b = [...document.querySelectorAll('.or-side button')].find((x) => /^(history|tarix)\b/i.test(x.textContent.trim()))
     if (b) b.click()
     return !!b
   })
   await sleep(500)
   const H = await page.evaluate(() => {
-    const d = document.querySelector('.evd-dock')
+    const d = document.querySelector('.or-side')
     return { text: d?.textContent ?? '', svg: !!d?.querySelector('[data-testid="cusum"]'), dots: d?.querySelectorAll('[data-testid="cusum"] circle').length ?? 0 }
   })
   check(tabClicked && H.svg && H.dots === 17, `history tab shows the LC-CUSUM chart with 17 sessions (${H.dots} points)`)

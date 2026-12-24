@@ -1,0 +1,2329 @@
+{
+"system": {
+"abducens-nerve": "cranial-nerves",
+"amygdala": "telencephalon",
+"angular-gyrus": "telencephalon",
+"anterior-cerebral-artery": "arteries",
+"anterior-cerebral-vein": "veins",
+"anterior-choroidal-artery": "arteries",
+"anterior-commissure": "white-matter",
+"anterior-communicating-artery": "arteries",
+"anterior-inferior-cerebellar-artery": "arteries",
+"anterior-intercavernous-sinus": "veins",
+"anterior-jugular-vein": "veins",
+"anterior-nucleus-of-hypothalamus": "diencephalon",
+"anterior-orbital-gyrus": "telencephalon",
+"anterior-parietal-artery": "arteries",
+"anterior-temporal-artery": "arteries",
+"anterior-vein-of-septum-pellucidum": "veins",
+"anterolateral-central-branch-of-middle-cerebral-artery": "arteries",
+"anterolateral-medullary-vein": "veins",
+"anterolateral-pontine-vein": "veins",
+"anteromedial-frontal-branch-of-callosomarginal-artery": "arteries",
+"anteromedian-medullary-vein": "veins",
+"anteromedian-pontine-vein": "veins",
+"arcuate-nucleus-of-hypothalamus": "diencephalon",
+"artery-of-central-sulcus": "arteries",
+"artery-of-postcentral-sulcus": "arteries",
+"artery-of-precentral-sulcus": "arteries",
+"brachium-of-inferior-colliculus": "brainstem",
+"brachium-of-superior-colliculus": "brainstem",
+"branch-of-anterior-choroidal-artery-to-lateral-ventricle": "arteries",
+"branch-of-anterior-choroidal-artery-to-optic-tract": "arteries",
+"branch-of-anterior-choroidal-artery-to-posterior-limb-of-internal-capsule": "arteries",
+"branch-of-middle-cerebral-artery-to-angular-gyrus": "arteries",
+"calcarine-artery": "arteries",
+"calcarine-sulcus": "sulci",
+"callosomarginal-artery": "arteries",
+"caudate-nucleus": "basal-ganglia",
+"cavernous-branch-of-internal-carotid-artery": "arteries",
+"cavernous-sinus": "veins",
+"central-sulcus": "sulci",
+"cerebellum": "cerebellum",
+"cerebral-aqueduct": "ventricles",
+"cerebral-crus": "brainstem",
+"cerebral-hemisphere-segment-of-dura-mater": "meninges",
+"chiasmatic-branch-of-posterior-communicating-artery": "arteries",
+"choroid-plexus-of-cerebral-hemisphere": "ventricles",
+"cingulate-gyrus": "telencephalon",
+"cingulate-sulcus": "sulci",
+"circular-sulcus-of-insula": "sulci",
+"collateral-sulcus": "sulci",
+"collicular-artery": "arteries",
+"commissure-of-fornix-of-forebrain": "white-matter",
+"corpus-callosum": "white-matter",
+"cuneus": "telencephalon",
+"deep-middle-cerebral-vein": "veins",
+"distal-medial-striate-artery": "arteries",
+"dorsal-medullary-vein": "veins",
+"dorsomedial-nucleus-of-hypothalamus": "diencephalon",
+"ethmoid": "skull",
+"external-jugular-vein": "veins",
+"falx-cerebri": "meninges",
+"fornix-of-forebrain": "white-matter",
+"fourth-ventricle": "ventricles",
+"frontal-bone": "skull",
+"frontal-branch-of-middle-meningeal-artery": "arteries",
+"fusiform-gyrus": "telencephalon",
+"globus-pallidus": "basal-ganglia",
+"glossopharyngeal-nerve": "cranial-nerves",
+"great-cerebral-vein": "veins",
+"habenula": "diencephalon",
+"half-of-tentorium-cerebelli": "meninges",
+"hippocampus-proper": "telencephalon",
+"hypothalamic-branch-of-posterior-communicating-artery": "arteries",
+"hypothalamus": "diencephalon",
+"inferior-bulb-of-internal-jugular-vein": "veins",
+"inferior-cerebral-vein": "veins",
+"inferior-colliculus": "brainstem",
+"inferior-frontal-gyrus": "telencephalon",
+"inferior-frontal-sulcus": "sulci",
+"inferior-nasal-concha": "skull",
+"inferior-ophthalmic-vein": "veins",
+"inferior-petrosal-sinus": "veins",
+"inferior-sagittal-sinus": "veins",
+"inferior-temporal-gyrus": "telencephalon",
+"inferior-temporal-sulcus": "sulci",
+"inferior-vein-of-vermis": "veins",
+"insula": "telencephalon",
+"insular-part-of-middle-cerebral-artery": "arteries",
+"intermediate-sulcus-of-jensen": "sulci",
+"intermediomedial-branch-of-callosomarginal-artery": "arteries",
+"internal-capsule": "white-matter",
+"internal-cerebral-vein": "veins",
+"internal-jugular-vein": "veins",
+"interpeduncular-vein": "veins",
+"interventricular-foramen": "ventricles",
+"intraparietal-sulcus": "sulci",
+"lacrimal-bone": "skull",
+"lateral-branch-of-pontine-artery": "arteries",
+"lateral-branch-of-superior-cerebellar-artery": "arteries",
+"lateral-frontobasal-artery": "arteries",
+"lateral-geniculate-body": "diencephalon",
+"lateral-hypothalamic-nucleus": "diencephalon",
+"lateral-occipital-gyrus": "telencephalon",
+"lateral-orbital-gyrus": "telencephalon",
+"lateral-preoptic-nucleus": "diencephalon",
+"lateral-sulcus": "sulci",
+"lateral-ventricle": "ventricles",
+"lingual-gyrus": "telencephalon",
+"mammillary-artery": "arteries",
+"mammillary-body": "diencephalon",
+"mammillothalamic-tract-of-hypothalamus": "diencephalon",
+"mandible": "skull",
+"mandibular-nerve": "cranial-nerves",
+"marginal-sulcus": "sulci",
+"maxilla": "skull",
+"medial-branch-of-pontine-artery": "arteries",
+"medial-branch-of-superior-cerebellar-artery": "arteries",
+"medial-frontobasal-artery": "arteries",
+"medial-geniculate-body": "diencephalon",
+"medial-orbital-gyrus": "telencephalon",
+"medial-preoptic-nucleus": "diencephalon",
+"median-commissural-artery": "arteries",
+"medulla-oblongata": "brainstem",
+"middle-frontal-gyrus": "telencephalon",
+"middle-temporal-branch-of-middle-cerebral-artery": "arteries",
+"middle-temporal-gyrus": "telencephalon",
+"nasal-bone": "skull",
+"occipital-bone": "skull",
+"occipital-sinus": "veins",
+"occipitotemporal-sulcus": "sulci",
+"olfactory-nerve": "cranial-nerves",
+"olfactory-sulcus": "sulci",
+"olfactory-tract": "cranial-nerves",
+"ophthalmic-artery": "arteries",
+"ophthalmic-nerve": "cranial-nerves",
+"optic-chiasm": "diencephalon",
+"optic-nerve": "cranial-nerves",
+"optic-tract": "diencephalon",
+"orbital-branch-of-middle-meningeal-artery": "arteries",
+"orbital-sulci": "sulci",
+"palatine-bone": "skull",
+"paracentral-branch-of-callosomarginal-artery": "arteries",
+"parahippocampal-gyrus": "telencephalon",
+"paraventricular-nucleus-of-hypothalamus": "diencephalon",
+"parietal-bone": "skull",
+"parietal-branch-of-middle-meningeal-artery": "arteries",
+"parieto-occipital-sulcus": "sulci",
+"pericallosal-artery": "arteries",
+"periventricular-nucleus": "diencephalon",
+"pineal-body": "diencephalon",
+"pituitary-gland": "diencephalon",
+"polar-temporal-artery": "arteries",
+"pons": "brainstem",
+"postcentral-gyrus": "telencephalon",
+"postcentral-sulcus": "sulci",
+"postcommunicating-part-of-posterior-cerebral-artery": "arteries",
+"posterior-commissure": "white-matter",
+"posterior-communicating-artery": "arteries",
+"posterior-inferior-cerebellar-artery": "arteries",
+"posterior-intercavernous-sinus": "veins",
+"posterior-medial-choroidal-artery": "arteries",
+"posterior-meningeal-artery": "arteries",
+"posterior-nucleus-of-hypothalamus": "diencephalon",
+"posterior-orbital-gyrus": "telencephalon",
+"posterior-parietal-artery": "arteries",
+"posterior-temporal-branch-of-middle-cerebral-artery": "arteries",
+"posterior-vein-of-septum-pellucidum": "veins",
+"posterolateral-central-branch-of-posterior-cerebral-artery": "arteries",
+"posteromedial-branch-of-callosomarginal-artery": "arteries",
+"posteromedial-central-branch-of-posterior-cerebral-artery": "arteries",
+"posteromedian-medullary-vein": "veins",
+"precentral-cerebellar-vein": "veins",
+"precentral-gyrus": "telencephalon",
+"precentral-sulcus": "sulci",
+"precommunicating-part-of-posterior-cerebral-artery": "arteries",
+"precuneal-branch-of-pericallosal-artery": "arteries",
+"precuneus": "telencephalon",
+"prefrontal-artery": "arteries",
+"proximal-medial-striate-artery": "arteries",
+"putamen": "basal-ganglia",
+"red-nucleus": "brainstem",
+"septum-of-telencephalon": "telencephalon",
+"set-of-branches-of-cavernous-part-of-internal-carotid-artery-to-nerves": "arteries",
+"set-of-inferior-veins-of-cerebellar-hemisphere": "veins",
+"sigmoid-sinus": "veins",
+"sinus-confluence": "veins",
+"sphenoid-bone": "skull",
+"sphenoid-part-of-middle-cerebral-artery": "arteries",
+"splenial-artery": "arteries",
+"straight-gyrus": "telencephalon",
+"straight-sinus": "veins",
+"stria-medullaris-of-thalamus": "brainstem",
+"stria-terminalis": "white-matter",
+"subparietal-sulcus": "sulci",
+"substantia-nigra": "brainstem",
+"subthalamic-nucleus": "diencephalon",
+"superficial-middle-cerebral-vein": "veins",
+"superior-bulb-of-internal-jugular-vein": "veins",
+"superior-cerebellar-artery": "arteries",
+"superior-cerebellar-vein": "veins",
+"superior-cerebral-vein": "veins",
+"superior-colliculus": "brainstem",
+"superior-frontal-gyrus": "telencephalon",
+"superior-frontal-sulcus": "sulci",
+"superior-hypophyseal-artery": "arteries",
+"superior-occipital-gyrus": "telencephalon",
+"superior-ophthalmic-vein": "veins",
+"superior-parietal-lobule": "telencephalon",
+"superior-petrosal-sinus": "veins",
+"superior-sagittal-sinus": "veins",
+"superior-temporal-gyrus": "telencephalon",
+"superior-temporal-sulcus": "sulci",
+"superior-thalamostriate-vein": "veins",
+"superior-vein-of-vermis": "veins",
+"superior-vermian-branch-of-medial-branch-of-superior-cerebellar-artery": "arteries",
+"suprachiasmatic-nucleus": "diencephalon",
+"supramarginal-gyrus": "telencephalon",
+"supraoptic-nucleus": "diencephalon",
+"temporal-bone": "skull",
+"temporo-occipital-branch-of-middle-cerebral-artery": "arteries",
+"thalamogeniculate-artery": "arteries",
+"thalamoperforating-artery": "arteries",
+"thalamotuberal-artery": "arteries",
+"thalamus": "diencephalon",
+"third-part-of-lingual-artery": "arteries",
+"third-ventricle": "ventricles",
+"transverse-medullary-vein": "veins",
+"transverse-pontine-vein": "veins",
+"transverse-sinus": "veins",
+"trochlear-nerve": "cranial-nerves",
+"trunk-of-accessory-nerve": "cranial-nerves",
+"trunk-of-anterior-cerebral-artery": "arteries",
+"trunk-of-anterior-choroidal-artery": "arteries",
+"trunk-of-artery-of-precentral-sulcus": "arteries",
+"trunk-of-basilar-artery": "arteries",
+"trunk-of-callosomarginal-artery": "arteries",
+"trunk-of-clivus-branch-of-internal-carotid-artery": "arteries",
+"trunk-of-facial-nerve": "cranial-nerves",
+"trunk-of-hypoglossal-nerve": "cranial-nerves",
+"trunk-of-inferior-hypophyseal-artery": "arteries",
+"trunk-of-inferior-terminal-branch-of-middle-cerebral-artery": "arteries",
+"trunk-of-internal-carotid-artery": "arteries",
+"trunk-of-lingual-artery": "arteries",
+"trunk-of-medial-branch-of-superior-cerebellar-artery": "arteries",
+"trunk-of-meningeal-branch-of-cavernous-part-of-internal-carotid-artery": "arteries",
+"trunk-of-middle-cerebral-artery": "arteries",
+"trunk-of-middle-meningeal-artery": "arteries",
+"trunk-of-middle-temporal-artery": "arteries",
+"trunk-of-middle-temporal-branch-of-middle-cerebral-artery": "arteries",
+"trunk-of-oculomotor-nerve": "cranial-nerves",
+"trunk-of-ophthalmic-artery": "arteries",
+"trunk-of-pericallosal-artery": "arteries",
+"trunk-of-posterior-inferior-cerebellar-artery": "arteries",
+"trunk-of-pterygomeningeal-artery": "arteries",
+"trunk-of-recurrent-meningeal-branch-of-lacrimal-artery": "arteries",
+"trunk-of-superior-cerebellar-artery": "arteries",
+"trunk-of-tentorial-basal-branch-of-internal-carotid-artery": "arteries",
+"trunk-of-tentorial-marginal-branch-of-internal-carotid-artery": "arteries",
+"trunk-of-trigeminal-nerve": "cranial-nerves",
+"trunk-of-vagus-nerve": "cranial-nerves",
+"trunk-of-vertebral-artery": "arteries",
+"tuber-cinereum": "diencephalon",
+"vein-of-caudate-nucleus": "veins",
+"ventromedial-nucleus-of-hypothalamus": "diencephalon",
+"vestibulocochlear-nerve": "cranial-nerves",
+"vomer": "skull",
+"white-matter-of-temporal-lobe": "white-matter",
+"zygomatic-bone": "skull"
+},
+"pairs": [
+[
+"abducens-nerve",
+"medulla-oblongata"
+],
+[
+"abducens-nerve",
+"optic-nerve"
+],
+[
+"abducens-nerve",
+"parahippocampal-gyrus"
+],
+[
+"abducens-nerve",
+"pons"
+],
+[
+"amygdala",
+"caudate-nucleus"
+],
+[
+"amygdala",
+"choroid-plexus-of-cerebral-hemisphere"
+],
+[
+"amygdala",
+"fornix-of-forebrain"
+],
+[
+"amygdala",
+"hippocampus-proper"
+],
+[
+"amygdala",
+"inferior-temporal-gyrus"
+],
+[
+"amygdala",
+"lateral-ventricle"
+],
+[
+"amygdala",
+"medial-orbital-gyrus"
+],
+[
+"amygdala",
+"optic-tract"
+],
+[
+"amygdala",
+"parahippocampal-gyrus"
+],
+[
+"amygdala",
+"stria-terminalis"
+],
+[
+"amygdala",
+"white-matter-of-temporal-lobe"
+],
+[
+"angular-gyrus",
+"lateral-occipital-gyrus"
+],
+[
+"angular-gyrus",
+"middle-temporal-gyrus"
+],
+[
+"angular-gyrus",
+"postcentral-gyrus"
+],
+[
+"angular-gyrus",
+"superior-occipital-gyrus"
+],
+[
+"angular-gyrus",
+"superior-parietal-lobule"
+],
+[
+"angular-gyrus",
+"superior-temporal-gyrus"
+],
+[
+"angular-gyrus",
+"supramarginal-gyrus"
+],
+[
+"angular-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"anterior-commissure",
+"corpus-callosum"
+],
+[
+"anterior-commissure",
+"fornix-of-forebrain"
+],
+[
+"anterior-commissure",
+"globus-pallidus"
+],
+[
+"anterior-commissure",
+"hypothalamus"
+],
+[
+"anterior-commissure",
+"internal-capsule"
+],
+[
+"anterior-commissure",
+"lateral-hypothalamic-nucleus"
+],
+[
+"anterior-commissure",
+"medial-preoptic-nucleus"
+],
+[
+"anterior-commissure",
+"paraventricular-nucleus-of-hypothalamus"
+],
+[
+"anterior-commissure",
+"septum-of-telencephalon"
+],
+[
+"anterior-commissure",
+"stria-medullaris-of-thalamus"
+],
+[
+"anterior-commissure",
+"third-ventricle"
+],
+[
+"anterior-commissure",
+"white-matter-of-temporal-lobe"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"dorsomedial-nucleus-of-hypothalamus"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"fornix-of-forebrain"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"hypothalamus"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"lateral-preoptic-nucleus"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"medial-preoptic-nucleus"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"optic-chiasm"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"paraventricular-nucleus-of-hypothalamus"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"periventricular-nucleus"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"stria-medullaris-of-thalamus"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"stria-terminalis"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"suprachiasmatic-nucleus"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"third-ventricle"
+],
+[
+"anterior-nucleus-of-hypothalamus",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"anterior-orbital-gyrus",
+"lateral-orbital-gyrus"
+],
+[
+"anterior-orbital-gyrus",
+"medial-orbital-gyrus"
+],
+[
+"anterior-orbital-gyrus",
+"olfactory-nerve"
+],
+[
+"anterior-orbital-gyrus",
+"olfactory-tract"
+],
+[
+"anterior-orbital-gyrus",
+"posterior-orbital-gyrus"
+],
+[
+"anterior-orbital-gyrus",
+"straight-gyrus"
+],
+[
+"anterior-orbital-gyrus",
+"superior-frontal-gyrus"
+],
+[
+"anterior-orbital-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"arcuate-nucleus-of-hypothalamus",
+"hypothalamus"
+],
+[
+"arcuate-nucleus-of-hypothalamus",
+"mammillary-body"
+],
+[
+"arcuate-nucleus-of-hypothalamus",
+"third-ventricle"
+],
+[
+"arcuate-nucleus-of-hypothalamus",
+"tuber-cinereum"
+],
+[
+"arcuate-nucleus-of-hypothalamus",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"brachium-of-inferior-colliculus",
+"brachium-of-superior-colliculus"
+],
+[
+"brachium-of-inferior-colliculus",
+"inferior-colliculus"
+],
+[
+"brachium-of-inferior-colliculus",
+"medial-geniculate-body"
+],
+[
+"brachium-of-inferior-colliculus",
+"optic-tract"
+],
+[
+"brachium-of-inferior-colliculus",
+"subthalamic-nucleus"
+],
+[
+"brachium-of-inferior-colliculus",
+"superior-colliculus"
+],
+[
+"brachium-of-inferior-colliculus",
+"white-matter-of-temporal-lobe"
+],
+[
+"brachium-of-superior-colliculus",
+"lateral-geniculate-body"
+],
+[
+"brachium-of-superior-colliculus",
+"medial-geniculate-body"
+],
+[
+"brachium-of-superior-colliculus",
+"optic-tract"
+],
+[
+"brachium-of-superior-colliculus",
+"parahippocampal-gyrus"
+],
+[
+"brachium-of-superior-colliculus",
+"superior-colliculus"
+],
+[
+"brachium-of-superior-colliculus",
+"thalamus"
+],
+[
+"brachium-of-superior-colliculus",
+"white-matter-of-temporal-lobe"
+],
+[
+"caudate-nucleus",
+"choroid-plexus-of-cerebral-hemisphere"
+],
+[
+"caudate-nucleus",
+"corpus-callosum"
+],
+[
+"caudate-nucleus",
+"fornix-of-forebrain"
+],
+[
+"caudate-nucleus",
+"internal-capsule"
+],
+[
+"caudate-nucleus",
+"interventricular-foramen"
+],
+[
+"caudate-nucleus",
+"lateral-ventricle"
+],
+[
+"caudate-nucleus",
+"medial-orbital-gyrus"
+],
+[
+"caudate-nucleus",
+"putamen"
+],
+[
+"caudate-nucleus",
+"stria-terminalis"
+],
+[
+"caudate-nucleus",
+"thalamus"
+],
+[
+"caudate-nucleus",
+"white-matter-of-temporal-lobe"
+],
+[
+"cerebellum",
+"cingulate-gyrus"
+],
+[
+"cerebellum",
+"fourth-ventricle"
+],
+[
+"cerebellum",
+"fusiform-gyrus"
+],
+[
+"cerebellum",
+"inferior-temporal-gyrus"
+],
+[
+"cerebellum",
+"lateral-occipital-gyrus"
+],
+[
+"cerebellum",
+"lingual-gyrus"
+],
+[
+"cerebellum",
+"medulla-oblongata"
+],
+[
+"cerebellum",
+"parahippocampal-gyrus"
+],
+[
+"cerebellum",
+"pons"
+],
+[
+"cerebellum",
+"white-matter-of-temporal-lobe"
+],
+[
+"cerebral-aqueduct",
+"fourth-ventricle"
+],
+[
+"cerebral-aqueduct",
+"pons"
+],
+[
+"cerebral-aqueduct",
+"posterior-commissure"
+],
+[
+"cerebral-aqueduct",
+"third-ventricle"
+],
+[
+"cerebral-aqueduct",
+"white-matter-of-temporal-lobe"
+],
+[
+"cerebral-crus",
+"fornix-of-forebrain"
+],
+[
+"cerebral-crus",
+"hypothalamus"
+],
+[
+"cerebral-crus",
+"internal-capsule"
+],
+[
+"cerebral-crus",
+"lateral-geniculate-body"
+],
+[
+"cerebral-crus",
+"lateral-hypothalamic-nucleus"
+],
+[
+"cerebral-crus",
+"mammillary-body"
+],
+[
+"cerebral-crus",
+"medial-geniculate-body"
+],
+[
+"cerebral-crus",
+"optic-tract"
+],
+[
+"cerebral-crus",
+"parahippocampal-gyrus"
+],
+[
+"cerebral-crus",
+"pons"
+],
+[
+"cerebral-crus",
+"stria-terminalis"
+],
+[
+"cerebral-crus",
+"substantia-nigra"
+],
+[
+"cerebral-crus",
+"subthalamic-nucleus"
+],
+[
+"cerebral-crus",
+"supraoptic-nucleus"
+],
+[
+"cerebral-crus",
+"thalamus"
+],
+[
+"cerebral-crus",
+"trochlear-nerve"
+],
+[
+"cerebral-crus",
+"trunk-of-oculomotor-nerve"
+],
+[
+"cerebral-crus",
+"tuber-cinereum"
+],
+[
+"cerebral-crus",
+"white-matter-of-temporal-lobe"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"commissure-of-fornix-of-forebrain"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"corpus-callosum"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"fornix-of-forebrain"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"hippocampus-proper"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"interventricular-foramen"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"lateral-ventricle"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"pineal-body"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"septum-of-telencephalon"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"stria-medullaris-of-thalamus"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"stria-terminalis"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"thalamus"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"third-ventricle"
+],
+[
+"choroid-plexus-of-cerebral-hemisphere",
+"white-matter-of-temporal-lobe"
+],
+[
+"cingulate-gyrus",
+"corpus-callosum"
+],
+[
+"cingulate-gyrus",
+"cuneus"
+],
+[
+"cingulate-gyrus",
+"fusiform-gyrus"
+],
+[
+"cingulate-gyrus",
+"lateral-ventricle"
+],
+[
+"cingulate-gyrus",
+"lingual-gyrus"
+],
+[
+"cingulate-gyrus",
+"medial-orbital-gyrus"
+],
+[
+"cingulate-gyrus",
+"parahippocampal-gyrus"
+],
+[
+"cingulate-gyrus",
+"precentral-gyrus"
+],
+[
+"cingulate-gyrus",
+"precuneus"
+],
+[
+"cingulate-gyrus",
+"straight-gyrus"
+],
+[
+"cingulate-gyrus",
+"superior-frontal-gyrus"
+],
+[
+"cingulate-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"commissure-of-fornix-of-forebrain",
+"corpus-callosum"
+],
+[
+"commissure-of-fornix-of-forebrain",
+"fornix-of-forebrain"
+],
+[
+"commissure-of-fornix-of-forebrain",
+"hippocampus-proper"
+],
+[
+"commissure-of-fornix-of-forebrain",
+"lateral-ventricle"
+],
+[
+"commissure-of-fornix-of-forebrain",
+"septum-of-telencephalon"
+],
+[
+"commissure-of-fornix-of-forebrain",
+"white-matter-of-temporal-lobe"
+],
+[
+"corpus-callosum",
+"cuneus"
+],
+[
+"corpus-callosum",
+"hypothalamus"
+],
+[
+"corpus-callosum",
+"lateral-preoptic-nucleus"
+],
+[
+"corpus-callosum",
+"lateral-ventricle"
+],
+[
+"corpus-callosum",
+"medial-orbital-gyrus"
+],
+[
+"corpus-callosum",
+"medial-preoptic-nucleus"
+],
+[
+"corpus-callosum",
+"parahippocampal-gyrus"
+],
+[
+"corpus-callosum",
+"paraventricular-nucleus-of-hypothalamus"
+],
+[
+"corpus-callosum",
+"periventricular-nucleus"
+],
+[
+"corpus-callosum",
+"septum-of-telencephalon"
+],
+[
+"corpus-callosum",
+"third-ventricle"
+],
+[
+"corpus-callosum",
+"white-matter-of-temporal-lobe"
+],
+[
+"cuneus",
+"lateral-occipital-gyrus"
+],
+[
+"cuneus",
+"lateral-ventricle"
+],
+[
+"cuneus",
+"lingual-gyrus"
+],
+[
+"cuneus",
+"parahippocampal-gyrus"
+],
+[
+"cuneus",
+"precuneus"
+],
+[
+"cuneus",
+"superior-occipital-gyrus"
+],
+[
+"cuneus",
+"white-matter-of-temporal-lobe"
+],
+[
+"dorsomedial-nucleus-of-hypothalamus",
+"fornix-of-forebrain"
+],
+[
+"dorsomedial-nucleus-of-hypothalamus",
+"hypothalamus"
+],
+[
+"dorsomedial-nucleus-of-hypothalamus",
+"mammillary-body"
+],
+[
+"dorsomedial-nucleus-of-hypothalamus",
+"periventricular-nucleus"
+],
+[
+"dorsomedial-nucleus-of-hypothalamus",
+"posterior-nucleus-of-hypothalamus"
+],
+[
+"dorsomedial-nucleus-of-hypothalamus",
+"stria-medullaris-of-thalamus"
+],
+[
+"dorsomedial-nucleus-of-hypothalamus",
+"stria-terminalis"
+],
+[
+"dorsomedial-nucleus-of-hypothalamus",
+"third-ventricle"
+],
+[
+"dorsomedial-nucleus-of-hypothalamus",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"fornix-of-forebrain",
+"hippocampus-proper"
+],
+[
+"fornix-of-forebrain",
+"hypothalamus"
+],
+[
+"fornix-of-forebrain",
+"interventricular-foramen"
+],
+[
+"fornix-of-forebrain",
+"lateral-hypothalamic-nucleus"
+],
+[
+"fornix-of-forebrain",
+"lateral-preoptic-nucleus"
+],
+[
+"fornix-of-forebrain",
+"lateral-ventricle"
+],
+[
+"fornix-of-forebrain",
+"mammillary-body"
+],
+[
+"fornix-of-forebrain",
+"mammillothalamic-tract-of-hypothalamus"
+],
+[
+"fornix-of-forebrain",
+"optic-tract"
+],
+[
+"fornix-of-forebrain",
+"paraventricular-nucleus-of-hypothalamus"
+],
+[
+"fornix-of-forebrain",
+"septum-of-telencephalon"
+],
+[
+"fornix-of-forebrain",
+"stria-medullaris-of-thalamus"
+],
+[
+"fornix-of-forebrain",
+"stria-terminalis"
+],
+[
+"fornix-of-forebrain",
+"thalamus"
+],
+[
+"fornix-of-forebrain",
+"third-ventricle"
+],
+[
+"fornix-of-forebrain",
+"tuber-cinereum"
+],
+[
+"fornix-of-forebrain",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"fornix-of-forebrain",
+"white-matter-of-temporal-lobe"
+],
+[
+"fourth-ventricle",
+"medulla-oblongata"
+],
+[
+"fourth-ventricle",
+"pons"
+],
+[
+"fourth-ventricle",
+"white-matter-of-temporal-lobe"
+],
+[
+"fusiform-gyrus",
+"hippocampus-proper"
+],
+[
+"fusiform-gyrus",
+"inferior-temporal-gyrus"
+],
+[
+"fusiform-gyrus",
+"lateral-occipital-gyrus"
+],
+[
+"fusiform-gyrus",
+"lateral-ventricle"
+],
+[
+"fusiform-gyrus",
+"lingual-gyrus"
+],
+[
+"fusiform-gyrus",
+"parahippocampal-gyrus"
+],
+[
+"fusiform-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"globus-pallidus",
+"internal-capsule"
+],
+[
+"globus-pallidus",
+"putamen"
+],
+[
+"globus-pallidus",
+"white-matter-of-temporal-lobe"
+],
+[
+"glossopharyngeal-nerve",
+"medulla-oblongata"
+],
+[
+"glossopharyngeal-nerve",
+"trunk-of-accessory-nerve"
+],
+[
+"glossopharyngeal-nerve",
+"trunk-of-hypoglossal-nerve"
+],
+[
+"glossopharyngeal-nerve",
+"trunk-of-vagus-nerve"
+],
+[
+"habenula",
+"pineal-body"
+],
+[
+"habenula",
+"posterior-commissure"
+],
+[
+"habenula",
+"stria-medullaris-of-thalamus"
+],
+[
+"habenula",
+"third-ventricle"
+],
+[
+"habenula",
+"white-matter-of-temporal-lobe"
+],
+[
+"hippocampus-proper",
+"inferior-temporal-gyrus"
+],
+[
+"hippocampus-proper",
+"lateral-geniculate-body"
+],
+[
+"hippocampus-proper",
+"lateral-ventricle"
+],
+[
+"hippocampus-proper",
+"optic-tract"
+],
+[
+"hippocampus-proper",
+"parahippocampal-gyrus"
+],
+[
+"hippocampus-proper",
+"stria-terminalis"
+],
+[
+"hippocampus-proper",
+"thalamus"
+],
+[
+"hippocampus-proper",
+"white-matter-of-temporal-lobe"
+],
+[
+"hypothalamus",
+"internal-capsule"
+],
+[
+"hypothalamus",
+"lateral-hypothalamic-nucleus"
+],
+[
+"hypothalamus",
+"lateral-preoptic-nucleus"
+],
+[
+"hypothalamus",
+"mammillary-body"
+],
+[
+"hypothalamus",
+"mammillothalamic-tract-of-hypothalamus"
+],
+[
+"hypothalamus",
+"medial-orbital-gyrus"
+],
+[
+"hypothalamus",
+"medial-preoptic-nucleus"
+],
+[
+"hypothalamus",
+"olfactory-tract"
+],
+[
+"hypothalamus",
+"optic-chiasm"
+],
+[
+"hypothalamus",
+"optic-tract"
+],
+[
+"hypothalamus",
+"paraventricular-nucleus-of-hypothalamus"
+],
+[
+"hypothalamus",
+"periventricular-nucleus"
+],
+[
+"hypothalamus",
+"pituitary-gland"
+],
+[
+"hypothalamus",
+"posterior-nucleus-of-hypothalamus"
+],
+[
+"hypothalamus",
+"septum-of-telencephalon"
+],
+[
+"hypothalamus",
+"stria-medullaris-of-thalamus"
+],
+[
+"hypothalamus",
+"stria-terminalis"
+],
+[
+"hypothalamus",
+"suprachiasmatic-nucleus"
+],
+[
+"hypothalamus",
+"supraoptic-nucleus"
+],
+[
+"hypothalamus",
+"third-ventricle"
+],
+[
+"hypothalamus",
+"tuber-cinereum"
+],
+[
+"hypothalamus",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"hypothalamus",
+"white-matter-of-temporal-lobe"
+],
+[
+"inferior-colliculus",
+"trochlear-nerve"
+],
+[
+"inferior-colliculus",
+"white-matter-of-temporal-lobe"
+],
+[
+"inferior-frontal-gyrus",
+"insula"
+],
+[
+"inferior-frontal-gyrus",
+"lateral-orbital-gyrus"
+],
+[
+"inferior-frontal-gyrus",
+"middle-frontal-gyrus"
+],
+[
+"inferior-frontal-gyrus",
+"precentral-gyrus"
+],
+[
+"inferior-frontal-gyrus",
+"superior-temporal-gyrus"
+],
+[
+"inferior-frontal-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"inferior-temporal-gyrus",
+"lateral-occipital-gyrus"
+],
+[
+"inferior-temporal-gyrus",
+"lateral-ventricle"
+],
+[
+"inferior-temporal-gyrus",
+"medial-orbital-gyrus"
+],
+[
+"inferior-temporal-gyrus",
+"middle-temporal-gyrus"
+],
+[
+"inferior-temporal-gyrus",
+"ophthalmic-nerve"
+],
+[
+"inferior-temporal-gyrus",
+"parahippocampal-gyrus"
+],
+[
+"inferior-temporal-gyrus",
+"posterior-orbital-gyrus"
+],
+[
+"inferior-temporal-gyrus",
+"superior-temporal-gyrus"
+],
+[
+"inferior-temporal-gyrus",
+"trochlear-nerve"
+],
+[
+"inferior-temporal-gyrus",
+"trunk-of-oculomotor-nerve"
+],
+[
+"inferior-temporal-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"insula",
+"lateral-orbital-gyrus"
+],
+[
+"insula",
+"postcentral-gyrus"
+],
+[
+"insula",
+"precentral-gyrus"
+],
+[
+"insula",
+"putamen"
+],
+[
+"insula",
+"superior-temporal-gyrus"
+],
+[
+"insula",
+"supramarginal-gyrus"
+],
+[
+"insula",
+"white-matter-of-temporal-lobe"
+],
+[
+"internal-capsule",
+"lateral-hypothalamic-nucleus"
+],
+[
+"internal-capsule",
+"putamen"
+],
+[
+"internal-capsule",
+"substantia-nigra"
+],
+[
+"internal-capsule",
+"thalamus"
+],
+[
+"internal-capsule",
+"white-matter-of-temporal-lobe"
+],
+[
+"interventricular-foramen",
+"lateral-ventricle"
+],
+[
+"interventricular-foramen",
+"stria-medullaris-of-thalamus"
+],
+[
+"interventricular-foramen",
+"stria-terminalis"
+],
+[
+"interventricular-foramen",
+"third-ventricle"
+],
+[
+"lateral-geniculate-body",
+"medial-geniculate-body"
+],
+[
+"lateral-geniculate-body",
+"optic-tract"
+],
+[
+"lateral-geniculate-body",
+"parahippocampal-gyrus"
+],
+[
+"lateral-geniculate-body",
+"subthalamic-nucleus"
+],
+[
+"lateral-geniculate-body",
+"thalamus"
+],
+[
+"lateral-geniculate-body",
+"white-matter-of-temporal-lobe"
+],
+[
+"lateral-hypothalamic-nucleus",
+"lateral-preoptic-nucleus"
+],
+[
+"lateral-hypothalamic-nucleus",
+"mammillary-body"
+],
+[
+"lateral-hypothalamic-nucleus",
+"mammillothalamic-tract-of-hypothalamus"
+],
+[
+"lateral-hypothalamic-nucleus",
+"periventricular-nucleus"
+],
+[
+"lateral-hypothalamic-nucleus",
+"posterior-nucleus-of-hypothalamus"
+],
+[
+"lateral-hypothalamic-nucleus",
+"stria-medullaris-of-thalamus"
+],
+[
+"lateral-hypothalamic-nucleus",
+"stria-terminalis"
+],
+[
+"lateral-hypothalamic-nucleus",
+"supraoptic-nucleus"
+],
+[
+"lateral-hypothalamic-nucleus",
+"thalamus"
+],
+[
+"lateral-hypothalamic-nucleus",
+"third-ventricle"
+],
+[
+"lateral-hypothalamic-nucleus",
+"tuber-cinereum"
+],
+[
+"lateral-hypothalamic-nucleus",
+"white-matter-of-temporal-lobe"
+],
+[
+"lateral-occipital-gyrus",
+"lingual-gyrus"
+],
+[
+"lateral-occipital-gyrus",
+"middle-temporal-gyrus"
+],
+[
+"lateral-occipital-gyrus",
+"superior-occipital-gyrus"
+],
+[
+"lateral-occipital-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"lateral-orbital-gyrus",
+"middle-frontal-gyrus"
+],
+[
+"lateral-orbital-gyrus",
+"posterior-orbital-gyrus"
+],
+[
+"lateral-orbital-gyrus",
+"superior-frontal-gyrus"
+],
+[
+"lateral-orbital-gyrus",
+"superior-temporal-gyrus"
+],
+[
+"lateral-orbital-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"lateral-preoptic-nucleus",
+"medial-orbital-gyrus"
+],
+[
+"lateral-preoptic-nucleus",
+"medial-preoptic-nucleus"
+],
+[
+"lateral-preoptic-nucleus",
+"optic-chiasm"
+],
+[
+"lateral-preoptic-nucleus",
+"paraventricular-nucleus-of-hypothalamus"
+],
+[
+"lateral-preoptic-nucleus",
+"periventricular-nucleus"
+],
+[
+"lateral-preoptic-nucleus",
+"stria-medullaris-of-thalamus"
+],
+[
+"lateral-preoptic-nucleus",
+"stria-terminalis"
+],
+[
+"lateral-preoptic-nucleus",
+"suprachiasmatic-nucleus"
+],
+[
+"lateral-preoptic-nucleus",
+"third-ventricle"
+],
+[
+"lateral-ventricle",
+"medial-orbital-gyrus"
+],
+[
+"lateral-ventricle",
+"optic-tract"
+],
+[
+"lateral-ventricle",
+"parahippocampal-gyrus"
+],
+[
+"lateral-ventricle",
+"septum-of-telencephalon"
+],
+[
+"lateral-ventricle",
+"stria-terminalis"
+],
+[
+"lateral-ventricle",
+"thalamus"
+],
+[
+"lateral-ventricle",
+"white-matter-of-temporal-lobe"
+],
+[
+"lingual-gyrus",
+"parahippocampal-gyrus"
+],
+[
+"lingual-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"mammillary-body",
+"mammillothalamic-tract-of-hypothalamus"
+],
+[
+"mammillary-body",
+"periventricular-nucleus"
+],
+[
+"mammillary-body",
+"posterior-nucleus-of-hypothalamus"
+],
+[
+"mammillary-body",
+"third-ventricle"
+],
+[
+"mammillary-body",
+"tuber-cinereum"
+],
+[
+"mammillary-body",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"mammillary-body",
+"white-matter-of-temporal-lobe"
+],
+[
+"mammillothalamic-tract-of-hypothalamus",
+"posterior-nucleus-of-hypothalamus"
+],
+[
+"mammillothalamic-tract-of-hypothalamus",
+"thalamus"
+],
+[
+"mammillothalamic-tract-of-hypothalamus",
+"third-ventricle"
+],
+[
+"mammillothalamic-tract-of-hypothalamus",
+"tuber-cinereum"
+],
+[
+"mammillothalamic-tract-of-hypothalamus",
+"white-matter-of-temporal-lobe"
+],
+[
+"mandibular-nerve",
+"ophthalmic-nerve"
+],
+[
+"mandibular-nerve",
+"trunk-of-trigeminal-nerve"
+],
+[
+"medial-geniculate-body",
+"optic-tract"
+],
+[
+"medial-geniculate-body",
+"parahippocampal-gyrus"
+],
+[
+"medial-geniculate-body",
+"subthalamic-nucleus"
+],
+[
+"medial-geniculate-body",
+"thalamus"
+],
+[
+"medial-geniculate-body",
+"white-matter-of-temporal-lobe"
+],
+[
+"medial-orbital-gyrus",
+"medial-preoptic-nucleus"
+],
+[
+"medial-orbital-gyrus",
+"olfactory-tract"
+],
+[
+"medial-orbital-gyrus",
+"optic-chiasm"
+],
+[
+"medial-orbital-gyrus",
+"optic-nerve"
+],
+[
+"medial-orbital-gyrus",
+"optic-tract"
+],
+[
+"medial-orbital-gyrus",
+"parahippocampal-gyrus"
+],
+[
+"medial-orbital-gyrus",
+"posterior-orbital-gyrus"
+],
+[
+"medial-orbital-gyrus",
+"septum-of-telencephalon"
+],
+[
+"medial-orbital-gyrus",
+"straight-gyrus"
+],
+[
+"medial-orbital-gyrus",
+"stria-medullaris-of-thalamus"
+],
+[
+"medial-orbital-gyrus",
+"stria-terminalis"
+],
+[
+"medial-orbital-gyrus",
+"superior-temporal-gyrus"
+],
+[
+"medial-orbital-gyrus",
+"third-ventricle"
+],
+[
+"medial-orbital-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"medial-preoptic-nucleus",
+"optic-chiasm"
+],
+[
+"medial-preoptic-nucleus",
+"paraventricular-nucleus-of-hypothalamus"
+],
+[
+"medial-preoptic-nucleus",
+"periventricular-nucleus"
+],
+[
+"medial-preoptic-nucleus",
+"septum-of-telencephalon"
+],
+[
+"medial-preoptic-nucleus",
+"stria-medullaris-of-thalamus"
+],
+[
+"medial-preoptic-nucleus",
+"stria-terminalis"
+],
+[
+"medial-preoptic-nucleus",
+"suprachiasmatic-nucleus"
+],
+[
+"medial-preoptic-nucleus",
+"third-ventricle"
+],
+[
+"medulla-oblongata",
+"pons"
+],
+[
+"medulla-oblongata",
+"trunk-of-accessory-nerve"
+],
+[
+"medulla-oblongata",
+"trunk-of-facial-nerve"
+],
+[
+"medulla-oblongata",
+"trunk-of-hypoglossal-nerve"
+],
+[
+"medulla-oblongata",
+"trunk-of-vagus-nerve"
+],
+[
+"medulla-oblongata",
+"vestibulocochlear-nerve"
+],
+[
+"medulla-oblongata",
+"white-matter-of-temporal-lobe"
+],
+[
+"middle-frontal-gyrus",
+"precentral-gyrus"
+],
+[
+"middle-frontal-gyrus",
+"superior-frontal-gyrus"
+],
+[
+"middle-frontal-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"middle-temporal-gyrus",
+"superior-temporal-gyrus"
+],
+[
+"middle-temporal-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"olfactory-nerve",
+"olfactory-tract"
+],
+[
+"olfactory-nerve",
+"straight-gyrus"
+],
+[
+"olfactory-tract",
+"optic-chiasm"
+],
+[
+"olfactory-tract",
+"optic-nerve"
+],
+[
+"olfactory-tract",
+"optic-tract"
+],
+[
+"olfactory-tract",
+"straight-gyrus"
+],
+[
+"ophthalmic-nerve",
+"parahippocampal-gyrus"
+],
+[
+"ophthalmic-nerve",
+"trochlear-nerve"
+],
+[
+"ophthalmic-nerve",
+"trunk-of-trigeminal-nerve"
+],
+[
+"optic-chiasm",
+"optic-nerve"
+],
+[
+"optic-chiasm",
+"optic-tract"
+],
+[
+"optic-chiasm",
+"straight-gyrus"
+],
+[
+"optic-chiasm",
+"stria-terminalis"
+],
+[
+"optic-chiasm",
+"suprachiasmatic-nucleus"
+],
+[
+"optic-chiasm",
+"supraoptic-nucleus"
+],
+[
+"optic-chiasm",
+"third-ventricle"
+],
+[
+"optic-chiasm",
+"tuber-cinereum"
+],
+[
+"optic-chiasm",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"optic-chiasm",
+"white-matter-of-temporal-lobe"
+],
+[
+"optic-nerve",
+"straight-gyrus"
+],
+[
+"optic-nerve",
+"trochlear-nerve"
+],
+[
+"optic-nerve",
+"trunk-of-oculomotor-nerve"
+],
+[
+"optic-tract",
+"parahippocampal-gyrus"
+],
+[
+"optic-tract",
+"stria-terminalis"
+],
+[
+"optic-tract",
+"subthalamic-nucleus"
+],
+[
+"optic-tract",
+"supraoptic-nucleus"
+],
+[
+"optic-tract",
+"thalamus"
+],
+[
+"optic-tract",
+"tuber-cinereum"
+],
+[
+"optic-tract",
+"white-matter-of-temporal-lobe"
+],
+[
+"parahippocampal-gyrus",
+"pons"
+],
+[
+"parahippocampal-gyrus",
+"substantia-nigra"
+],
+[
+"parahippocampal-gyrus",
+"thalamus"
+],
+[
+"parahippocampal-gyrus",
+"trochlear-nerve"
+],
+[
+"parahippocampal-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"paraventricular-nucleus-of-hypothalamus",
+"periventricular-nucleus"
+],
+[
+"paraventricular-nucleus-of-hypothalamus",
+"septum-of-telencephalon"
+],
+[
+"paraventricular-nucleus-of-hypothalamus",
+"stria-medullaris-of-thalamus"
+],
+[
+"paraventricular-nucleus-of-hypothalamus",
+"stria-terminalis"
+],
+[
+"paraventricular-nucleus-of-hypothalamus",
+"third-ventricle"
+],
+[
+"paraventricular-nucleus-of-hypothalamus",
+"white-matter-of-temporal-lobe"
+],
+[
+"periventricular-nucleus",
+"posterior-nucleus-of-hypothalamus"
+],
+[
+"periventricular-nucleus",
+"septum-of-telencephalon"
+],
+[
+"periventricular-nucleus",
+"stria-medullaris-of-thalamus"
+],
+[
+"periventricular-nucleus",
+"third-ventricle"
+],
+[
+"periventricular-nucleus",
+"tuber-cinereum"
+],
+[
+"periventricular-nucleus",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"periventricular-nucleus",
+"white-matter-of-temporal-lobe"
+],
+[
+"pineal-body",
+"stria-medullaris-of-thalamus"
+],
+[
+"pineal-body",
+"third-ventricle"
+],
+[
+"pineal-body",
+"white-matter-of-temporal-lobe"
+],
+[
+"pituitary-gland",
+"tuber-cinereum"
+],
+[
+"pons",
+"trochlear-nerve"
+],
+[
+"pons",
+"trunk-of-facial-nerve"
+],
+[
+"pons",
+"trunk-of-trigeminal-nerve"
+],
+[
+"pons",
+"vestibulocochlear-nerve"
+],
+[
+"pons",
+"white-matter-of-temporal-lobe"
+],
+[
+"postcentral-gyrus",
+"precentral-gyrus"
+],
+[
+"postcentral-gyrus",
+"precuneus"
+],
+[
+"postcentral-gyrus",
+"superior-parietal-lobule"
+],
+[
+"postcentral-gyrus",
+"superior-temporal-gyrus"
+],
+[
+"postcentral-gyrus",
+"supramarginal-gyrus"
+],
+[
+"postcentral-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"posterior-commissure",
+"superior-colliculus"
+],
+[
+"posterior-commissure",
+"thalamus"
+],
+[
+"posterior-commissure",
+"third-ventricle"
+],
+[
+"posterior-commissure",
+"white-matter-of-temporal-lobe"
+],
+[
+"posterior-nucleus-of-hypothalamus",
+"stria-medullaris-of-thalamus"
+],
+[
+"posterior-nucleus-of-hypothalamus",
+"thalamus"
+],
+[
+"posterior-nucleus-of-hypothalamus",
+"third-ventricle"
+],
+[
+"posterior-nucleus-of-hypothalamus",
+"tuber-cinereum"
+],
+[
+"posterior-nucleus-of-hypothalamus",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"posterior-nucleus-of-hypothalamus",
+"white-matter-of-temporal-lobe"
+],
+[
+"posterior-orbital-gyrus",
+"straight-gyrus"
+],
+[
+"posterior-orbital-gyrus",
+"superior-temporal-gyrus"
+],
+[
+"posterior-orbital-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"precentral-gyrus",
+"precuneus"
+],
+[
+"precentral-gyrus",
+"superior-frontal-gyrus"
+],
+[
+"precentral-gyrus",
+"superior-temporal-gyrus"
+],
+[
+"precentral-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"precuneus",
+"superior-occipital-gyrus"
+],
+[
+"precuneus",
+"superior-parietal-lobule"
+],
+[
+"precuneus",
+"white-matter-of-temporal-lobe"
+],
+[
+"putamen",
+"superior-temporal-gyrus"
+],
+[
+"putamen",
+"white-matter-of-temporal-lobe"
+],
+[
+"red-nucleus",
+"substantia-nigra"
+],
+[
+"red-nucleus",
+"white-matter-of-temporal-lobe"
+],
+[
+"septum-of-telencephalon",
+"stria-medullaris-of-thalamus"
+],
+[
+"septum-of-telencephalon",
+"third-ventricle"
+],
+[
+"septum-of-telencephalon",
+"white-matter-of-temporal-lobe"
+],
+[
+"straight-gyrus",
+"superior-frontal-gyrus"
+],
+[
+"straight-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"stria-medullaris-of-thalamus",
+"stria-terminalis"
+],
+[
+"stria-medullaris-of-thalamus",
+"thalamus"
+],
+[
+"stria-medullaris-of-thalamus",
+"third-ventricle"
+],
+[
+"stria-medullaris-of-thalamus",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"stria-medullaris-of-thalamus",
+"white-matter-of-temporal-lobe"
+],
+[
+"stria-terminalis",
+"suprachiasmatic-nucleus"
+],
+[
+"stria-terminalis",
+"supraoptic-nucleus"
+],
+[
+"stria-terminalis",
+"thalamus"
+],
+[
+"stria-terminalis",
+"third-ventricle"
+],
+[
+"stria-terminalis",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"stria-terminalis",
+"white-matter-of-temporal-lobe"
+],
+[
+"substantia-nigra",
+"subthalamic-nucleus"
+],
+[
+"substantia-nigra",
+"white-matter-of-temporal-lobe"
+],
+[
+"subthalamic-nucleus",
+"thalamus"
+],
+[
+"subthalamic-nucleus",
+"white-matter-of-temporal-lobe"
+],
+[
+"superior-colliculus",
+"white-matter-of-temporal-lobe"
+],
+[
+"superior-frontal-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"superior-occipital-gyrus",
+"superior-parietal-lobule"
+],
+[
+"superior-occipital-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"superior-parietal-lobule",
+"supramarginal-gyrus"
+],
+[
+"superior-parietal-lobule",
+"white-matter-of-temporal-lobe"
+],
+[
+"superior-temporal-gyrus",
+"supramarginal-gyrus"
+],
+[
+"superior-temporal-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"suprachiasmatic-nucleus",
+"supraoptic-nucleus"
+],
+[
+"suprachiasmatic-nucleus",
+"third-ventricle"
+],
+[
+"suprachiasmatic-nucleus",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"supramarginal-gyrus",
+"white-matter-of-temporal-lobe"
+],
+[
+"supraoptic-nucleus",
+"tuber-cinereum"
+],
+[
+"supraoptic-nucleus",
+"white-matter-of-temporal-lobe"
+],
+[
+"thalamus",
+"third-ventricle"
+],
+[
+"thalamus",
+"white-matter-of-temporal-lobe"
+],
+[
+"third-ventricle",
+"tuber-cinereum"
+],
+[
+"third-ventricle",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"third-ventricle",
+"white-matter-of-temporal-lobe"
+],
+[
+"trochlear-nerve",
+"trunk-of-oculomotor-nerve"
+],
+[
+"trunk-of-accessory-nerve",
+"trunk-of-vagus-nerve"
+],
+[
+"trunk-of-facial-nerve",
+"vestibulocochlear-nerve"
+],
+[
+"trunk-of-hypoglossal-nerve",
+"trunk-of-vagus-nerve"
+],
+[
+"tuber-cinereum",
+"ventromedial-nucleus-of-hypothalamus"
+],
+[
+"tuber-cinereum",
+"white-matter-of-temporal-lobe"
+]
+]
+}

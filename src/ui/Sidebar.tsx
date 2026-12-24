@@ -9,14 +9,17 @@ import { BANK_TOPICS } from '@/quiz/engine'
 import type { LayerId, SystemId } from '@/data/types'
 import { useL, useT } from '@/i18n'
 import { LAYER_COLORS } from '@/scene/materials'
+import { swatch, systemColors } from '@/data/colours'
+import { ColourKey, useColorLook } from './ColourKey'
 import { useAtlas } from '@/store/useAtlas'
-import { Mark } from './Header'
+import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
+import { MorphPanel } from './MorphPanel'
 
 /** Distance the sheet must be pulled down before release dismisses it (phone). */
 const DISMISS_PX = 90
 
-const CORTEX: SystemId[] = ['telencephalon']
+const CORTEX: SystemId[] = ['telencephalon', 'sulci']
 const DEEP: SystemId[] = ['basal-ganglia', 'diencephalon', 'brainstem', 'cerebellum', 'ventricles', 'white-matter', 'cranial-nerves']
 const populated = (ids: SystemId[]) => ids.filter((id) => ALL_SYSTEM_IDS.includes(id))
 
@@ -44,12 +47,15 @@ function useSheetDrag(onDismiss: () => void) {
     if (start.current === null) return
     start.current = null
     setDy((d) => {
-      if (d > DISMISS_PX) onDismiss()
-      return 0
+      if (d <= DISMISS_PX) return 0
+      // It pours away from where the finger let go; `reset` once it is gone.
+      onDismiss()
+      return d
     })
   }, [onDismiss])
 
-  return { dy, handleProps: { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: end } }
+  const reset = useCallback(() => setDy(0), [])
+  return { dy, reset, handleProps: { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: end } }
 }
 
 /** Atlas tab: what is shown — quick sets, atlas layers, and every system with its switch. */
@@ -57,6 +63,7 @@ function AtlasList() {
   const t = useT()
   const l = useL()
   const { visible, layers, isolate, selected, toggleSystem, showOnly, toggleLayer } = useAtlas()
+  const look = useColorLook()
   const setsRef = useRef<HTMLDivElement>(null)
   const blobRef = useRef<HTMLSpanElement>(null)
   useLens(setsRef, blobRef, '.seg-item')
@@ -100,12 +107,19 @@ function AtlasList() {
           ))}
         </div>
 
+        {look.mode === 'atlas' && (look.basis === 'lobe' || look.basis === 'supply') && (
+          <>
+            <h3 className="side-title">{t.basis[look.basis]}</h3>
+            <ColourKey />
+          </>
+        )}
+
         <h3 className="side-title">{t.systems}</h3>
         <div className="system-list">
           {ACTIVE_SYSTEMS.map((s) => (
             <div className={`system-row ${visible.includes(s.id) ? 'enabled' : ''}`} key={s.id}>
               <button className="system-name" title={t.showOnly(l(s.name))} onClick={() => showOnly([s.id])}>
-                <span className="system-dot" style={{ background: s.color }} />
+                <span className="system-dot" style={{ background: swatch(systemColors(s.id, look)) }} />
                 {l(s.name)}
                 <span className="system-count">{counts.bySystem[s.id]}</span>
               </button>
@@ -212,23 +226,28 @@ export function Sidebar() {
   const t = useT()
   const { sidebar, setSidebar, mode, setAboutOpen } = useAtlas()
   const close = useCallback(() => setSidebar(false), [setSidebar])
-  const { dy, handleProps } = useSheetDrag(close)
+  const { dy, reset, handleProps } = useSheetDrag(close)
   return (
-    <aside
-      className={`sidebar glass ${sidebar ? 'open' : ''} ${dy ? 'dragging' : ''}`}
+    <MorphPanel
+      open={sidebar}
+      from="sidebar"
+      follow
+      keep
+      onGone={reset}
+      className="sidebar"
       style={{ '--sheet-dy': `${dy}px` } as React.CSSProperties}
+      role="complementary"
       aria-label={t.sidebar}
-      aria-hidden={!sidebar}
     >
       <div className="sheet-grabber" {...handleProps} />
       <header className="side-head">
-        <button className="side-mark" onClick={() => setAboutOpen(true)} aria-label={t.about} title={t.about}>
-          <Mark />
+        <button className="side-mark" data-opens="about" onClick={() => setAboutOpen(true)} aria-label={t.about} title={t.about}>
+          <QuarkMark size={27} />
         </button>
         <div className="side-brand">
-          <strong>{t.title}</strong>
+          <QuarkWordmark />
           <span>
-            {t.metaPieces(LEAF_PARTS.length)} · {t.metaSpace}
+            {t.title} · {t.metaPieces(LEAF_PARTS.length)}
           </span>
         </div>
         <button className="sheet-round" onClick={close} aria-label={t.close}>
@@ -236,6 +255,6 @@ export function Sidebar() {
         </button>
       </header>
       {mode === 'learn' ? <TopicList /> : <AtlasList />}
-    </aside>
+    </MorphPanel>
   )
 }

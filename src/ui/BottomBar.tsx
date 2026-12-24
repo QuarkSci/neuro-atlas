@@ -1,157 +1,467 @@
-import { useRef } from 'react'
-import { Blocks, Brain, Layers2, ListTree, RotateCcw, ScanLine, X } from 'lucide-react'
-import { LessonProgress } from './LessonPanel'
-import { DEPTH_LEVELS } from '@/data'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import {
+  Blocks,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Layers2,
+  ListTree,
+  RotateCcw,
+  ScanLine,
+  SquareDashed,
+  X,
+} from 'lucide-react'
+import { DEPTH_LEVELS, shownShells, type ShownShell } from '@/data'
+import { systemColors } from '@/data/colours'
+import { useColorLook } from './ColourKey'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
 import { SECTION_BY_ID } from '@/data/sections'
+import { LESSON_BY_ID } from '@/data/lessons'
 import { useLens } from './useLens'
+import { MorphPanel } from './MorphPanel'
 
 /** Half the knob's width — the travel of a range input is inset by this much at both ends. */
 const KNOB = 19
 
 /**
- * macOS-style track: a thin rail with tick marks beneath it, an icon at each
- * end and a raised round knob. A native range input carries the interaction
- * so keyboard, touch and pointer all behave the way the platform expects.
+ * One line that says where you are, and under it a rail with its stops drawn
+ * on the track. A native range input carries the interaction, so keyboard,
+ * touch and pointer all behave the way the platform expects.
  */
-function MacSlider({
+function Rail({
   value,
-  onChange,
+  stops,
+  onInput,
+  onRelease,
+  onStep,
   label,
-  ticks,
-  activeTick,
-  onTick,
-  left,
-  right,
+  valueText,
+  title,
+  detail,
 }: {
+  /** 0…1 */
   value: number
-  onChange: (v: number) => void
+  stops: number
+  onInput: (v: number) => void
+  onRelease?: () => void
+  onStep?: (by: number) => void
   label: string
-  ticks: number[]
-  activeTick?: number
-  onTick?: (t: number) => void
-  left: React.ReactNode
-  right: React.ReactNode
+  valueText: string
+  title: React.ReactNode
+  detail: string
 }) {
+  const at = value * (stops - 1)
   return (
-    <div className="mac-slider">
-      <span className="mac-slider-end">{left}</span>
-      <div className="mac-slider-rail">
+    <div className="rail">
+      <div className="rail-read">
+        {title}
+        <span className="rail-detail">{detail}</span>
+      </div>
+      <div className="rail-track">
         <input
           type="range"
           min={0}
           max={1000}
           step={1}
           value={Math.round(value * 1000)}
-          onChange={(e) => onChange(Number(e.target.value) / 1000)}
+          onChange={(e) => onInput(Number(e.target.value) / 1000)}
+          onPointerUp={onRelease}
+          onPointerCancel={onRelease}
+          onKeyDown={(e) => {
+            const by = { ArrowRight: 1, ArrowUp: 1, PageUp: 1, ArrowLeft: -1, ArrowDown: -1, PageDown: -1, Home: -stops, End: stops }[e.key]
+            if (!by || !onStep) return
+            e.preventDefault()
+            onStep(by)
+          }}
           aria-label={label}
-          style={{ '--fill': `${value * 100}%` } as React.CSSProperties}
+          aria-valuetext={valueText}
+          style={{ '--v': value } as React.CSSProperties}
         />
-        <div className="mac-ticks">
-          {ticks.map((t) => {
-            const pos = `calc(${KNOB}px + (100% - ${KNOB * 2}px) * ${t})`
-            return onTick ? (
-              <button key={t} className={`mac-tick pressable ${activeTick === t ? 'active' : ''}`} style={{ left: pos }} onClick={() => onTick(t)} tabIndex={-1} aria-hidden />
-            ) : (
-              <span key={t} className="mac-tick" style={{ left: pos }} />
-            )
-          })}
-        </div>
+        {Array.from({ length: stops }, (_, i) => (
+          <i
+            key={i}
+            className={`rail-stop ${i < at ? 'passed' : ''}`}
+            style={{ left: `calc(${KNOB}px + (100% - ${KNOB * 2}px) * ${i / (stops - 1)})`, opacity: Math.min(1, Math.abs(i - at) * 2) }}
+          />
+        ))}
       </div>
-      <span className="mac-slider-end">{right}</span>
     </div>
   )
 }
 
-const EXPLODE_TICKS = [0, 0.25, 0.5, 0.75, 1]
+/** The explode slider: how far the parts are spread. */
+function ExplodeRail() {
+  const t = useT()
+  const { explode, setExplode } = useAtlas()
+  const pct = `${Math.round(explode * 100)}%`
+  return <Rail value={explode} stops={5} onInput={setExplode} label={t.explode} valueText={pct} title={<span className="rail-name">{t.explode}</span>} detail={pct} />
+}
 
-/** Atlas tab: pick the tool (explode / peel by depth), drag its slider, reset the view. */
-function AtlasStrip() {
+/**
+ * Depth: one stop per shell that has something on screen. Dragging fades the
+ * shells continuously and settles on the nearest whole one; the arrows and
+ * the list go straight to a shell.
+ */
+function DepthControl({ onList, listOpen, shells, listBtn }: { onList: () => void; listOpen: boolean; shells: ShownShell[]; listBtn: RefObject<HTMLButtonElement | null> }) {
   const t = useT()
   const l = useL()
-  const { mode, setMode, explode, setExplode, peel, setPeel, reset } = useAtlas()
-  const segRef = useRef<HTMLDivElement>(null)
-  const blobRef = useRef<HTMLSpanElement>(null)
-  useLens(segRef, blobRef, '.seg-item')
-  // One tick per shell; the caption names the outermost shell still shown.
-  const steps = Math.max(1, DEPTH_LEVELS.length - 1)
-  const peelTicks = DEPTH_LEVELS.map((_, i) => i / steps)
-  const shown = DEPTH_LEVELS[Math.min(DEPTH_LEVELS.length - 1, Math.round(peel * steps))]
-  const peeling = mode === 'peel'
+  const { peel, setPeel, outline, setOutline } = useAtlas()
+  const go = useShellTravel(shells)
+  const look = useColorLook()
+  const last = shells.length - 1
+  const at = shellPosition(shells, peel)
+  const here = shells[Math.round(at)]
+  if (last < 1) return <span className="rail-name rail-empty">{here ? l(here.name) : '—'}</span>
   return (
-    <div className="tool-strip glass lens">
-      <div className="seg" role="tablist" aria-label={t.modeTabs} ref={segRef}>
-        <span className="lens-blob" ref={blobRef} aria-hidden />
-        <button role="tab" className={`seg-item ${peeling ? '' : 'active'}`} aria-selected={!peeling} onClick={() => setMode('explode')} title={t.explode}>
-          <Blocks size={16} /> <span>{t.tabExplode}</span>
-        </button>
-        <button role="tab" className={`seg-item ${peeling ? 'active' : ''}`} aria-selected={peeling} onClick={() => setMode('peel')} title={t.peel}>
-          <Layers2 size={16} /> <span>{t.tabPeel}</span>
-        </button>
-      </div>
-      <div className="tool-slider">
-        {peeling ? (
-          <MacSlider
-            value={peel}
-            onChange={setPeel}
-            label={t.peel}
-            ticks={peelTicks}
-            activeTick={Math.round(peel * steps) / steps}
-            onTick={setPeel}
-            left={<Brain size={16} />}
-            right={<Layers2 size={16} />}
-          />
-        ) : (
-          <MacSlider value={explode} onChange={setExplode} label={t.explode} ticks={EXPLODE_TICKS} left={<Brain size={16} />} right={<Blocks size={16} />} />
-        )}
-        {peeling && (
-          <output className="tool-caption">
-            {shown ? l(shown.name) : ''} · {Math.round(peel * steps)}/{steps}
-          </output>
-        )}
-      </div>
-      <button className="bar-icon" onClick={reset} aria-label={t.reset} title={t.reset}>
-        <RotateCcw size={18} />
+    <>
+      <button className="bar-icon step" onClick={() => go(Math.ceil(at - 0.01) - 1)} disabled={at <= 0} aria-label={t.peelPrev} title={t.peelPrev}>
+        <ChevronLeft size={19} />
       </button>
-    </div>
+      <Rail
+        value={at / last}
+        stops={shells.length}
+        onInput={(v) => {
+          go.stop()
+          setPeel(shellPeel(shells, v * last))
+        }}
+        onRelease={() => go(Math.round(shellPosition(shells, useAtlas.getState().peel)))}
+        onStep={(by) => go(Math.round(at) + by)}
+        label={t.peel}
+        valueText={l(here.name)}
+        title={
+          <button ref={listBtn} className="rail-name" onClick={onList} aria-haspopup="menu" aria-expanded={listOpen} title={t.peelShowing}>
+            <i className="swatch" style={{ background: systemColors(here.system, look)[0] }} />
+            <span>{l(here.name)}</span>
+            <ChevronDown size={13} />
+          </button>
+        }
+        detail={`${Math.round(at) + 1} / ${shells.length}`}
+      />
+      <button className="bar-icon step" onClick={() => go(Math.floor(at + 0.01) + 1)} disabled={at >= last} aria-label={t.peelNext} title={t.peelNext}>
+        <ChevronRight size={19} />
+      </button>
+      <button className={`bar-icon ${outline ? 'active' : ''}`} onClick={() => setOutline(!outline)} aria-pressed={outline} aria-label={t.outline} title={t.outline}>
+        <SquareDashed size={18} />
+      </button>
+    </>
+  )
+}
+
+const STEPS = Math.max(1, DEPTH_LEVELS.length - 1)
+
+/** Where the store's peel stands among the shells on screen (0 = nothing removed). */
+function shellPosition(shells: ShownShell[], peel: number) {
+  const k = peel * STEPS
+  for (let i = shells.length - 1; i >= 0; i--) {
+    if (k < shells[i].index) continue
+    const next = shells[i + 1]
+    return next ? i + (k - shells[i].index) / (next.index - shells[i].index) : i
+  }
+  return 0
+}
+
+/** The inverse. The outermost shell is peel 0 whatever lies hidden outside it, so the model counts as whole there. */
+function shellPeel(shells: ShownShell[], at: number) {
+  if (at < 0.002 || shells.length < 2) return 0
+  const i = Math.min(shells.length - 2, Math.floor(at))
+  return (shells[i].index + (at - i) * (shells[i + 1].index - shells[i].index)) / STEPS
+}
+
+/** Glides the slider to a shell instead of jumping there. */
+function useShellTravel(shells: ShownShell[]) {
+  const raf = useRef(0)
+  useEffect(() => () => cancelAnimationFrame(raf.current), [])
+  return useMemo(() => {
+    const stop = () => cancelAnimationFrame(raf.current)
+    const go = (to: number) => {
+      stop()
+      const goal = Math.max(0, Math.min(shells.length - 1, to))
+      const from = shellPosition(shells, useAtlas.getState().peel)
+      const { setPeel } = useAtlas.getState()
+      if (Math.abs(goal - from) < 0.002) return setPeel(shellPeel(shells, goal))
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setPeel(shellPeel(shells, goal))
+      const start = performance.now(),
+        ms = 180 + 90 * Math.min(4, Math.abs(goal - from))
+      const tick = (now: number) => {
+        const k = Math.min(1, Math.max(0, (now - start) / ms))
+        const at = k === 1 ? goal : from + (goal - from) * (1 - (1 - k) ** 3)
+        setPeel(shellPeel(shells, at))
+        if (k < 1) raf.current = requestAnimationFrame(tick)
+      }
+      raf.current = requestAnimationFrame(tick)
+    }
+    return Object.assign(go, { stop })
+  }, [shells])
+}
+
+/** Every shell on screen, outside in: its colour and how much it holds. Pick one to go there; the eye keeps or drops its hologram. */
+function ShellList({ shells }: { shells: ShownShell[] }) {
+  const t = useT()
+  const l = useL()
+  const { peel, outline, ghostsOff, toggleGhost } = useAtlas()
+  const go = useShellTravel(shells)
+  const look = useColorLook()
+  const here = Math.round(shellPosition(shells, peel))
+  return (
+    <>
+      <div className="shell-head">{t.peelShowing}</div>
+      {shells.map((s, i) => {
+        const on = !ghostsOff.includes(s.index)
+        return (
+          <div key={s.index} className="shell-row">
+            <button role="menuitemradio" aria-checked={i === here} className={`menu-item ${i < here ? 'gone' : ''}`} onClick={() => go(i)}>
+              <span className="menu-check">{i === here && <Check size={15} />}</span>
+              <i className="swatch" style={{ background: systemColors(s.system, look)[0] }} />
+              <span className="shell-name">
+                {l(s.name)}
+                <small>{t.structures(s.count)}</small>
+              </span>
+            </button>
+            {outline && i < here && (
+              <button
+                className={`shell-ghost ${on ? 'on' : ''}`}
+                role="menuitemcheckbox"
+                aria-checked={on}
+                aria-label={`${t.ghostOf}: ${l(s.name)}`}
+                title={t.ghostOf}
+                onClick={() => toggleGhost(s.index)}
+              >
+                {on ? <Eye size={16} /> : <EyeOff size={16} />}
+              </button>
+            )}
+          </div>
+        )
+      })}
+    </>
   )
 }
 
 /**
- * Study tab: the strip only carries what is in progress — a running lesson's
- * step dots, or the plate the model is cut along. Choosing a topic happens
- * in the sidebar; with it closed, the strip offers the way back to it.
+ * A tool of the dock: at rest a small pill that says what it is and where it
+ * stands; pressed, the pill itself swells into the full strip. The strip stays
+ * while the model is turned or tapped, and folds back with its arrow or Escape.
  */
-function LearnStrip() {
+function DockTool({ open, setOpen, name, pill, strip, shape }: { open: boolean; setOpen: (v: boolean) => void; name: string; pill: ReactNode; strip: ReactNode; shape: string }) {
+  const t = useT()
+  const btn = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    // Whatever lies above the strip (its list, a card, a menu) closes first.
+    const key = (e: KeyboardEvent) =>
+      e.key === 'Escape' && !document.querySelector('.menu.open, .section-viewer, .about-backdrop, .inspector.open, .search-panel.open, .ai-panel.open') && setOpen(false)
+    window.addEventListener('keydown', key, true)
+    return () => window.removeEventListener('keydown', key, true)
+  }, [open, setOpen])
+  return (
+    <>
+      <button ref={btn} className="dock-pill glass lens" onClick={() => setOpen(true)} aria-expanded={open} aria-label={name} title={name}>
+        <span className="dock-label">{pill}</span>
+        <ChevronUp size={15} className="dock-caret" />
+      </button>
+      <MorphPanel open={open} from={btn} whole shape={shape} className="tool-strip lens" role="toolbar" aria-label={name}>
+        {strip}
+        <button className="bar-icon dock-fold" onClick={() => setOpen(false)} aria-label={t.dockFold} title={t.dockFold}>
+          <ChevronDown size={18} />
+        </button>
+      </MorphPanel>
+    </>
+  )
+}
+
+/** Atlas tab: pick the tool (explode / peel by depth), drag its slider, reset the view. */
+function AtlasDock() {
   const t = useT()
   const l = useL()
-  const { sectionCut, lesson, sidebar, setSidebar, openSection, cutSection } = useAtlas()
-  const cut = sectionCut ? SECTION_BY_ID.get(sectionCut) : undefined
-  if (lesson && !cut) return <LessonProgress />
-  if (cut)
-    return (
-      <div className="tool-strip glass lens">
-        <span className="sv-code">{cut.code}</span>
-        <strong className="tool-title">{l(cut.title)}</strong>
-        <button className="strip-btn accent" onClick={() => openSection(cut.id)}>
-          <ScanLine size={15} /> {t.svFace}
-        </button>
-        <button className="strip-btn" onClick={() => cutSection(null)}>
-          <X size={15} /> {t.svUncut}
-        </button>
-      </div>
-    )
+  const { mode, setMode, visible, layers, reset, explode, peel } = useAtlas()
+  const [open, setOpen] = useState(false)
+  const [list, setList] = useState(false)
+  const listBtn = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLElement>(null)
+  const segRef = useRef<HTMLDivElement>(null)
+  const blobRef = useRef<HTMLSpanElement>(null)
+  useLens(segRef, blobRef, '.seg-item')
+  const shells = useMemo(() => shownShells(visible, layers), [visible, layers])
+  const peeling = mode === 'peel'
+  const listOpen = open && list && peeling
+  const at = Math.round(shellPosition(shells, peel))
+  const here = shells[at]
+
+  useEffect(() => {
+    if (!listOpen) return
+    const away = (e: PointerEvent) => !menu.current?.contains(e.target as Node) && !listBtn.current?.contains(e.target as Node) && setList(false)
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setList(false)
+    window.addEventListener('pointerdown', away)
+    window.addEventListener('keydown', key)
+    return () => {
+      window.removeEventListener('pointerdown', away)
+      window.removeEventListener('keydown', key)
+    }
+  }, [listOpen])
+
+  return (
+    <>
+      <DockTool
+        open={open}
+        setOpen={setOpen}
+        name={peeling ? t.tabPeel : t.tabExplode}
+        shape={mode}
+        pill={
+          peeling ? (
+            <>
+              <Layers2 size={17} />
+              <span className="dock-name">{peel > 0.01 && here ? l(here.name) : t.tabPeel}</span>
+              {peel > 0.01 && here && (
+                <small>
+                  {at + 1} / {shells.length}
+                </small>
+              )}
+            </>
+          ) : (
+            <>
+              <Blocks size={17} />
+              <span className="dock-name">{t.tabExplode}</span>
+              {explode > 0.005 && <small>{Math.round(explode * 100)}%</small>}
+            </>
+          )
+        }
+        strip={
+          <>
+            <div className="seg" role="tablist" aria-label={t.modeTabs} ref={segRef}>
+              <span className="lens-blob" ref={blobRef} aria-hidden />
+              <button role="tab" className={`seg-item ${peeling ? '' : 'active'}`} aria-selected={!peeling} onClick={() => setMode('explode')} title={t.explode}>
+                <Blocks size={16} /> <span>{t.tabExplode}</span>
+              </button>
+              <button role="tab" className={`seg-item ${peeling ? 'active' : ''}`} aria-selected={peeling} onClick={() => setMode('peel')} title={t.peel}>
+                <Layers2 size={16} /> <span>{t.tabPeel}</span>
+              </button>
+            </div>
+            {peeling ? <DepthControl shells={shells} listOpen={listOpen} onList={() => setList(!list)} listBtn={listBtn} /> : <ExplodeRail />}
+            <button className="bar-icon" onClick={reset} aria-label={t.reset} title={t.reset}>
+              <RotateCcw size={18} />
+            </button>
+          </>
+        }
+      />
+      <MorphPanel open={listOpen} from={listBtn} panelRef={menu} className="menu shell-menu" role="menu" aria-label={t.peelShowing}>
+        <ShellList shells={shells} />
+      </MorphPanel>
+    </>
+  )
+}
+
+/** A running lesson: which step this is; unfolded, every step as a dot to jump to. */
+function LessonDock() {
+  const t = useT()
+  const l = useL()
+  const [open, setOpen] = useState(false)
+  const { lesson, setLessonStep, setLesson } = useAtlas()
+  const ls = lesson ? LESSON_BY_ID.get(lesson.id) : undefined
+  if (!lesson || !ls) return null
+  return (
+    <DockTool
+      open={open}
+      setOpen={setOpen}
+      name={l(ls.title)}
+      shape={ls.id}
+      pill={
+        <>
+          <BookOpen size={16} />
+          <span className="dock-name">{t.lsStep}</span>
+          <small>
+            {lesson.step + 1} / {ls.steps.length}
+          </small>
+        </>
+      }
+      strip={
+        <>
+          <button className="strip-btn" onClick={() => setLesson(null)} title={t.lsAll}>
+            <BookOpen size={14} /> <span>{t.lsAll}</span>
+          </button>
+          <div className="lesson-dots" role="tablist" aria-label={l(ls.title)}>
+            {ls.steps.map((st, i) => (
+              <button
+                key={i}
+                role="tab"
+                aria-selected={i === lesson.step}
+                className={`lesson-dot ${i === lesson.step ? 'on' : i < lesson.step ? 'done' : ''} ${st.quiz ? 'quiz' : ''}`}
+                onClick={() => setLessonStep(i)}
+                title={l(st.title)}
+              >
+                {st.quiz ? <GraduationCap size={12} /> : i + 1}
+              </button>
+            ))}
+          </div>
+        </>
+      }
+    />
+  )
+}
+
+/** The plate the model is cut along. It opens by itself: the way out of the cut must be in sight. */
+function CutDock({ id }: { id: string }) {
+  const t = useT()
+  const l = useL()
+  const [open, setOpen] = useState(true)
+  const { openSection, cutSection } = useAtlas()
+  const cut = SECTION_BY_ID.get(id)
+  if (!cut) return null
+  return (
+    <DockTool
+      open={open}
+      setOpen={setOpen}
+      name={l(cut.title)}
+      shape={cut.id}
+      pill={
+        <>
+          <span className="sv-code">{cut.code}</span>
+          <span className="dock-name">{l(cut.title)}</span>
+        </>
+      }
+      strip={
+        <>
+          <span className="sv-code">{cut.code}</span>
+          <strong className="tool-title">{l(cut.title)}</strong>
+          <button className="strip-btn accent" onClick={() => openSection(cut.id)}>
+            <ScanLine size={15} /> {t.svFace}
+          </button>
+          <button className="strip-btn" onClick={() => cutSection(null)}>
+            <X size={15} /> {t.svUncut}
+          </button>
+        </>
+      }
+    />
+  )
+}
+
+/**
+ * Study tab: the dock only carries what is in progress — a running lesson, or
+ * the plate the model is cut along. Choosing a topic happens in the sidebar;
+ * with it closed, the pill offers the way back to it.
+ */
+function LearnDock() {
+  const t = useT()
+  const { sectionCut, lesson, sidebar, setSidebar } = useAtlas()
+  if (sectionCut) return <CutDock id={sectionCut} />
+  if (lesson) return <LessonDock />
   if (sidebar) return null
   return (
-    <button className="tool-strip glass lens as-button" onClick={() => setSidebar(true)}>
-      <ListTree size={17} /> {t.lnTopics}
+    <button className="dock-pill glass lens" data-opens="topics sidebar" onClick={() => setSidebar(true)}>
+      <span className="dock-label">
+        <ListTree size={17} /> {t.lnTopics}
+      </span>
     </button>
   )
 }
 
-/** The one strip under the model; its contents follow the current tab. */
+/** The one control under the model; what it holds follows the current tab. */
 export function BottomBar() {
   const mode = useAtlas((s) => s.mode)
-  return <div className="bottom-dock">{mode === 'learn' ? <LearnStrip /> : <AtlasStrip />}</div>
+  return <div className="bottom-dock">{mode === 'learn' ? <LearnDock /> : <AtlasDock />}</div>
 }

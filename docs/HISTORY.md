@@ -1591,3 +1591,85 @@ Test: `scripts/shot-head.mjs` (15 ✓: qatlamlar, ketma-ket kesilish, suyak ochi
 ### RL-B B-2 — real bemor boshi, 2026-12-12
 
 CC0 MakeHuman asosida `head_fit.py` (qovoq yopish, landmark + RBF, gumbaz 7.25 mm, Laplas deformatsiya, Catmull-Clark) + `head_ao.mjs`; `src/or/head/` (yuklash, protsedural teri shaderi), lampa soyasi. AG-22 ning moslashi rad etildi (gumbaz median 13 mm, ko'z ochiq). Audit: kirish 0, gumbaz median 8.45 mm. Saboqlar: (1) suyak ichidagi nuqtani normal bo'yicha itarish yo'nalishi teskari chiqadi; (2) radial pastki chegara yuzni shishiradi — Laplas deformatsiya kerak; (3) qovoqlarni suyak cheklovidan chiqarish kerak. Qolgan kamchiliklar: `docs/handoff/RL-B2.md`.
+
+## ATLAS-PRO — umumiy atlasni professional darajaga keltirish, 2026-12-24
+
+Foydalanuvchi talabi: chap tomon to'liq bo'lsin, egatlar tanlansin, kesimlar real bo'lsin, pastki panel, logo, operatsiya xonasi yuqori o'ngda.
+Branchlar: `atlas/pro` (master ustida, umumiy ish) → `atlas/pro-or` (`int/rl` bilan birga + xona tugmasi).
+
+- **Tomonlar** — `pipeline/complete_sides.py`: jufti yo'q tuzilmalar 18 tadan 7 taga tushdi; o'rta chiziqdagi yaxlit qismlar ikki yarmiga bo'lindi.
+- **Logo** — `src/ui/Brand.tsx`: Quark Neuro (mavzuga mos), o'ng pastda QuarkSci belgisi.
+- **Kesimlar** — `pipeline/tissue_volume.py` + `src/scene/tissueCap.ts`: kesim yuzasi endi alohida mesh qopqoqlaridan emas, uzluksiz hajmdan
+  chiziladi (po'stloq, oq modda, yadrolar, qorinchalar tutash). Miyacha varaqlari sxematik.
+- **Egatlar** — `pipeline/sulci.py`, tizim `sulci`: 20 juft; matn `gross-sulci.json` (`expert` — jarrohlik izohi). Chuqurlik shu modelniki:
+  kalkarin egat manbada juda sayoz (o'rtacha 2.6 mm), haqiqiy qiymat deb olinmasin.
+- **Chuqurlik** — `BottomBar.tsx` `DepthControl`: faqat ekrandagi qobiqlar, qo'yib yuborilganda butun qobiqqa tushadi, ro'yxat, `[outline]` konturi
+  (`src/scene/outline.ts`), kamera burilgan tomonni va foydalanuvchi zoomini saqlaydi. `pipeline/depth.py`: tuzilmaning yuzadan chuqurligi (mm).
+- **Operatsiya xonasi tugmasi** — `Header.tsx` `OrButton`; xonada atlas egatlari yashirin va asboblarga nishon emas.
+
+Ochiq: "Tarqatish" o'rniga nima bo'lishi foydalanuvchi bilan muhokama qilinadi; 7 tuzilmaning juftida farq qolgan.
+
+## UI-PRO — shisha, 1-qism (Chromium), 2026-12-24
+
+Branch `atlas/ui-pro` (`atlas/pro-or` dan). Panellarning zich fonlari (52–93 %) olib tashlandi, hammasi bitta `.glass` materialiga o'tdi.
+- **Sinish** (`liquidGlass.ts`): Snell qonuni bo'yicha dumaloq qirra (n = 1.5), 2x zichlikdagi xarita. `.lens` to'liq optika, kichik panel bitta o'tish, 130 000 px² dan
+  kattasi faqat xiralik: ikki katta panel ochiq turganda kadr 16 → 33 ms ga chiqqan edi, endi eskisi bilan teng (7–8 ms).
+- **Rang** : oq/qora parda o'rniga faqat yorqinlikni suradigan filtr (`TONES`), rang farqi saqlanadi.
+- **Kontrast** : `scripts/audit-glass.mjs` 11 holat × 2 mavzu, 4.5 dan past 0; `--plain` (sinishsiz zaxira) ham 0. Faol tab matni endi ko'k emas, `--foreground`.
+- Operatsiya xonasining zich panellari ataylab o'zgarmadi.
+- Testlar: tsc, build ✓; `or-verify.sh` 27/27; audit-lesions 0; audit-sections 7 ta ustma-ustlik (avvalgidek); audit-pick oddiy 0, GPU 55 (branch asosida ham 55).
+- **Cheklov:** sinish faqat Chromium'da. Foydalanuvchi Safari'da ishlaydi va uni ko'rmadi; keyingi qadam WebGL linza.
+
+### UI-PRO — shisha, 2-qism: hamma brauzerda, 2026-12-24
+
+Sabab: CSS orqali sinish faqat Chromium'da ishlaydi, foydalanuvchi esa Safari'da ("liquid effect yo'q"). Panellar ortida o'zimizning canvas turgani uchun linza endi
+sahnada chiziladi: `src/scene/glassPass.ts`. Tayyor kadr teksturaga olinadi, har `.glass` ostida Snell sinishi, rang ajralishi, yorqinlik filtri va chet yaltirashi bilan
+qayta chiziladi; katta panelda cheti aniq, o'rtasi 14 px xiralikda (chorak o'lchamda Gauss). Nusxa saqlanadi: faqat panel siljisa miya qayta chizilmaydi (~1 ms).
+- `liquidGlass.ts` olib tashlandi, optika bitta yo'lda. `.about-panel`, `.sv-card` va operatsiya xonasi oddiy CSS tanada qoladi.
+- Ustma-ust panel (menyu Inspector ustida): tepadagisi `.lg-over` zich varaq bo'ladi. Sahna yorliqlari panel ostida `clip-path` bilan kesiladi (aks holda o'tkir ko'rinadi).
+- Safari dvigateli (WKWebView) da rasm va vaqt: kadr 10 → 13 ms. Chrome 1440×900@2, ikki katta panel ochiq: CSS xiralik 8.7 → 11.3 ms.
+- `audit-glass.mjs` 0 va `--plain` 0; tsc, build ✓; `or-verify.sh` 27/27; audit-pick GPU 55 (oldingidek, ochiq ish).
+- Sinalmagan: haqiqiy telefon, Firefox.
+
+## UI-PRO 2 — tugmadan ochilish, ixcham pastki panel, qatlam gologrammalari (2026-12-24, `atlas/ui-pro`)
+
+- **Tomchi.** `src/ui/morph.ts` (`createMover`: ikki prujina, bo'yin `glassPass.ts` da smooth-min) + `src/ui/MorphPanel.tsx`
+  (`MorphPanel`, xira fonli oynalar uchun `MorphDialog`). Ochilib-yopiladigan HAMMA narsa shundan o'tadi: menyular, yon panel, qidiruv, kesim tekisliklari, AI
+  (biriktirish menyusi ham), "Atlas haqida", inspektor, dars, kesim ko'ruvchisi va izohi, viktorina, pastki tasma va qobiqlar ro'yxati, qo'l paneli,
+  operatsiya xonasi (asosiy, EVD, DBS). Yangi panel qo'shilsa: ochadigan tugmaga `data-opens="nom"`, panelga `from="nom"`; bir necha joydan ochilsa `follow`
+  (oxirgi bosilgan joydan chiqadi, modelda bosilsa o'sha nuqtadan). CSS'da `transform`/`opacity` bilan ochish yozilmaydi; padding va aylantirish `.morph-body` da.
+- **Qoidalar.** (1) Yopilayotgan panel ko'rsatib turgan narsasini `held` da saqlaydi: holat allaqachon o'chgan bo'ladi. (2) `plain` kabi parametrlar ochiq va
+  yopiq holatda BIR XIL berilsin, aks holda mover qayta yaraladi va tomchi ko'rinmaydi. (3) Xira fon `opacity` bilan emas, rang bilan so'nadi: opacity < 1
+  element ichidagi `backdrop-filter` ni sahifadan uzadi. (4) `BrainScene.insets()` `restRect()` ni o'qiydi, yo'ldagi o'lchamni emas.
+- **Pastki panel** (`DockTool`): tinch holatda kichik tugma (asbob nomi + qiymati), bosilsa tasma shu tugmaning o'zidan chiqadi; strelka yoki Escape yig'adi.
+  Dars va 3D kesimda ham shunday (kesimda ochiq boshlanadi, chiqish tugmasi ko'z oldida bo'lsin).
+- **Kesim chiziqlari** (`pickLevel`): modeldagi halqa yoki belgi chizig'ini bosish o'sha kesimni ochadi (7 px, barmoqda 14 px; model orqasidagi qismi hisobga
+  olinmaydi). Belgilar endi bitta silliq ustun, ustma-ust tushmaydi.
+- **Gologramma** (`outline.ts` `ShellGhost`): yoqilgan bo'lsa olingan HAR BIR qatlam qoladi, faqat po'stloq emas. Qobiq bitta geometriyaga birlashadi (2 chizish),
+  ichkidan tashqariga chiziladi. Tadqiqotchi uchun: qobiqlar ro'yxatidagi ko'z har qatlam gologrammasini alohida o'chiradi (`ghostsOff`).
+- **Topilgan xatolar.** Panel xirasida tik chiziqlar: blur to'liq kadrni siyrak o'qirdi → avval 4× to'g'ri kichraytirish (`SHRUNK`). Gologramma so'nayotganda AO
+  hisoblanib, eski chuqurlik soyasi qolib ketardi → ko'rinadigan gologramma bor paytda AO hisoblanmaydi.
+- **Tekshiruv.** tsc, build ✓; `or-verify.sh` 27/27; `audit-glass` 0; `audit-lesions` 0; `audit-sections` 15 toza / 7 ustma-ust va `audit-pick` oddiy 0 / GPU 55 (ikkalasi avvalgidek).
+  Har panel ochish/yarim yo'l/yopish, telefon o'lchami, harakat kamaytirilgan rejim, WebKit (WKWebView) da ko'rildi. Sinalmagan: haqiqiy telefon, Safari ilovasining o'zi, Firefox.
+  QOIDA: test ketayotganda `docs/*.md` va `scripts/` ga ham tegilmaydi — Tailwind ularni kuzatadi va sahifa qayta yuklanadi.
+
+## UI-PRO 3 — atlas ranglari (2026-12-24, `atlas/ui-pro`)
+
+Talab: "atlasda ranglar bir biriga juda juda yaqin". Sabab: rang tizimdan olinib, tasodifiy `seed` bilan ozgina surilardi, qo'shnilar esa hisobga olinmasdi.
+- **Bitta manba:** `pipeline/palette.py` → `src/data/colours.json` → `src/data/colours.ts` (`grossColor`, `systemColors`, `colorKey`, `supplyOf`). Model, kesim,
+  gologramma, ro'yxat/qidiruv/inspektor nuqtalari shundan. `SYSTEMS[].color` va `SHELL_COLOR` olib tashlandi. `materials.ts` da faqat yuza (g'adir-budurlik) qoldi.
+- **Hisob:** kim kimga tegishi o'lchanadi (`palette_contacts.json`: to'qima hajmi + mesh yuzalari 1.5 mm, 514 juft; qayta olish — `export-part-points.mjs`),
+  so'ng ranglar shu graf ustida tanlanadi (CIEDE2000, deuteranopiya/protanopiya bilan). Har bo'lak/tizim o'z tus oralig'ida qoladi. Ishga tushirish ~20 s.
+- **Real:** pushtalar farqi ataylab yengil (kuchlisi sinaldi — miya yamoqli chiqdi); yadrolar, miya ustuni, miyacha tabiiy tusda ajraladi.
+- **Kesim** (`tissueCap.ts`): Atlas'da kulrang modda to'liq rang, pushta ichidagi oq modda och (`tint` 0.34), nomli yo'llar va miya ustuni o'z rangida (`WHITE_TINT`).
+- **Tadqiqotchi uchun:** rang asosi (tuzilma | tizim | bo'lak | arteriya havzasi), izoh ro'yxati (bosilsa modelda yonadi), rang ajratolmaydiganlar palitrasi,
+  inspektorda "Asosiy arteriya" va chegara sohasi. Havzalar butun tuzilma bo'yicha soddalashtirilgan: Tatu 1996, 1998; Liu 2023 (DOI'lar Crossref'da tekshirilgan;
+  Tatu matni ochiq emas, pushtalar bo'yicha taqsimot umumiy qabul qilingan sxema — 🟡 mutaxassis ko'rigi kerak).
+- **`audit-pick` 55 farq hal bo'ldi:** hammasi kesim yuzasida, ilova chizilgan to'qimani to'g'ri aytardi, test esa orqadagi mesh bilan solishtirardi. Test tuzatildi.
+- `g-white-matter-of-left-temporal-lobe` id'si chalg'itadi: bu butun yarim sharning oq moddasi, shuning uchun bo'lak va havza rangini olmaydi.
+- **Ekrandagi o'lchov:** `scripts/audit-colours.mjs` (screenshot pikseli + `pick`), qo'shni juftlar farqi 10 dan kam: Atlas yon 27 → 2, o'rta kesim 25 → 4, old 16 → 1,
+  gorizontal 26 → 1. Real yon 24 → 20 (5 dan kami 14 → 5); Real kesimda
+  5 dan kami 24/16/23 → 14/11/13: qolgani asosan oq modda yo'llari, ular tabiatda ham bir xil. Xavfsiz palitra deuteranopiyada (`--safe --cvd deut`) to'rt ko'rinishda 18 ta,
+  oddiy Atlas 31 ta.
+- **Tekshiruv.** tsc, build ✓; `or-verify.sh` 27/27; `audit-glass` 0; `audit-pick` 0 (GPU'da ham); `audit-lesions` 0; `audit-sections` 15/7 avvalgidek; WebKit va
+  390×800 da ko'rildi. Sinalmagan: haqiqiy telefon, Safari ilovasining o'zi, Firefox.

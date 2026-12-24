@@ -4,6 +4,7 @@ import type { Section } from '@/data/sections'
 import { REAL_SOURCES, realSliceUrl, type RealSlice } from '@/data/sections/real'
 import type { LayerId, Part } from '@/data/types'
 import { atlasSlice, type AtlasSlice, type SliceRegion } from '@/scene/atlasSlice'
+import { grossColor } from '@/data/colours'
 import { LAYER_COLORS } from '@/scene/materials'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
@@ -15,6 +16,7 @@ const REAL_MAX_AREA = 400
 
 /** Stable per-structure colour: hue from the concept id around the layer's own tint, like the 3D parcellation colours. */
 export function regionColor(part: Part): string {
+  if (part.layer === 'gross') return grossColor(part.id, part.system, { mode: 'atlas', basis: 'structure', safe: useAtlas.getState().safeColors }).hex
   if (part.system === 'ventricles') return '#6fb7de'
   if (part.system === 'white-matter') return '#cfc8b8'
   if (part.system === 'arteries') return '#d8524e'
@@ -29,9 +31,8 @@ export function regionColor(part: Part): string {
     min = Math.min(r, g, b)
   let hue = 0
   if (max !== min) hue = max === r ? ((g - b) / (max - min) + 6) % 6 : max === g ? (b - r) / (max - min) + 2 : (r - g) / (max - min) + 4
-  const spread = part.layer === 'gross' ? 0.5 : 0.36
   const step = ((h % 997) * 0.6180339887) % 1
-  const hh = ((hue / 6 + (step - 0.5) * spread + 1) % 1) * 360
+  const hh = ((hue / 6 + (step - 0.5) * 0.36 + 1) % 1) * 360
   const l = 50 + ((h >> 4) % 5) * 3
   return hslHex(hh, 0.55, l / 100)
 }

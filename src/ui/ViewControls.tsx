@@ -4,6 +4,7 @@ import { Slider } from '@/components/ui/slider'
 import { useL, useT } from '@/i18n'
 import { useAtlas, type ClipAxis } from '@/store/useAtlas'
 import { useDraggable } from './useDraggable'
+import { MorphPanel } from './MorphPanel'
 
 const AXES: ClipAxis[] = ['sagittal', 'coronal', 'axial']
 
@@ -27,16 +28,16 @@ const GROUPED_LEVELS = groupLevels()
  * from each part's own MNI bounding box (see `partsAtAxialLevel`), not
  * hand-authored per level, so the list always matches what is on screen.
  */
-export function PlanesPanel() {
+export function PlanesPanel({ open }: { open: boolean }) {
   const t = useT()
   const l = useL()
   const { clip, setClipAxis, layers, visible, selectParts, jumpToLevel } = useAtlas()
   const { panelRef, style, handleProps } = useDraggable()
 
-  const atLevel = clip.axial.enabled ? partsAtAxialLevel(clip.axial.mm, visible, layers) : []
+  const atLevel = open && clip.axial.enabled ? partsAtAxialLevel(clip.axial.mm, visible, layers) : []
 
   return (
-    <section ref={panelRef as React.RefObject<HTMLElement>} style={style} className="planes-panel glass floating-panel open" aria-label={t.cutaway}>
+    <MorphPanel open={open} from="cutaway" panelRef={panelRef} style={style} className="planes-panel" role="group" aria-label={t.cutaway}>
       <div className="drag-handle drag-handle-h" {...handleProps} />
       <div className="planes-title">
         <Slice size={14} />
@@ -105,6 +106,6 @@ export function PlanesPanel() {
           </ul>
         </>
       )}
-    </section>
+    </MorphPanel>
   )
 }

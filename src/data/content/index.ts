@@ -1,5 +1,6 @@
 import type { L10n, Part, Source } from '../types'
 import brain from './gross-brain.json'
+import sulci from './gross-sulci.json'
 import vessels from './gross-vessels.json'
 import julichGroups from './julich-groups.json'
 import brodmann from './brodmann.json'
@@ -23,12 +24,15 @@ export interface ContentEntry {
   description: L10n
   role?: L10n
   clinical?: L10n
+  /** Surgical / research-level note. */
+  expert?: L10n
   sources: Source[]
 }
 
 type ContentFile = Record<string, ContentEntry>
 const FILES: ContentFile[] = [
   brain as ContentFile,
+  sulci as ContentFile,
   vessels as ContentFile,
   julichGroups as ContentFile,
   brodmann as ContentFile,

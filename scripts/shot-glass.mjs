@@ -6,7 +6,7 @@
  *   node scripts/shot-glass.mjs outDir [--w 900 --h 560 --dpr 2 --wait 9000]
  *
  * Writes rest.png (whole page), dock-rest.png, dock-held.png, dock-drag.png,
- * top-held.png and prints the filters `liquidGlass.ts` has registered.
+ * top-held.png and says whether the scene draws the glass.
  */
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
@@ -54,8 +54,7 @@ try {
   await sleep(wait)
   await page.evaluate(() => (window.__keep = setInterval(() => (window.__scene.dirty = true), 16)))
   await sleep(300)
-  console.log('filters:', await page.evaluate(() => [...document.querySelectorAll('filter')].map((f) => f.id).join(' ')))
-  console.log('lg-on:', await page.evaluate(() => document.documentElement.classList.contains('lg-on')))
+  console.log('lg-gl:', await page.evaluate(() => document.documentElement.classList.contains('lg-gl')))
 
   const box = async (sel, pad = 26) => {
     const r = await page.evaluate((s) => {
@@ -75,8 +74,14 @@ try {
     )
 
   await page.screenshot({ path: `${out}/rest.png` })
-  const dock = await box('.bottom-dock')
+  let dock = await box('.bottom-dock')
   await page.screenshot({ path: `${out}/dock-rest.png`, clip: dock })
+
+  // The dock rests as a pill; pressed, it swells into the strip.
+  await page.click('.dock-pill')
+  await sleep(1100)
+  dock = await box('.tool-strip')
+  await page.screenshot({ path: `${out}/dock-open.png`, clip: dock })
 
   // Press the first mode tab, then scrub towards the second.
   const [x0, y0] = await centre('.tool-strip .seg-item', 0)

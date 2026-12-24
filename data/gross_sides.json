@@ -1,0 +1,895 @@
+{
+ "drop": [
+  "g-tentorium-cerebelli",
+  "g-choroid-plexus-of-right-lateral-ventricle"
+ ],
+ "change": {
+  "g-right-anterior-temporal-artery": {
+   "mesh": "gross/sides/right-anterior-temporal-artery.glb",
+   "faces": 1388,
+   "bbox": [
+    [
+     50.47,
+     -26.15,
+     -41.86
+    ],
+    [
+     73.05,
+     19.43,
+     1.54
+    ]
+   ],
+   "centroid": [
+    63.72,
+    4.15,
+    -15.92
+   ],
+   "how": "double"
+  },
+  "g-insular-part-of-right-middle-cerebral-artery": {
+   "mesh": "gross/sides/insular-part-of-right-middle-cerebral-artery.glb",
+   "faces": 4764,
+   "bbox": [
+    [
+     39.28,
+     -19.05,
+     -17.99
+    ],
+    [
+     61.27,
+     19.43,
+     20.96
+    ]
+   ],
+   "centroid": [
+    46.77,
+    -0.21,
+    0.13
+   ],
+   "how": "double"
+  },
+  "g-artery-of-central-sulcus": {
+   "mesh": "gross/sides/right-artery-of-central-sulcus.glb",
+   "faces": 9576,
+   "bbox": [
+    [
+     41.12,
+     -26.95,
+     -9.5
+    ],
+    [
+     74.12,
+     6.31,
+     76.61
+    ]
+   ],
+   "centroid": [
+    60.47,
+    -4.48,
+    24.28
+   ],
+   "how": "split"
+  },
+  "g-artery-of-right-postcentral-sulcus": {
+   "mesh": "gross/sides/artery-of-right-postcentral-sulcus.glb",
+   "faces": 4082,
+   "bbox": [
+    [
+     39.69,
+     -42.14,
+     15.61
+    ],
+    [
+     77.67,
+     -15.64,
+     69.14
+    ]
+   ],
+   "centroid": [
+    66.2,
+    -27.62,
+    38.26
+   ],
+   "how": "double"
+  },
+  "g-artery-of-right-precentral-sulcus": {
+   "mesh": "gross/sides/artery-of-right-precentral-sulcus.glb",
+   "faces": 5619,
+   "bbox": [
+    [
+     34.18,
+     1.61,
+     -5.45
+    ],
+    [
+     65.57,
+     34.65,
+     74.58
+    ]
+   ],
+   "centroid": [
+    56.5,
+    16.17,
+    21.81
+   ],
+   "how": "double"
+  },
+  "g-precuneal-branch-of-right-pericallosal-artery": {
+   "mesh": "gross/sides/precuneal-branch-of-right-pericallosal-artery.glb",
+   "faces": 1211,
+   "bbox": [
+    [
+     -0.44,
+     -27.43,
+     26.82
+    ],
+    [
+     7.67,
+     24.49,
+     48.13
+    ]
+   ],
+   "centroid": [
+    1.62,
+    5.17,
+    35.3
+   ],
+   "how": "double"
+  },
+  "g-branch-of-right-middle-cerebral-artery-to-right-angular-gyrus": {
+   "mesh": "gross/sides/branch-of-right-middle-cerebral-artery-to-right-angular-gyrus.glb",
+   "faces": 1723,
+   "bbox": [
+    [
+     44.44,
+     -69.64,
+     33.05
+    ],
+    [
+     69.5,
+     -47.31,
+     56.49
+    ]
+   ],
+   "centroid": [
+    61.26,
+    -58.59,
+    44.54
+   ],
+   "how": "double"
+  },
+  "g-right-splenial-artery": {
+   "mesh": "gross/sides/right-splenial-artery.glb",
+   "faces": 540,
+   "bbox": [
+    [
+     2.5,
+     -54.0,
+     -10.62
+    ],
+    [
+     12.78,
+     -31.11,
+     27.12
+    ]
+   ],
+   "centroid": [
+    5.95,
+    -41.25,
+    9.88
+   ],
+   "how": "double"
+  },
+  "g-intermediomedial-branch-of-right-callosomarginal-artery": {
+   "mesh": "gross/sides/intermediomedial-branch-of-right-callosomarginal-artery.glb",
+   "faces": 1077,
+   "bbox": [
+    [
+     -0.99,
+     49.66,
+     21.89
+    ],
+    [
+     14.3,
+     67.28,
+     46.12
+    ]
+   ],
+   "centroid": [
+    3.02,
+    60.44,
+    29.09
+   ],
+   "how": "double"
+  },
+  "g-lateral-branch-of-right-superior-cerebellar-artery": {
+   "mesh": "gross/sides/lateral-branch-of-right-superior-cerebellar-artery.glb",
+   "faces": 189,
+   "bbox": [
+    [
+     21.16,
+     -71.88,
+     -25.34
+    ],
+    [
+     46.65,
+     -48.51,
+     -18.91
+    ]
+   ],
+   "centroid": [
+    31.15,
+    -61.35,
+    -23.13
+   ],
+   "how": "double"
+  },
+  "g-medial-branch-of-right-pontine-artery": {
+   "mesh": "gross/sides/medial-branch-of-right-pontine-artery.glb",
+   "faces": 356,
+   "bbox": [
+    [
+     0.24,
+     -19.01,
+     -41.49
+    ],
+    [
+     10.74,
+     -12.68,
+     -37.26
+    ]
+   ],
+   "centroid": [
+    5.14,
+    -14.95,
+    -39.57
+   ],
+   "how": "double"
+  },
+  "g-right-posterior-parietal-artery": {
+   "mesh": "gross/sides/right-posterior-parietal-artery.glb",
+   "faces": 6812,
+   "bbox": [
+    [
+     31.16,
+     -68.74,
+     0.91
+    ],
+    [
+     71.98,
+     -5.6,
+     70.75
+    ]
+   ],
+   "centroid": [
+    53.66,
+    -34.48,
+    26.95
+   ],
+   "how": "double"
+  },
+  "g-precommunicating-part-of-right-posterior-cerebral-artery": {
+   "mesh": "gross/sides/precommunicating-part-of-right-posterior-cerebral-artery.glb",
+   "faces": 282,
+   "bbox": [
+    [
+     -0.62,
+     -9.94,
+     -29.68
+    ],
+    [
+     8.56,
+     -5.22,
+     -24.05
+    ]
+   ],
+   "centroid": [
+    3.32,
+    -7.27,
+    -26.3
+   ],
+   "how": "double"
+  },
+  "g-right-prefrontal-artery": {
+   "mesh": "gross/sides/right-prefrontal-artery.glb",
+   "faces": 5424,
+   "bbox": [
+    [
+     32.75,
+     15.19,
+     -6.72
+    ],
+    [
+     60.63,
+     57.22,
+     50.1
+    ]
+   ],
+   "centroid": [
+    50.38,
+    32.88,
+    9.15
+   ],
+   "how": "double"
+  },
+  "g-temporo-occipital-branch-of-right-middle-cerebral-artery": {
+   "mesh": "gross/sides/temporo-occipital-branch-of-right-middle-cerebral-artery.glb",
+   "faces": 2416,
+   "bbox": [
+    [
+     18.22,
+     -112.59,
+     -11.69
+    ],
+    [
+     67.88,
+     10.68,
+     41.38
+    ]
+   ],
+   "centroid": [
+    52.06,
+    -57.41,
+    15.53
+   ],
+   "how": "double"
+  },
+  "g-left-glossopharyngeal-nerve": {
+   "mesh": "gross/sides/left-glossopharyngeal-nerve.glb",
+   "faces": 7100,
+   "bbox": [
+    [
+     -38.31,
+     -49.74,
+     -176.03
+    ],
+    [
+     -7.87,
+     -7.06,
+     -52.14
+    ]
+   ],
+   "centroid": [
+    -24.67,
+    -36.65,
+    -105.53
+   ],
+   "how": "split"
+  },
+  "g-left-artery-of-central-sulcus": {
+   "mesh": "gross/sides/left-artery-of-central-sulcus.glb",
+   "faces": 9576,
+   "bbox": [
+    [
+     -74.25,
+     -30.04,
+     -9.55
+    ],
+    [
+     -40.81,
+     2.71,
+     76.57
+    ]
+   ],
+   "centroid": [
+    -61.09,
+    -9.05,
+    24.21
+   ],
+   "how": "split"
+  },
+  "g-trunk-of-artery-of-left-precentral-sulcus": {
+   "mesh": "gross/sides/trunk-of-artery-of-left-precentral-sulcus.glb",
+   "faces": 2834,
+   "bbox": [
+    [
+     -71.95,
+     -12.02,
+     -7.28
+    ],
+    [
+     -46.17,
+     1.75,
+     60.75
+    ]
+   ],
+   "centroid": [
+    -58.8,
+    -4.43,
+    18.56
+   ],
+   "how": "split"
+  },
+  "g-trunk-of-artery-of-right-precentral-sulcus": {
+   "mesh": "gross/sides/trunk-of-artery-of-right-precentral-sulcus.glb",
+   "faces": 2834,
+   "bbox": [
+    [
+     46.15,
+     -7.52,
+     -7.22
+    ],
+    [
+     72.46,
+     5.24,
+     60.83
+    ]
+   ],
+   "centroid": [
+    59.22,
+    -0.08,
+    18.64
+   ],
+   "how": "twin"
+  },
+  "g-occipital-sinus": {
+   "mesh": "gross/sides/occipital-sinus.glb",
+   "faces": 4032,
+   "bbox": [
+    [
+     -35.93,
+     -106.05,
+     -62.84
+    ],
+    [
+     38.52,
+     -44.22,
+     -21.43
+    ]
+   ],
+   "centroid": [
+    1.68,
+    -82.32,
+    -50.7
+   ],
+   "how": "twin-branches"
+  },
+  "g-inferior-vein-of-vermis": {
+   "mesh": "gross/sides/inferior-vein-of-vermis.glb",
+   "faces": 3288,
+   "bbox": [
+    [
+     -12.41,
+     -107.14,
+     -56.46
+    ],
+    [
+     15.52,
+     -55.92,
+     -25.0
+    ]
+   ],
+   "centroid": [
+    1.59,
+    -88.29,
+    -43.39
+   ],
+   "how": "twin-branches"
+  },
+  "g-trunk-of-right-internal-carotid-artery": {
+   "mesh": "gross/sides/trunk-of-right-internal-carotid-artery.glb",
+   "faces": 1272,
+   "bbox": [
+    [
+     9.99,
+     -34.27,
+     -133.12
+    ],
+    [
+     40.5,
+     11.5,
+     -24.3
+    ]
+   ],
+   "centroid": [
+    24.41,
+    -15.3,
+    -75.46
+   ],
+   "how": "double"
+  },
+  "g-trunk-of-left-internal-carotid-artery": {
+   "mesh": "gross/sides/trunk-of-left-internal-carotid-artery.glb",
+   "faces": 1272,
+   "bbox": [
+    [
+     -39.26,
+     -36.94,
+     -133.15
+    ],
+    [
+     -10.73,
+     10.35,
+     -24.31
+    ]
+   ],
+   "centroid": [
+    -24.1,
+    -17.05,
+    -75.52
+   ],
+   "how": "twin"
+  },
+  "g-trunk-of-right-vertebral-artery": {
+   "mesh": "gross/sides/trunk-of-right-vertebral-artery.glb",
+   "faces": 1096,
+   "bbox": [
+    [
+     -0.16,
+     -81.18,
+     -214.58
+    ],
+    [
+     35.02,
+     -27.89,
+     -51.97
+    ]
+   ],
+   "centroid": [
+    22.79,
+    -64.31,
+    -130.93
+   ],
+   "how": "double"
+  },
+  "g-trunk-of-left-vertebral-artery": {
+   "mesh": "gross/sides/trunk-of-left-vertebral-artery.glb",
+   "faces": 1096,
+   "bbox": [
+    [
+     -32.84,
+     -82.91,
+     -214.6
+    ],
+    [
+     0.66,
+     -27.89,
+     -51.97
+    ]
+   ],
+   "centroid": [
+    -20.48,
+    -65.81,
+    -130.95
+   ],
+   "how": "twin"
+  },
+  "g-trunk-of-left-oculomotor-nerve": {
+   "mesh": "gross/sides/trunk-of-left-oculomotor-nerve.glb",
+   "faces": 1524,
+   "bbox": [
+    [
+     -42.49,
+     -12.19,
+     -73.67
+    ],
+    [
+     -1.06,
+     40.89,
+     -23.41
+    ]
+   ],
+   "centroid": [
+    -20.52,
+    12.25,
+    -42.07
+   ],
+   "how": "twin-pieces"
+  },
+  "g-artery-of-left-postcentral-sulcus": {
+   "mesh": "gross/sides/artery-of-left-postcentral-sulcus.glb",
+   "faces": 4082,
+   "bbox": [
+    [
+     -77.33,
+     -45.64,
+     15.56
+    ],
+    [
+     -37.68,
+     -19.84,
+     69.09
+    ]
+   ],
+   "centroid": [
+    -65.23,
+    -32.48,
+    38.1
+   ],
+   "how": "twin-pieces"
+  },
+  "g-left-thalamoperforating-artery": {
+   "mesh": "gross/sides/left-thalamoperforating-artery.glb",
+   "faces": 1068,
+   "bbox": [
+    [
+     -23.53,
+     -39.0,
+     -23.42
+    ],
+    [
+     -5.27,
+     -14.43,
+     12.49
+    ]
+   ],
+   "centroid": [
+    -13.39,
+    -27.61,
+    -4.24
+   ],
+   "how": "twin-pieces"
+  },
+  "g-anterolateral-central-branch-of-left-middle-cerebral-artery": {
+   "mesh": "gross/sides/anterolateral-central-branch-of-left-middle-cerebral-artery.glb",
+   "faces": 4099,
+   "bbox": [
+    [
+     -41.24,
+     -17.41,
+     -26.82
+    ],
+    [
+     -6.62,
+     26.22,
+     30.68
+    ]
+   ],
+   "centroid": [
+    -27.52,
+    3.66,
+    -4.95
+   ],
+   "how": "twin-pieces"
+  },
+  "g-anterolateral-central-branch-of-right-middle-cerebral-artery": {
+   "mesh": "gross/sides/anterolateral-central-branch-of-right-middle-cerebral-artery.glb",
+   "faces": 3841,
+   "bbox": [
+    [
+     5.55,
+     -16.05,
+     -26.79
+    ],
+    [
+     40.97,
+     27.77,
+     30.72
+    ]
+   ],
+   "centroid": [
+    26.34,
+    5.59,
+    -5.04
+   ],
+   "how": "twin-pieces"
+  },
+  "g-hypothalamic-branch-of-left-posterior-communicating-artery": {
+   "mesh": "gross/sides/hypothalamic-branch-of-left-posterior-communicating-artery.glb",
+   "faces": 434,
+   "bbox": [
+    [
+     -12.62,
+     -4.63,
+     -32.06
+    ],
+    [
+     -2.04,
+     5.2,
+     -20.73
+    ]
+   ],
+   "centroid": [
+    -6.94,
+    1.08,
+    -26.77
+   ],
+   "how": "twin-pieces"
+  },
+  "g-left-transverse-sinus": {
+   "mesh": "gross/sides/left-transverse-sinus.glb",
+   "faces": 3610,
+   "bbox": [
+    [
+     -64.59,
+     -111.98,
+     -28.12
+    ],
+    [
+     2.37,
+     -64.09,
+     -17.5
+    ]
+   ],
+   "centroid": [
+    -32.07,
+    -95.9,
+    -22.68
+   ],
+   "how": "bridge"
+  }
+ },
+ "add": [
+  {
+   "mesh": "gross/sides/right-glossopharyngeal-nerve.glb",
+   "faces": 6926,
+   "bbox": [
+    [
+     10.28,
+     -48.06,
+     -176.02
+    ],
+    [
+     40.65,
+     -6.08,
+     -52.13
+    ]
+   ],
+   "centroid": [
+    26.87,
+    -34.73,
+    -105.5
+   ],
+   "name": "Right glossopharyngeal nerve",
+   "side": "right",
+   "like": "g-left-glossopharyngeal-nerve",
+   "how": "split"
+  },
+  {
+   "mesh": "gross/sides/left-half-of-tentorium-cerebelli.glb",
+   "faces": 23999,
+   "bbox": [
+    [
+     -65.54,
+     -112.27,
+     -48.5
+    ],
+    [
+     1.52,
+     -16.58,
+     -2.3
+    ]
+   ],
+   "centroid": [
+    -26.8,
+    -67.63,
+    -20.27
+   ],
+   "name": "Left half of tentorium cerebelli",
+   "side": "left",
+   "like": "g-right-half-of-tentorium-cerebelli",
+   "mirrorOf": "g-right-half-of-tentorium-cerebelli",
+   "how": "twin"
+  },
+  {
+   "mesh": "gross/sides/anterior-vein-of-left-septum-pellucidum.glb",
+   "faces": 452,
+   "bbox": [
+    [
+     -5.17,
+     2.46,
+     3.84
+    ],
+    [
+     -1.74,
+     27.52,
+     11.12
+    ]
+   ],
+   "centroid": [
+    -3.7,
+    14.92,
+    7.8
+   ],
+   "name": "Anterior vein of left septum pellucidum",
+   "side": "left",
+   "like": "g-anterior-vein-of-right-septum-pellucidum",
+   "mirrorOf": "g-anterior-vein-of-right-septum-pellucidum",
+   "how": "twin"
+  },
+  {
+   "mesh": "gross/sides/posterior-vein-of-left-septum-pellucidum.glb",
+   "faces": 218,
+   "bbox": [
+    [
+     -3.76,
+     -6.82,
+     7.4
+    ],
+    [
+     -1.0,
+     3.57,
+     17.62
+    ]
+   ],
+   "centroid": [
+    -2.4,
+    -1.98,
+    12.58
+   ],
+   "name": "Posterior vein of left septum pellucidum",
+   "side": "left",
+   "like": "g-posterior-vein-of-right-septum-pellucidum",
+   "mirrorOf": "g-posterior-vein-of-right-septum-pellucidum",
+   "how": "twin"
+  },
+  {
+   "mesh": "gross/sides/trunk-of-left-callosomarginal-artery.glb",
+   "faces": 310,
+   "bbox": [
+    [
+     -3.84,
+     -28.89,
+     0.97
+    ],
+    [
+     -0.57,
+     -2.12,
+     14.0
+    ]
+   ],
+   "centroid": [
+    -1.74,
+    -14.14,
+    6.38
+   ],
+   "name": "Trunk of left callosomarginal artery",
+   "side": "left",
+   "like": "g-trunk-of-right-callosomarginal-artery",
+   "mirrorOf": "g-trunk-of-right-callosomarginal-artery",
+   "how": "twin"
+  },
+  {
+   "mesh": "gross/sides/trunk-of-left-pericallosal-artery.glb",
+   "faces": 860,
+   "bbox": [
+    [
+     -6.31,
+     -33.25,
+     -17.29
+    ],
+    [
+     -0.15,
+     38.12,
+     43.89
+    ]
+   ],
+   "centroid": [
+    -3.54,
+    12.23,
+    14.9
+   ],
+   "name": "Trunk of left pericallosal artery",
+   "side": "left",
+   "like": "g-trunk-of-rightpericallosal-artery",
+   "mirrorOf": "g-trunk-of-rightpericallosal-artery",
+   "how": "twin"
+  },
+  {
+   "mesh": "gross/sides/left-dorsal-medullary-vein.glb",
+   "faces": 1028,
+   "bbox": [
+    [
+     -16.03,
+     -75.48,
+     -86.97
+    ],
+    [
+     0.75,
+     -50.7,
+     -47.16
+    ]
+   ],
+   "centroid": [
+    -6.38,
+    -63.3,
+    -66.54
+   ],
+   "name": "Left dorsal medullary vein",
+   "side": "left",
+   "like": "g-dorsal-medullary-vein",
+   "mirrorOf": "g-dorsal-medullary-vein",
+   "how": "twin"
+  }
+ ]
+}

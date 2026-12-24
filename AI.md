@@ -553,8 +553,10 @@ Belgilar: ⏳ kutmoqda · 🔨 ishlanmoqda · 👀 tekshiruvga tayyor (branch) �
 | AG-19 | Tadqiqot (cortex-surface) + QURISH: `pial_surface.py` (A-1 yaxlit po'stloq) | Antigravity | ✅ 2026-12-11 tekshirildi, sx/main ga birlashtirildi (HD100 3.217 mm qabul qilingan) | ag/AG-19 |
 | AG-20 | Tadqiqot (pial tomirlar) + QURISH: `vessel_snap.py`, `pial_vessels_grow.py` (A-4) | Antigravity | ✅ 2026-12-11 tekshirildi, sx/main ga birlashtirildi (mustaqil auditda muallaq tomir 12.3 %) | ag/AG-20 |
 | AG-21 | Tadqiqot (qatlam qalinliklari) + QURISH: `meninges_shells.py`, `src/or/anatomy/layers.ts` (A-3) | Antigravity | ✅ 2026-12-11 tekshirildi, sx/main ga birlashtirildi (dura/araxnoid/likvor mesh'lari ishlatilmaydi) | ag/AG-21 |
-| AG-22 | Tadqiqot (CC0 bosh assetlari) + QURISH: `head_fit.py` → `public/or/head.glb` (B-2) | Antigravity | 👀 2026-12-11 branch keldi, tekshirilmagan (`rl-head` bilan ustma-ust) | ag/AG-22 (origin/sx/main dan) |
-| AG-23 | Tadqiqot (ho'l to'qima shaderi) + QURISH: `src/or/anatomy/wetTissue.ts` + demo sahifa (A-5) | Antigravity | ⏳ **AGY navbatida** (prompt: REALISM 6.3) | ag/AG-23 (origin/sx/main dan) |
+| AG-22 | Tadqiqot (CC0 bosh assetlari) + QURISH: `head_fit.py` → `public/or/head.glb` (B-2) | Antigravity | 👀 2026-12-11 branch keldi, birlashtirilmaydi: `rl-head` boshi tanlandi (RL-B2) (`rl-head` bilan ustma-ust) | ag/AG-22 (origin/sx/main dan) |
+| AG-23 | Tadqiqot (ho'l to'qima shaderi) + QURISH: `src/or/anatomy/wetTissue.ts` + demo sahifa (A-5) | Antigravity | 👀 keldi, 3 tuzatish kiritilgan (`1501222`); sahnada sinalmagan, birlashtirilmagan — `docs/handoff/NEW-CHAT.md` | ag/AG-23 |
+| AG-24 | Operatsiya jihozlari: `src/or/props/` (11 protsedural modul) | Antigravity | 👀 keldi (`9ad4b4c`), tekshirilmagan | ag/AG-24 |
+| AG-25 | Uzluksiz miya tomirlari (pipeline, yangi mesh nomi) — taklif | Antigravity | ⏳ prompt: `docs/handoff/NEW-CHAT.md` | ag/AG-25 (origin/int/rl dan) |
 
 **Jurnal** (yangisi pastda; har yozuv: sana · kim · nima):
 - 2026-11-21 · Claude · AI panel AI-1…AI-5 tayyor; Gemini tuzatishlari (`827e81d`, `9b18a8f`); haqiqiy kalit bilan muammo ochiq.

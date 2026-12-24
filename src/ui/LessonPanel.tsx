@@ -1,41 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronsDownUp, ChevronsUpDown, GraduationCap, Lightbulb, Microscope, RotateCcw, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronsDownUp, ChevronsUpDown, Lightbulb, Microscope, RotateCcw, X } from 'lucide-react'
 import { PART_BY_ID } from '@/data'
 import { LESSONS, LESSON_BY_ID } from '@/data/lessons'
 import { SECTION_BY_ID } from '@/data/sections'
 import { TOPIC_BY_ID } from '@/data/topics'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
-
-/** Step dots under the stage: where you are in the lesson, tap to jump. */
-export function LessonProgress() {
-  const t = useT()
-  const l = useL()
-  const { lesson, setLessonStep, setLesson } = useAtlas()
-  const ls = lesson ? LESSON_BY_ID.get(lesson.id) : undefined
-  if (!lesson || !ls) return null
-  return (
-    <div className="lesson-progress glass lens">
-      <button className="strip-btn" onClick={() => setLesson(null)} title={t.lsAll}>
-        <BookOpen size={14} /> <span>{t.lsAll}</span>
-      </button>
-      <div className="lesson-dots" role="tablist" aria-label={l(ls.title)}>
-        {ls.steps.map((st, i) => (
-          <button
-            key={i}
-            role="tab"
-            aria-selected={i === lesson.step}
-            className={`lesson-dot ${i === lesson.step ? 'on' : i < lesson.step ? 'done' : ''} ${st.quiz ? 'quiz' : ''}`}
-            onClick={() => setLessonStep(i)}
-            title={l(st.title)}
-          >
-            {st.quiz ? <GraduationCap size={12} /> : i + 1}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
+import { MorphPanel } from './MorphPanel'
 
 /**
  * The lesson card beside the 3D stage: what you are looking at, an analogy
@@ -111,7 +82,9 @@ export function LessonPanel() {
     return () => window.removeEventListener('keydown', key)
   }, [ls, lesson, sectionId, setLessonStep, setLesson])
 
-  if (!ls || !lesson || !step) return null
+  // The same element open and closed, so the card can pour away after the lesson is gone from the store.
+  const card = { from: 'lesson sidebar', follow: true, className: `lesson-panel ${folded ? 'folded' : ''}`, shape: folded ? 'folded' : 'full' }
+  if (!ls || !lesson || !step) return <MorphPanel {...card} open={false} />
   const last = lesson.step === ls.steps.length - 1
   const next = LESSONS[LESSONS.indexOf(ls) + 1]
   const quiz = step.quiz
@@ -120,7 +93,7 @@ export function LessonPanel() {
   const topicPlates = last ? (TOPIC_BY_ID.get(topic ?? '')?.sections ?? []).map((id) => SECTION_BY_ID.get(id)).filter((s) => !!s) : []
 
   return (
-    <aside className={`lesson-panel glass ${folded ? 'folded' : ''}`} aria-label={l(ls.title)}>
+    <MorphPanel {...card} open role="complementary" aria-label={l(ls.title)}>
       <header className="lesson-head">
         <div>
           <span className="lesson-eyebrow">
@@ -260,6 +233,6 @@ export function LessonPanel() {
           </button>
         )}
       </footer>
-    </aside>
+    </MorphPanel>
   )
 }

@@ -1,15 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
-import { SYSTEM_BY_ID, conceptLeafIds, leafIds } from '@/data'
+import { CONCEPT_BY_ID, PART_BY_ID, SYSTEM_BY_ID, conceptLeafIds, leafIds } from '@/data'
+import { grossColor, swatch, systemColors } from '@/data/colours'
+import { LAYER_COLORS } from '@/scene/materials'
+import { useColorLook } from './ColourKey'
 import { INDEX, normalise, searchAtlas, type SearchResult } from '@/data/search'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
+import { MorphPanel } from './MorphPanel'
 
 const FEATURED = ['precentral-gyrus', 'hippocampus-proper', 'thalamus', 'amygdala', 'cerebellum', 'corpus-callosum', 'j-area-4a-precg', 'j-area-hoc1-v1-17-calcs']
 
 type Result = SearchResult
 
-export function SearchPanel() {
+export function SearchPanel({ open }: { open: boolean }) {
+  const t = useT()
+  return (
+    <MorphPanel open={open} from="search" className="search-panel" role="search" aria-label={t.findPart}>
+      <SearchBody />
+    </MorphPanel>
+  )
+}
+
+function SearchBody() {
   const t = useT()
   const l = useL()
   const { setPanel, selectParts } = useAtlas()
@@ -17,7 +30,7 @@ export function SearchPanel() {
   const [cursor, setCursor] = useState(0)
   const input = useRef<HTMLInputElement>(null)
 
-  useEffect(() => input.current?.focus(), [])
+  useEffect(() => input.current?.focus({ preventScroll: true }), [])
 
   const results = useMemo<Result[]>(() => {
     const q = normalise(query)
@@ -26,6 +39,14 @@ export function SearchPanel() {
   }, [query, l])
 
   useEffect(() => setCursor(0), [results])
+
+  const look = useColorLook()
+  // The colour this result has on the model, not just its system's.
+  const dot = (r: Result) => {
+    const part = PART_BY_ID.get(r.kind === 'concept' ? CONCEPT_BY_ID.get(r.id)!.parts[0] : r.id)
+    if (!part) return swatch(systemColors(r.system, look))
+    return part.layer === 'gross' ? grossColor(part.id, part.system, look).hex : LAYER_COLORS[part.layer]
+  }
 
   const choose = (r: Result) => {
     if (r.kind === 'concept') selectParts(conceptLeafIds(r.id), { kind: 'concept', id: r.id })
@@ -44,7 +65,7 @@ export function SearchPanel() {
   }
 
   return (
-    <section className="search-panel glass" aria-label={t.findPart}>
+    <>
       <div className="panel-heading">
         <span>{t.findPart}</span>
         <button className="icon-button" onClick={() => setPanel(null)} aria-label={t.close}>
@@ -83,7 +104,7 @@ export function SearchPanel() {
               <span>
                 {l(r.name)}
                 <span className="sub">
-                  {system && <span className="system-dot" style={{ background: system.color, display: 'inline-block', marginRight: 6, verticalAlign: 'middle' }} />}
+                  {system && <span className="system-dot" style={{ background: dot(r), display: 'inline-block', marginRight: 6, verticalAlign: 'middle' }} />}
                   {system ? l(system.name) : ''}
                   {r.kind === 'concept' && <span className="kind-badge">{t.conceptBadge}</span>}
                 </span>
@@ -96,6 +117,6 @@ export function SearchPanel() {
         })}
       </div>
       <p className="search-note">{query ? t.searchHintQuery : t.searchHint}</p>
-    </section>
+    </>
   )
 }

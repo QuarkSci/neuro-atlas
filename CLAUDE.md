@@ -62,13 +62,22 @@ GitHub: QuarkSci/neuro-atlas (akkaunt **QuarkSci**, git user `MuhammadYusuf-scie
 - Rejimlar: `explode | peel | learn`. Yangi dars/kesim → tegishli mavzuga (`topics.ts`) yozilsin; yangi tab ochilmaydi.
 - Pipeline vositalari: `pipeline/tools/slice_svg.py`, `landmarks.py` (`pipeline/.venv/bin/python`, repo ildizidan).
 
-## REALIZM (jarrohlik simulyatori, `sx/main`) — shu yerdan (2026-12-03)
+## REALIZM (jarrohlik simulyatori, `int/rl` → `sx/main`) — shu yerdan (2026-12-23)
 
-**Yagona hujjat: `docs/REALISM.md` 6-bo'lim** — bosqichlar jadvali (CC / AGY, holat), KEYINGI qadam va ikki primary prompt:
-6.2 Claude Code (`../neuro-atlas-sx`, port 3021), 6.3 Antigravity (`../neuro-atlas-ag`, port 3020, branch `origin/sx/main` dan).
-Holat: A-0 ✅, B-1 ✅, AG-19/20/21 birlashtirilgan, A-1 ✅, A-3/A-4 qisman (`audit-anatomy --strict` 1/4) — 2026-12-11.
-**KEYINGI (CC):** bosh uchun AG-22 yoki `rl-head` tanlovi; `rl-*` sessiyalarini tekshirib birlashtirish; A-3/A-4 qoldiqlari.
-**KEYINGI (AGY):** AG-23 (ho'l to'qima shaderi) va AG-22 (real bosh/yuz), parallel.
+**Yagona boshlanish hujjati: `docs/handoff/NEW-CHAT.md`** — holat, foydalanuvchi qarorlari, qoidalar, keyingi qadamlar va tayyor promptlar
+(bitta Claude Code chati + subagentlar; Antigravity alohida). Uzoq muddatli reja: `docs/REALISM.md`.
+Holat: travma kraniotomiyasi, qo'llar va bosh (2-bosqich) `int/rl` da ✅; `ag/AG-24` (qisman) va `ag/AG-23` ham ulangan. Travma kraniotomiyasida bosh yonga burilgan ✅ (`docs/handoff/RL-F1.md`, `int/rl` da).
+Uzluksiz miya tomirlari ✅ (`docs/handoff/RL-G1.md`). Hammasi `sx/main` da (2026-12-24).
+Brauzer testlari faqat navbat bilan: `scripts/or-verify.sh` (`int/rl` da). `sx/main` ga faqat foydalanuvchi roziligi bilan.
+
+## ATLAS-PRO (2026-12-24) — umumiy atlas tuzatishlari
+
+Branch `atlas/pro-or` (= `int/rl` + `atlas/pro`), worktree `.claude/worktrees/atlas-pro`; tafsilot `docs/HISTORY.md` "ATLAS-PRO".
+Chap/o'ng to'liq, `sulci` tizimi (20 juft egat), uzluksiz kesim hajmi (`tissueCap.ts`), chuqurlik boshqaruvi, logo, operatsiya xonasi tugmasi.
+Meshlar: `public/meshes/{gross/sides,gross/sulci,volume}` (retsept `pipeline/README.md` 10). `sx/main`/`master` ga faqat rozilik bilan.
+**UI-PRO ✅** (`atlas/ui-pro`, birlashtirilmagan; `docs/HISTORY.md` "UI-PRO 1–3"): shisha ✅ — `src/scene/glassPass.ts` (linza sahnada chiziladi, Safari'da ham; `liquidGlass.ts` yo'q,
+`html.lg-gl`); tugma ichidan ochilish ✅ — har ochiladigan panel `src/ui/MorphPanel.tsx` + `data-opens` orqali (o'z transition'i yozilmaydi); ranglar ✅ — bitta manba `src/data/colours.ts` (`pipeline/palette.py` → `colours.json`; qo'lda rang yozilmaydi), tekshiruv `scripts/audit-colours.mjs`. Foydalanuvchi **Safari** da ishlaydi: ko'rinishni WebKit'da ham tekshiring.
+Ochiq qaror: "Tarqatish" (Explode) o'rniga nima bo'ladi — foydalanuvchi javobisiz o'zgartirilmaydi.
 
 ## KEYINGI SESSIYA — shu yerdan boshlang (2026-11-22, ikki agent: Claude + Antigravity)
 
@@ -168,8 +177,8 @@ Tayyor: 0–4c bosqichlar, BG-1, 3 dars + 3 yo'l darsi va shikastlanish simulyat
 **Hozirgi yo'nalish — realizm (foydalanuvchi talabi 2026-11-14):** butun ko'rinishni iloji
 boricha real qilish. Reja (har biri alohida sessiya va commit):
 - **R1** ✅ yorug'lik/material: `colorMode: 'real' | 'atlas'` (store, `na:colors`, standart `real`;
-  yuqori paneldagi tomchi/palitra tugmasi). `materials.ts` — `ATLAS`/`REAL` presetlari, `REAL_BY_ID`
-  (qora modda, qizil yadro, ...), `applyColorMode()`; `BrainScene` — `RIGS` (tone mapping + chiroqlar).
+  yuqori paneldagi tomchi/palitra tugmasi). `materials.ts` — `ATLAS`/`REAL` yuza presetlari, ranglar `src/data/colours.ts` da,
+  `applyColorMode()`; `BrainScene` — `RIGS` (tone mapping + chiroqlar).
   Parcellation qatlamlari ikkala rejimda xarita rangini saqlaydi. Keyingisi — **R2**.
 - **R2** chuqurlik: egatlarda ambient occlusion (vertexga pishirilgan yoki SSAO), yumshoq soyalar.
 - **R3** kesim yuzalari: 3D kesimda kulrang/oq modda ko'rinishi; Mielin/Nissl'ni preparatga yaqinlashtirish.

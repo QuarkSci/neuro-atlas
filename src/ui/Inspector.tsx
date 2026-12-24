@@ -1,9 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { ArrowUpRight, ChevronRight, CornerLeftUp, Focus, X } from 'lucide-react'
-import { CONCEPT_BY_ID, LAYER_BY_ID, PART_BY_ID, SYSTEM_BY_ID, childrenOf, conceptLeafIds, leafIds, parentOf } from '@/data'
+import { CONCEPT_BY_ID, LAYER_BY_ID, PART_BY_ID, SYSTEM_BY_ID, childrenOf, conceptLeafIds, leafIds, parentOf, sulciOf } from '@/data'
+import { grossColor, supplyOf } from '@/data/colours'
+import { LAYER_COLORS } from '@/scene/materials'
+import { useColorLook } from './ColourKey'
 import type { Part } from '@/data/types'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
+import { activeScene } from '@/scene/sceneRef'
+import { MorphPanel } from './MorphPanel'
 
 export function Inspector() {
   const t = useT()
@@ -21,6 +26,7 @@ export function Inspector() {
   const parent = part ? parentOf(part.id) : undefined
   const children = part ? childrenOf(part.id) : []
   const members = concept ? concept.parts.map((id) => PART_BY_ID.get(id)).filter((p): p is Part => !!p) : []
+  const grooves = part && !concept ? sulciOf(part) : []
   const siblings = part && !concept ? CONCEPT_BY_ID.get(part.concept) : undefined
 
   useEffect(() => {
@@ -36,15 +42,27 @@ export function Inspector() {
     return () => window.removeEventListener('keydown', key)
   }, [open, setInspectorOpen])
 
+  const look = useColorLook()
+  const accent = part ? (part.layer === 'gross' ? grossColor(part.id, part.system, look).hex : LAYER_COLORS[part.layer]) : undefined
+  const supply = part ? supplyOf(part) : []
   const goPart = (p: Part) => selectParts(leafIds(p.id), { kind: 'part', id: p.id })
   const mni = part?.centroid ? part.centroid.map((v) => v.toFixed(0)).join(', ') : null
 
   return (
-    <aside className={`inspector glass ${open ? 'open' : ''}`} aria-hidden={!open} aria-label={heading}>
+    <MorphPanel
+      open={open}
+      from="inspector"
+      follow
+      // It comes out of the structure that was tapped, and goes back into that structure wherever it is by then.
+      at={() => activeScene()?.screenPoint(selected) ?? null}
+      className="inspector"
+      role="complementary"
+      aria-label={heading}
+    >
       {part && (
         <>
           <div className="detail-header">
-            <div className="detail-accent" style={{ background: system?.color }} />
+            <div className="detail-accent" style={{ background: accent }} />
             <div className="eyebrow">
               {system ? l(system.name) : ''} <span style={{ opacity: 0.5 }}>·</span> {concept && members.length > 1 ? t.conceptBadge : t.sides[part.side]}
             </div>
@@ -76,6 +94,45 @@ export function Inspector() {
                 <p>{l(part.clinical)}</p>
               </div>
             )}
+            {part.expert && (
+              <div className="detail-section">
+                <h3>{t.expert}</h3>
+                <p>{l(part.expert)}</p>
+              </div>
+            )}
+            {part.sulcus && (
+              <>
+                <div className="detail-section member-list">
+                  <h3>{t.banks}</h3>
+                  {part.sulcus.banks.map((g) => {
+                    const gyrus = PART_BY_ID.get(`g-${part.side}-${g}`)
+                    return (
+                      gyrus && (
+                        <button key={g} onClick={() => goPart(gyrus)}>
+                          <span>{l(gyrus.name)}</span>
+                          <ChevronRight size={14} />
+                        </button>
+                      )
+                    )
+                  })}
+                </div>
+                <div className="structure-meta" title={t.sulcusNote}>
+                  <span>
+                    {t.depthMean}
+                    <strong>≈ {part.sulcus.depthMean} mm</strong>
+                  </span>
+                  <span>
+                    {t.depthMax}
+                    <strong>≈ {part.sulcus.depthMax} mm</strong>
+                  </span>
+                  <span>
+                    {t.buriedArea}
+                    <strong>≈ {(part.sulcus.area / 100).toFixed(1)} cm²</strong>
+                  </span>
+                </div>
+                <p className="inherited-note">{t.sulcusNote}</p>
+              </>
+            )}
             {part.facts && part.facts.length > 0 && (
               <div className="detail-section">
                 <h3>{t.facts}</h3>
@@ -95,6 +152,21 @@ export function Inspector() {
                 {t.atlasRef}
                 <strong>{part.ref ?? part.id}</strong>
               </span>
+              {supply.length > 0 && (
+                <span title={t.supplyNote}>
+                  {t.supply}
+                  <strong>{l(supply[0].name)}</strong>
+                  {supply[1] && <small>{t.supplyShared(l(supply[1].name))}</small>}
+                </span>
+              )}
+              {part.depth && part.depth[1] > 0 && (
+                <span title={t.fromSurfaceNote}>
+                  {t.fromSurface}
+                  <strong>
+                    {part.depth[0].toFixed(0)}–{part.depth[1].toFixed(0)} mm
+                  </strong>
+                </span>
+              )}
               {mni && (
                 <span>
                   {t.mni}
@@ -123,6 +195,17 @@ export function Inspector() {
                 {members.map((m) => (
                   <button key={m.id} onClick={() => goPart(m)}>
                     <span>{l(m.name)}</span>
+                    <ChevronRight size={14} />
+                  </button>
+                ))}
+              </div>
+            )}
+            {grooves.length > 0 && (
+              <div className="detail-section member-list">
+                <h3>{t.grooves}</h3>
+                {grooves.map((g) => (
+                  <button key={g.id} onClick={() => goPart(g)}>
+                    <span>{l(g.name)}</span>
                     <ChevronRight size={14} />
                   </button>
                 ))}
@@ -167,6 +250,6 @@ export function Inspector() {
           </div>
         </>
       )}
-    </aside>
+    </MorphPanel>
   )
 }

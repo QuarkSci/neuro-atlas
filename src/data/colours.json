@@ -1,0 +1,848 @@
+{
+ "atlas": {
+  "abducens-nerve": "#f0e74a",
+  "amygdala": "#bd5895",
+  "angular-gyrus": "#dfa32b",
+  "anterior-commissure": "#d8b190",
+  "anterior-nucleus-of-hypothalamus": "#f6b698",
+  "anterior-orbital-gyrus": "#f4ac8a",
+  "arcuate-nucleus-of-hypothalamus": "#f6b698",
+  "brachium-of-inferior-colliculus": "#6a6113",
+  "brachium-of-superior-colliculus": "#7e8660",
+  "caudate-nucleus": "#e696d3",
+  "cerebellum": "#4bafa9",
+  "cerebral-aqueduct": "#0291a6",
+  "cerebral-crus": "#5a631a",
+  "choroid-plexus-of-cerebral-hemisphere": "#399bd0",
+  "cingulate-gyrus": "#bd5895",
+  "commissure-of-fornix-of-forebrain": "#d8b190",
+  "corpus-callosum": "#f1f3c4",
+  "cuneus": "#7d6acd",
+  "dorsomedial-nucleus-of-hypothalamus": "#ed7128",
+  "fornix-of-forebrain": "#f1f3c4",
+  "fourth-ventricle": "#6acaf9",
+  "fusiform-gyrus": "#449b5a",
+  "globus-pallidus": "#ec82d7",
+  "glossopharyngeal-nerve": "#f0e74a",
+  "habenula": "#b67914",
+  "hippocampus-proper": "#ec6d8b",
+  "hypothalamus": "#9a604a",
+  "inferior-colliculus": "#a8a264",
+  "inferior-frontal-gyrus": "#fe9865",
+  "inferior-temporal-gyrus": "#92d774",
+  "insula": "#bf700a",
+  "internal-capsule": "#b7b8aa",
+  "interventricular-foramen": "#0291a6",
+  "lateral-geniculate-body": "#ed7128",
+  "lateral-hypothalamic-nucleus": "#9f7228",
+  "lateral-occipital-gyrus": "#80549a",
+  "lateral-orbital-gyrus": "#ce7774",
+  "lateral-preoptic-nucleus": "#e9ae41",
+  "lateral-ventricle": "#4ad6fc",
+  "lingual-gyrus": "#aba2e9",
+  "mammillary-body": "#ddb14d",
+  "mammillothalamic-tract-of-hypothalamus": "#aa4602",
+  "mandibular-nerve": "#dbd069",
+  "medial-geniculate-body": "#fcb596",
+  "medial-orbital-gyrus": "#ce7774",
+  "medial-preoptic-nucleus": "#9f7228",
+  "medulla-oblongata": "#6a6113",
+  "middle-frontal-gyrus": "#fcaca2",
+  "middle-temporal-gyrus": "#6baf88",
+  "olfactory-nerve": "#e5dc5b",
+  "olfactory-tract": "#f9cf32",
+  "ophthalmic-nerve": "#fce149",
+  "optic-chiasm": "#e8ec74",
+  "optic-nerve": "#ebc21a",
+  "optic-tract": "#c7cb60",
+  "parahippocampal-gyrus": "#f6a4d1",
+  "paraventricular-nucleus-of-hypothalamus": "#ed7128",
+  "periventricular-nucleus": "#aa4602",
+  "pineal-body": "#f6b698",
+  "pituitary-gland": "#fdd19c",
+  "pons": "#89995b",
+  "postcentral-gyrus": "#ffdb9c",
+  "posterior-commissure": "#caaf99",
+  "posterior-nucleus-of-hypothalamus": "#fcb596",
+  "posterior-orbital-gyrus": "#d87e4e",
+  "precentral-gyrus": "#ce7774",
+  "precuneus": "#dfa32b",
+  "putamen": "#9b43a9",
+  "red-nucleus": "#5a6735",
+  "septum-of-telencephalon": "#f79cce",
+  "straight-gyrus": "#f8a8a1",
+  "stria-medullaris-of-thalamus": "#99a15b",
+  "stria-terminalis": "#bab8af",
+  "substantia-nigra": "#9d9342",
+  "subthalamic-nucleus": "#9a604a",
+  "superior-colliculus": "#bcc176",
+  "superior-frontal-gyrus": "#d87e4e",
+  "superior-occipital-gyrus": "#c798f0",
+  "superior-parietal-lobule": "#c0b770",
+  "superior-temporal-gyrus": "#529b3f",
+  "suprachiasmatic-nucleus": "#ed7128",
+  "supramarginal-gyrus": "#ffe559",
+  "supraoptic-nucleus": "#f6b698",
+  "thalamus": "#eda63a",
+  "third-ventricle": "#4ad6fc",
+  "trochlear-nerve": "#fced87",
+  "trunk-of-accessory-nerve": "#efd977",
+  "trunk-of-facial-nerve": "#f9cf32",
+  "trunk-of-hypoglossal-nerve": "#e3d776",
+  "trunk-of-oculomotor-nerve": "#fce149",
+  "trunk-of-trigeminal-nerve": "#e7c233",
+  "trunk-of-vagus-nerve": "#edc42b",
+  "tuber-cinereum": "#ec8007",
+  "ventromedial-nucleus-of-hypothalamus": "#9f7228",
+  "vestibulocochlear-nerve": "#fbe470",
+  "white-matter-of-temporal-lobe": "#f3efe4"
+ },
+ "safe": {
+  "abducens-nerve": "#f9e581",
+  "amygdala": "#b1638f",
+  "angular-gyrus": "#fae4a9",
+  "anterior-commissure": "#c1bea4",
+  "anterior-nucleus-of-hypothalamus": "#76420c",
+  "anterior-orbital-gyrus": "#f39241",
+  "arcuate-nucleus-of-hypothalamus": "#dda126",
+  "brachium-of-inferior-colliculus": "#a4ba87",
+  "brachium-of-superior-colliculus": "#2e4b20",
+  "caudate-nucleus": "#4d2f6c",
+  "cerebellum": "#3991b0",
+  "cerebral-aqueduct": "#0e72a1",
+  "cerebral-crus": "#839278",
+  "choroid-plexus-of-cerebral-hemisphere": "#8acefe",
+  "cingulate-gyrus": "#864e68",
+  "commissure-of-fornix-of-forebrain": "#c1bea4",
+  "corpus-callosum": "#c0c0bf",
+  "cuneus": "#4c3f8d",
+  "dorsomedial-nucleus-of-hypothalamus": "#c5a115",
+  "fornix-of-forebrain": "#fef5d7",
+  "fourth-ventricle": "#96ccf8",
+  "fusiform-gyrus": "#419169",
+  "globus-pallidus": "#5c3b83",
+  "glossopharyngeal-nerve": "#ecd46f",
+  "habenula": "#a55414",
+  "hippocampus-proper": "#76367b",
+  "hypothalamus": "#93750a",
+  "inferior-colliculus": "#727f58",
+  "inferior-frontal-gyrus": "#ab6044",
+  "inferior-temporal-gyrus": "#3b5a46",
+  "insula": "#6b3a03",
+  "internal-capsule": "#c0c0bf",
+  "interventricular-foramen": "#0e72a1",
+  "lateral-geniculate-body": "#f8bd97",
+  "lateral-hypothalamic-nucleus": "#c5a115",
+  "lateral-occipital-gyrus": "#446bd5",
+  "lateral-orbital-gyrus": "#f6b196",
+  "lateral-preoptic-nucleus": "#f8bd97",
+  "lateral-ventricle": "#6396d6",
+  "lingual-gyrus": "#7d9bfc",
+  "mammillary-body": "#76420c",
+  "mammillothalamic-tract-of-hypothalamus": "#e6ac87",
+  "mandibular-nerve": "#e4cd55",
+  "medial-geniculate-body": "#df8f19",
+  "medial-orbital-gyrus": "#b4745a",
+  "medial-preoptic-nucleus": "#fce07a",
+  "medulla-oblongata": "#9ca991",
+  "middle-frontal-gyrus": "#da8238",
+  "middle-temporal-gyrus": "#94bda1",
+  "olfactory-nerve": "#fff65a",
+  "olfactory-tract": "#f9f58f",
+  "ophthalmic-nerve": "#edea7c",
+  "optic-chiasm": "#aca61f",
+  "optic-nerve": "#fff65a",
+  "optic-tract": "#f7d71f",
+  "parahippocampal-gyrus": "#e2b3e2",
+  "paraventricular-nucleus-of-hypothalamus": "#c5a115",
+  "periventricular-nucleus": "#ba8e5f",
+  "pineal-body": "#cf9f21",
+  "pituitary-gland": "#dcad71",
+  "pons": "#50542d",
+  "postcentral-gyrus": "#9f8907",
+  "posterior-commissure": "#bcbea5",
+  "posterior-nucleus-of-hypothalamus": "#fce07a",
+  "posterior-orbital-gyrus": "#ad5d06",
+  "precentral-gyrus": "#f6b196",
+  "precuneus": "#fbec54",
+  "putamen": "#a76cbc",
+  "red-nucleus": "#a4ba87",
+  "septum-of-telencephalon": "#a04085",
+  "straight-gyrus": "#f6b196",
+  "stria-medullaris-of-thalamus": "#565d4a",
+  "stria-terminalis": "#bebebd",
+  "substantia-nigra": "#565d4a",
+  "subthalamic-nucleus": "#76420c",
+  "superior-colliculus": "#7e8051",
+  "superior-frontal-gyrus": "#ab6044",
+  "superior-occipital-gyrus": "#899ff8",
+  "superior-parietal-lobule": "#adaa83",
+  "superior-temporal-gyrus": "#5e8b7f",
+  "suprachiasmatic-nucleus": "#ba8e5f",
+  "supramarginal-gyrus": "#cebf02",
+  "supraoptic-nucleus": "#febc94",
+  "thalamus": "#976e12",
+  "third-ventricle": "#6396d6",
+  "trochlear-nerve": "#e8d428",
+  "trunk-of-accessory-nerve": "#ebdb3e",
+  "trunk-of-facial-nerve": "#e4dc78",
+  "trunk-of-hypoglossal-nerve": "#f0d527",
+  "trunk-of-oculomotor-nerve": "#f8e880",
+  "trunk-of-trigeminal-nerve": "#fbdc25",
+  "trunk-of-vagus-nerve": "#fbf18e",
+  "tuber-cinereum": "#905e39",
+  "ventromedial-nucleus-of-hypothalamus": "#f8bd97",
+  "vestibulocochlear-nerve": "#edcb06",
+  "white-matter-of-temporal-lobe": "#f3efe4"
+ },
+ "real": {
+  "abducens-nerve": "#d0c7a4",
+  "amygdala": "#b89b9a",
+  "angular-gyrus": "#c0998a",
+  "anterior-commissure": "#e2dec3",
+  "anterior-nucleus-of-hypothalamus": "#ad8c7d",
+  "anterior-orbital-gyrus": "#b79b96",
+  "arcuate-nucleus-of-hypothalamus": "#b29a80",
+  "brachium-of-inferior-colliculus": "#e7dbbf",
+  "brachium-of-superior-colliculus": "#c2bfb0",
+  "caudate-nucleus": "#766465",
+  "cerebellum": "#8f695f",
+  "cerebral-aqueduct": "#86afbf",
+  "cerebral-crus": "#d3c6ac",
+  "choroid-plexus-of-cerebral-hemisphere": "#a44a41",
+  "cingulate-gyrus": "#b89b9a",
+  "commissure-of-fornix-of-forebrain": "#e2dec3",
+  "corpus-callosum": "#cfc0a7",
+  "cuneus": "#9a817b",
+  "dorsomedial-nucleus-of-hypothalamus": "#6b5243",
+  "fornix-of-forebrain": "#c4c1b8",
+  "fourth-ventricle": "#758e93",
+  "fusiform-gyrus": "#9d837f",
+  "globus-pallidus": "#b09c8c",
+  "glossopharyngeal-nerve": "#c7c0a5",
+  "habenula": "#a56d54",
+  "hippocampus-proper": "#a77d70",
+  "hypothalamus": "#987140",
+  "inferior-colliculus": "#a29789",
+  "inferior-frontal-gyrus": "#9b827d",
+  "inferior-temporal-gyrus": "#bd9889",
+  "insula": "#9e746f",
+  "internal-capsule": "#c4c1b8",
+  "interventricular-foramen": "#8cb2bd",
+  "lateral-geniculate-body": "#72563a",
+  "lateral-hypothalamic-nucleus": "#6c5747",
+  "lateral-occipital-gyrus": "#b59a97",
+  "lateral-orbital-gyrus": "#b89182",
+  "lateral-preoptic-nucleus": "#7e5728",
+  "lateral-ventricle": "#769198",
+  "lingual-gyrus": "#b58f80",
+  "mammillary-body": "#976146",
+  "mammillothalamic-tract-of-hypothalamus": "#cec7ab",
+  "mandibular-nerve": "#c5b99d",
+  "medial-geniculate-body": "#9a7b57",
+  "medial-orbital-gyrus": "#a27e72",
+  "medial-preoptic-nucleus": "#976146",
+  "medulla-oblongata": "#9e937f",
+  "middle-frontal-gyrus": "#b79b96",
+  "middle-temporal-gyrus": "#a57d76",
+  "olfactory-nerve": "#cac3a9",
+  "olfactory-tract": "#d5cfb8",
+  "ophthalmic-nerve": "#d6cdb7",
+  "optic-chiasm": "#d0bf9d",
+  "optic-nerve": "#b4ae97",
+  "optic-tract": "#b6ac89",
+  "parahippocampal-gyrus": "#b98c88",
+  "paraventricular-nucleus-of-hypothalamus": "#796056",
+  "periventricular-nucleus": "#b79671",
+  "pineal-body": "#b48c7c",
+  "pituitary-gland": "#ab786c",
+  "pons": "#b7ada0",
+  "postcentral-gyrus": "#9e837f",
+  "posterior-commissure": "#c5c1a7",
+  "posterior-nucleus-of-hypothalamus": "#ad806d",
+  "posterior-orbital-gyrus": "#9b827d",
+  "precentral-gyrus": "#a58374",
+  "precuneus": "#c0998a",
+  "putamen": "#785849",
+  "red-nucleus": "#b0685d",
+  "septum-of-telencephalon": "#b99997",
+  "straight-gyrus": "#b89182",
+  "stria-medullaris-of-thalamus": "#cfc0a7",
+  "stria-terminalis": "#e2dec3",
+  "substantia-nigra": "#4a3a35",
+  "subthalamic-nucleus": "#94614c",
+  "superior-colliculus": "#a29c8e",
+  "superior-frontal-gyrus": "#9f807c",
+  "superior-occipital-gyrus": "#a28072",
+  "superior-parietal-lobule": "#b69a96",
+  "superior-temporal-gyrus": "#b49793",
+  "suprachiasmatic-nucleus": "#b79671",
+  "supramarginal-gyrus": "#a58477",
+  "supraoptic-nucleus": "#a87e6a",
+  "thalamus": "#bd9570",
+  "third-ventricle": "#7b9599",
+  "trochlear-nerve": "#b9b192",
+  "trunk-of-accessory-nerve": "#d7c9a8",
+  "trunk-of-facial-nerve": "#d4cdb6",
+  "trunk-of-hypoglossal-nerve": "#d1c7b1",
+  "trunk-of-oculomotor-nerve": "#b8ac8b",
+  "trunk-of-trigeminal-nerve": "#d5c6a7",
+  "trunk-of-vagus-nerve": "#c7b898",
+  "tuber-cinereum": "#7e5728",
+  "ventromedial-nucleus-of-hypothalamus": "#856e59",
+  "vestibulocochlear-nerve": "#d8cfae",
+  "white-matter-of-temporal-lobe": "#e1dcd2"
+ },
+ "by-system": {
+  "atlas": {
+   "telencephalon": "#eab2ae",
+   "sulci": "#72312b",
+   "basal-ganglia": "#b84f9e",
+   "diencephalon": "#f69d32",
+   "brainstem": "#5b7020",
+   "cerebellum": "#39a190",
+   "ventricles": "#8cd4f6",
+   "white-matter": "#eeece2",
+   "cranial-nerves": "#fee453",
+   "arteries": "#db413d",
+   "veins": "#4755af",
+   "meninges": "#af9fd3",
+   "skull": "#9b927a"
+  },
+  "safe": {
+   "telencephalon": "#d0917e",
+   "sulci": "#3f2b2b",
+   "basal-ganglia": "#6f2969",
+   "diencephalon": "#e2a909",
+   "brainstem": "#7a8925",
+   "cerebellum": "#71bab3",
+   "ventricles": "#b1daf9",
+   "white-matter": "#f4e8d9",
+   "cranial-nerves": "#fcfe50",
+   "arteries": "#882a13",
+   "veins": "#588ae4",
+   "meninges": "#776b87",
+   "skull": "#66645c"
+  }
+ },
+ "by-lobe": {
+  "atlas": {
+   "frontal": "#fca79e",
+   "parietal": "#e9cf73",
+   "temporal": "#4b9f65",
+   "occipital": "#aea0f7",
+   "limbic": "#cc5396",
+   "insula": "#c16a28"
+  },
+  "safe": {
+   "frontal": "#c1856a",
+   "parietal": "#e2ba2a",
+   "temporal": "#3a7058",
+   "occipital": "#565cb8",
+   "limbic": "#da83d0",
+   "insula": "#743f10"
+  }
+ },
+ "by-supply": {
+  "atlas": {
+   "aca": "#6bb96e",
+   "mca": "#de4527",
+   "pca": "#8051d1",
+   "acha": "#fcd94f",
+   "circle": "#f76ca5",
+   "vb": "#51c4db"
+  },
+  "safe": {
+   "aca": "#63bea0",
+   "mca": "#9d3a20",
+   "pca": "#805fe0",
+   "acha": "#f6f288",
+   "circle": "#911586",
+   "vb": "#60a1b9"
+  }
+ },
+ "lobe": {
+  "amygdala": "limbic",
+  "angular-gyrus": "parietal",
+  "anterior-orbital-gyrus": "frontal",
+  "cingulate-gyrus": "limbic",
+  "cuneus": "occipital",
+  "fusiform-gyrus": "temporal",
+  "hippocampus-proper": "limbic",
+  "inferior-frontal-gyrus": "frontal",
+  "inferior-temporal-gyrus": "temporal",
+  "insula": "insula",
+  "lateral-occipital-gyrus": "occipital",
+  "lateral-orbital-gyrus": "frontal",
+  "lingual-gyrus": "occipital",
+  "medial-orbital-gyrus": "frontal",
+  "middle-frontal-gyrus": "frontal",
+  "middle-temporal-gyrus": "temporal",
+  "parahippocampal-gyrus": "limbic",
+  "postcentral-gyrus": "parietal",
+  "posterior-orbital-gyrus": "frontal",
+  "precentral-gyrus": "frontal",
+  "precuneus": "parietal",
+  "septum-of-telencephalon": "limbic",
+  "straight-gyrus": "frontal",
+  "superior-frontal-gyrus": "frontal",
+  "superior-occipital-gyrus": "occipital",
+  "superior-parietal-lobule": "parietal",
+  "superior-temporal-gyrus": "temporal",
+  "supramarginal-gyrus": "parietal"
+ },
+ "supply": {
+  "amygdala": [
+   "acha"
+  ],
+  "angular-gyrus": [
+   "mca"
+  ],
+  "anterior-cerebral-artery": [
+   "aca"
+  ],
+  "anterior-choroidal-artery": [
+   "acha"
+  ],
+  "anterior-commissure": [
+   "aca"
+  ],
+  "anterior-communicating-artery": [
+   "circle"
+  ],
+  "anterior-inferior-cerebellar-artery": [
+   "vb"
+  ],
+  "anterior-nucleus-of-hypothalamus": [
+   "circle"
+  ],
+  "anterior-orbital-gyrus": [
+   "mca",
+   "aca"
+  ],
+  "anterior-parietal-artery": [
+   "mca"
+  ],
+  "anterior-temporal-artery": [
+   "mca"
+  ],
+  "anterolateral-central-branch-of-middle-cerebral-artery": [
+   "mca"
+  ],
+  "anteromedial-frontal-branch-of-callosomarginal-artery": [
+   "aca"
+  ],
+  "arcuate-nucleus-of-hypothalamus": [
+   "circle"
+  ],
+  "artery-of-central-sulcus": [
+   "mca"
+  ],
+  "artery-of-postcentral-sulcus": [
+   "mca"
+  ],
+  "artery-of-precentral-sulcus": [
+   "mca"
+  ],
+  "brachium-of-inferior-colliculus": [
+   "pca"
+  ],
+  "brachium-of-superior-colliculus": [
+   "pca"
+  ],
+  "branch-of-anterior-choroidal-artery-to-lateral-ventricle": [
+   "acha"
+  ],
+  "branch-of-anterior-choroidal-artery-to-optic-tract": [
+   "acha"
+  ],
+  "branch-of-anterior-choroidal-artery-to-posterior-limb-of-internal-capsule": [
+   "acha"
+  ],
+  "branch-of-middle-cerebral-artery-to-angular-gyrus": [
+   "mca"
+  ],
+  "calcarine-artery": [
+   "pca"
+  ],
+  "callosomarginal-artery": [
+   "aca"
+  ],
+  "caudate-nucleus": [
+   "mca",
+   "aca"
+  ],
+  "cerebellum": [
+   "vb"
+  ],
+  "cerebral-crus": [
+   "pca",
+   "acha"
+  ],
+  "chiasmatic-branch-of-posterior-communicating-artery": [
+   "circle"
+  ],
+  "choroid-plexus-of-cerebral-hemisphere": [
+   "pca",
+   "acha"
+  ],
+  "cingulate-gyrus": [
+   "aca",
+   "pca"
+  ],
+  "collicular-artery": [
+   "pca"
+  ],
+  "corpus-callosum": [
+   "aca"
+  ],
+  "cuneus": [
+   "pca"
+  ],
+  "distal-medial-striate-artery": [
+   "aca"
+  ],
+  "dorsomedial-nucleus-of-hypothalamus": [
+   "circle"
+  ],
+  "fusiform-gyrus": [
+   "pca"
+  ],
+  "globus-pallidus": [
+   "mca",
+   "acha"
+  ],
+  "habenula": [
+   "pca"
+  ],
+  "hippocampus-proper": [
+   "pca",
+   "acha"
+  ],
+  "hypothalamic-branch-of-posterior-communicating-artery": [
+   "circle"
+  ],
+  "hypothalamus": [
+   "circle"
+  ],
+  "inferior-colliculus": [
+   "pca"
+  ],
+  "inferior-frontal-gyrus": [
+   "mca"
+  ],
+  "inferior-temporal-gyrus": [
+   "pca",
+   "mca"
+  ],
+  "insula": [
+   "mca"
+  ],
+  "insular-part-of-middle-cerebral-artery": [
+   "mca"
+  ],
+  "intermediomedial-branch-of-callosomarginal-artery": [
+   "aca"
+  ],
+  "internal-capsule": [
+   "mca",
+   "acha"
+  ],
+  "lateral-branch-of-pontine-artery": [
+   "vb"
+  ],
+  "lateral-branch-of-superior-cerebellar-artery": [
+   "vb"
+  ],
+  "lateral-frontobasal-artery": [
+   "mca"
+  ],
+  "lateral-geniculate-body": [
+   "pca",
+   "acha"
+  ],
+  "lateral-hypothalamic-nucleus": [
+   "circle"
+  ],
+  "lateral-occipital-gyrus": [
+   "mca",
+   "pca"
+  ],
+  "lateral-orbital-gyrus": [
+   "mca"
+  ],
+  "lateral-preoptic-nucleus": [
+   "circle"
+  ],
+  "lingual-gyrus": [
+   "pca"
+  ],
+  "mammillary-artery": [
+   "circle"
+  ],
+  "mammillary-body": [
+   "circle"
+  ],
+  "mammillothalamic-tract-of-hypothalamus": [
+   "circle"
+  ],
+  "medial-branch-of-pontine-artery": [
+   "vb"
+  ],
+  "medial-branch-of-superior-cerebellar-artery": [
+   "vb"
+  ],
+  "medial-frontobasal-artery": [
+   "aca"
+  ],
+  "medial-geniculate-body": [
+   "pca"
+  ],
+  "medial-orbital-gyrus": [
+   "aca"
+  ],
+  "medial-preoptic-nucleus": [
+   "circle"
+  ],
+  "median-commissural-artery": [
+   "circle"
+  ],
+  "medulla-oblongata": [
+   "vb"
+  ],
+  "middle-frontal-gyrus": [
+   "mca",
+   "aca"
+  ],
+  "middle-temporal-branch-of-middle-cerebral-artery": [
+   "mca"
+  ],
+  "middle-temporal-gyrus": [
+   "mca",
+   "pca"
+  ],
+  "optic-chiasm": [
+   "circle"
+  ],
+  "optic-tract": [
+   "acha"
+  ],
+  "paracentral-branch-of-callosomarginal-artery": [
+   "aca"
+  ],
+  "parahippocampal-gyrus": [
+   "pca"
+  ],
+  "paraventricular-nucleus-of-hypothalamus": [
+   "circle"
+  ],
+  "pericallosal-artery": [
+   "aca"
+  ],
+  "periventricular-nucleus": [
+   "circle"
+  ],
+  "pineal-body": [
+   "pca"
+  ],
+  "pituitary-gland": [
+   "circle"
+  ],
+  "polar-temporal-artery": [
+   "mca"
+  ],
+  "pons": [
+   "vb"
+  ],
+  "postcentral-gyrus": [
+   "mca",
+   "aca"
+  ],
+  "postcommunicating-part-of-posterior-cerebral-artery": [
+   "pca"
+  ],
+  "posterior-commissure": [
+   "pca"
+  ],
+  "posterior-communicating-artery": [
+   "circle"
+  ],
+  "posterior-inferior-cerebellar-artery": [
+   "vb"
+  ],
+  "posterior-medial-choroidal-artery": [
+   "pca"
+  ],
+  "posterior-nucleus-of-hypothalamus": [
+   "circle"
+  ],
+  "posterior-orbital-gyrus": [
+   "mca"
+  ],
+  "posterior-parietal-artery": [
+   "mca"
+  ],
+  "posterior-temporal-branch-of-middle-cerebral-artery": [
+   "mca"
+  ],
+  "posterolateral-central-branch-of-posterior-cerebral-artery": [
+   "pca"
+  ],
+  "posteromedial-branch-of-callosomarginal-artery": [
+   "aca"
+  ],
+  "posteromedial-central-branch-of-posterior-cerebral-artery": [
+   "pca"
+  ],
+  "precentral-gyrus": [
+   "mca",
+   "aca"
+  ],
+  "precommunicating-part-of-posterior-cerebral-artery": [
+   "pca"
+  ],
+  "precuneal-branch-of-pericallosal-artery": [
+   "aca"
+  ],
+  "precuneus": [
+   "aca",
+   "pca"
+  ],
+  "prefrontal-artery": [
+   "mca"
+  ],
+  "proximal-medial-striate-artery": [
+   "aca"
+  ],
+  "putamen": [
+   "mca"
+  ],
+  "red-nucleus": [
+   "pca"
+  ],
+  "septum-of-telencephalon": [
+   "aca"
+  ],
+  "sphenoid-part-of-middle-cerebral-artery": [
+   "mca"
+  ],
+  "splenial-artery": [
+   "pca"
+  ],
+  "straight-gyrus": [
+   "aca"
+  ],
+  "stria-medullaris-of-thalamus": [
+   "pca"
+  ],
+  "substantia-nigra": [
+   "pca"
+  ],
+  "subthalamic-nucleus": [
+   "pca",
+   "acha"
+  ],
+  "superior-cerebellar-artery": [
+   "vb"
+  ],
+  "superior-colliculus": [
+   "pca"
+  ],
+  "superior-frontal-gyrus": [
+   "aca",
+   "mca"
+  ],
+  "superior-hypophyseal-artery": [
+   "circle"
+  ],
+  "superior-occipital-gyrus": [
+   "pca",
+   "mca"
+  ],
+  "superior-parietal-lobule": [
+   "mca",
+   "aca"
+  ],
+  "superior-temporal-gyrus": [
+   "mca"
+  ],
+  "superior-vermian-branch-of-medial-branch-of-superior-cerebellar-artery": [
+   "vb"
+  ],
+  "suprachiasmatic-nucleus": [
+   "circle"
+  ],
+  "supramarginal-gyrus": [
+   "mca"
+  ],
+  "supraoptic-nucleus": [
+   "circle"
+  ],
+  "temporo-occipital-branch-of-middle-cerebral-artery": [
+   "mca"
+  ],
+  "thalamogeniculate-artery": [
+   "pca"
+  ],
+  "thalamoperforating-artery": [
+   "pca"
+  ],
+  "thalamotuberal-artery": [
+   "pca"
+  ],
+  "thalamus": [
+   "pca"
+  ],
+  "trunk-of-anterior-cerebral-artery": [
+   "aca"
+  ],
+  "trunk-of-anterior-choroidal-artery": [
+   "acha"
+  ],
+  "trunk-of-artery-of-precentral-sulcus": [
+   "mca"
+  ],
+  "trunk-of-basilar-artery": [
+   "vb"
+  ],
+  "trunk-of-callosomarginal-artery": [
+   "aca"
+  ],
+  "trunk-of-inferior-hypophyseal-artery": [
+   "circle"
+  ],
+  "trunk-of-inferior-terminal-branch-of-middle-cerebral-artery": [
+   "mca"
+  ],
+  "trunk-of-internal-carotid-artery": [
+   "circle"
+  ],
+  "trunk-of-medial-branch-of-superior-cerebellar-artery": [
+   "vb"
+  ],
+  "trunk-of-middle-cerebral-artery": [
+   "mca"
+  ],
+  "trunk-of-middle-temporal-branch-of-middle-cerebral-artery": [
+   "mca"
+  ],
+  "trunk-of-pericallosal-artery": [
+   "aca"
+  ],
+  "trunk-of-posterior-inferior-cerebellar-artery": [
+   "vb"
+  ],
+  "trunk-of-superior-cerebellar-artery": [
+   "vb"
+  ],
+  "trunk-of-vertebral-artery": [
+   "vb"
+  ],
+  "tuber-cinereum": [
+   "circle"
+  ],
+  "ventromedial-nucleus-of-hypothalamus": [
+   "circle"
+  ]
+ }
+}

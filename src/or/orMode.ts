@@ -307,7 +307,8 @@ function showLayers(skin: Skin) {
   const s = session
   if (!s) return
   const base = (s.atlas.visible as SystemId[]) ?? []
-  const rest = base.filter((id) => id !== 'skull')
+  // The room has a real cortex with its own sulci; the atlas's drawn ones would show through it.
+  const rest = base.filter((id) => id !== 'skull' && id !== 'sulci')
   // An open scalp wound shows the outer table under it, whatever the skin layer says.
   useAtlas.setState({ visible: skin === 'ghost' || skin === 'bone' || s.field?.skullNeeded ? [...rest, 'skull'] : rest })
 }

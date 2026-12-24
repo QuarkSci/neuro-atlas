@@ -3,30 +3,148 @@ import type { Atlas, Concept, L10n, Layer, LayerId, Part, System, SystemId } fro
 import { contentFor } from './content'
 
 export const SYSTEMS: System[] = [
-  { id: 'telencephalon', name: { en: 'Telencephalon', uz: 'Oxirgi miya', la: 'Telencephalon' }, color: '#e0b7a8', description: { en: 'Cerebral cortex and the limbic structures of the two hemispheres.', uz: "Bosh miya po'stlog'i va ikki yarim sharning limbik tuzilmalari." } },
-  { id: 'basal-ganglia', name: { en: 'Basal ganglia', uz: 'Bazal yadrolar', la: 'Nuclei basales' }, color: '#c98fb4', description: { en: 'Striatum (caudate, putamen, nucleus accumbens) and pallidum (globus pallidus, ventral pallidum). Their loop partners — subthalamic nucleus and substantia nigra — sit in the diencephalon and midbrain.', uz: "Striatum (dumli yadro, putamen, accumbens yadrosi) va pallidum (rangpar shar, ventral pallidum). Halqa sheriklari — subtalamik yadro va qora modda — oraliq va o'rta miyada joylashgan." } },
-  { id: 'diencephalon', name: { en: 'Diencephalon', uz: "Oraliq miya", la: 'Diencephalon' }, color: '#d9a066', description: { en: 'Thalamus, hypothalamus, epithalamus and subthalamus, between the hemispheres and the brainstem.', uz: "Talamus, gipotalamus, epitalamus va subtalamus — yarim sharlar bilan miya ustuni orasida." } },
-  { id: 'brainstem', name: { en: 'Brainstem', uz: 'Miya ustuni', la: 'Truncus encephali' }, color: '#c2b280', description: { en: 'Midbrain, pons and medulla oblongata.', uz: "O'rta miya, ko'prik va uzunchoq miya." } },
-  { id: 'cerebellum', name: { en: 'Cerebellum', uz: 'Miyacha', la: 'Cerebellum' }, color: '#a8c5a0', description: { en: 'Cerebellar hemispheres, vermis and deep nuclei.', uz: "Miyacha yarim sharlari, chuvalchang va chuqur yadrolar." } },
-  { id: 'ventricles', name: { en: 'Ventricles', uz: 'Qorinchalar', la: 'Ventriculi' }, color: '#7fb8d6', description: { en: 'The cerebrospinal-fluid spaces inside the brain.', uz: "Miya ichidagi orqa miya suyuqligi bo'shliqlari." } },
-  { id: 'white-matter', name: { en: 'White matter', uz: 'Oq modda', la: 'Substantia alba' }, color: '#e8e2d6', description: { en: 'Commissures, capsules and fibre tracts.', uz: "Komissuralar, kapsulalar va tola traktlari." } },
-  { id: 'cranial-nerves', name: { en: 'Cranial nerves', uz: 'Bosh miya nervlari', la: 'Nervi craniales' }, color: '#f2d06b', description: { en: 'The twelve cranial nerve pairs.', uz: "O'n ikki juft bosh miya nervi." } },
-  { id: 'arteries', name: { en: 'Arteries', uz: 'Arteriyalar', la: 'Arteriae' }, color: '#d8524e', description: { en: 'Cerebral arterial supply.', uz: "Miyaning arterial qon ta'minoti." } },
-  { id: 'veins', name: { en: 'Veins & sinuses', uz: 'Venalar va sinuslar', la: 'Venae et sinus' }, color: '#5f6fc4', description: { en: 'Cerebral veins and dural venous sinuses.', uz: "Miya venalari va qattiq parda venoz sinuslari." } },
-  { id: 'meninges', name: { en: 'Meninges', uz: 'Miya pardalari', la: 'Meninges' }, color: '#b9a9c9', description: { en: 'Dura, arachnoid and pia mater.', uz: "Qattiq, o'rgimchak to'r va yumshoq pardalar." } },
-  { id: 'skull', name: { en: 'Skull', uz: 'Bosh suyagi', la: 'Cranium' }, color: '#ded7c6', description: { en: 'Neurocranium.', uz: 'Neyrokranium.' } },
+  {
+    id: 'telencephalon',
+    name: { en: 'Telencephalon', uz: 'Oxirgi miya', la: 'Telencephalon' },
+    description: { en: 'Cerebral cortex and the limbic structures of the two hemispheres.', uz: "Bosh miya po'stlog'i va ikki yarim sharning limbik tuzilmalari." },
+  },
+  {
+    id: 'sulci',
+    name: { en: 'Sulci', uz: 'Egatlar', la: 'Sulci cerebri' },
+    description: { en: 'The grooves between the gyri, from the opening on the surface down to the fundus.', uz: "Pushtalar orasidagi egatlar: yuzadagi og'zidan tubigacha." },
+  },
+  {
+    id: 'basal-ganglia',
+    name: { en: 'Basal ganglia', uz: 'Bazal yadrolar', la: 'Nuclei basales' },
+    description: {
+      en: 'Striatum (caudate, putamen, nucleus accumbens) and pallidum (globus pallidus, ventral pallidum). Their loop partners — subthalamic nucleus and substantia nigra — sit in the diencephalon and midbrain.',
+      uz: "Striatum (dumli yadro, putamen, accumbens yadrosi) va pallidum (rangpar shar, ventral pallidum). Halqa sheriklari — subtalamik yadro va qora modda — oraliq va o'rta miyada joylashgan.",
+    },
+  },
+  {
+    id: 'diencephalon',
+    name: { en: 'Diencephalon', uz: 'Oraliq miya', la: 'Diencephalon' },
+    description: {
+      en: 'Thalamus, hypothalamus, epithalamus and subthalamus, between the hemispheres and the brainstem.',
+      uz: 'Talamus, gipotalamus, epitalamus va subtalamus — yarim sharlar bilan miya ustuni orasida.',
+    },
+  },
+  {
+    id: 'brainstem',
+    name: { en: 'Brainstem', uz: 'Miya ustuni', la: 'Truncus encephali' },
+    description: { en: 'Midbrain, pons and medulla oblongata.', uz: "O'rta miya, ko'prik va uzunchoq miya." },
+  },
+  {
+    id: 'cerebellum',
+    name: { en: 'Cerebellum', uz: 'Miyacha', la: 'Cerebellum' },
+    description: { en: 'Cerebellar hemispheres, vermis and deep nuclei.', uz: 'Miyacha yarim sharlari, chuvalchang va chuqur yadrolar.' },
+  },
+  {
+    id: 'ventricles',
+    name: { en: 'Ventricles', uz: 'Qorinchalar', la: 'Ventriculi' },
+    description: { en: 'The cerebrospinal-fluid spaces inside the brain.', uz: "Miya ichidagi orqa miya suyuqligi bo'shliqlari." },
+  },
+  {
+    id: 'white-matter',
+    name: { en: 'White matter', uz: 'Oq modda', la: 'Substantia alba' },
+    description: { en: 'Commissures, capsules and fibre tracts.', uz: 'Komissuralar, kapsulalar va tola traktlari.' },
+  },
+  {
+    id: 'cranial-nerves',
+    name: { en: 'Cranial nerves', uz: 'Bosh miya nervlari', la: 'Nervi craniales' },
+    description: { en: 'The twelve cranial nerve pairs.', uz: "O'n ikki juft bosh miya nervi." },
+  },
+  {
+    id: 'arteries',
+    name: { en: 'Arteries', uz: 'Arteriyalar', la: 'Arteriae' },
+    description: { en: 'Cerebral arterial supply.', uz: "Miyaning arterial qon ta'minoti." },
+  },
+  {
+    id: 'veins',
+    name: { en: 'Veins & sinuses', uz: 'Venalar va sinuslar', la: 'Venae et sinus' },
+    description: { en: 'Cerebral veins and dural venous sinuses.', uz: 'Miya venalari va qattiq parda venoz sinuslari.' },
+  },
+  {
+    id: 'meninges',
+    name: { en: 'Meninges', uz: 'Miya pardalari', la: 'Meninges' },
+    description: { en: 'Dura, arachnoid and pia mater.', uz: "Qattiq, o'rgimchak to'r va yumshoq pardalar." },
+  },
+  { id: 'skull', name: { en: 'Skull', uz: 'Bosh suyagi', la: 'Cranium' }, description: { en: 'Neurocranium.', uz: 'Neyrokranium.' } },
 ]
 
 export const LAYERS: Layer[] = [
-  { id: 'gross', name: { en: 'Gross anatomy', uz: 'Makroskopik anatomiya' }, source: 'BodyParts3D 4.3, Database Center for Life Science (Japan)', license: 'CC BY-SA 2.1 JP', url: 'https://lifesciencedb.jp/bp3d/' },
-  { id: 'julich', name: { en: 'Julich-Brain cytoarchitecture', uz: 'Julich-Brain sitoarxitektonikasi' }, source: 'Julich-Brain Atlas v3.1, Forschungszentrum Jülich / EBRAINS', license: 'CC BY-NC-SA 4.0', url: 'https://julich-brain-atlas.de/', parcellation: true },
-  { id: 'brodmann', name: { en: 'Brodmann areas', uz: 'Brodmann maydonlari' }, source: 'Brodmann (1909) areas on Conte69, Scalable Brain Atlas, via neuroparc', license: 'free for research & education', url: 'https://scalablebrainatlas.incf.org/human/B05_on_Conte69', parcellation: true },
-  { id: 'desikan', name: { en: 'Desikan-Killiany', uz: 'Desikan-Killiany' }, source: 'Desikan et al. 2006 (FreeSurfer aparc+aseg), via neuroparc', license: 'FreeSurfer licence', url: 'https://doi.org/10.1016/j.neuroimage.2006.01.021', parcellation: true },
-  { id: 'destrieux', name: { en: 'Destrieux', uz: 'Destrieux' }, source: 'Destrieux et al. 2010 (FreeSurfer aparc.a2009s), via neuroparc', license: 'FreeSurfer licence', url: 'https://doi.org/10.1016/j.neuroimage.2010.06.010', parcellation: true },
-  { id: 'glasser', name: { en: 'Glasser HCP-MMP1', uz: 'Glasser HCP-MMP1' }, source: 'Glasser et al. 2016, Human Connectome Project multimodal parcellation, via neuroparc', license: 'WU-Minn HCP Open Access Data Use Terms', url: 'https://doi.org/10.1038/nature18933', parcellation: true },
-  { id: 'jhu', name: { en: 'JHU white-matter tracts', uz: 'JHU oq modda traktlari' }, source: 'JHU ICBM-DTI-81 white-matter labels (Mori et al.), via neuroparc', license: 'FSL licence, non-commercial', url: 'https://doi.org/10.1016/j.neuroimage.2007.12.035' },
-  { id: 'bstem', name: { en: 'Brainstem subdivisions & nuclei', uz: 'Miya ustuni bo\'limlari va yadrolari' }, short: { en: 'Brainstem', uz: 'Miya ustuni' }, source: 'Allen Human Reference Atlas – 3D 2020 (Ding et al.) + Harvard Ascending Arousal Network Atlas v2.0 (Edlow & Kinney 2023)', license: 'CC BY 4.0 + CC0', url: 'https://doi.org/10.5061/dryad.zw3r228d2', covers: /^g-(left|right)-(pons|medulla-oblongata|cerebral-crus)$/ },
-  { id: 'suit', name: { en: 'Cerebellar lobules (SUIT)', uz: 'Miyacha bo\'lakchalari (SUIT)' }, short: { en: 'Cerebellum', uz: 'Miyacha' }, source: 'Diedrichsen et al. 2009/2011 probabilistic cerebellar atlas (SUIT)', license: 'CC BY-NC 3.0', url: 'https://github.com/DiedrichsenLab/cerebellar_atlases', covers: /^g-(left|right)-cerebellum$/ },
+  {
+    id: 'gross',
+    name: { en: 'Gross anatomy', uz: 'Makroskopik anatomiya' },
+    source: 'BodyParts3D 4.3, Database Center for Life Science (Japan)',
+    license: 'CC BY-SA 2.1 JP',
+    url: 'https://lifesciencedb.jp/bp3d/',
+  },
+  {
+    id: 'julich',
+    name: { en: 'Julich-Brain cytoarchitecture', uz: 'Julich-Brain sitoarxitektonikasi' },
+    source: 'Julich-Brain Atlas v3.1, Forschungszentrum Jülich / EBRAINS',
+    license: 'CC BY-NC-SA 4.0',
+    url: 'https://julich-brain-atlas.de/',
+    parcellation: true,
+  },
+  {
+    id: 'brodmann',
+    name: { en: 'Brodmann areas', uz: 'Brodmann maydonlari' },
+    source: 'Brodmann (1909) areas on Conte69, Scalable Brain Atlas, via neuroparc',
+    license: 'free for research & education',
+    url: 'https://scalablebrainatlas.incf.org/human/B05_on_Conte69',
+    parcellation: true,
+  },
+  {
+    id: 'desikan',
+    name: { en: 'Desikan-Killiany', uz: 'Desikan-Killiany' },
+    source: 'Desikan et al. 2006 (FreeSurfer aparc+aseg), via neuroparc',
+    license: 'FreeSurfer licence',
+    url: 'https://doi.org/10.1016/j.neuroimage.2006.01.021',
+    parcellation: true,
+  },
+  {
+    id: 'destrieux',
+    name: { en: 'Destrieux', uz: 'Destrieux' },
+    source: 'Destrieux et al. 2010 (FreeSurfer aparc.a2009s), via neuroparc',
+    license: 'FreeSurfer licence',
+    url: 'https://doi.org/10.1016/j.neuroimage.2010.06.010',
+    parcellation: true,
+  },
+  {
+    id: 'glasser',
+    name: { en: 'Glasser HCP-MMP1', uz: 'Glasser HCP-MMP1' },
+    source: 'Glasser et al. 2016, Human Connectome Project multimodal parcellation, via neuroparc',
+    license: 'WU-Minn HCP Open Access Data Use Terms',
+    url: 'https://doi.org/10.1038/nature18933',
+    parcellation: true,
+  },
+  {
+    id: 'jhu',
+    name: { en: 'JHU white-matter tracts', uz: 'JHU oq modda traktlari' },
+    source: 'JHU ICBM-DTI-81 white-matter labels (Mori et al.), via neuroparc',
+    license: 'FSL licence, non-commercial',
+    url: 'https://doi.org/10.1016/j.neuroimage.2007.12.035',
+  },
+  {
+    id: 'bstem',
+    name: { en: 'Brainstem subdivisions & nuclei', uz: "Miya ustuni bo'limlari va yadrolari" },
+    short: { en: 'Brainstem', uz: 'Miya ustuni' },
+    source: 'Allen Human Reference Atlas – 3D 2020 (Ding et al.) + Harvard Ascending Arousal Network Atlas v2.0 (Edlow & Kinney 2023)',
+    license: 'CC BY 4.0 + CC0',
+    url: 'https://doi.org/10.5061/dryad.zw3r228d2',
+    covers: /^g-(left|right)-(pons|medulla-oblongata|cerebral-crus)$/,
+  },
+  {
+    id: 'suit',
+    name: { en: 'Cerebellar lobules (SUIT)', uz: "Miyacha bo'lakchalari (SUIT)" },
+    short: { en: 'Cerebellum', uz: 'Miyacha' },
+    source: 'Diedrichsen et al. 2009/2011 probabilistic cerebellar atlas (SUIT)',
+    license: 'CC BY-NC 3.0',
+    url: 'https://github.com/DiedrichsenLab/cerebellar_atlases',
+    covers: /^g-(left|right)-cerebellum$/,
+  },
 ]
 
 const data = raw as unknown as { bbox: Atlas['bbox']; parts: Part[] }
@@ -69,6 +187,7 @@ for (const p of PARTS) {
   p.description = entry.description
   p.role = entry.role
   p.clinical = entry.clinical
+  p.expert = entry.expert
   p.sources = entry.sources
   p.inheritedContent = inherited
   if (entry.la && !inherited) p.name.la = entry.la
@@ -132,6 +251,11 @@ export function conceptLeafIds(conceptId: string): string[] {
   return [...new Set(c.parts.flatMap((id) => leafIds(id)))]
 }
 
+/** Sulci that border a gyrus, on its own side. */
+export function sulciOf(p: Part): Part[] {
+  return p.layer === 'gross' && p.system === 'telencephalon' ? PARTS.filter((q) => q.side === p.side && q.sulcus?.banks.includes(p.concept)) : []
+}
+
 /** Parts that carry geometry. */
 export const LEAF_PARTS = PARTS.filter((p) => !p.group)
 
@@ -159,10 +283,15 @@ const SHELLS: DepthLevel[] = [
   { rank: 8, name: { en: 'Brainstem & cerebellar nuclei', uz: 'Miya ustuni va miyacha yadrolari' } },
 ]
 
-/** Nuclei buried inside the brainstem/cerebellar envelope: the last shell the peel slider reaches. */
-const DEEP_HINDBRAIN = /nucle|locus coeruleus|raphe|periaqueductal|tegmental area|reticular formation|parabrachial|olive|substantia nigra|\b(SNC|SNR|NRm|NRp|Ndent[dv]|Ninterp|Nfast)\b/i
+/** The system each rank above is known by; its colours are the shell's swatch. */
+export const SHELL_SYSTEM: SystemId[] = ['skull', 'arteries', 'telencephalon', 'white-matter', 'basal-ganglia', 'ventricles', 'diencephalon', 'brainstem', 'cerebellum']
 
-const DEEP_TELENCEPHALON = /amygdala|hippocamp|caudate|putamen|pallid|accumbens|striatum|fornix|basal forebrain|subic|dentate gyrus|\bca[123]\b|\bdg\b|hata|entorhinal|\bec\b|transsubiculum/i
+/** Nuclei buried inside the brainstem/cerebellar envelope: the last shell the peel slider reaches. */
+const DEEP_HINDBRAIN =
+  /nucle|locus coeruleus|raphe|periaqueductal|tegmental area|reticular formation|parabrachial|olive|substantia nigra|\b(SNC|SNR|NRm|NRp|Ndent[dv]|Ninterp|Nfast)\b/i
+
+const DEEP_TELENCEPHALON =
+  /amygdala|hippocamp|caudate|putamen|pallid|accumbens|striatum|fornix|basal forebrain|subic|dentate gyrus|\bca[123]\b|\bdg\b|hata|entorhinal|\bec\b|transsubiculum/i
 
 function shellRank(p: Part): number {
   switch (p.system) {
@@ -172,6 +301,8 @@ function shellRank(p: Part): number {
     case 'arteries':
     case 'veins':
       return 1
+    case 'sulci':
+      return 2
     case 'telencephalon':
       return DEEP_TELENCEPHALON.test(p.name.en) ? 4 : 2
     case 'basal-ganglia':
@@ -199,10 +330,7 @@ export const PARCELLATION_IDS = new Set<LayerId>(LAYERS.filter((l) => l.parcella
 
 /** Gross part ids a layer stands in for (see Layer.covers); parcellations cover the whole gross cortex. */
 export const COVERED_BY_LAYER = new Map<LayerId, Set<string>>(
-  LAYERS.map((l) => [
-    l.id,
-    l.parcellation ? GROSS_CORTEX_IDS : new Set(l.covers ? LEAF_PARTS.filter((p) => p.layer === 'gross' && l.covers!.test(p.id)).map((p) => p.id) : []),
-  ]),
+  LAYERS.map((l) => [l.id, l.parcellation ? GROSS_CORTEX_IDS : new Set(l.covers ? LEAF_PARTS.filter((p) => p.layer === 'gross' && l.covers!.test(p.id)).map((p) => p.id) : [])]),
 )
 
 /** Every gross part hidden by the currently enabled layers. */
@@ -210,6 +338,32 @@ export function coveredIds(layers: LayerId[]): Set<string> {
   const out = new Set<string>()
   for (const l of layers) for (const id of COVERED_BY_LAYER.get(l) ?? []) out.add(id)
   return out
+}
+
+export interface ShownShell {
+  /** Index in DEPTH_LEVELS. */
+  index: number
+  name: L10n
+  /** Whose colours the swatch shows. */
+  system: SystemId
+  /** Structures of this shell on screen. */
+  count: number
+}
+
+/** The shells that have something to show with these systems and layers on: the depth slider's stops, outermost first. */
+export function shownShells(visible: SystemId[], layers: LayerId[]): ShownShell[] {
+  const sys = new Set(visible),
+    lay = new Set(layers),
+    covered = coveredIds(layers)
+  const out = new Map<number, ShownShell>()
+  for (const p of LEAF_PARTS) {
+    if (!sys.has(p.system) || !lay.has(p.layer) || covered.has(p.id)) continue
+    const index = depthOf(p.id)
+    let s = out.get(index)
+    if (!s) out.set(index, (s = { index, name: DEPTH_LEVELS[index].name, system: SHELL_SYSTEM[DEPTH_LEVELS[index].rank], count: 0 }))
+    s.count++
+  }
+  return [...out.values()].sort((a, b) => a.index - b.index)
 }
 
 /** Compact shell index (0 = outermost present shell) for a leaf part. */
