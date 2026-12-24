@@ -3,21 +3,11 @@ import { Box, Check, Ellipsis, Info, Languages, Palette, SunMoon, Sun, PanelLeft
 import { LEAF_PARTS } from '@/data'
 import { useT } from '@/i18n'
 import { useAtlas, type View } from '@/store/useAtlas'
+import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
 import { useAI } from '@/ai/useAI'
 
 const VIEWS: View[] = ['three-quarter', 'lateral', 'front', 'top']
-
-/** The atlas mark: a brain in profile. */
-export function Mark({ size = '64%' }: { size?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9.5 3.5a3 3 0 0 0-3 3 3 3 0 0 0-2 4.5 3 3 0 0 0 1 5 3 3 0 0 0 4 2.5V3.5Z" />
-      <path d="M14.5 3.5a3 3 0 0 1 3 3 3 3 0 0 1 2 4.5 3 3 0 0 1-1 5 3 3 0 0 1-4 2.5V3.5Z" />
-      <path d="M9.5 18.5v2M14.5 18.5v2M6.5 6.5c1 .5 2 .5 3 0M17.5 6.5c-1 .5-2 .5-3 0" />
-    </svg>
-  )
-}
 
 /** Wordmark in the top-left corner while the sidebar (which carries its own) is closed. */
 export function Identity() {
@@ -28,12 +18,14 @@ export function Identity() {
   return (
     <header className="identity">
       <button className="identity-mark glass lens" onClick={() => setAboutOpen(true)} aria-label={t.about} title={t.about}>
-        <Mark />
+        <QuarkMark />
       </button>
       <div className="identity-text">
-        <h1>{t.title}</h1>
+        <h1>
+          <QuarkWordmark />
+        </h1>
         <div className="identity-meta">
-          {t.metaPieces(LEAF_PARTS.length)} <span>·</span> {t.metaSpace}
+          {t.title} <span>·</span> {t.metaPieces(LEAF_PARTS.length)}
         </div>
       </div>
     </header>
