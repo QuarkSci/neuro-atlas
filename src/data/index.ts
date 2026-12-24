@@ -4,6 +4,7 @@ import { contentFor } from './content'
 
 export const SYSTEMS: System[] = [
   { id: 'telencephalon', name: { en: 'Telencephalon', uz: 'Oxirgi miya', la: 'Telencephalon' }, color: '#e0b7a8', description: { en: 'Cerebral cortex and the limbic structures of the two hemispheres.', uz: "Bosh miya po'stlog'i va ikki yarim sharning limbik tuzilmalari." } },
+  { id: 'sulci', name: { en: 'Sulci', uz: 'Egatlar', la: 'Sulci cerebri' }, color: '#8d4a44', description: { en: 'The grooves between the gyri, from the opening on the surface down to the fundus.', uz: "Pushtalar orasidagi egatlar: yuzadagi og'zidan tubigacha." } },
   { id: 'basal-ganglia', name: { en: 'Basal ganglia', uz: 'Bazal yadrolar', la: 'Nuclei basales' }, color: '#c98fb4', description: { en: 'Striatum (caudate, putamen, nucleus accumbens) and pallidum (globus pallidus, ventral pallidum). Their loop partners — subthalamic nucleus and substantia nigra — sit in the diencephalon and midbrain.', uz: "Striatum (dumli yadro, putamen, accumbens yadrosi) va pallidum (rangpar shar, ventral pallidum). Halqa sheriklari — subtalamik yadro va qora modda — oraliq va o'rta miyada joylashgan." } },
   { id: 'diencephalon', name: { en: 'Diencephalon', uz: "Oraliq miya", la: 'Diencephalon' }, color: '#d9a066', description: { en: 'Thalamus, hypothalamus, epithalamus and subthalamus, between the hemispheres and the brainstem.', uz: "Talamus, gipotalamus, epitalamus va subtalamus — yarim sharlar bilan miya ustuni orasida." } },
   { id: 'brainstem', name: { en: 'Brainstem', uz: 'Miya ustuni', la: 'Truncus encephali' }, color: '#c2b280', description: { en: 'Midbrain, pons and medulla oblongata.', uz: "O'rta miya, ko'prik va uzunchoq miya." } },
@@ -69,6 +70,7 @@ for (const p of PARTS) {
   p.description = entry.description
   p.role = entry.role
   p.clinical = entry.clinical
+  p.expert = entry.expert
   p.sources = entry.sources
   p.inheritedContent = inherited
   if (entry.la && !inherited) p.name.la = entry.la
@@ -132,6 +134,11 @@ export function conceptLeafIds(conceptId: string): string[] {
   return [...new Set(c.parts.flatMap((id) => leafIds(id)))]
 }
 
+/** Sulci that border a gyrus, on its own side. */
+export function sulciOf(p: Part): Part[] {
+  return p.layer === 'gross' && p.system === 'telencephalon' ? PARTS.filter((q) => q.side === p.side && q.sulcus?.banks.includes(p.concept)) : []
+}
+
 /** Parts that carry geometry. */
 export const LEAF_PARTS = PARTS.filter((p) => !p.group)
 
@@ -172,6 +179,8 @@ function shellRank(p: Part): number {
     case 'arteries':
     case 'veins':
       return 1
+    case 'sulci':
+      return 2
     case 'telencephalon':
       return DEEP_TELENCEPHALON.test(p.name.en) ? 4 : 2
     case 'basal-ganglia':

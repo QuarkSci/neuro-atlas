@@ -141,6 +141,15 @@ if SIDES.exists() and not SOURCE:
     for sd in ('left', 'right'):  # filed as "temporal lobe", but the mesh is the white matter of the whole hemisphere
         by_id[f'g-white-matter-of-{sd}-temporal-lobe']['name']['en'] = f'White matter of {sd} cerebral hemisphere'
 
+# ── Sulci: the surfaces between neighbouring gyri (pipeline/sulci.py) ───
+SULCI = ROOT / 'data/gross_sulci.json'
+if SULCI.exists() and not SOURCE:
+    for s in json.load(open(SULCI)):
+        parts.append(dict(id=f"g-{slug(s['name'])}", name={'en': s['name']}, system='sulci', layer='gross', side=s['side'],
+                          concept=slug(re.sub(r'^(Left|Right) ', '', s['name'])), mesh=s['mesh'], centroid=s['centroid'], bbox=s['bbox'], faces=s['faces'],
+                          sulcus=s['sulcus'], meshSource=dict(title='Derived from BodyParts3D 4.3: the surface half-way between the neighbouring gyri · CC BY-SA 2.1 JP',
+                                                              url='https://lifesciencedb.jp/bp3d/')))
+
 # ── Julich-Brain ────────────────────────────────────────────────────────
 groups = {}
 for p in J:

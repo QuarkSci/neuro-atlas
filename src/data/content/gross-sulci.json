@@ -1,0 +1,670 @@
+{
+ "central-sulcus": {
+  "la": "Sulcus centralis",
+  "uz": "Markaziy egat (Roland egati)",
+  "description": {
+   "en": "Deep oblique sulcus separating the frontal lobe (precentral gyrus) from the parietal lobe (postcentral gyrus), containing the characteristic 'hand knob' omega bend.",
+   "uz": "Peshona bo'lagini (oldingi markaziy pushta) tepa bo'lagidan (orqa markaziy pushta) ajratuvchi chuqur qiyshiq egat; o'rta qismida xos omega-simon 'qo'l bo'rtmasi' bor."
+  },
+  "role": {
+   "en": "Its anterior wall contains primary motor cortex (area 4, Betz cells) and its posterior wall and floor contain primary somatosensory cortex (areas 3b and 3a).",
+   "uz": "Oldingi devorida birlamchi harakat po'stlog'i (4-maydon, Betz hujayralari), orqa devori va tubida birlamchi somatosensor po'stloq (3b va 3a maydonlari) yotadi."
+  },
+  "clinical": {
+   "en": "A focal lesion in the 'hand knob' of the central sulcus causes isolated contralateral hand weakness ('cortical hand' / pseudoperipheral palsy).",
+   "uz": "Markaziy egatning 'qo'l bo'rtmasi'dagi kichik o'choq qarama-qarshi qo'l panjasining yakkalangan falajini ('kortikal qo'l') keltirib chiqaradi."
+  },
+  "expert": {
+   "en": "The 'middle knee' of the sulcus is formed by the precentral knob, an omega or epsilon shape on axial slices and a hook on sagittal slices: a reliable landmark for the motor hand area even when a tumour distorts the surface. In surgery the motor strip is still confirmed by stimulation or phase reversal.",
+   "uz": "Egatning 'o'rta tizzasi'ni oldingi markaziy pushtadagi bo'rtma hosil qiladi: aksial kesimda omega yoki epsilon, sagittal kesimda ilgak shaklida. O'sma yuzani siljitganda ham qo'l harakat sohasini topishning ishonchli mo'ljali. Operatsiyada harakat po'stlog'i baribir stimulyatsiya yoki faza almashinuvi bilan tasdiqlanadi."
+  },
+  "sources": [
+   {
+    "title": "Yousry et al. 1997, Brain — Localization of the motor hand area to a knob on the precentral gyrus",
+    "url": "https://doi.org/10.1093/brain/120.1.141"
+   },
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   },
+   {
+    "title": "Wikipedia — Central sulcus",
+    "url": "https://en.wikipedia.org/wiki/Central_sulcus"
+   }
+  ]
+ },
+ "precentral-sulcus": {
+  "la": "Sulcus precentralis",
+  "uz": "Oldingi markaziy egat",
+  "description": {
+   "en": "Sulcus in front of and parallel to the central sulcus; it separates the precentral gyrus from the superior, middle and inferior frontal gyri.",
+   "uz": "Markaziy egatdan oldinda, unga parallel egat; oldingi markaziy pushtani yuqori, o'rta va pastki peshona pushtalaridan ajratadi."
+  },
+  "role": {
+   "en": "Dorsal premotor cortex (area 6d) and, at its junction with the superior frontal sulcus, the human frontal eye field (FEF) for voluntary gaze shifts and visually guided reaching.",
+   "uz": "Dorsal premotor po'stloq (6d) va yuqori peshona egati bilan tutashuvda ixtiyoriy nigoh ko'chirish hamda qo'l uzatish uchun peshona ko'z maydoni (FEF)."
+  },
+  "clinical": {
+   "en": "Lesions impair contralateral saccade initiation (eyes deviate toward the lesion acutely) and conditional visuomotor arm control.",
+   "uz": "Zararlanishi qarama-qarshi tomonga sakkadalarni boshlashni (o'tkir davrda ko'zlar o'choq tomonga og'adi) va ko'ruv nazoratidagi qo'l harakatini buzadi."
+  },
+  "expert": {
+   "en": "Usually broken into a superior and an inferior segment. The meeting point of the superior segment with the superior frontal sulcus is one of the sulcal key points: it lies next to the hand area and helps place a frontal craniotomy in front of the motor strip.",
+   "uz": "Odatda yuqori va pastki bo'laklarga uzilgan. Yuqori bo'lakning yuqori peshona egati bilan uchrashgan joyi jarrohlikdagi asosiy egat nuqtalaridan: qo'l sohasi yonida yotadi va kraniotomiyani harakat po'stlog'idan oldinda joylashtirishga yordam beradi."
+  },
+  "sources": [
+   {
+    "title": "Ribas et al. 2006, Operative Neurosurgery — Surgical anatomy of microneurosurgical sulcal key points",
+    "url": "https://doi.org/10.1227/01.NEU.0000240682.28616.b2"
+   },
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "superior-frontal-sulcus": {
+  "la": "Sulcus frontalis superior",
+  "uz": "Yuqori peshona egati",
+  "description": {
+   "en": "Longitudinal dorsal frontal sulcus running forward from the superior precentral sulcus to separate the superior frontal gyrus from the middle frontal gyrus.",
+   "uz": "Yuqori oldingi markaziy egatdan oldinga cho'zilib, yuqori peshona pushtasini o'rta peshona pushtasidan ajratuvchi dorsal bo'ylama egat."
+  },
+  "role": {
+   "en": "At its posterior junction with the precentral sulcus lies the human frontal eye field (FEF); anteriorly it supports spatial working memory.",
+   "uz": "Oldingi markaziy egat bilan tutashgan orqa qismida odamning peshona ko'z maydoni (FEF) joylashgan; oldingi qismi fazoviy ishchi xotirani ta'minlaydi."
+  },
+  "clinical": {
+   "en": "Posterior lesions cause ipsilesional conjugate gaze deviation and impaired contralateral voluntary saccades.",
+   "uz": "Orqa qismi zararlanishi nigohning o'choq tomonga og'ishini va qarama-qarshi tomonga ixtiyoriy sakkadalar buzilishini beradi."
+  },
+  "expert": {
+   "en": "A natural corridor to the frontal white matter and the frontal horn. Its posterior end points to the precentral gyrus near the hand area, so the approach stays in front of that meeting point.",
+   "uz": "Peshona oq moddasi va yon qorinchaning oldingi shoxiga olib boruvchi tabiiy yo'lak. Orqa uchi qo'l sohasi yaqinida oldingi markaziy pushtaga taqaladi, shuning uchun yo'lak shu nuqtadan oldinda tanlanadi."
+  },
+  "sources": [
+   {
+    "title": "Ribas et al. 2006, Operative Neurosurgery — Surgical anatomy of microneurosurgical sulcal key points",
+    "url": "https://doi.org/10.1227/01.NEU.0000240682.28616.b2"
+   },
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "inferior-frontal-sulcus": {
+  "la": "Sulcus frontalis inferior",
+  "uz": "Pastki peshona egati",
+  "description": {
+   "en": "Longitudinal frontal sulcus running forward from the inferior precentral sulcus to separate the middle frontal gyrus above from the inferior frontal gyrus below.",
+   "uz": "Pastki oldingi markaziy egatdan oldinga yo'nalib, yuqoridagi o'rta peshona pushtasini pastdagi pastki peshona pushtasidan ajratuvchi bo'ylama egat."
+  },
+  "role": {
+   "en": "Contains prefrontal cognitive-control cortex and, at its posterior junction with the precentral sulcus (inferior frontal junction, IFJ), coordinates task switching and working memory.",
+   "uz": "Prefrontal kognitiv nazorat po'stlog'ini saqlaydi; oldingi markaziy egat bilan tutashgan orqa qismida (IFJ) vazifani almashtirish va ishchi xotirani muvofiqlashtiradi."
+  },
+  "clinical": {
+   "en": "Lesions impair cognitive flexibility, rule switching and top-down attentional control.",
+   "uz": "Zararlanishi kognitiv moslashuvchanlik, qoidalarni almashtirish va diqqat nazoratini buzadi."
+  },
+  "expert": {
+   "en": "Upper border of the inferior frontal gyrus: on the dominant side the opercular and triangular parts (Broca's area) lie directly below it. Its meeting with the precentral sulcus is a sulcal key point.",
+   "uz": "Pastki peshona pushtasining yuqori chegarasi: dominant tomonda bevosita ostida qopqoq va uchburchak qismlar (Broka sohasi) yotadi. Oldingi markaziy egat bilan uchrashgan joyi asosiy egat nuqtasi hisoblanadi."
+  },
+  "sources": [
+   {
+    "title": "Ribas et al. 2006, Operative Neurosurgery — Surgical anatomy of microneurosurgical sulcal key points",
+    "url": "https://doi.org/10.1227/01.NEU.0000240682.28616.b2"
+   },
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "postcentral-sulcus": {
+  "la": "Sulcus postcentralis",
+  "uz": "Orqa markaziy egat",
+  "description": {
+   "en": "Vertical parietal sulcus running parallel and posterior to the central sulcus, separating the postcentral gyrus from the superior and inferior parietal lobules.",
+   "uz": "Markaziy egatga parallel va undan orqada vertikal yo'nalib, orqa markaziy pushtani yuqori hamda pastki tepa bo'lakchalaridan ajratuvchi egat."
+  },
+  "role": {
+   "en": "Houses Brodmann area 2 and anterior area 5 in its banks: integrates cutaneous touch with joint proprioception for active haptic exploration (stereognosis).",
+   "uz": "Devorlarida Brodmann 2 va oldingi 5-maydonlarni saqlaydi: narsalarni paypaslab tanish (stereognoz) uchun teri sezgisini bo'g'im proprioseptsiyasi bilan birlashtiradi."
+  },
+  "clinical": {
+   "en": "Lesions cause contralateral astereognosis and tactile apraxia despite relatively preserved elementary touch detection.",
+   "uz": "Zararlanishi oddiy teginish sezgisi saqlangan holda qarama-qarshi qo'lda astereognoz va taktil apraksiya beradi."
+  },
+  "expert": {
+   "en": "Its meeting with the intraparietal sulcus is a sulcal key point: entering the parietal lobe behind it spares the primary sensory cortex.",
+   "uz": "Tepa ichi egati bilan uchrashgan joyi asosiy egat nuqtasi: tepa bo'lagiga shu nuqtadan orqada kirish birlamchi sezgi po'stlog'ini saqlaydi."
+  },
+  "sources": [
+   {
+    "title": "Ribas et al. 2006, Operative Neurosurgery — Surgical anatomy of microneurosurgical sulcal key points",
+    "url": "https://doi.org/10.1227/01.NEU.0000240682.28616.b2"
+   },
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "intraparietal-sulcus": {
+  "la": "Sulcus intraparietalis",
+  "uz": "Tepa ichi egati",
+  "description": {
+   "en": "Major longitudinal parietal sulcus running backward from the postcentral sulcus to the occipital lobe, separating the superior and inferior parietal lobules.",
+   "uz": "Orqa markaziy egatdan ensa bo'lagigacha cho'zilib, yuqori va pastki tepa bo'lakchalarini ajratib turuvchi asosiy tepa ichi egati."
+  },
+  "role": {
+   "en": "Houses specialized visuomotor and cognitive areas: AIP (hand grasping), LIP (saccades and spatial attention), VIP (peripersonal space), MIP (reaching) and horizontal IPS (number sense and calculation).",
+   "uz": "Maxsus vizuomotor va kognitiv maydonlarni saqlaydi: AIP (qo'l bilan ushlash), LIP (sakkada va diqqat), VIP (yaqin fazo), MIP (qo'l uzatish) hamda son hissi va hisoblash."
+  },
+  "clinical": {
+   "en": "Left IPS lesions cause primary acalculia and finger/praxis deficits; right IPS lesions disrupt the dorsal attention network, causing severe spatial neglect.",
+   "uz": "Chap IPS zararlanishi birlamchi akalkuliya va praksis buzilishini, o'ng IPS zararlanishi dorsal diqqat tarmog'ini uzib, og'ir fazoviy e'tiborsizlikni beradi."
+  },
+  "expert": {
+   "en": "Corridor to the atrium of the lateral ventricle. From the surface to the ependyma it crosses U fibres, the superior longitudinal, arcuate and vertical occipital fascicles, the sagittal stratum with the optic radiation, and the tapetum.",
+   "uz": "Yon qorincha atriumiga olib boruvchi yo'lak. Yuzadan ependimagacha U-tolalar, yuqori bo'ylama, yoysimon va vertikal ensa tutamlari, ko'ruv nurlanishi bilan sagittal qatlam hamda tapetum kesib o'tiladi."
+  },
+  "sources": [
+   {
+    "title": "Capilla-Guasch et al. 2019, World Neurosurgery — Transcortical parietal approach to the atrium: white matter layers",
+    "url": "https://doi.org/10.1016/j.wneu.2019.08.018"
+   },
+   {
+    "title": "Ribas et al. 2006, Operative Neurosurgery — Surgical anatomy of microneurosurgical sulcal key points",
+    "url": "https://doi.org/10.1227/01.NEU.0000240682.28616.b2"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   },
+   {
+    "title": "Wikipedia — Intraparietal sulcus",
+    "url": "https://en.wikipedia.org/wiki/Intraparietal_sulcus"
+   }
+  ]
+ },
+ "intermediate-sulcus-of-jensen": {
+  "la": "Sulcus intermedius primus",
+  "uz": "Oraliq egat (Yensen egati)",
+  "description": {
+   "en": "Short vertical sulcus descending from the intraparietal sulcus into the inferior parietal lobule to separate the supramarginal gyrus anteriorly from the angular gyrus posteriorly.",
+   "uz": "Tepa ichi egatidan pastki tepa bo'lakchasiga vertikal tushib, oldindagi chekka usti pushtasini orqadagi burchak pushtasidan ajratuvchi qisqa egat."
+  },
+  "role": {
+   "en": "Inferior parietal transition cortex between phonological/sensorimotor praxis (area 40) and semantic/visuospatial integration (area 39).",
+   "uz": "Fonologik/sensomotor praksis (40-maydon) bilan semantik/ko'ruv-fazoviy integratsiya (39-maydon) orasidagi pastki tepa o'tish po'stlog'i."
+  },
+  "clinical": {
+   "en": "Left lesions contribute to Gerstmann syndrome and conduction/anomical aphasia; right lesions contribute to hemispatial neglect.",
+   "uz": "Chap zararlanish Gerstmann sindromi va afaziyaga, o'ng zararlanish esa gemispatial e'tiborsizlikka hissa qo'shadi."
+  },
+  "expert": {
+   "en": "Variable and often shallow. It is the surface guide that separates the supramarginal from the angular gyrus when language and praxis areas are mapped before parietal surgery.",
+   "uz": "O'zgaruvchan, ko'pincha sayoz egat. Tepa bo'lagi operatsiyasidan oldin nutq va praksis sohalari xaritalanganda chekka usti va burchak pushtalarini yuzada ajratib beradi."
+  },
+  "sources": [
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "lateral-sulcus": {
+  "la": "Sulcus lateralis",
+  "uz": "Lateral egat (Silviy egati)",
+  "description": {
+   "en": "Main posterior stem of the lateral (Sylvian) fissure separating the frontal and parietal opercula above from the superior temporal gyrus below, turning upward into the supramarginal gyrus.",
+   "uz": "Yuqoridagi peshona va tepa qopqoqlarini pastdagi yuqori chakka pushtasidan ajratib, orqada chekka usti pushtasiga ko'tariluvchi lateral (Silviy) egatning asosiy orqa shoxi."
+  },
+  "role": {
+   "en": "Contains the middle cerebral artery (M2/M3 segments) and hides the insula, Heschl's gyrus and secondary somatosensory cortex (S2) within its banks.",
+   "uz": "O'rta miya arteriyasi (M2/M3) shoxlarini olib o'tadi; qirg'oqlari ichida orolcha, Geshl pushtasi va ikkilamchi somatosensor po'stloq (S2) joylashgan."
+  },
+  "clinical": {
+   "en": "Perisylvian strokes cause the major aphasia syndromes (Broca, Wernicke, conduction, global); transsylvian microneurosurgical corridor to the insula and circle of Willis.",
+   "uz": "Perisilviy insultlari asosiy afaziya sindromlarini (Broka, Vernike, o'tkazuvchi, global) beradi; orolcha va Villiz doirasiga transsilviy mikroneyroxirurgik yo'lak."
+  },
+  "expert": {
+   "en": "The transsylvian route opens this fissure to reach the insula, the middle cerebral artery and the basal cisterns. The anterior Sylvian point, just below the triangular part, is where the fissure is widest and dissection usually starts.",
+   "uz": "Transsilviy yo'lda shu yoriq ochilib, orolcha, o'rta miya arteriyasi va asos sisternalariga boriladi. Uchburchak qism ostidagi oldingi Silviy nuqtasida yoriq eng keng, ajratish odatda shu yerdan boshlanadi."
+  },
+  "sources": [
+   {
+    "title": "Ribas et al. 2006, Operative Neurosurgery — Surgical anatomy of microneurosurgical sulcal key points",
+    "url": "https://doi.org/10.1227/01.NEU.0000240682.28616.b2"
+   },
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   },
+   {
+    "title": "Wikipedia — Lateral sulcus",
+    "url": "https://en.wikipedia.org/wiki/Lateral_sulcus"
+   }
+  ]
+ },
+ "circular-sulcus-of-insula": {
+  "la": "Sulcus circularis insulae",
+  "uz": "Orolchaning aylana egati",
+  "description": {
+   "en": "Sulcus that surrounds the insula and separates it from the frontal, parietal and temporal opercula.",
+   "uz": "Orolchani o'rab, uni peshona, tepa va chakka qopqoqlaridan ajratib turuvchi egat."
+  },
+  "role": {
+   "en": "Transition between the insular cortex and the opercula: taste, visceral sensation and secondary somatosensory cortex along its upper part, auditory cortex near its lower part.",
+   "uz": "Orolcha po'stlog'i bilan qopqoqlar orasidagi o'tish joyi: yuqori qismi bo'ylab ta'm, visseral sezgi va ikkilamchi somatosensor po'stloq, pastki qismi yaqinida eshituv po'stlog'i."
+  },
+  "clinical": {
+   "en": "Limits the resection of insular tumours; the M2 trunks of the middle cerebral artery turn at its upper part to become M3 opercular branches.",
+   "uz": "Orolcha o'smalari rezeksiyasining chegarasi; o'rta miya arteriyasining M2 shoxlari yuqori qismida qayrilib, M3 qopqoq shoxlariga aylanadi."
+  },
+  "expert": {
+   "en": "Its anterior, superior and inferior parts mark the limits of the opercula. An incision in the inferior part at the limen insulae or within the next 5 mm reaches the temporal horn with a low risk to Meyer's loop; 10 mm or more behind the limen a straight downward cut crosses it.",
+   "uz": "Oldingi, yuqori va pastki qismlari qopqoqlar chegarasini belgilaydi. Pastki qismda limen insulae sohasida yoki undan keyingi 5 mm ichidagi kesma Meyer halqasiga kam xavf bilan pastki shoxga olib boradi; limendan 10 mm va undan orqada tik pastga kesma uni kesib o'tadi."
+  },
+  "sources": [
+   {
+    "title": "Türe et al. 1999, Journal of Neurosurgery — Topographic anatomy of the insular region",
+    "url": "https://doi.org/10.3171/jns.1999.90.4.0720"
+   },
+   {
+    "title": "Choi et al. 2006, Neurosurgery — Meyer's loop and the optic radiations in the transsylvian approach",
+    "url": "https://doi.org/10.1227/01.NEU.0000223374.69144.81"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "superior-temporal-sulcus": {
+  "la": "Sulcus temporalis superior",
+  "uz": "Yuqori chakka egati",
+  "description": {
+   "en": "Deep, continuous longitudinal sulcus running from the temporal pole to the angular gyrus, separating the superior and middle temporal gyri.",
+   "uz": "Chakka qutbidan burchak pushtasigacha cho'zilib, yuqori va o'rta chakka pushtalarini ajratib turuvchi chuqur bo'ylama egat."
+  },
+  "role": {
+   "en": "Multisensory social-perception cortex: integrates voice, face motion, lip reading, eye gaze, biological motion and theory-of-mind cues.",
+   "uz": "Ko'p sezgili ijtimoiy idrok po'stlog'i: ovoz, yuz harakati, lab o'qish, nigoh yo'nalishi, biologik harakat va boshqalar niyatini anglash signallarini birlashtiradi."
+  },
+  "clinical": {
+   "en": "Lesions impair audiovisual speech integration (McGurk effect), voice/gaze perception and social cognition; atypical activation in autism spectrum disorder.",
+   "uz": "Zararlanishi nutqning audiovizual integratsiyasini, ovoz/nigoh idrokini va ijtimoiy kognitsiyani buzadi; autizm spektrida faolligi o'zgaradi."
+  },
+  "expert": {
+   "en": "Runs parallel to the lateral sulcus. On the dominant side its posterior banks belong to the receptive language cortex, so posterior transsulcal routes need language mapping; the optic radiation lies deep to it.",
+   "uz": "Lateral egatga parallel yo'naladi. Dominant tomonda orqa qirg'oqlari nutqni tushunish po'stlog'iga kiradi, shuning uchun orqa transsulkal yo'l nutqni xaritalashni talab qiladi; tubida ko'ruv nurlanishi yotadi."
+  },
+  "sources": [
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Ribas et al. 2006, Operative Neurosurgery — Surgical anatomy of microneurosurgical sulcal key points",
+    "url": "https://doi.org/10.1227/01.NEU.0000240682.28616.b2"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   },
+   {
+    "title": "Wikipedia — Superior temporal sulcus",
+    "url": "https://en.wikipedia.org/wiki/Superior_temporal_sulcus"
+   }
+  ]
+ },
+ "inferior-temporal-sulcus": {
+  "la": "Sulcus temporalis inferior",
+  "uz": "Pastki chakka egati",
+  "description": {
+   "en": "Longitudinal sulcus on the lateral temporal lobe separating the middle temporal gyrus above from the inferior temporal gyrus below.",
+   "uz": "Chakka bo'lagining lateral yuzasida yuqoridagi o'rta chakka pushtasini pastdagi pastki chakka pushtasidan ajratib turuvchi bo'ylama egat."
+  },
+  "role": {
+   "en": "Ventral temporal association cortex participating in multimodal lexical-semantic and visual object processing; its posterior ascending limb approaches area hMT+/V5.",
+   "uz": "Ko'p modalli leksik-semantik va ko'ruv orqali narsalarni qayta ishlashda qatnashuvchi chakka assotsiativ po'stlog'i; orqa uchi hMT+/V5 harakat maydoniga tutashadi."
+  },
+  "clinical": {
+   "en": "Dominant lesions contribute to anomia and semantic retrieval deficits.",
+   "uz": "Dominant yarim shardagi zararlanishi anomiya va semantik eslash buzilishiga hissa qo'shadi."
+  },
+  "expert": {
+   "en": "Often interrupted by bridges between the middle and inferior temporal gyri, so its course must be read from several MRI planes before it is used as a corridor to the temporal horn.",
+   "uz": "Ko'pincha o'rta va pastki chakka pushtalari orasidagi ko'prikchalar bilan uzilgan; pastki shoxga yo'lak sifatida ishlatishdan oldin MRTning bir necha tekisligida kuzatiladi."
+  },
+  "sources": [
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "occipitotemporal-sulcus": {
+  "la": "Sulcus occipitotemporalis",
+  "uz": "Ensa-chakka egati",
+  "description": {
+   "en": "Longitudinal basal sulcus separating the fusiform (lateral occipitotemporal) gyrus medially from the inferior temporal and inferior occipital gyri laterally.",
+   "uz": "Pastki yuzada medialdagi duksimon (lateral ensa-chakka) pushtani lateraldagi pastki chakka va pastki ensa pushtalaridan ajratuvchi bo'ylama egat."
+  },
+  "role": {
+   "en": "In the left hemisphere, the posterior-middle bank of this sulcus houses the visual word form area (VWFA) for rapid orthographic recognition of written words.",
+   "uz": "Chap yarim sharda ushbu egatning o'rta-orqa qirg'og'ida yozma so'zlarni tez tanuvchi ko'ruv so'z shakli sohasi (VWFA) joylashgan."
+  },
+  "clinical": {
+   "en": "Left-sided lesions cause pure alexia (letter-by-letter reading with preserved writing and spoken language).",
+   "uz": "Chap tomonlama zararlanishi sof aleksiya (yozish va og'zaki nutq saqlangan holda harfma-harf qiynalib o'qish) beradi."
+  },
+  "expert": {
+   "en": "On the dominant side a subtemporal route through its posterior half endangers the visual word form area; loss of fluent reading is the deficit to look for.",
+   "uz": "Dominant tomonda uning orqa yarmi orqali subtemporal yo'l ko'ruv so'z shakli sohasini xavf ostiga qo'yadi; kuzatiladigan nuqson ravon o'qishning yo'qolishi."
+  },
+  "sources": [
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "collateral-sulcus": {
+  "la": "Sulcus collateralis",
+  "uz": "Kollateral egat",
+  "description": {
+   "en": "Long sulcus of the basal surface that separates the lingual and parahippocampal gyri medially from the fusiform gyrus laterally.",
+   "uz": "Pastki yuzadagi uzun egat; medialdagi tilsimon va parahippokampal pushtalarni lateraldagi duksimon pushtadan ajratadi."
+  },
+  "role": {
+   "en": "Its anterior banks contain perirhinal cortex (object recognition memory) and its posterior banks contain the parahippocampal place area (scene/landmark recognition).",
+   "uz": "Oldingi qirg'oqlarida peririnal po'stloq (narsalarni tanish xotirasi), orqa qirg'oqlarida esa parahippokampal joy sohasi (manzara va binolarni tanish) yotadi."
+  },
+  "clinical": {
+   "en": "Posterior PCA infarcts cause landmark agnosia and topographical disorientation; anterior flattening on coronal MRI reflects medial temporal atrophy in Alzheimer disease.",
+   "uz": "Orqa PCA infarkti topografik dezoriyentatsiya beradi; koronal MRTda egatning sayozlashishi Alzheimer kasalligidagi medial chakka atrofiyasini ko'rsatadi."
+  },
+  "expert": {
+   "en": "Lateral border of the parahippocampal gyrus and so the outer limit of the mesial temporal region. Its fundus can raise the collateral eminence in the floor of the temporal horn. Masses can stay confined to this single sulcus.",
+   "uz": "Parahippokampal pushtaning lateral chegarasi, demak medial chakka sohasining tashqi hududi. Tubi pastki shox polida kollateral tepalikni ko'tarib turishi mumkin. Hosila faqat shu bitta egat ichida qolishi ham mumkin."
+  },
+  "sources": [
+   {
+    "title": "Tanriover et al. 2008, J Clin Neurosci — Epidermoid tumour within the collateral sulcus",
+    "url": "https://doi.org/10.1016/j.jocn.2006.06.024"
+   },
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "cingulate-sulcus": {
+  "la": "Sulcus cinguli",
+  "uz": "Belbog' egati",
+  "description": {
+   "en": "Long sulcus of the medial surface, parallel to the corpus callosum; it separates the cingulate gyrus from the superior frontal gyrus.",
+   "uz": "Medial yuzadagi, qadoqsimon tanaga parallel uzun egat; belbog' pushtasini yuqori peshona pushtasidan ajratadi."
+  },
+  "role": {
+   "en": "Core salience and cognitive-control node: conflict monitoring, error detection, pain unpleasantness and effortful action initiation (cingulate motor area).",
+   "uz": "Ahamiyatlilik (salience) va kognitiv nazoratning asosiy tuguni: ziddiyatni kuzatish, xatoni aniqlash, og'riq affekti va irodaviy harakatni boshlash."
+  },
+  "clinical": {
+   "en": "Bilateral ACA lesions cause akinetic mutism; neurosurgical anterior cingulotomy target for intractable pain and severe OCD.",
+   "uz": "Ikki tomonlama ACA zararlanishi akinetik mutizm beradi; davolab bo'lmas og'riq va og'ir OKBda neyroxirurgik singulotomiya nishoni."
+  },
+  "expert": {
+   "en": "Guides the interhemispheric approach: below it come the cingulate gyrus and then the corpus callosum with the pericallosal arteries. Mistaking the cingulate gyrus for the callosum is a classic error; the callosum is whiter.",
+   "uz": "Yarim sharlararo yo'lda mo'ljal: ostida belbog' pushtasi, undan keyin perikallozal arteriyalar bilan qadoqsimon tana keladi. Belbog' pushtasini qadoqsimon tana deb o'ylash klassik xato; qadoqsimon tana oqroq."
+  },
+  "sources": [
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "marginal-sulcus": {
+  "la": "Ramus marginalis sulci cinguli",
+  "uz": "Belbog' egatining chekka shoxi",
+  "description": {
+   "en": "Ascending posterior termination of the cingulate sulcus curving upward onto the dorsomedial edge of the hemisphere between the paracentral lobule and the precuneus.",
+   "uz": "Belbog' egatining paratsentral bo'lakcha bilan precuneus orasida yarim sharning yuqori-medial qirrasiga ko'tariluvchi orqa shoxi."
+  },
+  "role": {
+   "en": "Reliable anatomical landmark on sagittal and axial MRI: on axial slices it forms the 'pars bracket', and the central sulcus lies one gyrus immediately anterior to it.",
+   "uz": "Sagittal va aksial MRTda eng ishonchli anatomik mo'ljal: aksial kesimlarda 'qavs' hosil qiladi, markaziy egat esa undan bitta pushta oldinda yotadi."
+  },
+  "clinical": {
+   "en": "Used in neuroradiology and neurosurgery to localise the motor strip (precentral gyrus) when lateral anatomy is distorted by tumour or oedema.",
+   "uz": "O'sma yoki shish tufayli lateral anatomiya siljiganda harakat po'stlog'ini (oldingi markaziy pushtani) topish uchun neyroradiologik va jarrohlik mo'ljali."
+  },
+  "expert": {
+   "en": "On high axial slices the two sides form the 'pars bracket'; the central sulcus reaches the midline just in front of it.",
+   "uz": "Yuqori aksial kesimlarda ikki tomon 'qavs' belgisini hosil qiladi; markaziy egat o'rta chiziqqa undan sal oldinda yetib keladi."
+  },
+  "sources": [
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "subparietal-sulcus": {
+  "la": "Sulcus subparietalis",
+  "uz": "Tepa osti egati",
+  "description": {
+   "en": "H- or Y-shaped sulcus on the medial parietal surface separating the precuneus above from the posterior cingulate gyrus below.",
+   "uz": "Yarim sharning medial tepa yuzasida yuqoridagi precuneusni pastdagi orqa belbog' pushtasidan ajratib turuvchi H- yoki Y-simon egat."
+  },
+  "role": {
+   "en": "Medial parietal/posterior cingulate border cortex (Brodmann area 31) integrating autobiographical memory with visuospatial imagery inside the default-mode network.",
+   "uz": "Default-mode tarmog'ida avtobiografik xotirani ko'ruv-fazoviy tasavvur bilan birlashtiruvchi medial tepa / orqa belbog' chegara po'stlog'i (Brodmann 31)."
+  },
+  "clinical": {
+   "en": "Early site of metabolic decline and amyloid deposition in Alzheimer disease.",
+   "uz": "Alzheimer kasalligida metabolizm pasayishi va amiloid to'planishining erta joyi."
+  },
+  "expert": {
+   "en": "Continues the line of the cingulate sulcus backwards and is the guide to the precuneus in the posterior interhemispheric approach.",
+   "uz": "Belbog' egati chizig'ini orqaga davom ettiradi va orqa yarim sharlararo yo'lda precuneusni topish mo'ljali bo'ladi."
+  },
+  "sources": [
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "parieto-occipital-sulcus": {
+  "la": "Sulcus parietooccipitalis",
+  "uz": "Tepa-ensa egati",
+  "description": {
+   "en": "Deep oblique fissure on the medial hemisphere running downward and forward from the upper margin to join the anterior calcarine sulcus, separating the precuneus from the cuneus.",
+   "uz": "Yarim sharning medial yuzasida yuqori qirradan pastga va oldinga tushib, oldingi kalkarin egatga qo'shiluvchi hamda precuneusni cuneusdan ajratuvchi chuqur egat."
+  },
+  "role": {
+   "en": "Contains dorsal visual stream areas V6 and V6A within its deep banks for wide-field optic flow analysis and visuomotor reaching.",
+   "uz": "Chuqur devorlarida keng ko'lamli optik oqim tahlili va qo'l uzatishni ko'ruv orqali boshqarish uchun V6 va V6A maydonlarini saqlaydi."
+  },
+  "clinical": {
+   "en": "Lesions in its depth cause optic ataxia (inability to reach accurately for objects in peripheral vision).",
+   "uz": "Chuqur devorlari zararlanishi optik ataksiyani (periferik ko'rish maydonidagi narsalarga aniq qo'l uzata olmaslikni) keltirib chiqaradi."
+  },
+  "expert": {
+   "en": "Where it reaches the upper border of the hemisphere is a sulcal key point that marks the parietal-occipital boundary on the lateral surface, where no other natural line exists.",
+   "uz": "Yarim sharning yuqori qirrasiga chiqqan joyi asosiy egat nuqtasi: boshqa tabiiy chiziq bo'lmagan lateral yuzada tepa va ensa bo'laklari chegarasini ko'rsatadi."
+  },
+  "sources": [
+   {
+    "title": "Ribas et al. 2006, Operative Neurosurgery — Surgical anatomy of microneurosurgical sulcal key points",
+    "url": "https://doi.org/10.1227/01.NEU.0000240682.28616.b2"
+   },
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   },
+   {
+    "title": "Wikipedia — Parieto-occipital sulcus",
+    "url": "https://en.wikipedia.org/wiki/Parieto-occipital_sulcus"
+   }
+  ]
+ },
+ "calcarine-sulcus": {
+  "la": "Sulcus calcarinus",
+  "uz": "Pixsimon (kalkarin) egat",
+  "description": {
+   "en": "Deep horizontal sulcus on the medial occipital lobe running from below the splenium to the occipital pole, dividing the cuneus above from the lingual gyrus below.",
+   "uz": "Medial ensa bo'lagida splenium ostidan ensa qutbigacha cho'zilib, yuqoridagi cuneusni pastdagi tilsimon pushtadan ajratuvchi chuqur gorizontal egat."
+  },
+  "role": {
+   "en": "Houses the majority of the primary visual cortex (V1, Brodmann area 17) buried in its upper (lower visual field) and lower (upper visual field) banks.",
+   "uz": "Birlamchi ko'ruv po'stlog'ining (V1, Brodmann 17) asosiy qismi uning yuqori (pastki ko'rish maydoni) va pastki (yuqori ko'rish maydoni) devorlarida joylashgan."
+  },
+  "clinical": {
+   "en": "Occlusion of the calcarine branch of the PCA causes contralateral homonymous hemianopia.",
+   "uz": "Orqa miya arteriyasi kalkarin shoxining tiqilishi qarama-qarshi gomonim gemianopsiya beradi."
+  },
+  "expert": {
+   "en": "Its anterior part is deep enough to indent the occipital horn as the calcar avis. In this model the sulcus is much shallower than in a real brain, because the source gyri are simplified here.",
+   "uz": "Oldingi qismi shunchalik chuqurki, orqa shoxda calcar avis bo'rtmasini hosil qiladi. Bu modelda egat haqiqiy miyadagidan ancha sayoz, chunki manbada bu yerdagi pushtalar soddalashtirilgan."
+  },
+  "sources": [
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   },
+   {
+    "title": "Wikipedia — Calcarine sulcus",
+    "url": "https://en.wikipedia.org/wiki/Calcarine_sulcus"
+   }
+  ]
+ },
+ "olfactory-sulcus": {
+  "la": "Sulcus olfactorius",
+  "uz": "Hid bilish egati",
+  "description": {
+   "en": "Straight longitudinal sulcus on the medial orbital surface of the frontal lobe lateral to the gyrus rectus, cradling the olfactory bulb and olfactory tract.",
+   "uz": "Peshona bo'lagi medial orbital yuzasida to'g'ri pushtadan lateralda joylashgan to'g'ri bo'ylama egat; unda hid bilish piyozchasi va trakti yotadi."
+  },
+  "role": {
+   "en": "Medial orbitofrontal cortex (Brodmann area 11) integrating olfactory input with reward valuation and autonomic responses.",
+   "uz": "Hid kirishini mukofotni baholash va vegetativ javoblar bilan birlashtiruvchi medial orbitofrontal po'stloq (Brodmann 11)."
+  },
+  "clinical": {
+   "en": "Site of olfactory groove meningiomas (causing ipsilateral anosmia, optic nerve compression — Foster Kennedy syndrome, and frontal apathy); hypoplastic in Kallmann syndrome.",
+   "uz": "Hid egati meningiomalari joyi (o'z tomonida anosmiya, Foster Kennedi sindromi va frontal apatiya beradi); Kallmann sindromida gipoplaziyaga uchraydi."
+  },
+  "expert": {
+   "en": "Lateral border of the gyrus rectus. In pterional surgery for anterior communicating aneurysms, limited resection of the gyrus rectus stays medial to it and to the olfactory tract.",
+   "uz": "To'g'ri pushtaning lateral chegarasi. Oldingi tutashtiruvchi arteriya anevrizmasida pterional yo'lda to'g'ri pushtaning cheklangan rezeksiyasi shu egat va hid yo'lidan medialda qoladi."
+  },
+  "sources": [
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ },
+ "orbital-sulci": {
+  "la": "Sulci orbitales",
+  "uz": "Orbital egatlar",
+  "description": {
+   "en": "H- or K-shaped complex of medial, lateral and transverse orbital sulci on the basal frontal surface subdividing the anterior, posterior, medial and lateral orbital gyri.",
+   "uz": "Peshona bo'lagi pastki yuzasida oldingi, orqa, medial va lateral orbital pushtalarni ajratib turuvchi H- yoki X-simon orbital egatlar majmuasi."
+  },
+  "role": {
+   "en": "Central orbitofrontal cortex (Brodmann areas 11 and 13): multisensory flavour/odor hedonic valuation and adaptive outcome expectation.",
+   "uz": "Markaziy orbitofrontal po'stloq (Brodmann 11 va 13): ta'm va hidning yoqimliligini baholash hamda harakat natijasini bashorat qilish."
+  },
+  "clinical": {
+   "en": "Damaged in closed-head trauma against the irregular floor of the anterior cranial fossa, causing orbitofrontal personality change.",
+   "uz": "Yopiq bosh miya jarohatida oldingi kalla chuqurchasining g'adir-budur tubiga urilib shikastlanadi va orbitofrontal shaxsiyat o'zgarishini beradi."
+  },
+  "expert": {
+   "en": "The pattern varies (H, K or X), so gyri here are named by position around the transverse limb rather than by a fixed shape.",
+   "uz": "Naqshi o'zgaruvchan (H, K yoki X), shuning uchun bu yerdagi pushtalar qat'iy shaklga emas, ko'ndalang shoxga nisbatan joyiga qarab nomlanadi."
+  },
+  "sources": [
+   {
+    "title": "Ribas 2010, Neurosurgical Focus — The cerebral sulci and gyri",
+    "url": "https://doi.org/10.3171/2009.11.FOCUS09245"
+   },
+   {
+    "title": "Destrieux et al. 2010, NeuroImage — Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature",
+    "url": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
+   }
+  ]
+ }
+}

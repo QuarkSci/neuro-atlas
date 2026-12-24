@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ArrowUpRight, ChevronRight, CornerLeftUp, Focus, X } from 'lucide-react'
-import { CONCEPT_BY_ID, LAYER_BY_ID, PART_BY_ID, SYSTEM_BY_ID, childrenOf, conceptLeafIds, leafIds, parentOf } from '@/data'
+import { CONCEPT_BY_ID, LAYER_BY_ID, PART_BY_ID, SYSTEM_BY_ID, childrenOf, conceptLeafIds, leafIds, parentOf, sulciOf } from '@/data'
 import type { Part } from '@/data/types'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
@@ -21,6 +21,7 @@ export function Inspector() {
   const parent = part ? parentOf(part.id) : undefined
   const children = part ? childrenOf(part.id) : []
   const members = concept ? concept.parts.map((id) => PART_BY_ID.get(id)).filter((p): p is Part => !!p) : []
+  const grooves = part && !concept ? sulciOf(part) : []
   const siblings = part && !concept ? CONCEPT_BY_ID.get(part.concept) : undefined
 
   useEffect(() => {
@@ -76,6 +77,45 @@ export function Inspector() {
                 <p>{l(part.clinical)}</p>
               </div>
             )}
+            {part.expert && (
+              <div className="detail-section">
+                <h3>{t.expert}</h3>
+                <p>{l(part.expert)}</p>
+              </div>
+            )}
+            {part.sulcus && (
+              <>
+                <div className="detail-section member-list">
+                  <h3>{t.banks}</h3>
+                  {part.sulcus.banks.map((g) => {
+                    const gyrus = PART_BY_ID.get(`g-${part.side}-${g}`)
+                    return (
+                      gyrus && (
+                        <button key={g} onClick={() => goPart(gyrus)}>
+                          <span>{l(gyrus.name)}</span>
+                          <ChevronRight size={14} />
+                        </button>
+                      )
+                    )
+                  })}
+                </div>
+                <div className="structure-meta" title={t.sulcusNote}>
+                  <span>
+                    {t.depthMean}
+                    <strong>≈ {part.sulcus.depthMean} mm</strong>
+                  </span>
+                  <span>
+                    {t.depthMax}
+                    <strong>≈ {part.sulcus.depthMax} mm</strong>
+                  </span>
+                  <span>
+                    {t.buriedArea}
+                    <strong>≈ {(part.sulcus.area / 100).toFixed(1)} cm²</strong>
+                  </span>
+                </div>
+                <p className="inherited-note">{t.sulcusNote}</p>
+              </>
+            )}
             {part.facts && part.facts.length > 0 && (
               <div className="detail-section">
                 <h3>{t.facts}</h3>
@@ -123,6 +163,17 @@ export function Inspector() {
                 {members.map((m) => (
                   <button key={m.id} onClick={() => goPart(m)}>
                     <span>{l(m.name)}</span>
+                    <ChevronRight size={14} />
+                  </button>
+                ))}
+              </div>
+            )}
+            {grooves.length > 0 && (
+              <div className="detail-section member-list">
+                <h3>{t.grooves}</h3>
+                {grooves.map((g) => (
+                  <button key={g.id} onClick={() => goPart(g)}>
+                    <span>{l(g.name)}</span>
                     <ChevronRight size={14} />
                   </button>
                 ))}

@@ -1,0 +1,1322 @@
+[
+ {
+  "name": "Left central sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-central-sulcus.glb",
+  "faces": 15224,
+  "centroid": [
+   -36.62,
+   -18.33,
+   49.38
+  ],
+  "bbox": [
+   [
+    -68.0,
+    -46.13,
+    11.2
+   ],
+   [
+    -0.71,
+    0.44,
+    82.88
+   ]
+  ],
+  "sulcus": {
+   "area": 2930,
+   "depthMax": 28.2,
+   "depthMean": 15.3,
+   "banks": [
+    "postcentral-gyrus",
+    "precentral-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left precentral sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-precentral-sulcus.glb",
+  "faces": 15378,
+  "centroid": [
+   -31.63,
+   -2.88,
+   47.34
+  ],
+  "bbox": [
+   [
+    -64.21,
+    -33.35,
+    0.06
+   ],
+   [
+    -0.53,
+    12.46,
+    84.91
+   ]
+  ],
+  "sulcus": {
+   "area": 2960,
+   "depthMax": 26.1,
+   "depthMean": 13.8,
+   "banks": [
+    "inferior-frontal-gyrus",
+    "middle-frontal-gyrus",
+    "precentral-gyrus",
+    "superior-frontal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left superior frontal sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-superior-frontal-sulcus.glb",
+  "faces": 12506,
+  "centroid": [
+   -25.23,
+   33.59,
+   40.19
+  ],
+  "bbox": [
+   [
+    -33.48,
+    -5.78,
+    -13.98
+   ],
+   [
+    -14.72,
+    69.47,
+    74.58
+   ]
+  ],
+  "sulcus": {
+   "area": 2400,
+   "depthMax": 21.1,
+   "depthMean": 13.1,
+   "banks": [
+    "middle-frontal-gyrus",
+    "superior-frontal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left inferior frontal sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-inferior-frontal-sulcus.glb",
+  "faces": 8946,
+  "centroid": [
+   -38.71,
+   33.45,
+   22.98
+  ],
+  "bbox": [
+   [
+    -52.93,
+    6.27,
+    -13.36
+   ],
+   [
+    -27.98,
+    57.97,
+    54.13
+   ]
+  ],
+  "sulcus": {
+   "area": 1720,
+   "depthMax": 25.2,
+   "depthMean": 12.9,
+   "banks": [
+    "inferior-frontal-gyrus",
+    "middle-frontal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left postcentral sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-postcentral-sulcus.glb",
+  "faces": 12102,
+  "centroid": [
+   -39.39,
+   -33.02,
+   49.57
+  ],
+  "bbox": [
+   [
+    -69.7,
+    -53.12,
+    19.85
+   ],
+   [
+    -5.75,
+    -16.06,
+    81.59
+   ]
+  ],
+  "sulcus": {
+   "area": 2330,
+   "depthMax": 32.1,
+   "depthMean": 15.6,
+   "banks": [
+    "angular-gyrus",
+    "postcentral-gyrus",
+    "superior-parietal-lobule",
+    "supramarginal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left intraparietal sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-intraparietal-sulcus.glb",
+  "faces": 8680,
+  "centroid": [
+   -30.3,
+   -65.41,
+   41.53
+  ],
+  "bbox": [
+   [
+    -38.4,
+    -93.45,
+    14.67
+   ],
+   [
+    -20.77,
+    -33.95,
+    64.19
+   ]
+  ],
+  "sulcus": {
+   "area": 1670,
+   "depthMax": 24.2,
+   "depthMean": 14.2,
+   "banks": [
+    "angular-gyrus",
+    "superior-parietal-lobule",
+    "supramarginal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left intermediate sulcus of Jensen",
+  "side": "left",
+  "mesh": "gross/sulci/left-intermediate-sulcus-of-jensen.glb",
+  "faces": 4184,
+  "centroid": [
+   -48.56,
+   -48.58,
+   40.68
+  ],
+  "bbox": [
+   [
+    -67.8,
+    -55.12,
+    19.02
+   ],
+   [
+    -22.65,
+    -40.68,
+    62.55
+   ]
+  ],
+  "sulcus": {
+   "area": 810,
+   "depthMax": 24.8,
+   "depthMean": 13.5,
+   "banks": [
+    "angular-gyrus",
+    "supramarginal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left lateral sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-lateral-sulcus.glb",
+  "faces": 12476,
+  "centroid": [
+   -53.71,
+   -22.52,
+   16.23
+  ],
+  "bbox": [
+   [
+    -73.15,
+    -55.17,
+    -19.71
+   ],
+   [
+    -30.45,
+    24.52,
+    28.87
+   ]
+  ],
+  "sulcus": {
+   "area": 2400,
+   "depthMax": 33.4,
+   "depthMean": 16.3,
+   "banks": [
+    "inferior-frontal-gyrus",
+    "postcentral-gyrus",
+    "precentral-gyrus",
+    "superior-temporal-gyrus",
+    "supramarginal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left circular sulcus of insula",
+  "side": "left",
+  "mesh": "gross/sulci/left-circular-sulcus-of-insula.glb",
+  "faces": 13110,
+  "centroid": [
+   -40.76,
+   2.43,
+   8.02
+  ],
+  "bbox": [
+   [
+    -49.43,
+    -26.66,
+    -15.15
+   ],
+   [
+    -29.42,
+    32.84,
+    28.18
+   ]
+  ],
+  "sulcus": {
+   "area": 2520,
+   "depthMax": 33.3,
+   "depthMean": 22.8,
+   "banks": [
+    "inferior-frontal-gyrus",
+    "insula",
+    "postcentral-gyrus",
+    "precentral-gyrus",
+    "superior-temporal-gyrus",
+    "supramarginal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left superior temporal sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-superior-temporal-sulcus.glb",
+  "faces": 15656,
+  "centroid": [
+   -53.78,
+   -37.33,
+   0.37
+  ],
+  "bbox": [
+   [
+    -71.02,
+    -81.33,
+    -42.98
+   ],
+   [
+    -34.58,
+    19.05,
+    28.3
+   ]
+  ],
+  "sulcus": {
+   "area": 3010,
+   "depthMax": 25.8,
+   "depthMean": 13.2,
+   "banks": [
+    "angular-gyrus",
+    "middle-temporal-gyrus",
+    "superior-temporal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left inferior temporal sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-inferior-temporal-sulcus.glb",
+  "faces": 10186,
+  "centroid": [
+   -49.75,
+   -36.84,
+   -16.3
+  ],
+  "bbox": [
+   [
+    -64.78,
+    -82.75,
+    -43.99
+   ],
+   [
+    -33.98,
+    14.27,
+    -0.64
+   ]
+  ],
+  "sulcus": {
+   "area": 1960,
+   "depthMax": 18.0,
+   "depthMean": 10.4,
+   "banks": [
+    "inferior-temporal-gyrus",
+    "middle-temporal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left occipitotemporal sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-occipitotemporal-sulcus.glb",
+  "faces": 6456,
+  "centroid": [
+   -37.57,
+   -45.73,
+   -17.76
+  ],
+  "bbox": [
+   [
+    -45.96,
+    -77.72,
+    -38.57
+   ],
+   [
+    -25.56,
+    -13.96,
+    -3.04
+   ]
+  ],
+  "sulcus": {
+   "area": 1240,
+   "depthMax": 16.7,
+   "depthMean": 10.7,
+   "banks": [
+    "fusiform-gyrus",
+    "inferior-temporal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left collateral sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-collateral-sulcus.glb",
+  "faces": 7628,
+  "centroid": [
+   -19.99,
+   -56.12,
+   -11.77
+  ],
+  "bbox": [
+   [
+    -38.59,
+    -107.2,
+    -38.58
+   ],
+   [
+    -4.64,
+    -14.37,
+    7.78
+   ]
+  ],
+  "sulcus": {
+   "area": 1470,
+   "depthMax": 17.2,
+   "depthMean": 7.4,
+   "banks": [
+    "fusiform-gyrus",
+    "lingual-gyrus",
+    "parahippocampal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left cingulate sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-cingulate-sulcus.glb",
+  "faces": 10352,
+  "centroid": [
+   -10.55,
+   15.89,
+   27.62
+  ],
+  "bbox": [
+   [
+    -18.56,
+    -38.87,
+    -16.41
+   ],
+   [
+    -2.75,
+    50.39,
+    48.01
+   ]
+  ],
+  "sulcus": {
+   "area": 1990,
+   "depthMax": 14.2,
+   "depthMean": 8.6,
+   "banks": [
+    "cingulate-gyrus",
+    "precentral-gyrus",
+    "superior-frontal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left marginal sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-marginal-sulcus.glb",
+  "faces": 3060,
+  "centroid": [
+   -9.71,
+   -43.26,
+   54.53
+  ],
+  "bbox": [
+   [
+    -18.63,
+    -53.66,
+    40.84
+   ],
+   [
+    -0.79,
+    -33.67,
+    75.61
+   ]
+  ],
+  "sulcus": {
+   "area": 590,
+   "depthMax": 16.6,
+   "depthMean": 10.5,
+   "banks": [
+    "postcentral-gyrus",
+    "precentral-gyrus",
+    "precuneus"
+   ]
+  }
+ },
+ {
+  "name": "Left subparietal sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-subparietal-sulcus.glb",
+  "faces": 3610,
+  "centroid": [
+   -7.96,
+   -49.01,
+   34.69
+  ],
+  "bbox": [
+   [
+    -22.85,
+    -66.36,
+    12.95
+   ],
+   [
+    0.18,
+    -33.12,
+    47.5
+   ]
+  ],
+  "sulcus": {
+   "area": 690,
+   "depthMax": 15.1,
+   "depthMean": 7.7,
+   "banks": [
+    "cingulate-gyrus",
+    "precuneus"
+   ]
+  }
+ },
+ {
+  "name": "Left parieto-occipital sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-parieto-occipital-sulcus.glb",
+  "faces": 6048,
+  "centroid": [
+   -11.36,
+   -77.24,
+   25.59
+  ],
+  "bbox": [
+   [
+    -23.61,
+    -98.15,
+    13.02
+   ],
+   [
+    0.85,
+    -57.07,
+    41.35
+   ]
+  ],
+  "sulcus": {
+   "area": 1160,
+   "depthMax": 20.1,
+   "depthMean": 10.7,
+   "banks": [
+    "cuneus",
+    "precuneus",
+    "superior-occipital-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left calcarine sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-calcarine-sulcus.glb",
+  "faces": 1500,
+  "centroid": [
+   -2.22,
+   -85.33,
+   5.95
+  ],
+  "bbox": [
+   [
+    -6.15,
+    -103.06,
+    2.5
+   ],
+   [
+    1.71,
+    -64.14,
+    11.02
+   ]
+  ],
+  "sulcus": {
+   "area": 240,
+   "depthMax": 6.2,
+   "depthMean": 2.6,
+   "banks": [
+    "cuneus",
+    "lingual-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left olfactory sulcus",
+  "side": "left",
+  "mesh": "gross/sulci/left-olfactory-sulcus.glb",
+  "faces": 3800,
+  "centroid": [
+   -9.96,
+   32.99,
+   -24.17
+  ],
+  "bbox": [
+   [
+    -16.99,
+    9.08,
+    -33.55
+   ],
+   [
+    -2.19,
+    60.55,
+    -11.92
+   ]
+  ],
+  "sulcus": {
+   "area": 730,
+   "depthMax": 10.3,
+   "depthMean": 4.1,
+   "banks": [
+    "anterior-orbital-gyrus",
+    "medial-orbital-gyrus",
+    "straight-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Left orbital sulci",
+  "side": "left",
+  "mesh": "gross/sulci/left-orbital-sulci.glb",
+  "faces": 3106,
+  "centroid": [
+   -23.08,
+   35.33,
+   -22.42
+  ],
+  "bbox": [
+   [
+    -42.37,
+    8.69,
+    -31.56
+   ],
+   [
+    -9.25,
+    69.08,
+    -10.19
+   ]
+  ],
+  "sulcus": {
+   "area": 600,
+   "depthMax": 11.6,
+   "depthMean": 3.9,
+   "banks": [
+    "anterior-orbital-gyrus",
+    "lateral-orbital-gyrus",
+    "medial-orbital-gyrus",
+    "posterior-orbital-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right central sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-central-sulcus.glb",
+  "faces": 15412,
+  "centroid": [
+   37.95,
+   -15.5,
+   49.49
+  ],
+  "bbox": [
+   [
+    2.67,
+    -45.28,
+    11.88
+   ],
+   [
+    68.74,
+    3.93,
+    82.85
+   ]
+  ],
+  "sulcus": {
+   "area": 2960,
+   "depthMax": 28.5,
+   "depthMean": 15.4,
+   "banks": [
+    "postcentral-gyrus",
+    "precentral-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right precentral sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-precentral-sulcus.glb",
+  "faces": 15582,
+  "centroid": [
+   32.43,
+   -0.49,
+   47.04
+  ],
+  "bbox": [
+   [
+    1.79,
+    -32.36,
+    -0.1
+   ],
+   [
+    64.41,
+    15.36,
+    84.66
+   ]
+  ],
+  "sulcus": {
+   "area": 3000,
+   "depthMax": 26.4,
+   "depthMean": 13.8,
+   "banks": [
+    "inferior-frontal-gyrus",
+    "middle-frontal-gyrus",
+    "precentral-gyrus",
+    "superior-frontal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right superior frontal sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-superior-frontal-sulcus.glb",
+  "faces": 12478,
+  "centroid": [
+   24.06,
+   35.69,
+   39.9
+  ],
+  "bbox": [
+   [
+    13.82,
+    -3.71,
+    -13.94
+   ],
+   [
+    33.87,
+    71.13,
+    74.63
+   ]
+  ],
+  "sulcus": {
+   "area": 2400,
+   "depthMax": 21.2,
+   "depthMean": 13.0,
+   "banks": [
+    "middle-frontal-gyrus",
+    "superior-frontal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right inferior frontal sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-inferior-frontal-sulcus.glb",
+  "faces": 9324,
+  "centroid": [
+   37.88,
+   36.4,
+   23.14
+  ],
+  "bbox": [
+   [
+    26.4,
+    8.95,
+    -13.3
+   ],
+   [
+    52.36,
+    60.92,
+    54.36
+   ]
+  ],
+  "sulcus": {
+   "area": 1790,
+   "depthMax": 25.8,
+   "depthMean": 12.9,
+   "banks": [
+    "inferior-frontal-gyrus",
+    "middle-frontal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right postcentral sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-postcentral-sulcus.glb",
+  "faces": 12486,
+  "centroid": [
+   40.57,
+   -30.19,
+   49.93
+  ],
+  "bbox": [
+   [
+    7.14,
+    -52.07,
+    20.2
+   ],
+   [
+    70.98,
+    -13.21,
+    81.66
+   ]
+  ],
+  "sulcus": {
+   "area": 2400,
+   "depthMax": 31.5,
+   "depthMean": 14.9,
+   "banks": [
+    "angular-gyrus",
+    "postcentral-gyrus",
+    "superior-parietal-lobule",
+    "supramarginal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right intraparietal sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-intraparietal-sulcus.glb",
+  "faces": 6760,
+  "centroid": [
+   32.79,
+   -63.1,
+   40.81
+  ],
+  "bbox": [
+   [
+    23.49,
+    -90.09,
+    15.42
+   ],
+   [
+    39.13,
+    -31.66,
+    61.92
+   ]
+  ],
+  "sulcus": {
+   "area": 1300,
+   "depthMax": 24.1,
+   "depthMean": 14.2,
+   "banks": [
+    "angular-gyrus",
+    "superior-parietal-lobule",
+    "supramarginal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right intermediate sulcus of Jensen",
+  "side": "right",
+  "mesh": "gross/sulci/right-intermediate-sulcus-of-jensen.glb",
+  "faces": 4186,
+  "centroid": [
+   51.01,
+   -44.75,
+   41.08
+  ],
+  "bbox": [
+   [
+    24.85,
+    -49.85,
+    19.52
+   ],
+   [
+    70.39,
+    -38.27,
+    62.06
+   ]
+  ],
+  "sulcus": {
+   "area": 810,
+   "depthMax": 23.7,
+   "depthMean": 13.2,
+   "banks": [
+    "angular-gyrus",
+    "supramarginal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right lateral sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-lateral-sulcus.glb",
+  "faces": 12436,
+  "centroid": [
+   54.61,
+   -17.15,
+   15.87
+  ],
+  "bbox": [
+   [
+    32.39,
+    -50.41,
+    -20.1
+   ],
+   [
+    74.56,
+    27.96,
+    29.1
+   ]
+  ],
+  "sulcus": {
+   "area": 2390,
+   "depthMax": 33.8,
+   "depthMean": 15.5,
+   "banks": [
+    "inferior-frontal-gyrus",
+    "postcentral-gyrus",
+    "precentral-gyrus",
+    "superior-temporal-gyrus",
+    "supramarginal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right circular sulcus of insula",
+  "side": "right",
+  "mesh": "gross/sulci/right-circular-sulcus-of-insula.glb",
+  "faces": 13708,
+  "centroid": [
+   40.92,
+   5.21,
+   7.75
+  ],
+  "bbox": [
+   [
+    28.29,
+    -23.9,
+    -14.88
+   ],
+   [
+    49.96,
+    35.15,
+    28.28
+   ]
+  ],
+  "sulcus": {
+   "area": 2640,
+   "depthMax": 34.0,
+   "depthMean": 22.6,
+   "banks": [
+    "inferior-frontal-gyrus",
+    "insula",
+    "postcentral-gyrus",
+    "precentral-gyrus",
+    "superior-temporal-gyrus",
+    "supramarginal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right superior temporal sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-superior-temporal-sulcus.glb",
+  "faces": 15506,
+  "centroid": [
+   55.72,
+   -36.71,
+   1.4
+  ],
+  "bbox": [
+   [
+    35.34,
+    -77.4,
+    -42.01
+   ],
+   [
+    72.18,
+    22.48,
+    29.19
+   ]
+  ],
+  "sulcus": {
+   "area": 2980,
+   "depthMax": 24.2,
+   "depthMean": 11.7,
+   "banks": [
+    "angular-gyrus",
+    "middle-temporal-gyrus",
+    "superior-temporal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right inferior temporal sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-inferior-temporal-sulcus.glb",
+  "faces": 9124,
+  "centroid": [
+   51.53,
+   -33.93,
+   -15.74
+  ],
+  "bbox": [
+   [
+    35.11,
+    -77.95,
+    -43.37
+   ],
+   [
+    65.72,
+    16.61,
+    -1.12
+   ]
+  ],
+  "sulcus": {
+   "area": 1760,
+   "depthMax": 17.9,
+   "depthMean": 9.6,
+   "banks": [
+    "inferior-temporal-gyrus",
+    "middle-temporal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right occipitotemporal sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-occipitotemporal-sulcus.glb",
+  "faces": 6458,
+  "centroid": [
+   38.69,
+   -42.98,
+   -17.71
+  ],
+  "bbox": [
+   [
+    28.09,
+    -75.57,
+    -38.09
+   ],
+   [
+    46.77,
+    -11.12,
+    -3.09
+   ]
+  ],
+  "sulcus": {
+   "area": 1240,
+   "depthMax": 16.7,
+   "depthMean": 10.6,
+   "banks": [
+    "fusiform-gyrus",
+    "inferior-temporal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right collateral sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-collateral-sulcus.glb",
+  "faces": 7420,
+  "centroid": [
+   21.88,
+   -53.42,
+   -12.04
+  ],
+  "bbox": [
+   [
+    7.8,
+    -106.09,
+    -38.58
+   ],
+   [
+    38.34,
+    -11.59,
+    7.7
+   ]
+  ],
+  "sulcus": {
+   "area": 1430,
+   "depthMax": 17.5,
+   "depthMean": 7.5,
+   "banks": [
+    "fusiform-gyrus",
+    "lingual-gyrus",
+    "parahippocampal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right cingulate sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-cingulate-sulcus.glb",
+  "faces": 9048,
+  "centroid": [
+   8.94,
+   17.4,
+   27.08
+  ],
+  "bbox": [
+   [
+    0.99,
+    -37.8,
+    -16.52
+   ],
+   [
+    18.39,
+    50.75,
+    48.35
+   ]
+  ],
+  "sulcus": {
+   "area": 1740,
+   "depthMax": 13.8,
+   "depthMean": 7.8,
+   "banks": [
+    "cingulate-gyrus",
+    "precentral-gyrus",
+    "superior-frontal-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right marginal sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-marginal-sulcus.glb",
+  "faces": 2494,
+  "centroid": [
+   11.12,
+   -42.41,
+   54.2
+  ],
+  "bbox": [
+   [
+    2.93,
+    -52.08,
+    40.99
+   ],
+   [
+    18.96,
+    -33.22,
+    74.7
+   ]
+  ],
+  "sulcus": {
+   "area": 480,
+   "depthMax": 15.6,
+   "depthMean": 9.2,
+   "banks": [
+    "postcentral-gyrus",
+    "precentral-gyrus",
+    "precuneus"
+   ]
+  }
+ },
+ {
+  "name": "Right subparietal sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-subparietal-sulcus.glb",
+  "faces": 3606,
+  "centroid": [
+   9.3,
+   -48.2,
+   34.88
+  ],
+  "bbox": [
+   [
+    1.76,
+    -65.35,
+    12.49
+   ],
+   [
+    24.84,
+    -32.56,
+    47.61
+   ]
+  ],
+  "sulcus": {
+   "area": 690,
+   "depthMax": 14.6,
+   "depthMean": 7.8,
+   "banks": [
+    "cingulate-gyrus",
+    "precuneus"
+   ]
+  }
+ },
+ {
+  "name": "Right parieto-occipital sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-parieto-occipital-sulcus.glb",
+  "faces": 6106,
+  "centroid": [
+   13.87,
+   -76.23,
+   25.56
+  ],
+  "bbox": [
+   [
+    1.76,
+    -97.07,
+    12.97
+   ],
+   [
+    27.31,
+    -56.62,
+    41.25
+   ]
+  ],
+  "sulcus": {
+   "area": 1170,
+   "depthMax": 20.1,
+   "depthMean": 10.6,
+   "banks": [
+    "cuneus",
+    "precuneus",
+    "superior-occipital-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right calcarine sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-calcarine-sulcus.glb",
+  "faces": 1500,
+  "centroid": [
+   5.15,
+   -85.13,
+   5.97
+  ],
+  "bbox": [
+   [
+    1.6,
+    -103.12,
+    2.51
+   ],
+   [
+    9.15,
+    -63.73,
+    11.06
+   ]
+  ],
+  "sulcus": {
+   "area": 240,
+   "depthMax": 6.1,
+   "depthMean": 2.5,
+   "banks": [
+    "cuneus",
+    "lingual-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right olfactory sulcus",
+  "side": "right",
+  "mesh": "gross/sulci/right-olfactory-sulcus.glb",
+  "faces": 3876,
+  "centroid": [
+   7.64,
+   33.12,
+   -24.15
+  ],
+  "bbox": [
+   [
+    -0.5,
+    7.9,
+    -33.71
+   ],
+   [
+    14.6,
+    61.06,
+    -11.83
+   ]
+  ],
+  "sulcus": {
+   "area": 750,
+   "depthMax": 10.3,
+   "depthMean": 4.0,
+   "banks": [
+    "anterior-orbital-gyrus",
+    "medial-orbital-gyrus",
+    "straight-gyrus"
+   ]
+  }
+ },
+ {
+  "name": "Right orbital sulci",
+  "side": "right",
+  "mesh": "gross/sulci/right-orbital-sulci.glb",
+  "faces": 3084,
+  "centroid": [
+   20.31,
+   37.14,
+   -22.41
+  ],
+  "bbox": [
+   [
+    6.47,
+    10.95,
+    -31.34
+   ],
+   [
+    40.05,
+    69.96,
+    -10.55
+   ]
+  ],
+  "sulcus": {
+   "area": 590,
+   "depthMax": 11.3,
+   "depthMean": 3.9,
+   "banks": [
+    "anterior-orbital-gyrus",
+    "lateral-orbital-gyrus",
+    "medial-orbital-gyrus",
+    "posterior-orbital-gyrus"
+   ]
+  }
+ }
+]

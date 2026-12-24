@@ -16,7 +16,7 @@ import { useLens } from './useLens'
 /** Distance the sheet must be pulled down before release dismisses it (phone). */
 const DISMISS_PX = 90
 
-const CORTEX: SystemId[] = ['telencephalon']
+const CORTEX: SystemId[] = ['telencephalon', 'sulci']
 const DEEP: SystemId[] = ['basal-ganglia', 'diencephalon', 'brainstem', 'cerebellum', 'ventricles', 'white-matter', 'cranial-nerves']
 const populated = (ids: SystemId[]) => ids.filter((id) => ALL_SYSTEM_IDS.includes(id))
 

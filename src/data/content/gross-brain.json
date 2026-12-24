@@ -2292,46 +2292,54 @@
     ]
   },
   "white-matter-of-left-temporal-lobe": {
-    "la": "Substantia alba lobi temporalis",
-    "uz": "Chakka bo'lagi oq moddasi",
+    "la": "Substantia alba hemispherii cerebri",
+    "uz": "Yarim shar oq moddasi",
     "description": {
-      "en": "The white-matter core of the temporal lobe: the temporal stem (uncinate and inferior fronto-occipital fasciculi, anterior commissure fibres, Meyer's loop of the optic radiation), the arcuate/superior longitudinal fasciculus in the posterior part and the inferior longitudinal fasciculus along its length.",
-      "uz": "Chakka bo'lagining oq modda o'zagi: chakka poyasi (uncinate va pastki fronto-oksipital tutamlar, old komissura tolalari, ko'rish radiatsiyasining Meyer halqasi), orqa qismida yoysimon/yuqori bo'ylama tutam va butun uzunligi bo'ylab pastki bo'ylama tutam."
+      "en": "The white-matter core of the whole hemisphere, between the cortex and the deep nuclei. It holds association fibres within one hemisphere, commissural fibres to the other side and projection fibres to and from the brainstem and spinal cord.",
+      "uz": "Butun yarim sharning po'stloq bilan chuqur yadrolar orasidagi oq modda o'zagi. Unda bitta yarim shar ichidagi assotsiativ, ikkinchi tomonga boruvchi komissural hamda miya ustuni va orqa miyaga boruvchi va ulardan keluvchi proyeksion tolalar bor."
     },
     "role": {
-      "en": "Carries language (arcuate), semantic (IFOF, ILF), limbic (uncinate) and visual (optic radiation) pathways through the temporal lobe.",
-      "uz": "Chakka bo'lagi orqali til (yoysimon), semantik (IFOF, ILF), limbik (uncinate) va ko'rish (ko'rish radiatsiyasi) yo'llarini o'tkazadi."
+      "en": "Connects cortical areas: the superior longitudinal and arcuate fascicles (language, attention), the inferior fronto-occipital and inferior longitudinal fascicles (meaning, vision), the uncinate fascicle and cingulum (memory, emotion), and the corona radiata and optic radiation (movement, sensation, sight).",
+      "uz": "Po'stloq sohalarini bog'laydi: yuqori bo'ylama va yoysimon tutamlar (nutq, diqqat), pastki peshona-ensa va pastki bo'ylama tutamlar (ma'no, ko'ruv), ilgaksimon tutam va singulum (xotira, hissiyot), nurli toj va ko'ruv nurlanishi (harakat, sezgi, ko'rish)."
     },
     "clinical": {
-      "en": "Temporal-lobe resection for epilepsy must respect Meyer's loop (superior quadrantanopia risk) and the arcuate fasciculus on the dominant side.",
-      "uz": "Epilepsiyada chakka bo'lagi rezeksiyasida Meyer halqasi (yuqori kvadrant anopsiya xavfi) va dominant tomonda yoysimon tutamni saqlash zarur."
+      "en": "Main site of multiple sclerosis plaques, small-vessel disease and glioma spread. A small lesion where fibres are packed, as in the corona radiata, can cause a large deficit.",
+      "uz": "Ko'p sklerozli o'choqlar, mayda tomirlar kasalligi va glioma tarqalishining asosiy joyi. Tolalar zich joylashgan yerda, masalan nurli tojda, kichik o'choq ham katta nuqson berishi mumkin."
     },
     "sources": [
       {
-        "title": "Wikipedia — Temporal lobe",
-        "url": "https://en.wikipedia.org/wiki/Temporal_lobe"
+        "title": "Wikipedia — White matter",
+        "url": "https://en.wikipedia.org/wiki/White_matter"
+      },
+      {
+        "title": "Wikipedia — Association fiber",
+        "url": "https://en.wikipedia.org/wiki/Association_fiber"
       }
     ]
   },
   "white-matter-of-right-temporal-lobe": {
-    "la": "Substantia alba lobi temporalis",
-    "uz": "Chakka bo'lagi oq moddasi",
+    "la": "Substantia alba hemispherii cerebri",
+    "uz": "Yarim shar oq moddasi",
     "description": {
-      "en": "The white-matter core of the temporal lobe: the temporal stem (uncinate and inferior fronto-occipital fasciculi, anterior commissure fibres, Meyer's loop of the optic radiation), the arcuate/superior longitudinal fasciculus in the posterior part and the inferior longitudinal fasciculus along its length.",
-      "uz": "Chakka bo'lagining oq modda o'zagi: chakka poyasi (uncinate va pastki fronto-oksipital tutamlar, old komissura tolalari, ko'rish radiatsiyasining Meyer halqasi), orqa qismida yoysimon/yuqori bo'ylama tutam va butun uzunligi bo'ylab pastki bo'ylama tutam."
+      "en": "The white-matter core of the whole hemisphere, between the cortex and the deep nuclei. It holds association fibres within one hemisphere, commissural fibres to the other side and projection fibres to and from the brainstem and spinal cord.",
+      "uz": "Butun yarim sharning po'stloq bilan chuqur yadrolar orasidagi oq modda o'zagi. Unda bitta yarim shar ichidagi assotsiativ, ikkinchi tomonga boruvchi komissural hamda miya ustuni va orqa miyaga boruvchi va ulardan keluvchi proyeksion tolalar bor."
     },
     "role": {
-      "en": "Carries language (arcuate), semantic (IFOF, ILF), limbic (uncinate) and visual (optic radiation) pathways through the temporal lobe.",
-      "uz": "Chakka bo'lagi orqali til (yoysimon), semantik (IFOF, ILF), limbik (uncinate) va ko'rish (ko'rish radiatsiyasi) yo'llarini o'tkazadi."
+      "en": "Connects cortical areas: the superior longitudinal and arcuate fascicles (language, attention), the inferior fronto-occipital and inferior longitudinal fascicles (meaning, vision), the uncinate fascicle and cingulum (memory, emotion), and the corona radiata and optic radiation (movement, sensation, sight).",
+      "uz": "Po'stloq sohalarini bog'laydi: yuqori bo'ylama va yoysimon tutamlar (nutq, diqqat), pastki peshona-ensa va pastki bo'ylama tutamlar (ma'no, ko'ruv), ilgaksimon tutam va singulum (xotira, hissiyot), nurli toj va ko'ruv nurlanishi (harakat, sezgi, ko'rish)."
     },
     "clinical": {
-      "en": "Temporal-lobe resection for epilepsy must respect Meyer's loop (superior quadrantanopia risk) and the arcuate fasciculus on the dominant side.",
-      "uz": "Epilepsiyada chakka bo'lagi rezeksiyasida Meyer halqasi (yuqori kvadrant anopsiya xavfi) va dominant tomonda yoysimon tutamni saqlash zarur."
+      "en": "Main site of multiple sclerosis plaques, small-vessel disease and glioma spread. A small lesion where fibres are packed, as in the corona radiata, can cause a large deficit.",
+      "uz": "Ko'p sklerozli o'choqlar, mayda tomirlar kasalligi va glioma tarqalishining asosiy joyi. Tolalar zich joylashgan yerda, masalan nurli tojda, kichik o'choq ham katta nuqson berishi mumkin."
     },
     "sources": [
       {
-        "title": "Wikipedia — Temporal lobe",
-        "url": "https://en.wikipedia.org/wiki/Temporal_lobe"
+        "title": "Wikipedia — White matter",
+        "url": "https://en.wikipedia.org/wiki/White_matter"
+      },
+      {
+        "title": "Wikipedia — Association fiber",
+        "url": "https://en.wikipedia.org/wiki/Association_fiber"
       }
     ]
   },
