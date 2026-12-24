@@ -1690,3 +1690,15 @@ Foydalanuvchi qarori: "Tarqatish" joyida qoladi, "Yo'lak" pastki panelda uchinch
   GPi nishoni modeldagi rangpar shardan 4–5 mm chetda, STN yadro chetida — kartada yozilgan.
 - 140 xil tomir nomiga o'zbekcha nom (`vesselNames.ts`), "yarim shar oq moddasi" ham.
 - Tekshiruv: `shot-corridor.mjs` (foydalanuvchidek), `check_corridors.py` (xom fayllardan, umumiy kodsiz).
+
+## KUB — ko'rinishlar orasida silliq o'tish va kub menyusi (2026-12-24, `atlas/view-cube`)
+
+Foydalanuvchi: "bir ko'rinishdan ikkinchisiga o'tsa otilib o'tyapti". Sabab: har kadrda joriy joydan `lerp` (ulushi o'sib boradi, shuning uchun
+yo'lning 90 % i 0,13 s da) va to'g'ri chiziq (kamera miyaga 27 % gacha yaqinlashardi); kadr siljishi (`setViewOffset`) bir zumda.
+- **`src/scene/glide.ts`**: azimut, balandlik, masofa (log), burilish markazi va kadr siljishi 5-darajali egri chiziq bilan; boshida mavjud tezlik saqlanadi,
+  yo'lda boshqa ko'rinish bosilsa ham silkinmaydi. 17–18° → 2–5° bir kadrda, masofa o'zgarmaydi. Foydalanuvchi ushlasa `letGo()`: faqat kadr joylashadi.
+  `prefers-reduced-motion` da o'tish bir zumda. Amaliyot xonasi kamerasi (`flyCamera`) o'zgarmagan.
+- **`cutSlide.ts`**: ko'rinish tanlansa kesim asta yopiladi, joyi eslab qolinadi.
+- **`ViewCube.tsx`**: kamera bilan aylanadigan kub (sudrasa model aylanadi), 6 tomon rasmi + ¾, burchak; `View` ga `right | back | bottom` qo'shildi, AI vositasida ham.
+  SABOQ: ichma-ich `preserve-3d` + `backface-visibility` WebKit rasmida buzildi. Endi har tomon alohida joylashadi, orqadagisi hisob bilan yashiriladi.
+- Tekshiruv: `scripts/shot-views.mjs`. WebKit'da bir marta menyu o'zi yopilgan, qayta sinovda takrorlanmadi, sababi noma'lum.

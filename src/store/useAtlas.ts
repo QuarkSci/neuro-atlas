@@ -7,7 +7,8 @@ import { ALL_SYSTEM_IDS, LAYER_BY_ID } from '@/data'
 
 export type Lang = 'en' | 'uz'
 export type Theme = 'dark' | 'light'
-export type View = 'three-quarter' | 'lateral' | 'front' | 'top'
+/** `lateral` is the subject's left side, the textbook one. */
+export type View = 'three-quarter' | 'lateral' | 'front' | 'top' | 'right' | 'back' | 'bottom'
 export type Panel = 'search' | null
 /** Which control the bottom dock shows: explode slider, peel slider or the cross-section atlas. */
 /**

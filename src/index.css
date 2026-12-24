@@ -1793,3 +1793,40 @@ button.co-row:hover { background: var(--fa-line); }
   .corridor-panel .co-now { padding: 0 14px 10px; }
   .corridor-panel .co-eye { width: 84px; height: 84px; }
 }
+
+/* ── View cube (the cube button's menu) ─────────────────────────────── */
+.view-menu { width: 296px; }
+.view-menu > .morph-body { padding: 8px; }
+.vc { --vc-half: 43px; user-select: none; -webkit-user-select: none; display: flex; flex-direction: column; gap: 8px; }
+.vc-stage {
+  position: relative; height: 178px; border-radius: 16px; overflow: hidden; touch-action: none; cursor: grab;
+  background: radial-gradient(120% 90% at 50% 34%, color-mix(in oklab, var(--fa-accent) 20%, transparent), transparent 68%), color-mix(in oklab, var(--ink) 5%, transparent);
+}
+.vc-stage:active { cursor: grabbing; }
+.vc-floor {
+  position: absolute; left: 50%; bottom: 22px; width: 150px; height: 26px; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, #000 42%, transparent), transparent); pointer-events: none;
+}
+.vc[data-tone='light'] .vc-floor { opacity: 0.45; }
+.vc-cube { position: absolute; left: 50%; top: 80px; width: 0; height: 0; perspective: 620px; perspective-origin: 0 0; }
+.vc-face {
+  position: absolute; left: calc(-1 * var(--vc-half)); top: calc(-1 * var(--vc-half)); width: calc(2 * var(--vc-half)); height: calc(2 * var(--vc-half));
+  border-radius: 13px; overflow: hidden; cursor: pointer;
+  background: linear-gradient(150deg, #33404f, #1a222c 70%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2), inset 0 14px 22px -14px rgb(255 255 255 / 0.35);
+  transition: filter 0.18s;
+}
+.vc[data-tone='light'] .vc-face { background: linear-gradient(150deg, #ffffff, #d9e1ea 75%); box-shadow: inset 0 0 0 1px rgb(20 40 70 / 0.14), inset 0 14px 22px -14px #fff; }
+.vc-face:hover { filter: brightness(1.14); }
+.vc-face img { width: 100%; height: 100%; padding: 7px; object-fit: contain; pointer-events: none; }
+.vc-face b { position: absolute; left: 8px; top: 5px; font-size: 12px; font-weight: 650; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
+.vc[data-tone='light'] .vc-face b { color: #14304f; text-shadow: 0 0 3px #fff; }
+.vc-angles { position: absolute; left: 12px; bottom: 11px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--fa-muted); }
+.vc-tq { position: absolute; right: 8px; bottom: 6px; min-height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; background: color-mix(in oklab, var(--ink) 9%, transparent); }
+.vc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.vc-card { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 4px 6px; border-radius: 14px; font-size: 12.5px; background: color-mix(in oklab, var(--ink) 5%, transparent); transition: background 0.18s; }
+.vc-card img { width: 60px; height: 60px; object-fit: contain; transition: scale 0.3s var(--lg-glide); }
+.vc-card:hover:not(:disabled, [aria-checked='true']) { background: color-mix(in oklab, var(--ink) 10%, transparent); }
+.vc-card:hover:not(:disabled) img { scale: 1.07; }
+.vc-card[aria-checked='true'], .vc-tq[aria-checked='true'] { background: var(--fa-accent); color: #fff; }
+.vc-card:disabled, .vc-tq:disabled { opacity: 0.35; }
+@media (prefers-reduced-motion: reduce) { .vc-card img { transition: none; } }
