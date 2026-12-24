@@ -3,6 +3,8 @@
 **Yangi chat ochsangiz:** pastdagi "1. Yagona Claude Code prompti" ni nusxalang. Antigravity uchun "2. Antigravity prompti".
 Avvalgi matn (eski promptlar bilan) git tarixida: `git show 22f37e8:docs/handoff/NEW-CHAT.md`.
 
+**Navbatdagi ish (2026-12-24): umumiy atlas interfeysi — shisha, tugma animatsiyasi, ranglar. Hujjat va prompt: `docs/handoff/UI-PRO.md`.**
+
 ## Hozirgi holat
 
 | Ish | Branch | Holat |

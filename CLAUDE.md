@@ -75,6 +75,7 @@ Brauzer testlari faqat navbat bilan: `scripts/or-verify.sh` (`int/rl` da). `sx/m
 Branch `atlas/pro-or` (= `int/rl` + `atlas/pro`), worktree `.claude/worktrees/atlas-pro`; tafsilot `docs/HISTORY.md` "ATLAS-PRO".
 Chap/o'ng to'liq, `sulci` tizimi (20 juft egat), uzluksiz kesim hajmi (`tissueCap.ts`), chuqurlik boshqaruvi, logo, operatsiya xonasi tugmasi.
 Meshlar: `public/meshes/{gross/sides,gross/sulci,volume}` (retsept `pipeline/README.md` 10). `sx/main`/`master` ga faqat rozilik bilan.
+**Navbatdagi ish: `docs/handoff/UI-PRO.md`** (shisha shaffofligi, tugma ichidan ochilish animatsiyasi, ranglar farqi).
 Ochiq qaror: "Tarqatish" (Explode) o'rniga nima bo'ladi — foydalanuvchi javobisiz o'zgartirilmaydi.
 
 ## KEYINGI SESSIYA — shu yerdan boshlang (2026-11-22, ikki agent: Claude + Antigravity)
