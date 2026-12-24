@@ -6,7 +6,7 @@
  *
  *   node scripts/audit-glass.mjs [outDir] [--plain] [--only sidebar,menu] [--min 4.5]
  *
- * --plain drops `lg-on`, i.e. checks what Safari and Firefox get. A label's
+ * --plain drops `lg-gl`, i.e. checks the CSS body used without the scene's lens. A label's
  * score is the 5th percentile of its WCAG contrast over its box. Exits 1 if
  * any label scores below --min. With outDir, saves a page per state.
  */
@@ -83,7 +83,7 @@ try {
       s.dirty = true
     }, 16)
   })
-  if (plain) await p.evaluate(() => document.documentElement.classList.remove('lg-on'))
+  if (plain) await p.evaluate(() => document.documentElement.classList.remove('lg-gl'))
   for (const [name, open] of Object.entries(STATES)) {
     if (only && !only.split(',').includes(name)) continue
     for (const theme of ['light', 'dark']) {

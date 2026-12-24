@@ -191,7 +191,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
  * (falcon-anatomy Figma file) instead of being decorated by hand:
  *
  *   Body      none. A flat fill turns milky and washes the colours out, so the
- *             tone filters in liquidGlass.ts move only the luminance of what is
+ *             scene's lens (scene/glassPass.ts) moves only the luminance of what is
  *             behind, and hues come through at full strength;
  *   Rim       lit from above: a hairline along the top and a fainter one along
  *             the bottom, dying out on the flanks (measured on a recording of
@@ -204,7 +204,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
   /* Secondary labels sit on live colour here, not on a flat body: they need more ink. */
   --fa-muted: color-mix(in oklab, var(--ink) 74%, transparent);
   --lg-frost: 14px;
-  /* Without `lg-on` (WebKit, Gecko): a tint does the job of the tone filter. */
+  /* The plain CSS body, for sheets that do not lie on the scene and until it has loaded. */
   background: var(--lg-fill-deep);
   backdrop-filter: blur(var(--lg-frost)) var(--lg-through);
   -webkit-backdrop-filter: blur(var(--lg-frost)) var(--lg-through);
@@ -213,15 +213,16 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 }
 /* Controls are clear, menus and panels frosted: the system draws the same line. */
 .glass.lens { --lg-frost: 6px; --fa-muted: color-mix(in oklab, var(--ink) 88%, transparent); background: var(--lg-fill); }
-:where(.lg-on) .glass { background: none; backdrop-filter: blur(var(--lg-frost)) var(--lg-url,) var(--lg-tone-deep); -webkit-backdrop-filter: blur(var(--lg-frost)) var(--lg-url,) var(--lg-tone-deep); }
-:where(.lg-on) .glass.lens { --lg-frost: 1.2px; background: none; backdrop-filter: blur(var(--lg-frost)) var(--lg-url,) var(--lg-tone); -webkit-backdrop-filter: blur(var(--lg-frost)) var(--lg-url,) var(--lg-tone); }
+/* Over the scene the canvas draws the slab itself, bend and frost, in every browser (scene/glassPass.ts); the element adds only label and rim. */
+html.lg-gl:not(.or-on) .glass:not(.sv-card, .about-panel, .lg-over, .glass .glass) { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, transparent); }
 /* The selection adds contrast instead of spending it: no tray, a pale capsule under dark ink, a faint one under white. */
 .glass.lens .seg { background: none; }
 .glass.lens .lens-blob:not(.held) { background: var(--lg-pick); }
 /* Glass inside glass sees only its parent, not the scene: give it a body. */
 .glass .glass { background: var(--popover); backdrop-filter: none; -webkit-backdrop-filter: none; }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass.lens { background: var(--popover); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .glass { background: var(--popover) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
 
 
@@ -773,9 +774,8 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 /* ── Liquid Glass II: refraction, the lens indicator, press physics ─────────
  *
  * Modelled on a screen recording of the system material (tab bar, iOS 26):
- *  1. the body bends what is behind it at the rim — `liquidGlass.ts` supplies
- *     a per-size displacement filter as `--lg-url` (Blink only; elsewhere the
- *     frosted `.glass` above is the whole story);
+ *  1. the body bends what is behind it at the rim — the scene
+ *     draws it under every control (`scene/glassPass.ts`), in every browser;
  *  2. the selection is one capsule that glides between items, and while held
  *     swells into a clear lens, enlarging the item under it (`useLens.ts`);
  *  3. controls give under the finger and spring back with a little overshoot.
@@ -1024,8 +1024,6 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
   --fa-fill: color-mix(in oklab, var(--ink) 7%, transparent);
   --fa-glass-shadow: 0 6px 20px color-mix(in oklab, #000 12%, transparent);
   /* Glass: tone filters where they work, tints where they do not. */
-  --lg-tone: url(#lg-tone-light);
-  --lg-tone-deep: url(#lg-tone-light-deep);
   --lg-fill: color-mix(in oklab, #fff 46%, transparent);
   --lg-fill-deep: color-mix(in oklab, #fff 66%, transparent);
   --lg-through: saturate(1.8);
@@ -1045,8 +1043,6 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
   --fa-muted: color-mix(in oklab, var(--ink) 62%, transparent);
   --fa-fill: color-mix(in oklab, var(--ink) 13%, transparent);
   --fa-glass-shadow: 0 6px 20px color-mix(in oklab, #000 38%, transparent), inset 0 1px 0 color-mix(in oklab, #fff 24%, transparent), inset 0 -1px 0 color-mix(in oklab, #000 20%, transparent);
-  --lg-tone: url(#lg-tone-dark);
-  --lg-tone-deep: url(#lg-tone-dark-deep);
   --lg-fill: color-mix(in oklab, #14171d 30%, transparent);
   --lg-fill-deep: color-mix(in oklab, #14171d 48%, transparent);
   --lg-through: brightness(0.6) saturate(1.7);

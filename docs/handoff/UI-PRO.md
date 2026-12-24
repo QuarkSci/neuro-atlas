@@ -1,6 +1,6 @@
 # UI-PRO — shisha, tugma animatsiyasi, ranglar (yangi chat uchun, 2026-12-24)
 
-Foydalanuvchining uch talabi, uning so'zlari bilan. 1-vazifaning Chromium qismi tayyor (`atlas/ui-pro`), Safari qismi ishda; 2 va 3 boshlanmagan.
+Foydalanuvchining uch talabi, uning so'zlari bilan. 1-vazifa ✅ (`atlas/ui-pro`, hamma brauzerda); 2-vazifa ishda; 3 boshlanmagan.
 Hammasi professional darajada bo'lsin, "qancha ketishidan qat'iy nazar".
 
 1. "liquid glass o'zgarib qolgan, transparency ni oshirish kerak, oldin unday emasdi, imkon qadar haqiqiy liquid glass ga yaqin qilish kerak"
@@ -32,7 +32,7 @@ shu sabab kadrlar bilan solishtirilmagan. Foydalanuvchidan videoni `neuro-atlas-
 ## 1. Shisha
 
 **Foydalanuvchi Safari'da ishlaydi** (3025 ga ulangan jarayon bo'yicha aniqlandi). `backdrop-filter: url()` u yerda hech narsa chizmaydi, shuning uchun Chromium'dagi
-sinish unga ko'rinmaydi. Har tekshiruv WebKit'da ham qilinsin. Yechim yo'nalishi: linzani `BrainScene` ichida WebGL bilan chizish.
+sinish unga ko'rinmaydi. Har tekshiruv WebKit'da ham qilinsin. **Yechildi:** linza `src/scene/glassPass.ts` da, sahnaning o'zida chiziladi; `liquidGlass.ts` olib tashlandi. Quyidagi "Texnik cheklovlar" eski.
 
 **Ochiq (shishaga aloqasiz):** `audit-pick` GPU bilan (`NA_GPU=1`) 55 ta farq beradi, dasturiy rejimda 0; `atlas/pro-or` da ham aynan shunday. Taxmin: GPU'da to'qima
 hajmi 6 s ichida yuklanadi va kesimda nom hajmdan olinadi, audit esa meshlar bilan solishtiradi. Ayrimlari shubhali (yuqori peshona pushtasi → "chap chakka oq moddasi").

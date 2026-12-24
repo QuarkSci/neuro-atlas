@@ -1619,3 +1619,14 @@ Branch `atlas/ui-pro` (`atlas/pro-or` dan). Panellarning zich fonlari (52–93 %
 - Operatsiya xonasining zich panellari ataylab o'zgarmadi.
 - Testlar: tsc, build ✓; `or-verify.sh` 27/27; audit-lesions 0; audit-sections 7 ta ustma-ustlik (avvalgidek); audit-pick oddiy 0, GPU 55 (branch asosida ham 55).
 - **Cheklov:** sinish faqat Chromium'da. Foydalanuvchi Safari'da ishlaydi va uni ko'rmadi; keyingi qadam WebGL linza.
+
+### UI-PRO — shisha, 2-qism: hamma brauzerda, 2026-12-24
+
+Sabab: CSS orqali sinish faqat Chromium'da ishlaydi, foydalanuvchi esa Safari'da ("liquid effect yo'q"). Panellar ortida o'zimizning canvas turgani uchun linza endi
+sahnada chiziladi: `src/scene/glassPass.ts`. Tayyor kadr teksturaga olinadi, har `.glass` ostida Snell sinishi, rang ajralishi, yorqinlik filtri va chet yaltirashi bilan
+qayta chiziladi; katta panelda cheti aniq, o'rtasi 14 px xiralikda (chorak o'lchamda Gauss). Nusxa saqlanadi: faqat panel siljisa miya qayta chizilmaydi (~1 ms).
+- `liquidGlass.ts` olib tashlandi, optika bitta yo'lda. `.about-panel`, `.sv-card` va operatsiya xonasi oddiy CSS tanada qoladi.
+- Ustma-ust panel (menyu Inspector ustida): tepadagisi `.lg-over` zich varaq bo'ladi. Sahna yorliqlari panel ostida `clip-path` bilan kesiladi (aks holda o'tkir ko'rinadi).
+- Safari dvigateli (WKWebView) da rasm va vaqt: kadr 10 → 13 ms. Chrome 1440×900@2, ikki katta panel ochiq: CSS xiralik 8.7 → 11.3 ms.
+- `audit-glass.mjs` 0 va `--plain` 0; tsc, build ✓; `or-verify.sh` 27/27; audit-pick GPU 55 (oldingidek, ochiq ish).
+- Sinalmagan: haqiqiy telefon, Firefox.

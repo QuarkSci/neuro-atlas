@@ -6,7 +6,7 @@
  *   node scripts/shot-glass.mjs outDir [--w 900 --h 560 --dpr 2 --wait 9000]
  *
  * Writes rest.png (whole page), dock-rest.png, dock-held.png, dock-drag.png,
- * top-held.png and prints the filters `liquidGlass.ts` has registered.
+ * top-held.png and says whether the scene draws the glass.
  */
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
@@ -54,8 +54,7 @@ try {
   await sleep(wait)
   await page.evaluate(() => (window.__keep = setInterval(() => (window.__scene.dirty = true), 16)))
   await sleep(300)
-  console.log('filters:', await page.evaluate(() => [...document.querySelectorAll('filter')].map((f) => f.id).join(' ')))
-  console.log('lg-on:', await page.evaluate(() => document.documentElement.classList.contains('lg-on')))
+  console.log('lg-gl:', await page.evaluate(() => document.documentElement.classList.contains('lg-gl')))
 
   const box = async (sel, pad = 26) => {
     const r = await page.evaluate((s) => {

@@ -17,6 +17,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { SECTIONS, scenePlane, type Section } from '@/data/sections'
 import { buildCap } from './caps'
 import { TissueCap } from './tissueCap'
+import { GlassPass } from './glassPass'
 import { chainLoops, decimate, planeBasis, sliceSegments, smoothLoop, unionOutline } from './slice'
 import type { Mode } from '@/store/useAtlas'
 import type { LessonStage, Mni } from '@/data/lessons'
@@ -182,6 +183,8 @@ export class BrainScene {
   private timer = new T.Timer()
   private frame = 0
   private dirty = true
+  /** Refraction under the glass controls, drawn into the frame (see glassPass.ts). */
+  private glass: GlassPass
   /** Extra frames rendered after the last change so compositors always get a settled image. */
   private settle = 0
 
@@ -301,6 +304,7 @@ export class BrainScene {
     r.localClippingEnabled = true
     r.domElement.setAttribute('aria-label', 'Interactive brain. Drag to orbit, scroll to zoom, tap a structure to inspect it.')
     host.appendChild(r.domElement)
+    this.glass = new GlassPass(r, host)
 
     this.labelLayer = document.createElement('div')
     this.labelLayer.className = 'part-labels'
@@ -512,6 +516,7 @@ export class BrainScene {
     this.disposed = true
     this.clearTissue()
     this.tissue.dispose()
+    this.glass.dispose()
     this.brainOutline?.dispose()
     cancelAnimationFrame(this.frame)
     window.clearTimeout(this.aoTimer)
@@ -2214,18 +2219,20 @@ export class BrainScene {
     if (c.autoRotate) this.dirty = true
 
     this.last = s
+    const glassMoved = this.glass.measure()
     if (this.dirty) this.settle = Math.max(this.settle, 3)
     if (this.settle > 0) {
       this.settle--
       // Labels and markers are projected through the same (head-coupled) camera the frame is drawn with.
       this.withEye(() => {
         this.draw(s)
+        this.glass.draw(true)
         this.updateLabels()
         this.updateMarkers()
         this.updateLessonLabels()
       })
       this.dirty = false
-    }
+    } else if (glassMoved) this.glass.draw(false)
   }
 
   /**
