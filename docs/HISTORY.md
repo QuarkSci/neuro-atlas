@@ -1738,3 +1738,5 @@ qilish kerak". Namuna ma'qullangach to'rt band to'liq qilindi. "Tarqatish" joyid
   Insult/yo'lak MRI'da faqat o'z bo'limidan ochilganda chiziladi, aks holda aloqasi yo'q tuzilma ustida ko'rinardi.
 - Tezlik (WebKit): MRI ~0,4 s da ochiladi, tromb slayderi 17 ms (avval 78), yo'lak slayderi 27 ms.
 - Tekshiruv: `shot-stroke.mjs [numbers|pictures]`, `shot-use.mjs [mri|plan|places]`. Haqiqiy telefonda sinalmagan (faqat o'lchami taqlid qilingan).
+- **Birlashtirish (2026-12-24):** foydalanuvchi roziligi bilan `int/rl` da (`3f0330d`), GitHub'ga yuborilmagan, `sx/main` va `master` da yo'q. `int/rl` ning o'zida qayta tekshirildi:
+  `or-verify` 27/27, `shot-use` ×3, `shot-stroke` ×2, `shot-corridor`, `shot-mri`, `shot-views`, tsc va build xatosiz.
