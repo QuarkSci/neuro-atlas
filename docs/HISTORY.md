@@ -1673,3 +1673,20 @@ Talab: "atlasda ranglar bir biriga juda juda yaqin". Sabab: rang tizimdan olinib
   oddiy Atlas 31 ta.
 - **Tekshiruv.** tsc, build ✓; `or-verify.sh` 27/27; `audit-glass` 0; `audit-pick` 0 (GPU'da ham); `audit-lesions` 0; `audit-sections` 15/7 avvalgidek; WebKit va
   390×800 da ko'rildi. Sinalmagan: haqiqiy telefon, Safari ilovasining o'zi, Firefox.
+
+## YO'LAK — jarrohlik yo'lagi (2026-12-24, `atlas/corridor`)
+
+Foydalanuvchi qarori: "Tarqatish" joyida qoladi, "Yo'lak" pastki panelda uchinchi bo'lim (`mode: 'corridor'`).
+- **Hisob** (`src/scene/corridor.ts`, MNI mm): yo'l chiziq miyaga birinchi kirgan joydan nishongacha; har 0,25 mm da to'qima hajmidan (0,9 mm) tuzilma,
+  har tomirgacha eng qisqa masofa (`nearest`: masofa 1 mm da 1 mm dan tez kamaymaydi, shuning uchun sakrab o'tish xavfsiz), quvur ichidagi hajm ulushlari.
+- **3D** (`corridorLink.ts`): 4-kesim tekisligi yo'l bo'ylab, operator tomoni olinadi; quvur, uchi, nishon, 13 mm ichidagi tomirlar.
+  Nuqta tanlash `tapOverride` orqali: kirish — butun miya yuzasida, nishon — kesim yuzasida yoki ro'yxatdan.
+- **Karta** (`CorridorPanel.tsx`, `corridorEye.ts`): yo'lak ichidan ko'rinish, kesiladigan to'qimalar, yaqin tomirlar; PhD: MNI, AC–PC burchaklari, hajmlar.
+  Namunada ichki ko'rinish ko'zgudagidek teskari edi (belgilar to'g'ri, tomonlar almashgan) — to'g'rilandi: o'ng × tepa = kuzatuvchi tomonga.
+- **Tayyor yo'llar** (`corridors.json`, `export-corridors.mjs`): Kocher, STN, GPi, Vim, ikki tomon. Frazier va Keen yo'q: ular uchun inion va eshituv
+  yo'lini modelda ishonchli topish kerak. SABOQ: birinchi hisob faqat manba burchaklariga tayangan edi va Vim kirishi toj chokidan 19–20 mm orqaga,
+  harakat po'stlog'iga tushgan. Mustaqil hisob buni topmaydi (sonlar to'g'ri, reja noto'g'ri), rasm ko'rsatdi. Endi kirish suyak belgilaridan (yon masofa,
+  chokdan oldinda), harakat po'stlog'i va tomirlardan xoli; burchak farqi (Vim 8–11°) kartada yozilgan. Model AC–PC si 32 mm (adabiyotda 23–28).
+  GPi nishoni modeldagi rangpar shardan 4–5 mm chetda, STN yadro chetida — kartada yozilgan.
+- 140 xil tomir nomiga o'zbekcha nom (`vesselNames.ts`), "yarim shar oq moddasi" ham.
+- Tekshiruv: `shot-corridor.mjs` (foydalanuvchidek), `check_corridors.py` (xom fayllardan, umumiy kodsiz).

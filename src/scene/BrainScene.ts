@@ -1018,6 +1018,11 @@ export class BrainScene {
 
   /** Choose the framing for the current mode: assembled, exploded or isolated. */
   private frameFor(s: SceneSnapshot, animate: boolean, dir?: T.Vector3) {
+    if (this.corridorView && s.mode === 'corridor' && !s.isolate) {
+      const picked = this.last && this.last.view !== s.view
+      this.fitBox(this.corridorView.box, dir ?? (picked ? s.view : this.corridorView.dir), this.insets(), animate, 1)
+      return
+    }
     if (s.lesson && this.frameLesson(s.lesson, animate)) return
     if (s.isolate) {
       const box = this.visibleBox()
@@ -1298,6 +1303,48 @@ export class BrainScene {
   /** The shared section planes: layers added outside the atlas parts (src/or/anatomy) clip with the same array. */
   get sectionPlanes() {
     return this.clipPlanes
+  }
+
+  // ── Surgical corridor (scene/corridorLink) ──────────────────────────
+  private corridorView: { box: T.Box3; dir: T.Vector3 } | null = null
+  private corridorOn = false
+
+  /** The tissue volume behind the cut faces; asking for it starts the download. */
+  get tissueState(): 'ready' | 'loading' | 'failed' {
+    return this.tissue.ready ? 'ready' : this.tissue.broken ? 'failed' : 'loading'
+  }
+
+  /** The structure at an MNI point, whether or not it is on screen; null outside the brain. */
+  tissueAt(p: readonly [number, number, number]) {
+    return this.tissue.at({ x: -p[0], y: p[2], z: p[1] }, true)
+  }
+
+  /** Corridor mode: the plane that opens the path (null: whole brain, while an entry is being chosen) and where to look from. */
+  setCorridor(on: boolean, cut: { plane: T.Plane; box: T.Box3; dir: T.Vector3 } | null) {
+    const was = this.corridorOn
+    this.corridorOn = on
+    // In the learn tab the fourth plane belongs to the section cut.
+    if (!this.cutKey) {
+      if (cut) this.clipPlanes[3].copy(cut.plane)
+      else if (on || was) this.clipPlanes[3].constant = 1e5
+    }
+    if (cut) {
+      this.corridorView = { box: cut.box, dir: cut.dir }
+      if (this.state) this.fitBox(cut.box, cut.dir, this.insets(), true, 1)
+    } else if (!on) this.corridorView = null
+    this.dirty = true
+  }
+
+  /** The visible cut face under (x, y): the point and the tissue there. */
+  pickFace(x: number, y: number): { point: T.Vector3; id: string } | null {
+    return this.withEye(() => {
+      const w = this.host.clientWidth,
+        h = this.host.clientHeight
+      this.raycaster.setFromCamera(new T.Vector2((x / w) * 2 - 1, -(y / h) * 2 + 1), this.camera)
+      const point = this.raycaster.ray.intersectPlane(this.clipPlanes[3], new T.Vector3())
+      const id = point && this.clipPlanes[3].constant < 1e4 ? this.tissue.at(point) : null
+      return point && id ? { point, id } : null
+    })
   }
 
   /** Ask for a redraw (the room animates lights and screens on its own). */
@@ -2420,6 +2467,7 @@ export class BrainScene {
       !s.isolate &&
       !s.lesson &&
       !this.cutKey &&
+      !this.corridorOn &&
       !s.sectionId
     )
   }

@@ -121,9 +121,8 @@ tanlash ko'ki va egatlar hamma rang ustida ko'rinadi. Parcellation qatlamlari, d
   `toggleSystem('skull')` va `('meninges')` ularni yoqadi: standartda o'chiq.
 
 ## Ochiq qarorlar (foydalanuvchiniki)
-- `atlas/pro-or` ni `int/rl` / `sx/main` ga, `atlas/pro` ni `master` ga birlashtirish va push: rozilik **berilmagan**.
-- "Tarqatish" o'rniga nima: taklif jarrohlik yo'lagi (kirish nuqtasi + nishon, slayder mm bo'yicha ichkariga, kesib o'tiladigan tuzilmalar va tomirgacha
-  masofa). Javob **berilmagan**, tugmaga tegilmaydi.
+- `atlas/ui-pro` (ichida `atlas/pro-or`) `int/rl` ga birlashtirilgan (`88644d7`, lokal, push qilinmagan). `sx/main`, `master` va push: rozilik **berilmagan**.
+- "Tarqatish" joyida qoladi (foydalanuvchi qarori); jarrohlik yo'lagi pastki panelda uchinchi bo'lim: `atlas/corridor`, `docs/HISTORY.md` "YO'LAK". Birlashtirish so'raladi.
 - Qolgan kamchiliklar: 7 tuzilmaning chap/o'ng jufti mos emas (qattiq parda 29 %, sababi noma'lum); miyacha varaqlari sxematik;
   kalkarin egat sayoz (manba shunday); tezlik foydalanuvchining oddiy Chrome'ida sinalmagan.
 

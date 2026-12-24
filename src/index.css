@@ -1719,3 +1719,77 @@ html.or-on .identity-text { display: none; }
 .sidebar .system-dot { width: 10px; height: 10px; }
 .structure-meta small { display: block; margin-top: 2px; font-size: 11px; }
 @media (pointer: coarse) { .colour-key button { min-height: 40px; } }
+
+/* ── Surgical corridor ───────────────────────────────────────────────────
+ * The card shares the inspector's place and steps aside for it. The slider's
+ * track is the path itself: each stretch in the colour of the tissue there. */
+.rail-track.banded input[type='range']::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--bands); box-shadow: 0 0 0 0.5px color-mix(in oklab, var(--ink) 26%, transparent); }
+.rail-track.banded input[type='range']::-moz-range-track { height: 8px; border-radius: 4px; background: var(--bands); box-shadow: 0 0 0 0.5px color-mix(in oklab, var(--ink) 26%, transparent); }
+.rail-track.banded input[type='range']::-webkit-slider-thumb { margin-top: -7px; }
+.corridor-panel { bottom: auto; max-height: calc(100dvh - var(--bar-h) - 3 * var(--edge)); }
+.corridor-panel > .morph-body { display: flex; flex-direction: column; min-height: 0; max-height: inherit; }
+.co-head { display: flex; align-items: flex-start; gap: 2px; padding: 16px 8px 10px 18px; flex: none; }
+.co-head > div { flex: 1; min-width: 0; }
+.co-head h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.25; letter-spacing: -0.2px; text-wrap: balance; }
+.co-head p { margin: 3px 0 0; font-size: 12px; line-height: 1.4; color: var(--fa-muted); }
+.co-head .icon-button { min-width: 34px; min-height: 34px; margin-top: -5px; }
+.co-now { display: flex; align-items: center; gap: 14px; padding: 0 18px 12px; flex: none; }
+.co-eye { width: 124px; height: 124px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--fa-line); }
+.co-now > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.co-now strong { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+.co-now small { font-size: 11px; line-height: 1.35; color: var(--fa-muted); }
+.co-here { font-size: 12.5px; line-height: 1.35; }
+.co-here .swatch { display: inline-block; margin-right: 6px; vertical-align: -1px; }
+.co-empty { margin: 0; padding: 2px 18px 14px; font-size: 13px; line-height: 1.5; color: var(--fa-muted); }
+.co-ask { display: flex; align-items: center; gap: 10px; margin: 0 12px 12px; padding: 10px 10px 10px 12px; border-radius: 16px; background: var(--fa-accent-soft); font-size: 12.5px; line-height: 1.4; flex: none; }
+.co-ask svg { flex: none; color: var(--fa-accent-ink); }
+.co-ask span { flex: 1; }
+.co-ask .strip-btn { flex: none; }
+.co-scroll { overflow-y: auto; min-height: 0; padding: 0 18px 16px; scrollbar-width: thin; scrollbar-color: var(--fa-line) transparent; border-top: 1px solid var(--fa-line); }
+.co-scroll section { margin-top: 14px; }
+.co-scroll h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--fa-muted); }
+.co-chips { display: flex; gap: 6px; }
+.co-chip { flex: 1; height: 34px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--fa-fill); color: var(--foreground); }
+.co-chip.on { background: var(--fa-accent-fill); color: #fff; }
+.co-side { display: flex; margin-top: 8px; padding: 3px; }
+.co-side > button { flex: 1; }
+.co-points { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.co-points .strip-btn { justify-content: center; height: 34px; padding: 0 8px; white-space: nowrap; }
+.co-points .strip-btn:disabled { opacity: 0.4; }
+.co-select { position: relative; display: flex; align-items: center; gap: 10px; height: 34px; margin-top: 8px; font-size: 12.5px; }
+.co-select > span, .co-width > span { flex: none; color: var(--fa-muted); }
+.co-select select { flex: 1; min-width: 0; height: 100%; padding: 0 30px 0 12px; border: 0; border-radius: 999px; font: inherit; color: var(--foreground); background: var(--fa-fill); appearance: none; -webkit-appearance: none; text-overflow: ellipsis; cursor: pointer; }
+.co-select select option { color: #0d1524; background: #fff; }
+.co-select > svg { position: absolute; right: 12px; pointer-events: none; color: var(--fa-muted); }
+.co-width { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12.5px; }
+.co-width .rail-track { flex: 1; }
+.co-width b { flex: none; width: 44px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.co-row { display: flex; align-items: flex-start; gap: 8px; width: calc(100% + 16px); margin: 0 -8px; padding: 4px 8px; border-radius: 9px; font-size: 12.5px; line-height: 1.35; text-align: left; transition: background 0.18s, opacity 0.18s; }
+.co-row .swatch { flex: none; margin-top: 3px; }
+.co-row > span { flex: 1; min-width: 0; }
+.co-row b { flex: none; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; color: var(--fa-muted); }
+.co-row b small { display: block; font-size: 10.5px; font-weight: 400; }
+.co-row b.hit { color: var(--co-warn); }
+button.co-row:hover { background: var(--fa-line); }
+.co-row.on { background: color-mix(in oklab, var(--ink) 12%, transparent); }
+.co-row.off > * { opacity: 0.55; }
+:root { --co-warn: #c4271c; }
+.dark { --co-warn: #ff8a7a; }
+.co-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--fa-muted); }
+.co-more { display: flex; align-items: center; gap: 6px; height: 34px; font-size: 13px; font-weight: 500; color: var(--foreground); }
+.co-more svg { transition: rotate 0.25s; }
+.co-more[aria-expanded='true'] svg { rotate: 180deg; }
+.co-scroll .spec-grid { margin-bottom: 12px; }
+.co-refs { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 0; font-size: 11.5px; }
+.co-refs a { display: inline-flex; align-items: center; gap: 2px; color: var(--fa-muted); text-decoration: none; }
+.co-refs a:hover { color: var(--foreground); }
+@media (min-width: 768px) {
+  .co-fold { display: none; }
+}
+@media (max-width: 767px) {
+  /* Above the strip, so the slider stays in reach; short, so the cut stays in sight. */
+  .corridor-panel { top: auto; bottom: calc(14px + var(--bar-h) + 10px + 72px); max-height: 38dvh; }
+  .corridor-panel .co-head { padding: 12px 6px 8px 14px; }
+  .corridor-panel .co-now { padding: 0 14px 10px; }
+  .corridor-panel .co-eye { width: 84px; height: 84px; }
+}

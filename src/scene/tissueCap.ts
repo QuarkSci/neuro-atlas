@@ -219,6 +219,11 @@ export class TissueCap {
     this.loading = false
   }
 
+  /** The volume could not be fetched: there will be no tissue. */
+  get broken() {
+    return this.failed
+  }
+
   has(id: string) {
     return TISSUE_INDEX.has(id)
   }
@@ -280,8 +285,8 @@ export class TissueCap {
     return mesh
   }
 
-  /** The structure whose cut tissue lies at a scene point, or null outside the brain or on a hidden one. */
-  at(p: T.Vector3): string | null {
+  /** The structure whose cut tissue lies at a scene point, or null outside the brain or on a hidden one (`all`: hidden ones too). */
+  at(p: { x: number; y: number; z: number }, all = false): string | null {
     if (!this.raw) return null
     const i = Math.round((-p.x - ORIGIN.x) / STEP),
       j = Math.round((p.z - ORIGIN.y) / STEP),
@@ -291,7 +296,7 @@ export class TissueCap {
       o = i + NX * (j + NY * k)
     if (this.raw[o] < 128) return null
     const l = this.raw[4 * n + o]
-    return l && !this.hiddenIds.has(l) ? meta.parts[l] : null
+    return l && (all || !this.hiddenIds.has(l)) ? meta.parts[l] : null
   }
 
   dispose() {

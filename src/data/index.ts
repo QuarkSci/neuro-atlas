@@ -1,3 +1,4 @@
+import { fallbackUz } from './vesselNames'
 import raw from './parts.json'
 import type { Atlas, Concept, L10n, Layer, LayerId, Part, System, SystemId } from './types'
 import { contentFor } from './content'
@@ -195,6 +196,12 @@ for (const p of PARTS) {
     p.name.uz = sidedName(entry.uz, p)
     CONCEPT_UZ.set(p.concept, entry.uz)
   }
+}
+for (const p of PARTS) {
+  const uz = p.name.uz ? undefined : fallbackUz(p.name.en)
+  if (!uz) continue
+  p.name.uz = sidedName(uz, p)
+  if (!CONCEPT_UZ.has(p.concept)) CONCEPT_UZ.set(p.concept, uz)
 }
 
 /** Bilateral concepts: "amygdala" → left + right amygdala; a midline part is a concept of one. */

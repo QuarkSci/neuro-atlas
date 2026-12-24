@@ -13,6 +13,7 @@ import {
   Layers2,
   ListTree,
   RotateCcw,
+  Route,
   ScanLine,
   SquareDashed,
   X,
@@ -25,6 +26,9 @@ import { useAtlas } from '@/store/useAtlas'
 import { SECTION_BY_ID } from '@/data/sections'
 import { LESSON_BY_ID } from '@/data/lessons'
 import { useLens } from './useLens'
+import { useCorridor } from '@/store/useCorridor'
+import { mainRuns, runAt } from '@/scene/corridor'
+import { useTissueName } from './CorridorPanel'
 import { MorphPanel } from './MorphPanel'
 
 /** Half the knob's width — the travel of a range input is inset by this much at both ends. */
@@ -45,6 +49,7 @@ function Rail({
   valueText,
   title,
   detail,
+  bands,
 }: {
   /** 0…1 */
   value: number
@@ -56,15 +61,18 @@ function Rail({
   valueText: string
   title: React.ReactNode
   detail: string
+  /** Coloured stretches of the track (0…1), instead of a filled part. */
+  bands?: { from: number; to: number; color: string }[]
 }) {
   const at = value * (stops - 1)
+  const x = (v: number) => `calc(${KNOB}px + (100% - ${KNOB * 2}px) * ${v.toFixed(4)})`
   return (
     <div className="rail">
       <div className="rail-read">
         {title}
         <span className="rail-detail">{detail}</span>
       </div>
-      <div className="rail-track">
+      <div className={`rail-track ${bands ? 'banded' : ''}`}>
         <input
           type="range"
           min={0}
@@ -82,9 +90,16 @@ function Rail({
           }}
           aria-label={label}
           aria-valuetext={valueText}
-          style={{ '--v': value } as React.CSSProperties}
+          style={
+            {
+              '--v': value,
+              ...(bands?.length && {
+                '--bands': `linear-gradient(to right, ${bands.map((b, i) => `${b.color} ${i ? x(b.from) : '0'} ${i === bands.length - 1 ? '100%' : x(b.to)}`).join(', ')})`,
+              }),
+            } as React.CSSProperties
+          }
         />
-        {Array.from({ length: stops }, (_, i) => (
+        {Array.from({ length: bands ? 0 : stops }, (_, i) => (
           <i
             key={i}
             className={`rail-stop ${i < at ? 'passed' : ''}`}
@@ -102,6 +117,39 @@ function ExplodeRail() {
   const { explode, setExplode } = useAtlas()
   const pct = `${Math.round(explode * 100)}%`
   return <Rail value={explode} stops={5} onInput={setExplode} label={t.explode} valueText={pct} title={<span className="rail-name">{t.explode}</span>} detail={pct} />
+}
+
+/** The corridor: how deep the tube has gone, on a track coloured by the tissue it meets. */
+function CorridorRail() {
+  const t = useT()
+  const { path, at, setAt, status } = useCorridor()
+  const { name, color } = useTissueName()
+  const bands = useMemo(
+    () => path?.runs.map((r, i) => ({ from: r.from / path.length, to: (path.runs[i + 1]?.from ?? path.length) / path.length, color: color(r.id) })),
+    [path, color],
+  )
+  const runs = useMemo(() => (path ? mainRuns(path) : []), [path])
+  if (!path) return <span className="rail-name rail-empty">{status === 'failed' || status === 'miss' ? '—' : t.coLoading}</span>
+  const depth = at * path.length
+  const here = name(runAt(runs, depth).id)
+  return (
+    <Rail
+      value={at}
+      stops={Math.round(path.length) + 1}
+      bands={bands}
+      onInput={setAt}
+      // One millimetre per key.
+      onStep={(by) => setAt((Math.round(depth) + by) / path.length)}
+      label={t.corridor}
+      valueText={`${Math.round(depth)} mm, ${here}`}
+      title={
+        <span className="rail-name">
+          <span>{here}</span>
+        </span>
+      }
+      detail={`${Math.round(depth)} / ${Math.round(path.length)} mm`}
+    />
+  )
 }
 
 /**
@@ -255,7 +303,9 @@ function DockTool({ open, setOpen, name, pill, strip, shape }: { open: boolean; 
     if (!open) return
     // Whatever lies above the strip (its list, a card, a menu) closes first.
     const key = (e: KeyboardEvent) =>
-      e.key === 'Escape' && !document.querySelector('.menu.open, .section-viewer, .about-backdrop, .inspector.open, .search-panel.open, .ai-panel.open') && setOpen(false)
+      e.key === 'Escape' &&
+      !document.querySelector('.co-ask, .menu.open, .section-viewer, .about-backdrop, .inspector.open:not(.corridor-panel), .search-panel.open, .ai-panel.open') &&
+      setOpen(false)
     window.addEventListener('keydown', key, true)
     return () => window.removeEventListener('keydown', key, true)
   }, [open, setOpen])
@@ -289,6 +339,8 @@ function AtlasDock() {
   useLens(segRef, blobRef, '.seg-item')
   const shells = useMemo(() => shownShells(visible, layers), [visible, layers])
   const peeling = mode === 'peel'
+  const boring = mode === 'corridor'
+  const depth = useCorridor((s) => (s.path ? Math.round(s.at * s.path.length) : null))
   const listOpen = open && list && peeling
   const at = Math.round(shellPosition(shells, peel))
   const here = shells[at]
@@ -310,10 +362,16 @@ function AtlasDock() {
       <DockTool
         open={open}
         setOpen={setOpen}
-        name={peeling ? t.tabPeel : t.tabExplode}
+        name={boring ? t.tabCorridor : peeling ? t.tabPeel : t.tabExplode}
         shape={mode}
         pill={
-          peeling ? (
+          boring ? (
+            <>
+              <Route size={17} />
+              <span className="dock-name">{t.tabCorridor}</span>
+              {depth !== null && <small>{depth} mm</small>}
+            </>
+          ) : peeling ? (
             <>
               <Layers2 size={17} />
               <span className="dock-name">{peel > 0.01 && here ? l(here.name) : t.tabPeel}</span>
@@ -335,14 +393,30 @@ function AtlasDock() {
           <>
             <div className="seg" role="tablist" aria-label={t.modeTabs} ref={segRef}>
               <span className="lens-blob" ref={blobRef} aria-hidden />
-              <button role="tab" className={`seg-item ${peeling ? '' : 'active'}`} aria-selected={!peeling} onClick={() => setMode('explode')} title={t.explode}>
+              <button
+                role="tab"
+                className={`seg-item ${peeling || boring ? '' : 'active'}`}
+                aria-selected={!peeling && !boring}
+                onClick={() => setMode('explode')}
+                title={t.explode}
+              >
                 <Blocks size={16} /> <span>{t.tabExplode}</span>
               </button>
               <button role="tab" className={`seg-item ${peeling ? 'active' : ''}`} aria-selected={peeling} onClick={() => setMode('peel')} title={t.peel}>
                 <Layers2 size={16} /> <span>{t.tabPeel}</span>
               </button>
+              <button
+                role="tab"
+                data-opens="corridor"
+                className={`seg-item ${boring ? 'active' : ''}`}
+                aria-selected={boring}
+                onClick={() => setMode('corridor')}
+                title={t.corridor}
+              >
+                <Route size={16} /> <span>{t.tabCorridor}</span>
+              </button>
             </div>
-            {peeling ? <DepthControl shells={shells} listOpen={listOpen} onList={() => setList(!list)} listBtn={listBtn} /> : <ExplodeRail />}
+            {boring ? <CorridorRail /> : peeling ? <DepthControl shells={shells} listOpen={listOpen} onList={() => setList(!list)} listBtn={listBtn} /> : <ExplodeRail />}
             <button className="bar-icon" onClick={reset} aria-label={t.reset} title={t.reset}>
               <RotateCcw size={18} />
             </button>
