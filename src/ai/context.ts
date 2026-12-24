@@ -120,8 +120,9 @@ export function brief(): Brief {
       nissl: 'Nissl-stain style',
       atlas: 'atlas cut (MNI meshes)',
       real: 'real BigBrain histology',
+      mri: pl.mri?.startsWith('7t') ? '7 T ex vivo MRI (synthesized FLASH, grey matter brighter than white)' : 'MRI (ICBM 2009b average brain)',
     }
-    lines.push(`Cross-section plate open: ${sec.code} "${nm(sec.title)}" (${sec.orientation.en}); showing the ${views[pl.view] ?? pl.view}; side tab: ${pl.tab}.`)
+    lines.push(`Cross-section plate open: ${sec.code} "${nm(sec.title)}" (${sec.orientation.en}); showing the ${views[pl.view] ?? pl.view}${pl.mri ? `, contrast ${pl.mri}` : ''}; side tab: ${pl.tab}.`)
     const picked = pl.picked ? STRUCTURE_BY_ID.get(pl.picked) : undefined
     if (picked) {
       lines.push(`  Picked on the plate: ${nm(picked.name)} — ${cut(picked.info.en, 350)}${picked.lesion ? ` Lesion: ${cut(picked.lesion.en, 250)}` : ''}`)

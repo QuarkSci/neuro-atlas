@@ -591,6 +591,10 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .as-scale line { stroke: #e9eef5; stroke-width: 2.2; }
 .as-scale text { fill: #e9eef5; }
 .as-readout { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-height: 22px; padding: 2px 14px 0; font-size: 11.5px; color: var(--fa-muted); }
+/* Always one line: a second one would resize the plate under the pointer. The zoom buttons sit on the right. */
+.sv-zoom .as-readout { padding-right: 118px; flex-wrap: nowrap; }
+.sv-zoom .as-readout > :not(code) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-zoom .as-readout > b, .sv-zoom .as-readout > code { flex: none; white-space: nowrap; }
 .as-readout b { color: var(--foreground); font-weight: 600; }
 .as-readout code { margin-left: auto; font-size: 11px; color: color-mix(in oklab, var(--ink) 28%, var(--fa-accent)); font-variant-numeric: tabular-nums; }
 .as-status { flex: 1; display: grid; place-items: center; color: var(--fa-muted); font-size: 13px; }
@@ -1094,7 +1098,18 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .as-mark.dim { opacity: 0.4; }
 .as-mark.active rect { fill: #fff; }
 .as-mark.active text { fill: #0b0e14; }
-.as-credit { position: absolute; left: 8px; bottom: 30px; margin: 0; font-size: 10px; color: color-mix(in oklab, var(--ink) 55%, transparent); text-shadow: 0 0 3px var(--background); pointer-events: none; z-index: 1; }
+.as-blend { opacity: var(--blend, 0); }
+.as-credit span + span::before { content: '  |  '; }
+.as-svg.measuring .as-region, .as-svg.measuring .as-mark { pointer-events: none; }
+.as-ruler { pointer-events: none; }
+.as-ruler line { stroke: #ffd60a; stroke-width: 2; filter: drop-shadow(0 0 1px #000); }
+.as-ruler circle { fill: #ffd60a; stroke: #000; stroke-width: 1; }
+.as-ruler text { fill: #ffd60a; font-weight: 700; paint-order: stroke; stroke: rgba(0, 0, 0, 0.75); stroke-width: 0.25px; font-variant-numeric: tabular-nums; }
+.as-aim circle, .as-aim path { fill: none; stroke: #ff453a; stroke-width: 2; filter: drop-shadow(0 0 1px #000); }
+.as-aim text { fill: #fff; font-weight: 700; paint-order: stroke; stroke: rgba(0, 0, 0, 0.8); stroke-width: 0.3px; }
+.sv-blend { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px; border-radius: 999px; background: var(--fa-fill); font-size: 11.5px; color: var(--fa-muted); }
+.sv-blend input { width: 110px; accent-color: var(--fa-accent); }
+.as-credit { flex: none; align-self: flex-start; max-width: 100%; margin: 0; padding: 0 118px 0 14px; font-size: 10px; color: color-mix(in oklab, var(--ink) 55%, transparent); text-shadow: 0 0 3px var(--background); pointer-events: none; z-index: 1; }
 .as-credit a { pointer-events: auto; }
 .as-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
@@ -1428,6 +1443,21 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .sv-hint-pop > .morph-body { padding: 10px 14px; }
 .sv-hint-pop p { margin: 0; }
 .sv-hint-pop p + p { margin-top: 6px; }
+/* Phone: every toolbar is one sideways-scrolling row, so the plate keeps the height. */
+@media (max-width: 560px) {
+  .sv-heading p { display: none; }
+  .sv-heading h2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sv-body { grid-template: minmax(300px, 60%) 1fr / minmax(0, 1fr); }
+  .sv-trace-bar, .sv-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .sv-trace-bar > *, .sv-tools > * { flex: none; }
+  .sv-tools { max-width: 100%; }
+  .sv-mri button:not(.on) span { display: inline; }
+  .sv-blend input { width: 74px; }
+  .sv-figure:has(.as-svg) .sv-locator { display: none; }
+  .as-credit { width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .sv-zoom .as-readout { height: 38px; overflow: hidden; flex-wrap: wrap; }
+  .sv-zoom .as-readout > :not(code) { white-space: normal; }
+}
 
 /* CL-4: topic quiz */
 .qz .qz-card { width: min(760px, 100%); height: min(720px, 100%); }

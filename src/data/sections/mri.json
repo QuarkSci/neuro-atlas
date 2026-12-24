@@ -1,0 +1,1240 @@
+{
+ "bg-accumbens": {
+  "7t": {
+   "file": "bg-accumbens-7t.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    767,
+    449
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -38.869,
+    -20.412,
+    37.796,
+    24.521
+   ]
+  },
+  "pd": {
+   "file": "bg-accumbens-pd.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    767,
+    449
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -38.869,
+    -20.412,
+    37.796,
+    24.521
+   ]
+  },
+  "t1": {
+   "file": "bg-accumbens-t1.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    767,
+    449
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -38.869,
+    -20.412,
+    37.796,
+    24.521
+   ]
+  },
+  "t2": {
+   "file": "bg-accumbens-t2.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    767,
+    449
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -38.869,
+    -20.412,
+    37.796,
+    24.521
+   ]
+  }
+ },
+ "bg-capsule-axial": {
+  "7t": {
+   "file": "bg-capsule-axial-7t.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    838,
+    764
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -42.272,
+    -34.651,
+    41.561,
+    41.763
+   ]
+  },
+  "pd": {
+   "file": "bg-capsule-axial-pd.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    838,
+    764
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -42.272,
+    -34.651,
+    41.561,
+    41.763
+   ]
+  },
+  "t1": {
+   "file": "bg-capsule-axial-t1.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    838,
+    764
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -42.272,
+    -34.651,
+    41.561,
+    41.763
+   ]
+  },
+  "t2": {
+   "file": "bg-capsule-axial-t2.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    838,
+    764
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -42.272,
+    -34.651,
+    41.561,
+    41.763
+   ]
+  }
+ },
+ "bg-commissural": {
+  "7t": {
+   "file": "bg-commissural-7t.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    841,
+    520
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -42.421,
+    -23.731,
+    41.696,
+    28.253
+   ]
+  },
+  "pd": {
+   "file": "bg-commissural-pd.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    841,
+    520
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -42.421,
+    -23.731,
+    41.696,
+    28.253
+   ]
+  },
+  "t1": {
+   "file": "bg-commissural-t1.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    841,
+    520
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -42.421,
+    -23.731,
+    41.696,
+    28.253
+   ]
+  },
+  "t2": {
+   "file": "bg-commissural-t2.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    841,
+    520
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -42.421,
+    -23.731,
+    41.696,
+    28.253
+   ]
+  }
+ },
+ "bg-pallidal": {
+  "7t": {
+   "file": "bg-pallidal-7t.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    851,
+    514
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -43.001,
+    -22.849,
+    42.123,
+    28.505
+   ]
+  },
+  "pd": {
+   "file": "bg-pallidal-pd.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    851,
+    514
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -43.001,
+    -22.849,
+    42.123,
+    28.505
+   ]
+  },
+  "t1": {
+   "file": "bg-pallidal-t1.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    851,
+    514
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -43.001,
+    -22.849,
+    42.123,
+    28.505
+   ]
+  },
+  "t2": {
+   "file": "bg-pallidal-t2.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    851,
+    514
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -43.001,
+    -22.849,
+    42.123,
+    28.505
+   ]
+  }
+ },
+ "bg-subthalamic": {
+  "7t": {
+   "file": "bg-subthalamic-7t.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    851,
+    479
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -43.019,
+    -20.141,
+    42.031,
+    27.788
+   ]
+  },
+  "pd": {
+   "file": "bg-subthalamic-pd.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    851,
+    479
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -43.019,
+    -20.141,
+    42.031,
+    27.788
+   ]
+  },
+  "t1": {
+   "file": "bg-subthalamic-t1.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    851,
+    479
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -43.019,
+    -20.141,
+    42.031,
+    27.788
+   ]
+  },
+  "t2": {
+   "file": "bg-subthalamic-t2.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    851,
+    479
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -43.019,
+    -20.141,
+    42.031,
+    27.788
+   ]
+  }
+ },
+ "cerebellum-deep-nuclei": {
+  "7t": {
+   "file": "cerebellum-deep-nuclei-7t.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    1235,
+    900
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -63.587,
+    -45.876,
+    59.93,
+    44.157
+   ]
+  },
+  "pd": {
+   "file": "cerebellum-deep-nuclei-pd.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    1235,
+    900
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -63.587,
+    -45.876,
+    59.93,
+    44.157
+   ]
+  },
+  "t1": {
+   "file": "cerebellum-deep-nuclei-t1.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    1235,
+    900
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -63.587,
+    -45.876,
+    59.93,
+    44.157
+   ]
+  },
+  "t2": {
+   "file": "cerebellum-deep-nuclei-t2.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    1235,
+    900
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -63.587,
+    -45.876,
+    59.93,
+    44.157
+   ]
+  }
+ },
+ "hypothalamus-chiasmatic": {
+  "7t": {
+   "file": "hypothalamus-chiasmatic-7t.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    264,
+    256
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -13.521,
+    -28.812,
+    12.859,
+    -3.232
+   ]
+  },
+  "pd": {
+   "file": "hypothalamus-chiasmatic-pd.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    264,
+    256
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -13.521,
+    -28.812,
+    12.859,
+    -3.232
+   ]
+  },
+  "t1": {
+   "file": "hypothalamus-chiasmatic-t1.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    264,
+    256
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -13.521,
+    -28.812,
+    12.859,
+    -3.232
+   ]
+  },
+  "t2": {
+   "file": "hypothalamus-chiasmatic-t2.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    264,
+    256
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -13.521,
+    -28.812,
+    12.859,
+    -3.232
+   ]
+  }
+ },
+ "hypothalamus-mammillary": {
+  "7t": {
+   "file": "hypothalamus-mammillary-7t.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    194,
+    169
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -9.315,
+    -24.829,
+    10.066,
+    -7.93
+   ]
+  },
+  "pd": {
+   "file": "hypothalamus-mammillary-pd.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    194,
+    169
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -9.315,
+    -24.829,
+    10.066,
+    -7.93
+   ]
+  },
+  "t1": {
+   "file": "hypothalamus-mammillary-t1.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    194,
+    169
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -9.315,
+    -24.829,
+    10.066,
+    -7.93
+   ]
+  },
+  "t2": {
+   "file": "hypothalamus-mammillary-t2.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    194,
+    169
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -9.315,
+    -24.829,
+    10.066,
+    -7.93
+   ]
+  }
+ },
+ "hypothalamus-tuberal": {
+  "7t": {
+   "file": "hypothalamus-tuberal-7t.webp",
+   "mmPerPx": 0.1002,
+   "px": [
+    257,
+    230
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -13.127,
+    -27.674,
+    12.613,
+    -4.641
+   ]
+  },
+  "pd": {
+   "file": "hypothalamus-tuberal-pd.webp",
+   "mmPerPx": 0.1002,
+   "px": [
+    257,
+    230
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -13.127,
+    -27.674,
+    12.613,
+    -4.641
+   ]
+  },
+  "t1": {
+   "file": "hypothalamus-tuberal-t1.webp",
+   "mmPerPx": 0.1002,
+   "px": [
+    257,
+    230
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -13.127,
+    -27.674,
+    12.613,
+    -4.641
+   ]
+  },
+  "t2": {
+   "file": "hypothalamus-tuberal-t2.webp",
+   "mmPerPx": 0.1002,
+   "px": [
+    257,
+    230
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -13.127,
+    -27.674,
+    12.613,
+    -4.641
+   ]
+  }
+ },
+ "medulla-olive": {
+  "7t": {
+   "file": "medulla-olive-7t.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    384,
+    321
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -20.501,
+    -11.642,
+    17.857,
+    20.446
+   ]
+  },
+  "pd": {
+   "file": "medulla-olive-pd.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    384,
+    321
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -20.501,
+    -11.642,
+    17.857,
+    20.446
+   ]
+  },
+  "t1": {
+   "file": "medulla-olive-t1.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    384,
+    321
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -20.501,
+    -11.642,
+    17.857,
+    20.446
+   ]
+  },
+  "t2": {
+   "file": "medulla-olive-t2.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    384,
+    321
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -20.501,
+    -11.642,
+    17.857,
+    20.446
+   ]
+  }
+ },
+ "medulla-rostral": {
+  "7t": {
+   "file": "medulla-rostral-7t.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    529,
+    369
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -27.682,
+    -16.315,
+    25.199,
+    20.616
+   ]
+  },
+  "pd": {
+   "file": "medulla-rostral-pd.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    529,
+    369
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -27.682,
+    -16.315,
+    25.199,
+    20.616
+   ]
+  },
+  "t1": {
+   "file": "medulla-rostral-t1.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    529,
+    369
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -27.682,
+    -16.315,
+    25.199,
+    20.616
+   ]
+  },
+  "t2": {
+   "file": "medulla-rostral-t2.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    529,
+    369
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -27.682,
+    -16.315,
+    25.199,
+    20.616
+   ]
+  }
+ },
+ "medulla-sensory-decussation": {
+  "pd": {
+   "file": "medulla-sensory-decussation-pd.webp",
+   "mmPerPx": 0.1001,
+   "px": [
+    313,
+    316
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -17.021,
+    -4.815,
+    14.32,
+    26.746
+   ]
+  },
+  "t1": {
+   "file": "medulla-sensory-decussation-t1.webp",
+   "mmPerPx": 0.1001,
+   "px": [
+    313,
+    316
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -17.021,
+    -4.815,
+    14.32,
+    26.746
+   ]
+  },
+  "t2": {
+   "file": "medulla-sensory-decussation-t2.webp",
+   "mmPerPx": 0.1001,
+   "px": [
+    313,
+    316
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -17.021,
+    -4.815,
+    14.32,
+    26.746
+   ]
+  }
+ },
+ "midbrain-inferior-colliculus": {
+  "7t": {
+   "file": "midbrain-inferior-colliculus-7t.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    481,
+    399
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -23.968,
+    -25.421,
+    24.155,
+    14.465
+   ]
+  },
+  "pd": {
+   "file": "midbrain-inferior-colliculus-pd.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    481,
+    399
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -23.968,
+    -25.421,
+    24.155,
+    14.465
+   ]
+  },
+  "t1": {
+   "file": "midbrain-inferior-colliculus-t1.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    481,
+    399
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -23.968,
+    -25.421,
+    24.155,
+    14.465
+   ]
+  },
+  "t2": {
+   "file": "midbrain-inferior-colliculus-t2.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    481,
+    399
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -23.968,
+    -25.421,
+    24.155,
+    14.465
+   ]
+  }
+ },
+ "midbrain-pretectal": {
+  "7t": {
+   "file": "midbrain-pretectal-7t.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    602,
+    487
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -30.877,
+    -27.75,
+    29.317,
+    20.958
+   ]
+  },
+  "pd": {
+   "file": "midbrain-pretectal-pd.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    602,
+    487
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -30.877,
+    -27.75,
+    29.317,
+    20.958
+   ]
+  },
+  "t1": {
+   "file": "midbrain-pretectal-t1.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    602,
+    487
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -30.877,
+    -27.75,
+    29.317,
+    20.958
+   ]
+  },
+  "t2": {
+   "file": "midbrain-pretectal-t2.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    602,
+    487
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -30.877,
+    -27.75,
+    29.317,
+    20.958
+   ]
+  }
+ },
+ "midbrain-superior-colliculus": {
+  "7t": {
+   "file": "midbrain-superior-colliculus-7t.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    526,
+    412
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -26.139,
+    -26.913,
+    26.416,
+    14.285
+   ]
+  },
+  "pd": {
+   "file": "midbrain-superior-colliculus-pd.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    526,
+    412
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -26.139,
+    -26.913,
+    26.416,
+    14.285
+   ]
+  },
+  "t1": {
+   "file": "midbrain-superior-colliculus-t1.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    526,
+    412
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -26.139,
+    -26.913,
+    26.416,
+    14.285
+   ]
+  },
+  "t2": {
+   "file": "midbrain-superior-colliculus-t2.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    526,
+    412
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -26.139,
+    -26.913,
+    26.416,
+    14.285
+   ]
+  }
+ },
+ "pons-facial-colliculus": {
+  "7t": {
+   "file": "pons-facial-colliculus-7t.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    552,
+    413
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -28.741,
+    -20.486,
+    26.426,
+    20.796
+   ]
+  },
+  "pd": {
+   "file": "pons-facial-colliculus-pd.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    552,
+    413
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -28.741,
+    -20.486,
+    26.426,
+    20.796
+   ]
+  },
+  "t1": {
+   "file": "pons-facial-colliculus-t1.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    552,
+    413
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -28.741,
+    -20.486,
+    26.426,
+    20.796
+   ]
+  },
+  "t2": {
+   "file": "pons-facial-colliculus-t2.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    552,
+    413
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -28.741,
+    -20.486,
+    26.426,
+    20.796
+   ]
+  }
+ },
+ "pons-isthmus": {
+  "7t": {
+   "file": "pons-isthmus-7t.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    452,
+    397
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -22.485,
+    -24.473,
+    22.666,
+    15.268
+   ]
+  },
+  "pd": {
+   "file": "pons-isthmus-pd.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    452,
+    397
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -22.485,
+    -24.473,
+    22.666,
+    15.268
+   ]
+  },
+  "t1": {
+   "file": "pons-isthmus-t1.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    452,
+    397
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -22.485,
+    -24.473,
+    22.666,
+    15.268
+   ]
+  },
+  "t2": {
+   "file": "pons-isthmus-t2.webp",
+   "mmPerPx": 0.0999,
+   "px": [
+    452,
+    397
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -22.485,
+    -24.473,
+    22.666,
+    15.268
+   ]
+  }
+ },
+ "pons-trigeminal": {
+  "7t": {
+   "file": "pons-trigeminal-7t.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    529,
+    427
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -27.411,
+    -24.095,
+    25.463,
+    18.632
+   ]
+  },
+  "pd": {
+   "file": "pons-trigeminal-pd.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    529,
+    427
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -27.411,
+    -24.095,
+    25.463,
+    18.632
+   ]
+  },
+  "t1": {
+   "file": "pons-trigeminal-t1.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    529,
+    427
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -27.411,
+    -24.095,
+    25.463,
+    18.632
+   ]
+  },
+  "t2": {
+   "file": "pons-trigeminal-t2.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    529,
+    427
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -27.411,
+    -24.095,
+    25.463,
+    18.632
+   ]
+  }
+ },
+ "thalamus-coronal": {
+  "7t": {
+   "file": "thalamus-coronal-7t.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    574,
+    337
+   ],
+   "source": "edlow7t",
+   "voxelMm": 0.2,
+   "window": [
+    -29.638,
+    -14.9,
+    27.772,
+    18.84
+   ]
+  },
+  "pd": {
+   "file": "thalamus-coronal-pd.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    574,
+    337
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -29.638,
+    -14.9,
+    27.772,
+    18.84
+   ]
+  },
+  "t1": {
+   "file": "thalamus-coronal-t1.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    574,
+    337
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -29.638,
+    -14.9,
+    27.772,
+    18.84
+   ]
+  },
+  "t2": {
+   "file": "thalamus-coronal-t2.webp",
+   "mmPerPx": 0.1,
+   "px": [
+    574,
+    337
+   ],
+   "source": "icbm2009b",
+   "voxelMm": 0.5,
+   "window": [
+    -29.638,
+    -14.9,
+    27.772,
+    18.84
+   ]
+  }
+ }
+}

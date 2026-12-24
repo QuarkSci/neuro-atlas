@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  FlipVertical2,
   EyeOff,
   GraduationCap,
   Hash,
@@ -15,14 +16,18 @@ import {
   Info,
   Spline,
   PenTool,
+  Ruler,
+  Scan,
   ScanLine,
   Shuffle,
+  Target,
   Tags,
   X,
 } from 'lucide-react'
 import { CONCEPT_BY_ID, conceptLeafIds } from '@/data'
 import { SECTIONS, SECTION_BY_ID, SECTION_REGIONS, STRUCTURE_BY_ID, type Section, type SectionItem } from '@/data/sections'
 import { shapePath } from '@/data/sections/shapes'
+import { MRI_KINDS, MRI_SLICES, type MriKind } from '@/data/sections/mri'
 import { REAL_SLICES, REAL_STAND_IN } from '@/data/sections/real'
 import type { LayerId } from '@/data/types'
 import { useL, useT } from '@/i18n'
@@ -40,6 +45,7 @@ import { cutToPlate, focalPlate, focalSet, focalTerritory, plateToCut, type Foca
 import type { Lesion } from '@/data/lesions'
 import { plateLevel } from './pathTrace'
 import { ZoomPane } from './ZoomPane'
+import { dorsalUp, targetsOn } from './slicePlane'
 import { MorphDialog, MorphPanel } from './MorphPanel'
 import { useScreen } from '@/ai/screen'
 
@@ -110,7 +116,13 @@ export function SectionViewer() {
     } else setFoci(foci.map((f, i) => (i === activeFocus ? { ...f, x, y } : f)))
   }
   const [focusCat, setFocusCat] = useState<string | null>(null)
-  const [view, setView] = useState<'scheme' | Stain | 'atlas' | 'real'>('scheme')
+  const [view, setView] = useState<'scheme' | Stain | 'atlas' | 'real' | 'mri'>('scheme')
+  const [mriWish, setMriKind] = useState<MriKind>('t2')
+  // Scanner orientation, ruler and stimulation targets on the cut views; the stained slice over the MRI.
+  const [clinical, setClinical] = useState(false)
+  const [measure, setMeasure] = useState(false)
+  const [showTargets, setShowTargets] = useState(false)
+  const figure = useRef<HTMLDivElement>(null)
   const [contours, setContours] = useState(true)
   const [atlasSel, setAtlasSel] = useState<string | null>(null)
   // The figure filling the whole card (side panel and level strips hidden).
@@ -120,12 +132,24 @@ export function SectionViewer() {
 
   // Mirror what the viewer shows for the AI tutor's context (ai/screen.ts); cleared when it closes.
   useEffect(() => {
-    useScreen
-      .getState()
-      .setPlate(
-        sectionId ? { plate: sectionId, tab, view, picked: selected, atlasPicked: atlasSel, lesionMode: pointMode ? 'point' : 'zone', lesion, foci, activeFocus, now } : null,
-      )
-  }, [sectionId, tab, view, selected, atlasSel, pointMode, lesion, foci, activeFocus, now])
+    useScreen.getState().setPlate(
+      sectionId
+        ? {
+            plate: sectionId,
+            tab,
+            view,
+            mri: view === 'mri' ? `${mriWish}${clinical ? ', front side up' : ''}` : undefined,
+            picked: selected,
+            atlasPicked: atlasSel,
+            lesionMode: pointMode ? 'point' : 'zone',
+            lesion,
+            foci,
+            activeFocus,
+            now,
+          }
+        : null,
+    )
+  }, [sectionId, tab, view, mriWish, clinical, selected, atlasSel, pointMode, lesion, foci, activeFocus, now])
   useEffect(() => () => useScreen.getState().setPlate(null), [])
   // Orders from the AI tools (ai/tools.ts) for the plate that is open: lesions, territory, tab.
   const command = useScreen((s) => s.command)
@@ -162,12 +186,14 @@ export function SectionViewer() {
     setAtlasSel(null)
     if (section && !section.plane) setView((v) => (v === 'atlas' || (v === 'real' && !REAL_STAND_IN[section.id]) ? 'scheme' : v))
     if (section && !REAL_SLICES[REAL_STAND_IN[section.id] ?? section.id]) setView((v) => (v === 'real' ? 'scheme' : v))
+    if (section && !MRI_SLICES[REAL_STAND_IN[section.id] ?? section.id]) setView((v) => (v === 'mri' ? 'scheme' : v))
   }, [sectionId])
 
   useEffect(() => {
     if (!section) return
     const key = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (e.key === 'Escape' && measure) return setMeasure(false)
       if (e.key === 'Escape' && full) return setFull(false)
       if (e.key === 'f' || e.key === 'F') return setFull((v) => !v)
       if (e.key === 'Escape') openSection(null)
@@ -177,7 +203,7 @@ export function SectionViewer() {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [section, openSection, order, full])
+  }, [section, openSection, order, full, measure])
 
   const numbered: Numbered[] = useMemo(() => (section ? sectionEntries(section) : []), [section])
   const cats = useMemo(() => {
@@ -202,11 +228,22 @@ export function SectionViewer() {
   // A map without a plane of its own (T2, G4) shows the real slice of the nearest plate that has one.
   const standIn = section && !section.plane && REAL_STAND_IN[section.id] ? SECTION_BY_ID.get(REAL_STAND_IN[section.id]) : undefined
   const cutSec = standIn ?? section
-  const atlas = useAtlasSlice(cutSec ?? SECTIONS[0], cutSec ? CUT_LAYERS[cutSec.region] : [], !!cutSec?.plane && (view === 'atlas' || view === 'real'))
+  const atlas = useAtlasSlice(cutSec ?? SECTIONS[0], cutSec ? CUT_LAYERS[cutSec.region] : [], !!cutSec?.plane && (view === 'atlas' || view === 'real' || view === 'mri'))
+  const mri = cutSec ? MRI_SLICES[cutSec.id] : undefined
+  // The ex vivo brain ends above the lowest medulla: that plate falls back to T2 and the choice is kept for the next one.
+  const mriKind: MriKind = mri && !mri[mriWish] ? 't2' : mriWish
+  // The axial capsule plate is drawn front side up while its cut comes dorsal side up: turn the cut to match the drawing.
+  const frontUp = !!cutSec && /^Anterior/.test(cutSec.axes[0].en)
+  const posteriorUp = !!atlas?.data && dorsalUp(atlas.data)
+  const canFlip = posteriorUp && !frontUp
+  const scanner = view === 'mri' && clinical && canFlip
+  const hasTargets = useMemo(() => !!atlas?.data && targetsOn(atlas.data).length > 0, [atlas?.data])
   if (!section || !cutSec) return <MorphDialog open={false} from="section" backdrop="section-viewer" plain onDismiss={() => {}} />
   const real = REAL_SLICES[cutSec.id]
+  // The picture under the atlas outlines: the histological slice or the chosen MRI contrast.
+  const picture = view === 'real' ? real : view === 'mri' ? mri?.[mriKind] : undefined
   // Both read the atlas cut rather than the drawn schematic.
-  const cutView = view === 'atlas' || view === 'real'
+  const cutView = view === 'atlas' || view === 'real' || view === 'mri'
   // Free lesions on the atlas / real cut: drawn in mm on the cut plane; in point mode a click drops one, mapped back onto the plate.
   const cutFocal: FocalOnCut | undefined =
     tab === 'lesion' && pointMode && cutSec === section && focalPlate(section)
@@ -251,7 +288,7 @@ export function SectionViewer() {
   // Selection follows the user across views: a schematic structure linked to
   // a 3D concept lights up its atlas region, and back.
   const switchView = (next: typeof view) => {
-    const nextCut = next === 'atlas' || next === 'real'
+    const nextCut = next === 'atlas' || next === 'real' || next === 'mri'
     if (nextCut && !cutView && selInfo?.part) setAtlasSel(null)
     if (cutView && !nextCut && atlasSel) {
       const concept = PART_BY_ID.get(atlasSel)?.concept
@@ -262,7 +299,21 @@ export function SectionViewer() {
     setView(next)
   }
   const atlasPart = atlasSel ? atlas?.data?.regions.find((r) => r.part.id === atlasSel) : undefined
-  const viewHint = view === 'myelin' ? t.svViewMyelinHint : view === 'nissl' ? t.svViewNisslHint : view === 'atlas' ? t.svViewAtlasHint : view === 'real' ? t.svViewRealHint : null
+  const viewHint =
+    view === 'myelin'
+      ? t.svViewMyelinHint
+      : view === 'nissl'
+        ? t.svViewNisslHint
+        : view === 'atlas'
+          ? t.svViewAtlasHint
+          : view === 'real'
+            ? t.svViewRealHint
+            : view === 'mri'
+              ? mriKind === '7t'
+                ? t.svMri7tHint
+                : t.svMriHint
+              : null
+  const stained = view === 'mri' ? real : undefined
 
   return (
     <MorphDialog
@@ -380,7 +431,7 @@ export function SectionViewer() {
       </div>
 
       <div className="sv-body">
-        <div className="sv-figure">
+        <div className="sv-figure" ref={figure}>
           <div className="sv-bar">
             <div className="sv-views" role="tablist" aria-label={t.svLevel}>
               {(
@@ -390,6 +441,7 @@ export function SectionViewer() {
                   ['nissl', Microscope, t.svViewNissl],
                   ['atlas', ScanLine, t.svViewAtlas],
                   ['real', ImageIcon, t.svViewReal],
+                  ['mri', Scan, t.svViewMri],
                 ] as const
               ).map(([id, Icon, name]) => (
                 <button
@@ -397,8 +449,8 @@ export function SectionViewer() {
                   role="tab"
                   aria-selected={view === id}
                   className={view === id ? 'on' : ''}
-                  disabled={(id === 'atlas' && !section.plane) || (id === 'real' && !real)}
-                  title={id === 'real' && !real ? t.svRealNone : undefined}
+                  disabled={(id === 'atlas' && !section.plane) || (id === 'real' && !real) || (id === 'mri' && !mri)}
+                  title={id === 'real' && !real ? t.svRealNone : id === 'mri' && !mri ? t.svMriNone : undefined}
                   onClick={() => switchView(id)}
                 >
                   <Icon size={13} />
@@ -406,15 +458,25 @@ export function SectionViewer() {
                 </button>
               ))}
             </div>
+            {view === 'mri' && mri && (
+              <div className="sv-views sv-mri" role="tablist" aria-label={t.svViewMri}>
+                {MRI_KINDS.map((k) => (
+                  <button key={k.id} role="tab" aria-selected={mriKind === k.id} className={mriKind === k.id ? 'on' : ''} disabled={!mri[k.id]} onClick={() => setMriKind(k.id)}>
+                    <span>{k.name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {stained && <BlendSlider key={cutSec.id} target={figure} from={MRI_KINDS.find((k) => k.id === mriKind)!.name} to={t.svBlendStain} label={t.svBlend} />}
             <div className="sv-tools">
-              {view === 'real' && (
+              {picture && (
                 <button className={contours ? 'on' : ''} onClick={() => setContours(!contours)} title={t.svRealContours}>
                   <Spline size={13} />
                   <span>{t.svRealContours}</span>
                 </button>
               )}
-              {(!cutView || view === 'real') && (
-                <button className={numbers ? 'on' : ''} onClick={() => setNumbers(!numbers)} title={view === 'real' ? t.svRealNumbers : t.svNumbers}>
+              {(!cutView || picture) && (
+                <button className={numbers ? 'on' : ''} onClick={() => setNumbers(!numbers)} title={picture ? t.svRealNumbers : t.svNumbers}>
                   <Hash size={13} />
                   <span>{t.svNumbers}</span>
                 </button>
@@ -423,6 +485,24 @@ export function SectionViewer() {
                 <Tags size={13} />
                 <span>{t.svLabels}</span>
               </button>
+              {view === 'mri' && canFlip && (
+                <button className={clinical ? 'on' : ''} aria-pressed={clinical} onClick={() => setClinical(!clinical)} title={t.svClinicalHint}>
+                  <FlipVertical2 size={13} />
+                  <span>{t.svClinical}</span>
+                </button>
+              )}
+              {cutView && (
+                <button className={measure ? 'on' : ''} aria-pressed={measure} onClick={() => setMeasure(!measure)} title={t.svMeasureHint}>
+                  <Ruler size={13} />
+                  <span>{t.svMeasure}</span>
+                </button>
+              )}
+              {picture && hasTargets && (
+                <button className={showTargets ? 'on' : ''} aria-pressed={showTargets} onClick={() => setShowTargets(!showTargets)} title={t.svTargetsHint}>
+                  <Target size={13} />
+                  <span>{t.svTargets}</span>
+                </button>
+              )}
               {!cutView && (
                 <button
                   className={quiz ? 'on quiz' : ''}
@@ -449,7 +529,7 @@ export function SectionViewer() {
                   </span>
                 </>
               )}
-              {(viewHint || (view === 'real' && standIn)) && (
+              {(viewHint || (picture && standIn)) && (
                 <button
                   ref={hintBtn}
                   type="button"
@@ -462,7 +542,7 @@ export function SectionViewer() {
                   <Info size={13} />
                 </button>
               )}
-              {view === 'real' && standIn && (
+              {picture && standIn && (
                 <span className="sv-standin" title={`${t.svRealStandIn} ${standIn.code} · ${l(standIn.title)}`}>
                   ≈ {standIn.code}
                 </span>
@@ -470,7 +550,7 @@ export function SectionViewer() {
             </div>
           </div>
           <MorphPanel open={hintOpen && !!(viewHint || standIn)} from={hintBtn} className="sv-hint-pop" role="note" onClick={() => setHintOpen(false)}>
-            {view === 'real' && standIn && (
+            {picture && standIn && (
               <p>
                 {t.svRealStandIn} <b>{standIn.code}</b> · {l(standIn.title)}
               </p>
@@ -488,13 +568,17 @@ export function SectionViewer() {
                 <AtlasSliceView
                   section={cutSec}
                   slice={atlas.data}
-                  real={view === 'real' ? real : undefined}
+                  real={picture}
+                  overlay={stained}
+                  flip={scanner || (posteriorUp && frontUp)}
+                  measure={measure}
+                  targets={!!picture && showTargets}
                   contours={contours}
-                  marks={view === 'real' && numbers ? marks : undefined}
+                  marks={picture && numbers ? marks : undefined}
                   selected={atlasSel}
                   highlightConcept={atlasSel ? null : (selInfo?.part ?? null)}
                   labels={labels}
-                  axes={cutSec.axes.map((a) => l(a)) as [string, string, string, string]}
+                  axes={(scanner ? [1, 0, 2, 3] : [0, 1, 2, 3]).map((i) => l(cutSec.axes[i])) as [string, string, string, string]}
                   onPick={setAtlasSel}
                   focal={cutFocal}
                 />
@@ -672,6 +756,29 @@ export function SectionViewer() {
         </aside>
       </div>
     </MorphDialog>
+  )
+}
+
+/**
+ * MRI ↔ stained slice. The value goes straight to a CSS variable on the figure
+ * (never through React): fading is a repaint of one image, not of the plate.
+ */
+function BlendSlider({ target, from, to, label }: { target: React.RefObject<HTMLDivElement | null>; from: string; to: string; label: string }) {
+  const set = (v: number) => {
+    target.current?.style.setProperty('--blend', String(v / 100))
+  }
+  useEffect(() => {
+    const el = target.current
+    return () => {
+      el?.style.removeProperty('--blend')
+    }
+  }, [target])
+  return (
+    <label className="sv-blend" title={label}>
+      <span>{from}</span>
+      <input type="range" min={0} max={100} defaultValue={0} aria-label={label} onInput={(e) => set(+e.currentTarget.value)} />
+      <span>{to}</span>
+    </label>
   )
 }
 

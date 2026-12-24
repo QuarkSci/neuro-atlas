@@ -1702,3 +1702,21 @@ yo'lning 90 % i 0,13 s da) va to'g'ri chiziq (kamera miyaga 27 % gacha yaqinlash
 - **`ViewCube.tsx`**: kamera bilan aylanadigan kub (sudrasa model aylanadi), 6 tomon rasmi + ¾, burchak; `View` ga `right | back | bottom` qo'shildi, AI vositasida ham.
   SABOQ: ichma-ich `preserve-3d` + `backface-visibility` WebKit rasmida buzildi. Endi har tomon alohida joylashadi, orqadagisi hisob bilan yashiriladi.
 - Tekshiruv: `scripts/shot-views.mjs`. WebKit'da bir marta menyu o'zi yopilgan, qayta sinovda takrorlanmadi, sababi noma'lum.
+
+## KESIMDA MRI — plastinkalarning oltinchi ko'rinishi (2026-12-24, `atlas/section-mri`)
+
+Foydalanuvchi g'oyasi: "kesimlarda MRI ko'rinish qo'shsak". Namuna (3 kesim) ma'qullangach to'liq qilindi.
+- **Tasvir:** T1, T2, PD — ICBM 2009b (ko'p odam o'rtachasi, 0,5 mm); 7T — bitta donor miyasi (Edlow 2019, 0,2 mm, CC0). 19 plastinka, 75 rasm, 0,85 MB.
+  U1 yo'q (hajm tugaydi), U2 da 7T yo'q (namuna shu yerda kesilgan) → T2 ochiladi. Kesish `mri_slices.py`: ilovaning o'z tekisligi, shuning uchun konturlar
+  o'z-o'zidan mos; o'zaro axborot bilan o'lchangan siljish 7T↔T2: o'rta miya 0, ko'prik va bazal yadrolar 0,75 mm.
+- **Slayder** MRI ↔ BigBrain: qiymat `--blend` CSS o'zgaruvchisida, React holatida emas (har surishda butun kesim qayta chizilmaydi).
+- **Klinik ko'rinish** (`slicePlane.ts`): miya ustuni kesimlari sxemada dorsal tepada; tomografda old tomon tepada. b → −b, o'ng tomon chapda qoladi.
+  B5 sxemasi boshidan old tomoni bilan tepada chizilgan, atlas kesimi esa dorsal tepada chiqardi: yuqori/pastki so'zlar Atlas va Real ko'rinishlarda ham
+  TESKARI edi. Endi kesim sxemaga moslab ag'dariladi, `shot-mri.mjs` barcha plastinkalarda so'zlarni MNI bilan solishtiradi.
+- **O'lchash:** ikki nuqta, mm; ikki uchining MNI koordinatasi ham.
+- **DBS nishonlari** (`targets.ts`): STN, GPi, Vim — Horn 2017, 1-jadval, shu shablonning o'zida. SABOQ: avval yo'lakdagi nuqtalar qo'yilgan edi, ular 3D modelning
+  AC–PC si (32 mm; shablonda 28) bo'yicha hisoblangan va MRI'da GPi rangpar shardan tashqariga tushgan. Rasm ko'rsatdi, sonlar emas.
+  E'lon qilingan nuqtalar o'z plastinkasidan (B4, B3, T1) 0,4 mm uzoqda chiqdi: tekisliklar to'g'riligining mustaqil tasdig'i.
+- **Telefon:** asboblar bir qatorli, yon tomonga suriladigan bo'ldi; avval ular kesimni 40 px gacha siqib qo'yardi.
+- Tekshiruv: `scripts/shot-mri.mjs` (`--lang en --theme light --w 390 --h 800` bilan ham).
+- Qolgan imkoniyatlar: 7T ning 0,1 mm asli (4,7 GB, yuklanmagan); o'choqning MRI'dagi ko'rinishi (T2/FLAIR, DWI vaqt bo'yicha).

@@ -9,6 +9,7 @@ import { LAYER_COLORS } from '@/scene/materials'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
 import { mix } from './sectionLayout'
+import { flipSlice, flipWindow, targetsOn } from './slicePlane'
 
 const BASE = '#161b23'
 /** Regions larger than this (mm²) are not outlined over a real slice. */
@@ -85,21 +86,33 @@ export function useAtlasSlice(section: Section, layers: LayerId[], enabled: bool
  */
 export function AtlasSliceView({
   section,
-  slice,
+  slice: plate,
   selected,
   highlightConcept,
   labels,
   axes,
   onPick,
   real,
+  overlay,
+  flip = false,
+  measure = false,
+  targets = false,
   contours = true,
   marks,
-  focal,
+  focal: plateFocal,
 }: {
   section: Section
   slice: AtlasSlice
   /** A real image slice to draw under the regions; they then become dashed outlines. */
   real?: RealSlice
+  /** A second picture of the same plane (the stained slice over an MRI); its opacity is the `--blend` CSS variable of an ancestor. */
+  overlay?: RealSlice
+  /** Turned over top to bottom; `axes` already names the turned figure. */
+  flip?: boolean
+  /** Ruler: two clicks measure a distance on the plane. */
+  measure?: boolean
+  /** Stimulation targets that lie on this plane. */
+  targets?: boolean
   /** Outline visibility in the real view (off = the bare slice). */
   contours?: boolean
   /** Schematic numbers by part id: the same badge the drawn plate uses, set on the matching atlas region. */
@@ -115,19 +128,24 @@ export function AtlasSliceView({
   const l = useL()
   const t = useT()
   const svg = useRef<SVGSVGElement>(null)
+  const slice = useMemo(() => (flip ? flipSlice(plate) : plate), [plate, flip])
+  const place = plateFocal?.onPlace
+  const focal: FocalOnCut | undefined = plateFocal && flip ? { discs: plateFocal.discs.map((d) => ({ ...d, b: -d.b })), onPlace: place && ((a, b) => place(a, -b)) } : plateFocal
   const [hover, setHover] = useState<string | null>(null)
   // The MNI cursor lives in the readout only: setting it here re-rendered the whole figure on every pointer move.
   const setCursor = useRef<((c: [number, number] | null) => void) | null>(null)
   // The image dictates the window it was cut for; the live slice normally agrees.
-  const [x0, y0, x1, y1] = real ? real.window : slice.window
+  const [x0, y0, x1, y1] = real ? (flip ? flipWindow(real.window) : real.window) : slice.window
   const w = x1 - x0,
     h = y1 - y0
   // Side margins hold the axis words; top and bottom only a line of text, so the slice gets the height.
-  const pad = Math.max(w, h) * 0.07
+  const font = Math.max(w, h) / 46
+  const gapX = Math.max(w, h) * 0.021
+  // Room for the side words, whichever they are ("Chap", "Posterior").
+  const pad = gapX + font * 0.6 * Math.max(4, axes[2].length, axes[3].length)
   const padY = Math.max(w, h) * 0.034
   const vb = `${x0 - pad} ${-y1 - padY} ${w + pad * 2} ${h + padY * 2}`
   const active = hover ?? selected
-  const font = Math.max(w, h) / 46
   const bar = w > 60 ? 10 : 5
 
   // Pointer → cut plane (a, b mm); the figure draws b upwards.
@@ -139,9 +157,16 @@ export function AtlasSliceView({
   }
   const move = (e: React.PointerEvent) => {
     const c = toCut(e)
-    if (c) setCursor.current?.(c)
+    if (!c) return
+    setCursor.current?.(c)
+    if (measure) setRuler.current?.(c)
   }
-  const placing = !!focal?.onPlace
+  // Ruler: first click starts it, the second fixes it, a third starts over. The live end follows the pointer in its own component.
+  const setRuler = useRef<((c: [number, number]) => void) | null>(null)
+  const [ends, setEnds] = useState<[number, number][]>([])
+  useEffect(() => setEnds([]), [measure, flip, section.id])
+  const aims = useMemo(() => (targets ? targetsOn(slice) : []), [targets, slice])
+  const placing = measure || !!focal?.onPlace
   // What the active lesion takes in on the atlas itself: the share of the disc in each region of the cut.
   const activeDisc = focal?.discs.find((d) => d.active)
   // Keyed on the numbers: the disc object is new on every render (hovering a region re-renders the figure).
@@ -176,10 +201,12 @@ export function AtlasSliceView({
           if (c) {
             // Not a tap on empty space (ZoomPane would go full screen).
             e.stopPropagation()
-            focal!.onPlace!(c[0], c[1])
+            if (measure) setEnds(ends.length === 1 ? [ends[0], c] : [c])
+            else focal!.onPlace!(c[0], c[1])
           } else onPick(null)
         }}
-        className={`sv-svg as-svg ${placing ? 'placing' : ''}`}
+        onDoubleClick={(e) => measure && e.stopPropagation()}
+        className={`sv-svg as-svg ${placing ? 'placing' : ''} ${measure ? 'measuring' : ''}`}
         role="img"
         aria-label={section.code}
       >
@@ -190,7 +217,8 @@ export function AtlasSliceView({
         </defs>
         <rect className="as-field" x={x0} y={-y1} width={w} height={h} rx={Math.min(w, h) * 0.06} />
         <g clipPath="url(#as-window)">
-          {real && <image href={realSliceUrl(real)} x={x0} y={-y1} width={w} height={h} preserveAspectRatio="none" className="as-real" />}
+          {real && <Picture slice={real} flip={flip} />}
+          {overlay && <Picture slice={overlay} flip={flip} className="as-blend" />}
           {ordered.map((r) => {
             const color = regionColor(r.part)
             const on = active === r.part.id || (!!highlightConcept && r.part.concept === highlightConcept)
@@ -274,6 +302,16 @@ export function AtlasSliceView({
               </g>
             )
           })}
+          {aims.map((x) => (
+            <g key={`${x.id}-${x.side}`} className="as-aim">
+              <title>{`${x.name} · ${l(x.full)} · ${l(x.disease)}, ${t.svTargetPatients(x.patients)} (${x.report}; Horn 2017) · ±${x.sd.map((v) => v.toFixed(1)).join('/')} mm`}</title>
+              <circle cx={x.a} cy={-x.b} r={font * 0.5} vectorEffect="non-scaling-stroke" />
+              <path d={`M${x.a - font},${-x.b}h${font * 2}M${x.a},${-x.b - font}v${font * 2}`} vectorEffect="non-scaling-stroke" />
+              <text x={x.a + (x.a < (x0 + x1) / 2 ? -1 : 1) * font * 1.3} y={-x.b} fontSize={font} textAnchor={x.a < (x0 + x1) / 2 ? 'end' : 'start'} dominantBaseline="central">
+                {x.name}
+              </text>
+            </g>
+          ))}
           {focal?.discs.map((d) => (
             <g key={`f-${d.n}`} className={`as-focus ${d.active ? 'active' : ''} ${d.gd ? 'gd' : ''}`}>
               <circle cx={d.a} cy={-d.b} r={d.r} vectorEffect="non-scaling-stroke" />
@@ -283,6 +321,7 @@ export function AtlasSliceView({
               </text>
             </g>
           ))}
+          {measure && <Ruler ends={ends} bind={setRuler} font={font} />}
         </g>
         <rect className="as-frame" x={x0} y={-y1} width={w} height={h} rx={Math.min(w, h) * 0.06} vectorEffect="non-scaling-stroke" />
         <text className="as-axis" x={x0 + w / 2} y={-y1 - padY * 0.3} fontSize={font} textAnchor="middle">
@@ -291,10 +330,10 @@ export function AtlasSliceView({
         <text className="as-axis" x={x0 + w / 2} y={-y0 + padY * 0.72} fontSize={font} textAnchor="middle">
           {axes[1]}
         </text>
-        <text className="as-axis" x={x0 - pad * 0.3} y={-(y0 + y1) / 2} fontSize={font} textAnchor="end" dominantBaseline="middle">
+        <text className="as-axis" x={x0 - gapX} y={-(y0 + y1) / 2} fontSize={font} textAnchor="end" dominantBaseline="middle">
           {axes[2]}
         </text>
-        <text className="as-axis" x={x1 + pad * 0.3} y={-(y0 + y1) / 2} fontSize={font} textAnchor="start" dominantBaseline="middle">
+        <text className="as-axis" x={x1 + gapX} y={-(y0 + y1) / 2} fontSize={font} textAnchor="start" dominantBaseline="middle">
           {axes[3]}
         </text>
         {/* Scale bar, millimetres */}
@@ -307,14 +346,25 @@ export function AtlasSliceView({
       </svg>
       {real && (
         <p className="as-credit">
-          <a href={REAL_SOURCES[real.source].url} target="_blank" rel="noreferrer">
-            {REAL_SOURCES[real.source].label}
-          </a>{' '}
-          · {REAL_SOURCES[real.source].license} · {Math.round(real.mmPerPx * 1000)} µm/px
+          <Credit slice={real} />
+          {overlay && <Credit slice={overlay} />}
         </p>
       )}
       <div className="as-readout">
-        {under.length > 0 && !hovered ? (
+        {measure ? (
+          ends.length === 2 ? (
+            <span className="as-measured">
+              <b>{gap(ends[0], ends[1]).toFixed(1)} mm</b> {ends.map((e) => slice.toMNI(e[0], e[1]).map(fmt).join(' ')).join(' → ')}
+            </span>
+          ) : (
+            <span>{ends.length ? t.svMeasureNext : t.svMeasureHint}</span>
+          )
+        ) : aims.length > 0 && !hovered ? (
+          <span className="as-aims">
+            <b>{t.svTargets}</b> {aims.map((x) => `${x.name} ${x.side === 'left' ? t.svLeftShort : t.svRightShort} ${x.point.map(fmt).join(' ')}`).join(' · ')} · {t.svOffPlane}{' '}
+            {aims[0].off.toFixed(1)} mm
+          </span>
+        ) : under.length > 0 && !hovered ? (
           <span className="as-under">
             <b>{t.asUnder}</b>{' '}
             {under
@@ -336,6 +386,65 @@ export function AtlasSliceView({
         <MniCursor slice={slice} bind={setCursor} />
       </div>
     </div>
+  )
+}
+
+/** One raster of the plane, placed by its own window. */
+function Picture({ slice, flip, className = '' }: { slice: RealSlice; flip: boolean; className?: string }) {
+  const [x0, y0, x1, y1] = slice.window
+  return (
+    <image
+      href={realSliceUrl(slice)}
+      x={x0}
+      y={-y1}
+      width={x1 - x0}
+      height={y1 - y0}
+      transform={flip ? 'scale(1 -1)' : undefined}
+      preserveAspectRatio="none"
+      className={`as-real ${className}`}
+    />
+  )
+}
+
+function Credit({ slice }: { slice: RealSlice }) {
+  const s = REAL_SOURCES[slice.source]
+  return (
+    <span>
+      <a href={s.url} target="_blank" rel="noreferrer">
+        {s.label}
+      </a>{' '}
+      · {s.license} · {slice.voxelMm ? `${slice.voxelMm} mm voxel` : `${Math.round(slice.mmPerPx * 1000)} µm/px`}
+    </span>
+  )
+}
+
+const gap = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1])
+
+/** The measuring line. The free end is this component's own state, so a pointer move repaints one line, not the figure. */
+function Ruler({ ends, bind, font }: { ends: [number, number][]; bind: MutableRefObject<((c: [number, number]) => void) | null>; font: number }) {
+  const [free, setFree] = useState<[number, number] | null>(null)
+  useEffect(() => {
+    bind.current = setFree
+    return () => {
+      bind.current = null
+    }
+  }, [bind])
+  const p = ends[0]
+  if (!p) return null
+  const q = ends[1] ?? free ?? p
+  const d = gap(p, q)
+  return (
+    <g className="as-ruler">
+      <line x1={p[0]} y1={-p[1]} x2={q[0]} y2={-q[1]} vectorEffect="non-scaling-stroke" />
+      {[p, q].map((e, i) => (
+        <circle key={i} cx={e[0]} cy={-e[1]} r={font * 0.28} vectorEffect="non-scaling-stroke" />
+      ))}
+      {d > 0 && (
+        <text x={(p[0] + q[0]) / 2} y={-(p[1] + q[1]) / 2 - font * 0.8} fontSize={font * 1.1} textAnchor="middle">
+          {d.toFixed(1)} mm
+        </text>
+      )}
+    </g>
   )
 }
 

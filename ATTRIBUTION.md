@@ -20,6 +20,8 @@ Ushbu loyiha **faqat notijorat, ta'lim va ilmiy tadqiqot maqsadlari** uchun mo'l
 | `bstem` | Brainstem subdivisions & nuclei / Miya ustuni bo'limlari va yadrolari | 38 (22 Allen + 16 AAN, + 3 guruh) | Allen Human Reference Atlas – 3D 2020 (Ding et al.) + Harvard AAN Atlas v2.0 (Edlow & Kinney 2023) | **CC BY 4.0** (Allen) + **CC0 1.0** (AAN) | https://doi.org/10.5061/dryad.zw3r228d2 |
 | `suit` | Cerebellar lobules (SUIT) / Miyacha bo'lakchalari (SUIT) | 32 (+ 4 guruh) | Diedrichsen et al. 2009/2011 probabilistic cerebellar atlas (SUIT) | **CC BY-NC 3.0** | https://github.com/DiedrichsenLab/cerebellar_atlases |
 | *Real slices* (`public/sections/real/`) | BigBrain histological cross-sections / BigBrain real gistologik kesimlari | 21 kesim (`.webp`) | BigBrain 100 µm MNI ICBM152 2009b sym (Amunts et al. 2013) | **CC BY-NC-SA 4.0** | https://doi.org/10.1126/science.1235381 |
+| *MRI slices* (`public/sections/mri/`, T1/T2/PD) | ICBM 2009b average brain / o'rtacha miya MRI kesimlari | 57 kesim (`.webp`) | ICBM 2009b nonlinear symmetric, 0.5 mm (Fonov et al. 2011) | **MNI/McGill: free use, copyright notice kept** | https://doi.org/10.1016/j.neuroimage.2010.07.033 |
+| *MRI slices* (`public/sections/mri/`, 7T) | 7 T ex vivo brain / o'limdan keyingi 7 T MRI kesimlari | 18 kesim (`.webp`) | Synthesized FLASH25, 0.2 mm (Edlow et al. 2019) | **CC0 1.0** | https://doi.org/10.1038/s41597-019-0254-8 |
 
 ---
 
@@ -102,6 +104,16 @@ Ushbu qatlam ikki ochiq manbani birlashtiradi:
 - **Sitata (Citation):** Amunts K, Lepage C, Borgeat L, et al. *BigBrain: An Ultrahigh-Resolution 3D Human Brain Model.* Science. 2013;340(6139):1472–1475. https://doi.org/10.1126/science.1235381
 - **Litsenziya (Licence):** [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - **O'zgarishlar (Modifications):** `pipeline/tools/real_slices.py` orqali 21 ta anatomik kesim tekisligida qiya kesib olingan va kontrast moslashtirilib `.webp` tasvirlarga o'tkazilgan.
+
+### 10b. MRI Cross-Sections (`public/sections/mri/*.webp`)
+- **T1, T2, PD — manba (Source):** ICBM 2009b Nonlinear Symmetric, 0.5 mm (`mni_icbm152_nlin_sym_09b_nifti.zip`), © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. https://nist.mni.mcgill.ca/icbm-152-nonlinear-atlases-2009/
+- **Sitata (Citation):** Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL. *Unbiased average age-appropriate atlases for pediatric studies.* NeuroImage. 2011;54(1):313–327. https://doi.org/10.1016/j.neuroimage.2010.07.033
+- **Litsenziya (Licence):** istalgan maqsadda bepul foydalanish, o'zgartirish va tarqatish; shart — mualliflik yozuvi saqlansin (`public/sections/mri/ICBM-COPYING.txt`, asl `COPYING`).
+- **7T — manba (Source):** Synthesized FLASH25 volume of one ex vivo human brain, 7 T, MNI variant 200 µm (OpenNeuro ds002179, `sub-EXC004`). https://openneuro.org/datasets/ds002179
+- **Sitata (Citation):** Edlow BL, Mareyam A, Horn A, et al. *7 Tesla MRI of the ex vivo human brain at 100 micron resolution.* Scientific Data. 2019;6:244. https://doi.org/10.1038/s41597-019-0254-8
+- **Litsenziya (Licence):** [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
+- **O'zgarishlar (Modifications):** `pipeline/tools/mri_slices.py` hajmlarni ilovaning o'z kesim tekisliklarida qiya kesadi; har hajmga bitta yorug'lik oynasi, `.webp`.
+- **DBS nishonlari (`src/data/sections/targets.ts`):** faqat sonlar (koordinatalar), Horn A, et al. *Probabilistic conversion of neurosurgical DBS electrode coordinates into MNI space.* NeuroImage. 2017;150:395–404, 1-jadval. https://doi.org/10.1016/j.neuroimage.2017.02.004
 
 ### 11. Jarroh qo'li va bilagi (`public/or/hands/right-hand.{json,bin}`, RL-C1)
 - **Manba (Source):** MakeHuman bazaviy mesh `hm08` (`makehuman/data/3dobjs/base.obj`) va standart skelet/vaznlar (`makehuman/data/rigs/default.mhskel`, `default_weights.mhw`), https://github.com/makehumancommunity/makehuman (commit: master, 2026-12-03 olingan).

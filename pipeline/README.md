@@ -179,6 +179,23 @@ python3 pipeline/build_catalogue.py
 `meshes/volume` must be rebuilt when the ids or meshes of the solid parts change (its label channel indexes `tissue.json`).
 Without the volume the app falls back to the old per-mesh cut caps.
 
+## 11. MRI plates (atlas/section-mri, 2026-12-24)
+
+About 1.5 GB to download, 6.3 GB on disk; the output (75 webp, 0.85 MB) is committed.
+
+```bash
+mkdir -p data/raw/mri/icbm2009b_sym data/raw/mri/edlow7t
+# T1, T2, PD: average brain, 0.5 mm (keep COPYING)
+curl -Lo data/raw/mri/icbm2009b_sym/mni_icbm152_nlin_sym_09b_nifti.zip https://www.bic.mni.mcgill.ca/~vfonov/icbm/2009/mni_icbm152_nlin_sym_09b_nifti.zip
+unzip -j data/raw/mri/icbm2009b_sym/mni_icbm152_nlin_sym_09b_nifti.zip -d data/raw/mri/icbm2009b_sym '*_t1_tal_*' '*_t2_tal_*' '*_pd_tal_*' '*COPYING'
+# 7 T: one ex vivo brain, 0.2 mm, CC0
+curl -Lo data/raw/mri/edlow7t/Synthesized_FLASH25_in_MNI_v2_200um.nii.gz https://s3.amazonaws.com/openneuro.org/ds002179/derivatives/sub-EXC004/processed_data/MNI/Synthesized_FLASH25_in_MNI_v2_200um.nii.gz
+gunzip -k data/raw/mri/edlow7t/Synthesized_FLASH25_in_MNI_v2_200um.nii.gz
+pipeline/.venv/bin/python pipeline/tools/mri_slices.py   # → public/sections/mri/*.webp, src/data/sections/mri.json
+```
+
+The planes come from `section_frames.json` (`scripts/export-section-frames.mjs`), like the BigBrain slices: rerun both cutters when a plane moves.
+
 ## Standalone preview (no app build)
 
 ```bash
