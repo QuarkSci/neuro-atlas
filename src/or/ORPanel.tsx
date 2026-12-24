@@ -14,6 +14,7 @@ import { DbsPanel } from './dbs/DbsPanel'
 import { useDbs } from './dbs/useDbs'
 import { LayersPanel } from './anatomy/LayersPanel'
 import { HeadPanel } from './head/HeadPanel'
+import { MorphPanel } from '@/ui/MorphPanel'
 
 /** The operating-room panel: views, scalp, lamp, ruler, and the teaching-only notice. */
 export function ORPanel() {
@@ -50,7 +51,7 @@ export function ORPanel() {
     return () => document.documentElement.classList.remove('or-on')
   }, [on])
 
-  if (!on) return null
+  const evd = on ? activeEvd() : null
   const seg = <V extends string>(value: V, cur: V, label: string, onPick: (v: V) => void) => (
     <button className={cur === value ? 'active' : ''} aria-pressed={cur === value} onClick={() => onPick(value)} type="button">
       {label}
@@ -72,8 +73,8 @@ export function ORPanel() {
 
   return (
     <>
-      {camera === 'microscope' && <div className="or-scope" aria-hidden />}
-      <aside className="or-panel glass" aria-label={t.title}>
+      {on && camera === 'microscope' && <div className="or-scope" aria-hidden />}
+      <MorphPanel open={on} from="or" className="or-panel" role="complementary" aria-label={t.title}>
         <header className="or-head">
           <strong>{t.title}</strong>
           <span className="or-fps" title={t.fps}>
@@ -107,6 +108,7 @@ export function ORPanel() {
         <HeadPanel />
         <div className="or-row">
           <button
+            data-opens="evd"
             className={`or-chip ${evdOpen ? 'on' : ''}`}
             aria-pressed={evdOpen}
             onClick={() => {
@@ -118,6 +120,7 @@ export function ORPanel() {
             {lang === 'uz' ? 'Protsedura: EVD (ventrikulostomiya)' : 'Procedure: EVD (ventriculostomy)'}
           </button>
           <button
+            data-opens="dbs"
             className={`or-chip ${dbsOpen ? 'on' : ''}`}
             aria-pressed={dbsOpen}
             onClick={() => {
@@ -167,21 +170,19 @@ export function ORPanel() {
           </div>
         )}
         <p className="or-scale">{t.scale}</p>
-      </aside>
-      <ToolHUD />
-      {dbsOpen && (
-        <div className="evd-dock">
-          <DbsPanel />
+      </MorphPanel>
+      {on && <ToolHUD />}
+      <MorphPanel open={on && dbsOpen} from="dbs" className="or-panel or-side">
+        <DbsPanel />
+      </MorphPanel>
+      <MorphPanel open={on && evdOpen && !!evd} from="evd" className="or-panel or-side">
+        {evd && <EvdPanel api={evd.session} onClose={() => useEvd.getState().set(false)} />}
+      </MorphPanel>
+      {on && (
+        <div className="or-warn glass" role="note">
+          {t.warn}
         </div>
       )}
-      {evdOpen && activeEvd() && (
-        <div className="evd-dock">
-          <EvdPanel api={activeEvd()!.session} onClose={() => useEvd.getState().set(false)} />
-        </div>
-      )}
-      <div className="or-warn glass" role="note">
-        {t.warn}
-      </div>
     </>
   )
 }

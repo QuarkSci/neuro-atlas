@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js'
+import { morphs, stepMorphs } from '@/ui/morph'
 
 /**
  * Liquid Glass drawn by the scene itself.
@@ -16,7 +17,7 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js'
  */
 
 // Sheets that lie over a dimmed page or over other panels keep the CSS frost: the canvas is not what they cover.
-const SELECTOR = '.glass:not(.sv-card, .about-panel, .glass .glass)'
+const SELECTOR = '.glass:not(.sv-card, .about-panel, .poured, .glass .glass)'
 
 const LABELS = '.part-labels, .section-markers, .lesson-labels'
 
@@ -25,6 +26,14 @@ const VERT = 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }'
 const COPY = /* glsl */ `
 uniform sampler2D tFrame; uniform vec2 uRes;
 void main() { gl_FragColor = vec4(texture2D(tFrame, gl_FragCoord.xy / uRes).rgb, 1.0); }`
+
+/** The frame at a quarter of its size, every pixel counted: a blur that skipped some would draw thin vessels as streaks. */
+const SHRUNK = /* glsl */ `
+uniform sampler2D tFrame; uniform vec2 uRes, uFull;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes, o = 1.0 / uFull;
+  gl_FragColor = vec4(0.25 * (texture2D(tFrame, uv + o).rgb + texture2D(tFrame, uv - o).rgb + texture2D(tFrame, uv + vec2(o.x, -o.y)).rgb + texture2D(tFrame, uv + vec2(-o.x, o.y)).rgb), 1.0);
+}`
 
 /** One axis of a Gaussian over the quarter-size frame; neighbouring texels are fetched in pairs. */
 const BLUR = /* glsl */ `
@@ -47,6 +56,8 @@ uniform sampler2D tFrame, tFrost;
 uniform vec2 uRes;     // drawing buffer, px
 uniform vec4 uRect;    // centre and half size, px, y up
 uniform float uRadius, uDpr, uOpacity, uDeep;
+// The body a panel is pouring out of: the two are one shape while uNeck > 0.
+uniform vec4 uRect2; uniform float uRadius2, uNeck; uniform vec4 uTone2;
 uniform vec4 uTone;    // pull, lift, chroma, rim light
 
 const float IOR = 1.5;
@@ -64,18 +75,37 @@ vec3 soft(vec2 px) {
   return c / 16.0;
 }
 
-void main() {
-  vec2 px = gl_FragCoord.xy;
-  vec2 p = px - uRect.xy;
-  vec2 q = abs(p) - (uRect.zw - uRadius);
+// Signed distance to a rounded rectangle and the outward normal there.
+vec3 slab(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - (b - r);
   vec2 sgn = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
   float len = length(max(q, 0.0));
-  float sd = len + min(max(q.x, q.y), 0.0) - uRadius;
-  if (sd > 1.0) discard;
   vec2 n = (q.x > 0.0 && q.y > 0.0) ? q / max(len, 1e-3) * sgn : (q.x > q.y ? vec2(sgn.x, 0.0) : vec2(0.0, sgn.y));
+  return vec3(len + min(max(q.x, q.y), 0.0) - r, n);
+}
+
+void main() {
+  vec2 px = gl_FragCoord.xy;
+  vec3 one = slab(px - uRect.xy, uRect.zw, uRadius);
+  float sd = one.x;
+  vec2 n = one.yz;
+  float half_ = min(uRect.z, uRect.w);
+  float deep = uDeep;
+  vec4 tone = uTone;
+  if (uNeck > 0.0) {
+    // Smooth union: where both surfaces are near, they bulge towards each other and meet in a neck.
+    vec3 two = slab(px - uRect2.xy, uRect2.zw, uRadius2);
+    float h = clamp(0.5 + 0.5 * (two.x - one.x) / uNeck, 0.0, 1.0);
+    sd = mix(two.x, one.x, h) - uNeck * h * (1.0 - h);
+    n = mix(two.yz, one.yz, h);
+    n /= max(length(n), 0.15);
+    half_ = mix(min(uRect2.z, uRect2.w), half_, h);
+    deep *= h;
+    tone = mix(uTone2, uTone, h);
+  }
+  if (sd > 1.0) discard;
 
   // Round shoulder y = sqrt(1 - u^2), bent by Snell's law, then the ray crosses the body.
-  float half_ = min(uRect.z, uRect.w);
   float bezel = min(half_ * 0.95, 26.0 * uDpr);
   float t = clamp(-sd / bezel, 0.0, 1.0);
   float u = 1.0 - t;
@@ -88,16 +118,18 @@ void main() {
   vec3 c = vec3(soft(px - n * bent * 0.96).r, soft(px - n * bent).g, soft(px - n * bent * 1.04).b);
 
   // Panels carry paragraphs: clear at the rim, where the bend shows, frosted under the text.
-  if (uDeep > 0.5) c = mix(c, texture2D(tFrost, clamp(px - n * bent, vec2(1.0), uRes - 1.0) / uRes).rgb, smoothstep(0.05, 0.6, t));
+  if (deep > 0.0) c = mix(c, texture2D(tFrost, clamp(px - n * bent, vec2(1.0), uRes - 1.0) / uRes).rgb, deep * smoothstep(0.05, 0.6, t));
 
   float l = dot(c, LUMA);
-  c = (c - l) * uTone.z + l * (1.0 - uTone.x) + uTone.y;
+  c = (c - l) * tone.z + l * (1.0 - tone.x) + tone.y;
 
   // The rim catches the light at two opposite corners, as a rounded edge does.
   float facing = abs(dot(n, normalize(vec2(-0.55, 0.83))));
   float edge = exp(-max(-sd, 0.0) / (1.3 * uDpr));
   float glow = exp(-max(-sd, 0.0) / (5.0 * uDpr));
-  c += uTone.w * (edge * pow(facing, 3.0) + 0.22 * glow * facing);
+  // A body on the move has no CSS rim: its outline changes every frame, so the light draws it here.
+  if (uNeck > 0.0) c += 0.3 * tone.w * edge;
+  c += tone.w * (edge * pow(facing, 3.0) + 0.22 * glow * facing);
 
   float cover = clamp(0.5 - sd, 0.0, 1.0) * uOpacity;
   gl_FragColor = vec4(mix(frame(px), c, cover), 1.0);
@@ -127,6 +159,9 @@ interface Pane {
   r: number
   o: number
   deep: boolean
+  /** The glass this one is growing out of, drawn together with it. */
+  source?: Pane
+  neck?: number
 }
 
 export class GlassPass {
@@ -142,6 +177,8 @@ export class GlassPass {
   private theme: 'dark' | 'light' = 'dark'
   private frost = [0, 1].map(() => new T.WebGLRenderTarget(1, 1, { depthBuffer: false }))
   private blur: T.ShaderMaterial
+  private shrunk: T.ShaderMaterial
+  private small = new T.WebGLRenderTarget(1, 1, { depthBuffer: false })
   private copy: T.ShaderMaterial
   private lens: T.ShaderMaterial
   private quad: FullScreenQuad
@@ -154,6 +191,14 @@ export class GlassPass {
     this.host = host
     const flat = { vertexShader: VERT, depthTest: false, depthWrite: false, toneMapped: false }
     this.copy = new T.ShaderMaterial({ ...flat, fragmentShader: COPY, uniforms: { tFrame: { value: null }, uRes: { value: this.size } } })
+    this.shrunk = new T.ShaderMaterial({
+      uniforms: { tFrame: { value: null }, uRes: { value: new T.Vector2() }, uFull: { value: new T.Vector2() } },
+      vertexShader: VERT,
+      fragmentShader: SHRUNK,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    })
     this.blur = new T.ShaderMaterial({
       ...flat,
       fragmentShader: BLUR,
@@ -172,6 +217,10 @@ export class GlassPass {
         uDpr: { value: 1 },
         uOpacity: { value: 1 },
         uTone: { value: new T.Vector4() },
+        uRect2: { value: new T.Vector4() },
+        uRadius2: { value: 0 },
+        uNeck: { value: 0 },
+        uTone2: { value: new T.Vector4() },
       },
     })
     this.quad = new FullScreenQuad(this.lens)
@@ -181,7 +230,8 @@ export class GlassPass {
   }
 
   /** Where the glass is now; true when anything moved since the last call. */
-  measure(): boolean {
+  measure(now: number): boolean {
+    stepMorphs(now)
     if (this.stale) {
       this.stale = false
       this.nodes = [...document.querySelectorAll<HTMLElement>(SELECTOR)]
@@ -209,7 +259,7 @@ export class GlassPass {
         const t = Math.max(p.y, q.y)
         const w = Math.min(p.x + p.w, q.x + q.w) - l
         const h = Math.min(p.y + p.h, q.y + q.h) - t
-        if (w < 1 || h < 1) continue
+        if (w < 1 || h < 1 || morphs.get(a)?.source === b || morphs.get(b)?.source === a) continue
         const top = document.elementFromPoint(at.left + l + w / 2, at.top + t + h / 2)
         over.add(a.contains(top) ? a : b)
       }
@@ -218,8 +268,16 @@ export class GlassPass {
       if (node.classList.contains('lg-over') !== over.has(node)) node.classList.toggle('lg-over', over.has(node))
       if (!over.has(node)) this.panes.push(pane)
     }
+    for (const [node, { source, neck }] of morphs) {
+      const pane = found.find((f) => f.node === node)?.pane
+      const from = source && found.find((f) => f.node === source)?.pane
+      if (!pane || !from || neck < 0.5 || over.has(node) || over.has(source) || !this.panes.includes(from)) continue
+      pane.source = from
+      pane.neck = neck
+      this.panes.splice(this.panes.indexOf(from), 1)
+    }
     this.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-    const key = this.theme + this.panes.map((p) => [p.x, p.y, p.w, p.h, p.r, p.o].map((v) => v.toFixed(2)).join()).join('|')
+    const key = this.theme + this.panes.map((p) => [p.x, p.y, p.w, p.h, p.r, p.o, p.neck ?? 0].map((v) => v.toFixed(2)).join()).join('|')
     if (key === this.key) return false
     this.key = key
     this.clipLabels(at.width, at.height)
@@ -271,14 +329,25 @@ export class GlassPass {
     u.uDpr.value = k
     r.setScissorTest(true)
     for (const p of this.panes) {
-      const bottom = this.host.clientHeight - p.y - p.h
-      u.uRect.value.set((p.x + p.w / 2) * k, (bottom + p.h / 2) * k, (p.w / 2) * k, (p.h / 2) * k)
+      const H = this.host.clientHeight
+      const put = (to: T.Vector4, b: Pane) => to.set((b.x + b.w / 2) * k, (H - b.y - b.h / 2) * k, (b.w / 2) * k, (b.h / 2) * k)
+      put(u.uRect.value, p)
       u.uRadius.value = p.r * k
       u.uOpacity.value = p.o
       u.uDeep.value = p.deep ? 1 : 0
       u.uTone.value.fromArray(TONE[p.deep ? (`${this.theme}-deep` as const) : this.theme])
+      const s = p.source ?? p
+      u.uNeck.value = (p.neck ?? 0) * k
+      put(u.uRect2.value, s)
+      u.uRadius2.value = s.r * k
+      u.uTone2.value.fromArray(TONE[s.deep ? (`${this.theme}-deep` as const) : this.theme])
+      const pad = 1 + (p.neck ?? 0) / 4
+      const x = Math.min(p.x, s.x) - pad
+      const y = Math.min(p.y, s.y) - pad
+      const right = Math.max(p.x + p.w, s.x + s.w) + pad
+      const low = Math.max(p.y + p.h, s.y + s.h) + pad
       // setScissor takes CSS px measured from the bottom left.
-      r.setScissor(p.x - 1, bottom - 1, p.w + 2, p.h + 2)
+      r.setScissor(x, H - low, right - x, low - y)
       this.quad.render(r)
     }
     r.setScissorTest(false)
@@ -291,8 +360,16 @@ export class GlassPass {
     const u = this.blur.uniforms
     u.uRes.value.set(w, h)
     u.uSigma.value = (FROST * this.size.y) / Math.max(1, this.host.clientHeight) / SHRINK
+    this.small.setSize(w, h)
+    const first = this.shrunk.uniforms
+    first.tFrame.value = this.frame
+    first.uRes.value.set(w, h)
+    first.uFull.value.copy(this.size)
+    this.quad.material = this.shrunk
+    this.renderer.setRenderTarget(this.small)
+    this.quad.render(this.renderer)
     this.quad.material = this.blur
-    let from: T.Texture = this.frame!
+    let from: T.Texture = this.small.texture
     this.frost.forEach((target, i) => {
       target.setSize(w, h)
       u.tFrame.value = from
@@ -311,6 +388,8 @@ export class GlassPass {
     document.documentElement.classList.remove('lg-gl')
     this.frame?.dispose()
     for (const t of this.frost) t.dispose()
+    this.small.dispose()
+    this.shrunk.dispose()
     this.blur.dispose()
     this.copy.dispose()
     this.lens.dispose()

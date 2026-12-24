@@ -1,3 +1,4 @@
+import { MorphPanel } from './MorphPanel'
 import { useEffect, useRef, useState } from 'react'
 import { Box, Check, Ellipsis, Hand, Info, ScanFace, Languages, Palette, SunMoon, Sun, PanelLeft, RotateCw, Search, Slice, Sparkles, Stethoscope } from 'lucide-react'
 import { LEAF_PARTS } from '@/data'
@@ -22,7 +23,7 @@ export function Identity() {
   if (sidebar) return null
   return (
     <header className="identity">
-      <button className="identity-mark glass lens" onClick={() => setAboutOpen(true)} aria-label={t.about} title={t.about}>
+      <button className="identity-mark glass lens" data-opens="about" onClick={() => setAboutOpen(true)} aria-label={t.about} title={t.about}>
         <QuarkMark />
       </button>
       <div className="identity-text">
@@ -51,7 +52,14 @@ export function TabBar() {
   const learn = mode === 'learn'
   return (
     <nav className="tab-bar glass lens" aria-label={t.tools}>
-      <button className={`bar-icon ${sidebar ? 'active' : ''}`} onClick={() => setSidebar(!sidebar)} aria-pressed={sidebar} aria-label={t.sidebar} title={t.sidebar}>
+      <button
+        data-opens="sidebar"
+        className={`bar-icon ${sidebar ? 'active' : ''}`}
+        onClick={() => setSidebar(!sidebar)}
+        aria-pressed={sidebar}
+        aria-label={t.sidebar}
+        title={t.sidebar}
+      >
         <PanelLeft size={19} />
       </button>
       <div className="tab-group" role="tablist" aria-label={t.modeTabs} ref={tabsRef}>
@@ -64,6 +72,7 @@ export function TabBar() {
         </button>
       </div>
       <button
+        data-opens="search"
         className={`bar-icon ${panel === 'search' ? 'active' : ''}`}
         onClick={() => setPanel('search')}
         aria-pressed={panel === 'search'}
@@ -90,6 +99,8 @@ export function ViewGroup() {
   const aiOpen = useAI((s) => s.open)
   const toggleAI = useAI((s) => s.toggle)
   const wrap = useRef<HTMLDivElement>(null)
+  const viewBtn = useRef<HTMLButtonElement>(null)
+  const moreBtn = useRef<HTMLButtonElement>(null)
   const frontOnly = explode > 0.8
 
   useEffect(() => {
@@ -111,6 +122,7 @@ export function ViewGroup() {
       <div className="view-group glass lens" role="toolbar" aria-label={t.viewControls}>
         <OrButton onOpen={() => setOpen(null)} />
         <button
+          ref={viewBtn}
           className={`bar-icon ${open === 'view' ? 'active' : ''}`}
           onClick={() => setOpen(open === 'view' ? null : 'view')}
           aria-haspopup="menu"
@@ -121,6 +133,7 @@ export function ViewGroup() {
           <Box size={19} />
         </button>
         <button
+          data-opens="cutaway"
           className={`bar-icon ${cutaway ? 'active' : ''}`}
           disabled={explode >= 0.4}
           onClick={() => setCutaway(!cutaway)}
@@ -131,6 +144,7 @@ export function ViewGroup() {
           <Slice size={18} />
         </button>
         <button
+          data-opens="ai"
           className={`bar-icon ${aiOpen ? 'active' : ''}`}
           onClick={() => {
             setOpen(null)
@@ -143,6 +157,8 @@ export function ViewGroup() {
           <Sparkles size={18} />
         </button>
         <button
+          ref={moreBtn}
+          data-opens="hands"
           className={`bar-icon ${open === 'more' ? 'active' : ''}`}
           onClick={() => setOpen(open === 'more' ? null : 'more')}
           aria-haspopup="menu"
@@ -153,103 +169,99 @@ export function ViewGroup() {
           <Ellipsis size={19} />
         </button>
       </div>
-      {open === 'view' && (
-        <div className="menu glass" role="menu" aria-label={t.viewMenu}>
-          {VIEWS.map((v) => (
-            <button
-              key={v}
-              role="menuitemradio"
-              aria-checked={view === v}
-              className="menu-item"
-              disabled={frontOnly && v !== 'front'}
-              onClick={() => {
-                if (cutaway) setCutaway(false)
-                setView(v)
-                setOpen(null)
-              }}
-            >
-              <span className="menu-check">{view === v && <Check size={15} />}</span>
-              {t.views[v]}
-            </button>
-          ))}
-        </div>
-      )}
-      {open === 'more' && (
-        <div className="menu glass" role="menu" aria-label={t.more}>
-          <button role="menuitemcheckbox" aria-checked={autoRotate} className="menu-item" disabled={explode >= 0.4 || isolate} onClick={() => setAutoRotate(!autoRotate)}>
-            <span className="menu-check">{autoRotate && <Check size={15} />}</span>
-            {t.autoRotate}
-            <RotateCw size={16} className="menu-trail" />
-          </button>
-          <HandsMenuItem onDone={() => setOpen(null)} />
-          <div className="menu-sep" />
-          <div className="menu-row">
-            <span className="menu-label">
-              <SunMoon size={15} /> {t.theme}
-            </span>
-            <div className="seg" role="group" aria-label={t.theme}>
-              <button className={theme === 'dark' ? 'active' : ''} aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>
-                {t.themeDark}
-              </button>
-              <button className={theme === 'light' ? 'active' : ''} aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>
-                {t.themeLight}
-              </button>
-            </div>
-          </div>
-          <div className="menu-row">
-            <span className="menu-label">
-              <Palette size={15} /> {t.tissueColours}
-            </span>
-            <div className="seg" role="group" aria-label={t.tissueColours}>
-              <button className={colorMode === 'real' ? 'active' : ''} aria-pressed={colorMode === 'real'} onClick={() => setColorMode('real')}>
-                {t.colourReal}
-              </button>
-              <button className={colorMode === 'atlas' ? 'active' : ''} aria-pressed={colorMode === 'atlas'} onClick={() => setColorMode('atlas')}>
-                {t.colourAtlas}
-              </button>
-            </div>
-          </div>
-          <div className="menu-row">
-            <span className="menu-label">
-              <Sun size={15} /> {t.creaseShadows}
-            </span>
-            <div className="seg" role="group" aria-label={t.creaseShadows}>
-              <button className={ao ? 'active' : ''} aria-pressed={ao} onClick={() => setAo(true)}>
-                {t.on}
-              </button>
-              <button className={!ao ? 'active' : ''} aria-pressed={!ao} onClick={() => setAo(false)}>
-                {t.off}
-              </button>
-            </div>
-          </div>
-          <div className="menu-row">
-            <span className="menu-label">
-              <Languages size={15} /> {t.language}
-            </span>
-            <div className="seg" role="group" aria-label={t.language}>
-              <button className={lang === 'uz' ? 'active' : ''} aria-pressed={lang === 'uz'} onClick={() => setLang('uz')}>
-                O'zbek
-              </button>
-              <button className={lang === 'en' ? 'active' : ''} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
-                English
-              </button>
-            </div>
-          </div>
-          <div className="menu-sep" />
+      <MorphPanel open={open === 'view'} from={viewBtn} className="menu" role="menu" aria-label={t.viewMenu}>
+        {VIEWS.map((v) => (
           <button
-            role="menuitem"
+            key={v}
+            role="menuitemradio"
+            aria-checked={view === v}
             className="menu-item"
+            disabled={frontOnly && v !== 'front'}
             onClick={() => {
+              if (cutaway) setCutaway(false)
+              setView(v)
               setOpen(null)
-              setAboutOpen(true)
             }}
           >
-            <span className="menu-check" />
-            {t.about}
-            <Info size={16} className="menu-trail" />
+            <span className="menu-check">{view === v && <Check size={15} />}</span>
+            {t.views[v]}
           </button>
+        ))}
+      </MorphPanel>
+      <MorphPanel open={open === 'more'} from={moreBtn} className="menu" role="menu" aria-label={t.more}>
+        <button role="menuitemcheckbox" aria-checked={autoRotate} className="menu-item" disabled={explode >= 0.4 || isolate} onClick={() => setAutoRotate(!autoRotate)}>
+          <span className="menu-check">{autoRotate && <Check size={15} />}</span>
+          {t.autoRotate}
+          <RotateCw size={16} className="menu-trail" />
+        </button>
+        <HandsMenuItem onDone={() => setOpen(null)} />
+        <div className="menu-sep" />
+        <div className="menu-row">
+          <span className="menu-label">
+            <SunMoon size={15} /> {t.theme}
+          </span>
+          <div className="seg" role="group" aria-label={t.theme}>
+            <button className={theme === 'dark' ? 'active' : ''} aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>
+              {t.themeDark}
+            </button>
+            <button className={theme === 'light' ? 'active' : ''} aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>
+              {t.themeLight}
+            </button>
+          </div>
         </div>
-      )}
+        <div className="menu-row">
+          <span className="menu-label">
+            <Palette size={15} /> {t.tissueColours}
+          </span>
+          <div className="seg" role="group" aria-label={t.tissueColours}>
+            <button className={colorMode === 'real' ? 'active' : ''} aria-pressed={colorMode === 'real'} onClick={() => setColorMode('real')}>
+              {t.colourReal}
+            </button>
+            <button className={colorMode === 'atlas' ? 'active' : ''} aria-pressed={colorMode === 'atlas'} onClick={() => setColorMode('atlas')}>
+              {t.colourAtlas}
+            </button>
+          </div>
+        </div>
+        <div className="menu-row">
+          <span className="menu-label">
+            <Sun size={15} /> {t.creaseShadows}
+          </span>
+          <div className="seg" role="group" aria-label={t.creaseShadows}>
+            <button className={ao ? 'active' : ''} aria-pressed={ao} onClick={() => setAo(true)}>
+              {t.on}
+            </button>
+            <button className={!ao ? 'active' : ''} aria-pressed={!ao} onClick={() => setAo(false)}>
+              {t.off}
+            </button>
+          </div>
+        </div>
+        <div className="menu-row">
+          <span className="menu-label">
+            <Languages size={15} /> {t.language}
+          </span>
+          <div className="seg" role="group" aria-label={t.language}>
+            <button className={lang === 'uz' ? 'active' : ''} aria-pressed={lang === 'uz'} onClick={() => setLang('uz')}>
+              O'zbek
+            </button>
+            <button className={lang === 'en' ? 'active' : ''} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
+              English
+            </button>
+          </div>
+        </div>
+        <div className="menu-sep" />
+        <button
+          role="menuitem"
+          className="menu-item"
+          onClick={() => {
+            setOpen(null)
+            setAboutOpen(true)
+          }}
+        >
+          <span className="menu-check" />
+          {t.about}
+          <Info size={16} className="menu-trail" />
+        </button>
+      </MorphPanel>
     </div>
   )
 }
@@ -291,6 +303,7 @@ function OrButton({ onOpen }: { onOpen: () => void }) {
   const t = OR_STRINGS[lang]
   return (
     <button
+      data-opens="or"
       className={`bar-icon or-button ${on ? 'active' : ''}`}
       disabled={!loaded}
       onClick={() => {

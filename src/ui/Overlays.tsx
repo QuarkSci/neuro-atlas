@@ -22,9 +22,7 @@ export function Footer() {
 
 /** The maker's seal, pinned to the bottom-right corner. */
 export function Credit() {
-  // The learn strip is wide: on narrower windows the seal steps up out of its way.
-  const learn = useAtlas((s) => s.mode === 'learn')
-  return <QuarkSciSeal className={learn ? 'studio-credit above-strip' : 'studio-credit'} />
+  return <QuarkSciSeal className="studio-credit" />
 }
 
 export function Loading() {

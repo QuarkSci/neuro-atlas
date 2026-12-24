@@ -12,6 +12,7 @@ import { LAYER_COLORS } from '@/scene/materials'
 import { useAtlas } from '@/store/useAtlas'
 import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
+import { MorphPanel } from './MorphPanel'
 
 /** Distance the sheet must be pulled down before release dismisses it (phone). */
 const DISMISS_PX = 90
@@ -44,12 +45,15 @@ function useSheetDrag(onDismiss: () => void) {
     if (start.current === null) return
     start.current = null
     setDy((d) => {
-      if (d > DISMISS_PX) onDismiss()
-      return 0
+      if (d <= DISMISS_PX) return 0
+      // It pours away from where the finger let go; `reset` once it is gone.
+      onDismiss()
+      return d
     })
   }, [onDismiss])
 
-  return { dy, handleProps: { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: end } }
+  const reset = useCallback(() => setDy(0), [])
+  return { dy, reset, handleProps: { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: end } }
 }
 
 /** Atlas tab: what is shown — quick sets, atlas layers, and every system with its switch. */
@@ -212,17 +216,22 @@ export function Sidebar() {
   const t = useT()
   const { sidebar, setSidebar, mode, setAboutOpen } = useAtlas()
   const close = useCallback(() => setSidebar(false), [setSidebar])
-  const { dy, handleProps } = useSheetDrag(close)
+  const { dy, reset, handleProps } = useSheetDrag(close)
   return (
-    <aside
-      className={`sidebar glass ${sidebar ? 'open' : ''} ${dy ? 'dragging' : ''}`}
+    <MorphPanel
+      open={sidebar}
+      from="sidebar"
+      follow
+      keep
+      onGone={reset}
+      className="sidebar"
       style={{ '--sheet-dy': `${dy}px` } as React.CSSProperties}
+      role="complementary"
       aria-label={t.sidebar}
-      aria-hidden={!sidebar}
     >
       <div className="sheet-grabber" {...handleProps} />
       <header className="side-head">
-        <button className="side-mark" onClick={() => setAboutOpen(true)} aria-label={t.about} title={t.about}>
+        <button className="side-mark" data-opens="about" onClick={() => setAboutOpen(true)} aria-label={t.about} title={t.about}>
           <QuarkMark size={27} />
         </button>
         <div className="side-brand">
@@ -236,6 +245,6 @@ export function Sidebar() {
         </button>
       </header>
       {mode === 'learn' ? <TopicList /> : <AtlasList />}
-    </aside>
+    </MorphPanel>
   )
 }

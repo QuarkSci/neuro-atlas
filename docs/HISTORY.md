@@ -1630,3 +1630,25 @@ qayta chiziladi; katta panelda cheti aniq, o'rtasi 14 px xiralikda (chorak o'lch
 - Safari dvigateli (WKWebView) da rasm va vaqt: kadr 10 → 13 ms. Chrome 1440×900@2, ikki katta panel ochiq: CSS xiralik 8.7 → 11.3 ms.
 - `audit-glass.mjs` 0 va `--plain` 0; tsc, build ✓; `or-verify.sh` 27/27; audit-pick GPU 55 (oldingidek, ochiq ish).
 - Sinalmagan: haqiqiy telefon, Firefox.
+
+## UI-PRO 2 — tugmadan ochilish, ixcham pastki panel, qatlam gologrammalari (2026-12-24, `atlas/ui-pro`)
+
+- **Tomchi.** `src/ui/morph.ts` (`createMover`: ikki prujina, bo'yin `glassPass.ts` da smooth-min) + `src/ui/MorphPanel.tsx`
+  (`MorphPanel`, xira fonli oynalar uchun `MorphDialog`). Ochilib-yopiladigan HAMMA narsa shundan o'tadi: menyular, yon panel, qidiruv, kesim tekisliklari, AI
+  (biriktirish menyusi ham), "Atlas haqida", inspektor, dars, kesim ko'ruvchisi va izohi, viktorina, pastki tasma va qobiqlar ro'yxati, qo'l paneli,
+  operatsiya xonasi (asosiy, EVD, DBS). Yangi panel qo'shilsa: ochadigan tugmaga `data-opens="nom"`, panelga `from="nom"`; bir necha joydan ochilsa `follow`
+  (oxirgi bosilgan joydan chiqadi, modelda bosilsa o'sha nuqtadan). CSS'da `transform`/`opacity` bilan ochish yozilmaydi; padding va aylantirish `.morph-body` da.
+- **Qoidalar.** (1) Yopilayotgan panel ko'rsatib turgan narsasini `held` da saqlaydi: holat allaqachon o'chgan bo'ladi. (2) `plain` kabi parametrlar ochiq va
+  yopiq holatda BIR XIL berilsin, aks holda mover qayta yaraladi va tomchi ko'rinmaydi. (3) Xira fon `opacity` bilan emas, rang bilan so'nadi: opacity < 1
+  element ichidagi `backdrop-filter` ni sahifadan uzadi. (4) `BrainScene.insets()` `restRect()` ni o'qiydi, yo'ldagi o'lchamni emas.
+- **Pastki panel** (`DockTool`): tinch holatda kichik tugma (asbob nomi + qiymati), bosilsa tasma shu tugmaning o'zidan chiqadi; strelka yoki Escape yig'adi.
+  Dars va 3D kesimda ham shunday (kesimda ochiq boshlanadi, chiqish tugmasi ko'z oldida bo'lsin).
+- **Kesim chiziqlari** (`pickLevel`): modeldagi halqa yoki belgi chizig'ini bosish o'sha kesimni ochadi (7 px, barmoqda 14 px; model orqasidagi qismi hisobga
+  olinmaydi). Belgilar endi bitta silliq ustun, ustma-ust tushmaydi.
+- **Gologramma** (`outline.ts` `ShellGhost`): yoqilgan bo'lsa olingan HAR BIR qatlam qoladi, faqat po'stloq emas. Qobiq bitta geometriyaga birlashadi (2 chizish),
+  ichkidan tashqariga chiziladi. Tadqiqotchi uchun: qobiqlar ro'yxatidagi ko'z har qatlam gologrammasini alohida o'chiradi (`ghostsOff`).
+- **Topilgan xatolar.** Panel xirasida tik chiziqlar: blur to'liq kadrni siyrak o'qirdi → avval 4× to'g'ri kichraytirish (`SHRUNK`). Gologramma so'nayotganda AO
+  hisoblanib, eski chuqurlik soyasi qolib ketardi → ko'rinadigan gologramma bor paytda AO hisoblanmaydi.
+- **Tekshiruv.** tsc, build ✓; `or-verify.sh` 27/27; `audit-glass` 0; `audit-lesions` 0; `audit-sections` 15 toza / 7 ustma-ust va `audit-pick` oddiy 0 / GPU 55 (ikkalasi avvalgidek).
+  Har panel ochish/yarim yo'l/yopish, telefon o'lchami, harakat kamaytirilgan rejim, WebKit (WKWebView) da ko'rildi. Sinalmagan: haqiqiy telefon, Safari ilovasining o'zi, Firefox.
+  QOIDA: test ketayotganda `docs/*.md` va `scripts/` ga ham tegilmaydi — Tailwind ularni kuzatadi va sahifa qayta yuklanadi.

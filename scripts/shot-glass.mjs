@@ -74,8 +74,14 @@ try {
     )
 
   await page.screenshot({ path: `${out}/rest.png` })
-  const dock = await box('.bottom-dock')
+  let dock = await box('.bottom-dock')
   await page.screenshot({ path: `${out}/dock-rest.png`, clip: dock })
+
+  // The dock rests as a pill; pressed, it swells into the strip.
+  await page.click('.dock-pill')
+  await sleep(1100)
+  dock = await box('.tool-strip')
+  await page.screenshot({ path: `${out}/dock-open.png`, clip: dock })
 
   // Press the first mode tab, then scrub towards the second.
   const [x0, y0] = await centre('.tool-strip .seg-item', 0)

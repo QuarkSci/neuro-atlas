@@ -57,6 +57,8 @@ export interface AtlasState {
   peel: number
   /** While peeling: keep the outline of the brain as faint glass around what is left. */
   outline: boolean
+  /** Shells (DEPTH_LEVELS index) whose hologram is switched off one by one. */
+  ghostsOff: number[]
   view: View
   autoRotate: boolean
   /** Master switch for the cross-section planes below (the "Kesim" panel). */
@@ -102,6 +104,7 @@ export interface AtlasState {
   setExplode: (v: number) => void
   setMode: (m: Mode) => void
   setOutline: (on: boolean) => void
+  toggleGhost: (shell: number) => void
   setPeel: (v: number) => void
   setView: (v: View) => void
   setAutoRotate: (v: boolean) => void
@@ -198,6 +201,7 @@ const sceneDefaults = {
   mode: 'explode' as Mode,
   peel: 0,
   outline: false,
+  ghostsOff: [] as number[],
   view: 'three-quarter' as View,
   autoRotate: false,
   cutaway: false,
@@ -377,6 +381,7 @@ export const useAtlas = create<AtlasState>((set) => ({
       ...(sectionCut ? {} : { view: 'lateral' as View, resetTick: s.resetTick + 1 }),
     })),
   setOutline: (outline) => set({ outline }),
+  toggleGhost: (shell) => set((s) => ({ ghostsOff: s.ghostsOff.includes(shell) ? s.ghostsOff.filter((x) => x !== shell) : [...s.ghostsOff, shell] })),
   setPeel: (peel) => set({ peel: Math.max(0, Math.min(1, peel)), explode: 0, isolate: false }),
   setView: (view) => set((s) => ({ view, resetTick: s.resetTick + 1, autoRotate: false })),
   setAutoRotate: (autoRotate) => set({ autoRotate }),

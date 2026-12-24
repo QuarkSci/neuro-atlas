@@ -4,6 +4,8 @@ import { CONCEPT_BY_ID, LAYER_BY_ID, PART_BY_ID, SYSTEM_BY_ID, childrenOf, conce
 import type { Part } from '@/data/types'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
+import { activeScene } from '@/scene/sceneRef'
+import { MorphPanel } from './MorphPanel'
 
 export function Inspector() {
   const t = useT()
@@ -41,7 +43,16 @@ export function Inspector() {
   const mni = part?.centroid ? part.centroid.map((v) => v.toFixed(0)).join(', ') : null
 
   return (
-    <aside className={`inspector glass ${open ? 'open' : ''}`} aria-hidden={!open} aria-label={heading}>
+    <MorphPanel
+      open={open}
+      from="inspector"
+      follow
+      // It comes out of the structure that was tapped, and goes back into that structure wherever it is by then.
+      at={() => activeScene()?.screenPoint(selected) ?? null}
+      className="inspector"
+      role="complementary"
+      aria-label={heading}
+    >
       {part && (
         <>
           <div className="detail-header">
@@ -226,6 +237,6 @@ export function Inspector() {
           </div>
         </>
       )}
-    </aside>
+    </MorphPanel>
   )
 }

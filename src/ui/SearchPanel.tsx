@@ -4,12 +4,22 @@ import { SYSTEM_BY_ID, conceptLeafIds, leafIds } from '@/data'
 import { INDEX, normalise, searchAtlas, type SearchResult } from '@/data/search'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
+import { MorphPanel } from './MorphPanel'
 
 const FEATURED = ['precentral-gyrus', 'hippocampus-proper', 'thalamus', 'amygdala', 'cerebellum', 'corpus-callosum', 'j-area-4a-precg', 'j-area-hoc1-v1-17-calcs']
 
 type Result = SearchResult
 
-export function SearchPanel() {
+export function SearchPanel({ open }: { open: boolean }) {
+  const t = useT()
+  return (
+    <MorphPanel open={open} from="search" className="search-panel" role="search" aria-label={t.findPart}>
+      <SearchBody />
+    </MorphPanel>
+  )
+}
+
+function SearchBody() {
   const t = useT()
   const l = useL()
   const { setPanel, selectParts } = useAtlas()
@@ -17,7 +27,7 @@ export function SearchPanel() {
   const [cursor, setCursor] = useState(0)
   const input = useRef<HTMLInputElement>(null)
 
-  useEffect(() => input.current?.focus(), [])
+  useEffect(() => input.current?.focus({ preventScroll: true }), [])
 
   const results = useMemo<Result[]>(() => {
     const q = normalise(query)
@@ -44,7 +54,7 @@ export function SearchPanel() {
   }
 
   return (
-    <section className="search-panel glass" aria-label={t.findPart}>
+    <>
       <div className="panel-heading">
         <span>{t.findPart}</span>
         <button className="icon-button" onClick={() => setPanel(null)} aria-label={t.close}>
@@ -96,6 +106,6 @@ export function SearchPanel() {
         })}
       </div>
       <p className="search-note">{query ? t.searchHintQuery : t.searchHint}</p>
-    </section>
+    </>
   )
 }

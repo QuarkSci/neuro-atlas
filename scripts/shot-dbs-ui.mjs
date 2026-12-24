@@ -40,13 +40,13 @@ try {
   await sleep(700)
   const click = (text) =>
     page.evaluate((t) => {
-      const b = [...document.querySelectorAll('.evd-dock button')].find((x) => x.textContent.trim().toLowerCase().startsWith(t.toLowerCase()))
+      const b = [...document.querySelectorAll('.or-side button')].find((x) => x.textContent.trim().toLowerCase().startsWith(t.toLowerCase()))
       if (b) b.click()
       return !!b
     }, text)
   const dock = await page.evaluate(() => {
-    const a = document.querySelector('.evd-dock .or-panel')?.getBoundingClientRect()
-    const b = [...document.querySelectorAll('.or-panel')].find((e) => !e.closest('.evd-dock'))?.getBoundingClientRect()
+    const a = document.querySelector('.or-side')?.getBoundingClientRect()
+    const b = [...document.querySelectorAll('.or-panel')].find((e) => !e.matches('.or-side'))?.getBoundingClientRect()
     return a && b ? a.left >= b.right - 1 : false
   })
   check(dock, 'DBS panel docks beside the OR panel')
@@ -165,14 +165,15 @@ try {
     link.implant()
     await new Promise((r) => setTimeout(r, 400))
     const u = window.__dbsUi.getState()
-    return { total: u.report?.total, radial: u.report?.metrics.radialErrorMm, text: document.querySelector('.evd-dock')?.textContent ?? '' }
+    return { total: u.report?.total, radial: u.report?.metrics.radialErrorMm, text: document.querySelector('.or-side')?.textContent ?? '' }
   })
   check(rep.total >= 3.5 && rep.radial < 2.5, `report: total ${rep.total}, radial ${rep.radial?.toFixed(2)} mm`)
   check(/Report|Hisobot/.test(rep.text), 'the report is in the panel')
   await sleep(300)
   await page.screenshot({ path: `${out}/dbs-ui-report.png` })
   await page.evaluate(() => window.__orMode.exitOR())
-  const closed = await page.evaluate(() => ({ open: window.__dbsUi.getState().open, dock: !!document.querySelector('.evd-dock') }))
+  await new Promise((r) => setTimeout(r, 1200)) // the panel pours back into its button first
+  const closed = await page.evaluate(() => ({ open: window.__dbsUi.getState().open, dock: !!document.querySelector('.or-side') }))
   check(!closed.open && !closed.dock, 'leaving the room closes the DBS panel')
 } finally {
   await browser.close()

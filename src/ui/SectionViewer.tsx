@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -40,6 +40,7 @@ import { cutToPlate, focalPlate, focalSet, focalTerritory, plateToCut, type Foca
 import type { Lesion } from '@/data/lesions'
 import { plateLevel } from './pathTrace'
 import { ZoomPane } from './ZoomPane'
+import { MorphDialog, MorphPanel } from './MorphPanel'
 import { useScreen } from '@/ai/screen'
 
 /** Layers whose meshes make the 3D cut face informative for each region. */
@@ -115,6 +116,7 @@ export function SectionViewer() {
   // The figure filling the whole card (side panel and level strips hidden).
   const [full, setFull] = useState(false)
   const [hintOpen, setHintOpen] = useState(false)
+  const hintBtn = useRef<HTMLButtonElement>(null)
 
   // Mirror what the viewer shows for the AI tutor's context (ai/screen.ts); cleared when it closes.
   useEffect(() => {
@@ -201,7 +203,7 @@ export function SectionViewer() {
   const standIn = section && !section.plane && REAL_STAND_IN[section.id] ? SECTION_BY_ID.get(REAL_STAND_IN[section.id]) : undefined
   const cutSec = standIn ?? section
   const atlas = useAtlasSlice(cutSec ?? SECTIONS[0], cutSec ? CUT_LAYERS[cutSec.region] : [], !!cutSec?.plane && (view === 'atlas' || view === 'real'))
-  if (!section || !cutSec) return null
+  if (!section || !cutSec) return <MorphDialog open={false} from="section" backdrop="section-viewer" plain onDismiss={() => {}} />
   const real = REAL_SLICES[cutSec.id]
   // Both read the atlas cut rather than the drawn schematic.
   const cutView = view === 'atlas' || view === 'real'
@@ -263,408 +265,413 @@ export function SectionViewer() {
   const viewHint = view === 'myelin' ? t.svViewMyelinHint : view === 'nissl' ? t.svViewNisslHint : view === 'atlas' ? t.svViewAtlasHint : view === 'real' ? t.svViewRealHint : null
 
   return (
-    <div className="section-viewer" role="dialog" aria-modal="true" aria-label={l(section.title)} onClick={() => openSection(null)}>
-      <div className={`sv-card glass ${full ? 'full' : ''}`} onClick={(e) => e.stopPropagation()}>
-        <header className="sv-head">
-          <span className="sv-code">{section.code}</span>
-          <div className="sv-heading">
-            <h2>{l(section.title)}</h2>
-            <p>{l(section.orientation)}</p>
-          </div>
-          <div className="sv-nav">
-            <button className="sv-icon" disabled={!prev} onClick={() => prev && openSection(prev.id)} aria-label={t.svPrev} title={prev ? `${prev.code} · ${l(prev.title)}` : ''}>
-              <ChevronLeft size={17} />
+    <MorphDialog
+      open
+      from={`section-${section.id}`}
+      backdrop="section-viewer"
+      plain
+      onDismiss={() => openSection(null)}
+      className={`sv-card ${full ? 'full' : ''}`}
+      aria-label={l(section.title)}
+    >
+      <header className="sv-head">
+        <span className="sv-code">{section.code}</span>
+        <div className="sv-heading">
+          <h2>{l(section.title)}</h2>
+          <p>{l(section.orientation)}</p>
+        </div>
+        <div className="sv-nav">
+          <button className="sv-icon" disabled={!prev} onClick={() => prev && openSection(prev.id)} aria-label={t.svPrev} title={prev ? `${prev.code} · ${l(prev.title)}` : ''}>
+            <ChevronLeft size={17} />
+          </button>
+          <button className="sv-icon" disabled={!next} onClick={() => next && openSection(next.id)} aria-label={t.svNext} title={next ? `${next.code} · ${l(next.title)}` : ''}>
+            <ChevronRight size={17} />
+          </button>
+          {lesson ? (
+            <button className="sv-learn" onClick={() => openSection(null)} title={t.lnBackLesson}>
+              <ArrowLeft size={14} />
+              <span>{t.lnBackLesson}</span>
             </button>
-            <button className="sv-icon" disabled={!next} onClick={() => next && openSection(next.id)} aria-label={t.svNext} title={next ? `${next.code} · ${l(next.title)}` : ''}>
-              <ChevronRight size={17} />
+          ) : lessonFor ? (
+            <button
+              className="sv-learn"
+              onClick={() => {
+                openSection(null)
+                setLesson(lessonFor)
+              }}
+              title={t.lnLearn3d}
+            >
+              <GraduationCap size={14} />
+              <span>{t.lnLearn3d}</span>
             </button>
-            {lesson ? (
-              <button className="sv-learn" onClick={() => openSection(null)} title={t.lnBackLesson}>
-                <ArrowLeft size={14} />
-                <span>{t.lnBackLesson}</span>
-              </button>
-            ) : lessonFor ? (
-              <button
-                className="sv-learn"
-                onClick={() => {
-                  openSection(null)
-                  setLesson(lessonFor)
-                }}
-                title={t.lnLearn3d}
-              >
-                <GraduationCap size={14} />
-                <span>{t.lnLearn3d}</span>
-              </button>
-            ) : null}
-            {section.plane && (
-              <button className="sv-cut" onClick={() => cutSection(section.id, CUT_LAYERS[section.region])} title={t.svCutHint}>
-                <Box size={14} />
-                <span>{t.svCut}</span>
-              </button>
-            )}
-            <button className="sv-icon" onClick={() => openSection(null)} aria-label={t.close}>
-              <X size={17} />
+          ) : null}
+          {section.plane && (
+            <button className="sv-cut" onClick={() => cutSection(section.id, CUT_LAYERS[section.region])} title={t.svCutHint}>
+              <Box size={14} />
+              <span>{t.svCut}</span>
             </button>
-          </div>
-        </header>
+          )}
+          <button className="sv-icon" onClick={() => openSection(null)} aria-label={t.close}>
+            <X size={17} />
+          </button>
+        </div>
+      </header>
 
-        <nav className="sv-regions" aria-label={t.svLevels}>
-          {order !== SECTIONS && tp ? (
-            <div className="sv-region">
-              <span>{l(tp.title)}</span>
-              {order.map((s) => (
-                <button key={s.id} className={`sv-chip ${s.id === section.id ? 'active' : ''}`} onClick={() => openSection(s.id)} title={l(s.title)}>
-                  {s.code}
+      <nav className="sv-regions" aria-label={t.svLevels}>
+        {order !== SECTIONS && tp ? (
+          <div className="sv-region">
+            <span>{l(tp.title)}</span>
+            {order.map((s) => (
+              <button key={s.id} className={`sv-chip ${s.id === section.id ? 'active' : ''}`} onClick={() => openSection(s.id)} title={l(s.title)}>
+                {s.code}
+              </button>
+            ))}
+          </div>
+        ) : (
+          SECTION_REGIONS.map((r) => {
+            const list = SECTIONS.filter((s) => s.region === r.id)
+            if (!list.length) return null
+            return (
+              <div className="sv-region" key={r.id}>
+                <span>{l(r.name)}</span>
+                {list.map((s) => (
+                  <button key={s.id} className={`sv-chip ${s.id === section.id ? 'active' : ''}`} onClick={() => openSection(s.id)} title={l(s.title)}>
+                    {s.code}
+                  </button>
+                ))}
+              </div>
+            )
+          })
+        )}
+      </nav>
+
+      <div className="sv-trace-bar" style={tract ? ({ '--trace': tract.color } as React.CSSProperties) : undefined}>
+        <span className="sv-trace-label">{t.svPath}</span>
+        {PATHWAYS.map((p) => (
+          <button
+            key={p.id}
+            className={`sv-trace-chip ${pathway === p.id ? 'on' : ''}`}
+            style={{ '--c': p.color } as React.CSSProperties}
+            aria-pressed={pathway === p.id}
+            onClick={() => setPathway(pathway === p.id ? null : p.id)}
+            title={l(p.title)}
+          >
+            <i />
+            {l(p.short)}
+          </button>
+        ))}
+        {tract && (
+          <span className="sv-trace-here">
+            {trace.length ? (
+              tract!.stations
+                .filter((st) => trace.some((x) => x.station === st))
+                .map((st) => (
+                  <span key={st.id}>
+                    <b>{t[`svNeuron${st.neuron}` as const]}</b> {l(st.name)}
+                    {st.cross && st.plate === section.id && <em> · {t.svPathCross}</em>}
+                  </span>
+                ))
+            ) : (
+              <span className="dim">{t.svPathNone}</span>
+            )}
+            {onRoute && <span className="sv-trace-keys">{t.svPathHint}</span>}
+          </span>
+        )}
+      </div>
+
+      <div className="sv-body">
+        <div className="sv-figure">
+          <div className="sv-bar">
+            <div className="sv-views" role="tablist" aria-label={t.svLevel}>
+              {(
+                [
+                  ['scheme', PenTool, t.svViewScheme],
+                  ['myelin', Layers, t.svViewMyelin],
+                  ['nissl', Microscope, t.svViewNissl],
+                  ['atlas', ScanLine, t.svViewAtlas],
+                  ['real', ImageIcon, t.svViewReal],
+                ] as const
+              ).map(([id, Icon, name]) => (
+                <button
+                  key={id}
+                  role="tab"
+                  aria-selected={view === id}
+                  className={view === id ? 'on' : ''}
+                  disabled={(id === 'atlas' && !section.plane) || (id === 'real' && !real)}
+                  title={id === 'real' && !real ? t.svRealNone : undefined}
+                  onClick={() => switchView(id)}
+                >
+                  <Icon size={13} />
+                  <span>{name}</span>
                 </button>
               ))}
             </div>
-          ) : (
-            SECTION_REGIONS.map((r) => {
-              const list = SECTIONS.filter((s) => s.region === r.id)
-              if (!list.length) return null
-              return (
-                <div className="sv-region" key={r.id}>
-                  <span>{l(r.name)}</span>
-                  {list.map((s) => (
-                    <button key={s.id} className={`sv-chip ${s.id === section.id ? 'active' : ''}`} onClick={() => openSection(s.id)} title={l(s.title)}>
-                      {s.code}
-                    </button>
-                  ))}
-                </div>
-              )
-            })
-          )}
-        </nav>
-
-        <div className="sv-trace-bar" style={tract ? ({ '--trace': tract.color } as React.CSSProperties) : undefined}>
-          <span className="sv-trace-label">{t.svPath}</span>
-          {PATHWAYS.map((p) => (
-            <button
-              key={p.id}
-              className={`sv-trace-chip ${pathway === p.id ? 'on' : ''}`}
-              style={{ '--c': p.color } as React.CSSProperties}
-              aria-pressed={pathway === p.id}
-              onClick={() => setPathway(pathway === p.id ? null : p.id)}
-              title={l(p.title)}
-            >
-              <i />
-              {l(p.short)}
-            </button>
-          ))}
-          {tract && (
-            <span className="sv-trace-here">
-              {trace.length ? (
-                tract!.stations
-                  .filter((st) => trace.some((x) => x.station === st))
-                  .map((st) => (
-                    <span key={st.id}>
-                      <b>{t[`svNeuron${st.neuron}` as const]}</b> {l(st.name)}
-                      {st.cross && st.plate === section.id && <em> · {t.svPathCross}</em>}
-                    </span>
-                  ))
-              ) : (
-                <span className="dim">{t.svPathNone}</span>
+            <div className="sv-tools">
+              {view === 'real' && (
+                <button className={contours ? 'on' : ''} onClick={() => setContours(!contours)} title={t.svRealContours}>
+                  <Spline size={13} />
+                  <span>{t.svRealContours}</span>
+                </button>
               )}
-              {onRoute && <span className="sv-trace-keys">{t.svPathHint}</span>}
-            </span>
+              {(!cutView || view === 'real') && (
+                <button className={numbers ? 'on' : ''} onClick={() => setNumbers(!numbers)} title={view === 'real' ? t.svRealNumbers : t.svNumbers}>
+                  <Hash size={13} />
+                  <span>{t.svNumbers}</span>
+                </button>
+              )}
+              <button className={labels ? 'on' : ''} onClick={() => setLabels(!labels)} disabled={quiz} title={t.svLabels}>
+                <Tags size={13} />
+                <span>{t.svLabels}</span>
+              </button>
+              {!cutView && (
+                <button
+                  className={quiz ? 'on quiz' : ''}
+                  onClick={() => {
+                    setQuiz(!quiz)
+                    setRevealed(new Set())
+                    setLabels(false)
+                    setSelected(null)
+                  }}
+                  title={t.svQuizHint}
+                >
+                  <GraduationCap size={13} />
+                  <span>{t.svQuiz}</span>
+                </button>
+              )}
+              {quiz && !cutView && (
+                <>
+                  <button onClick={randomQuiz} title={t.svRandom}>
+                    <Shuffle size={13} />
+                    <span>{t.svRandom}</span>
+                  </button>
+                  <span className="sv-score">
+                    {revealed.size}/{numbered.length}
+                  </span>
+                </>
+              )}
+              {(viewHint || (view === 'real' && standIn)) && (
+                <button
+                  ref={hintBtn}
+                  type="button"
+                  className={`sv-info ${hintOpen ? 'on' : ''}`}
+                  aria-expanded={hintOpen}
+                  aria-label={t.svViewInfo}
+                  title={t.svViewInfo}
+                  onClick={() => setHintOpen(!hintOpen)}
+                >
+                  <Info size={13} />
+                </button>
+              )}
+              {view === 'real' && standIn && (
+                <span className="sv-standin" title={`${t.svRealStandIn} ${standIn.code} · ${l(standIn.title)}`}>
+                  ≈ {standIn.code}
+                </span>
+              )}
+            </div>
+          </div>
+          <MorphPanel open={hintOpen && !!(viewHint || standIn)} from={hintBtn} className="sv-hint-pop" role="note" onClick={() => setHintOpen(false)}>
+            {view === 'real' && standIn && (
+              <p>
+                {t.svRealStandIn} <b>{standIn.code}</b> · {l(standIn.title)}
+              </p>
+            )}
+            {viewHint && <p>{viewHint}</p>}
+          </MorphPanel>
+          <ZoomPane
+            resetKey={`${section.id}|${view}|${labels}`}
+            full={full}
+            onFull={setFull}
+            labels={{ zoomIn: t.svZoomIn, zoomOut: t.svZoomOut, reset: t.svZoomReset, full: t.svFull, exitFull: t.svFullExit }}
+          >
+            {cutView ? (
+              atlas?.data ? (
+                <AtlasSliceView
+                  section={cutSec}
+                  slice={atlas.data}
+                  real={view === 'real' ? real : undefined}
+                  contours={contours}
+                  marks={view === 'real' && numbers ? marks : undefined}
+                  selected={atlasSel}
+                  highlightConcept={atlasSel ? null : (selInfo?.part ?? null)}
+                  labels={labels}
+                  axes={cutSec.axes.map((a) => l(a)) as [string, string, string, string]}
+                  onPick={setAtlasSel}
+                  focal={cutFocal}
+                />
+              ) : (
+                <div className="as-status">{atlas ? t.asEmpty : t.asLoading}</div>
+              )
+            ) : (
+              <Figure
+                stain={view === 'scheme' ? undefined : view}
+                section={section}
+                numbered={numbered}
+                active={active}
+                selected={selected}
+                focusCat={focusCat}
+                numbers={numbers}
+                labels={labels && !quiz}
+                trace={tract && trace.length && view === 'scheme' ? { color: tract.color, items: trace } : undefined}
+                lesion={territory ?? undefined}
+                onPlace={placing ? (x, y) => placeFocus(section.id, x, y) : undefined}
+                nameOf={nameOf}
+                axes={section.axes.map((a) => l(a)) as [string, string, string, string]}
+                onHover={setHover}
+                onPick={pick}
+              />
+            )}
+          </ZoomPane>
+          <Locator section={section} onPick={(id) => openSection(id)} title={t.svLocator} />
+          {!cutView && (
+            <div className="sv-legend">
+              {cats.map((c) => (
+                <button key={c} className={focusCat === c ? 'on' : focusCat ? 'dim' : ''} onClick={() => setFocusCat(focusCat === c ? null : c)}>
+                  <i style={{ background: CATEGORY[c].color }} />
+                  {l(CATEGORY[c].name)}
+                </button>
+              ))}
+            </div>
           )}
         </div>
 
-        <div className="sv-body">
-          <div className="sv-figure">
-            <div className="sv-bar">
-              <div className="sv-views" role="tablist" aria-label={t.svLevel}>
-                {(
-                  [
-                    ['scheme', PenTool, t.svViewScheme],
-                    ['myelin', Layers, t.svViewMyelin],
-                    ['nissl', Microscope, t.svViewNissl],
-                    ['atlas', ScanLine, t.svViewAtlas],
-                    ['real', ImageIcon, t.svViewReal],
-                  ] as const
-                ).map(([id, Icon, name]) => (
-                  <button
-                    key={id}
-                    role="tab"
-                    aria-selected={view === id}
-                    className={view === id ? 'on' : ''}
-                    disabled={(id === 'atlas' && !section.plane) || (id === 'real' && !real)}
-                    title={id === 'real' && !real ? t.svRealNone : undefined}
-                    onClick={() => switchView(id)}
-                  >
-                    <Icon size={13} />
-                    <span>{name}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="sv-tools">
-                {view === 'real' && (
-                  <button className={contours ? 'on' : ''} onClick={() => setContours(!contours)} title={t.svRealContours}>
-                    <Spline size={13} />
-                    <span>{t.svRealContours}</span>
-                  </button>
-                )}
-                {(!cutView || view === 'real') && (
-                  <button className={numbers ? 'on' : ''} onClick={() => setNumbers(!numbers)} title={view === 'real' ? t.svRealNumbers : t.svNumbers}>
-                    <Hash size={13} />
-                    <span>{t.svNumbers}</span>
-                  </button>
-                )}
-                <button className={labels ? 'on' : ''} onClick={() => setLabels(!labels)} disabled={quiz} title={t.svLabels}>
-                  <Tags size={13} />
-                  <span>{t.svLabels}</span>
-                </button>
-                {!cutView && (
-                  <button
-                    className={quiz ? 'on quiz' : ''}
-                    onClick={() => {
-                      setQuiz(!quiz)
-                      setRevealed(new Set())
-                      setLabels(false)
-                      setSelected(null)
-                    }}
-                    title={t.svQuizHint}
-                  >
-                    <GraduationCap size={13} />
-                    <span>{t.svQuiz}</span>
-                  </button>
-                )}
-                {quiz && !cutView && (
-                  <>
-                    <button onClick={randomQuiz} title={t.svRandom}>
-                      <Shuffle size={13} />
-                      <span>{t.svRandom}</span>
-                    </button>
-                    <span className="sv-score">
-                      {revealed.size}/{numbered.length}
-                    </span>
-                  </>
-                )}
-                {(viewHint || (view === 'real' && standIn)) && (
-                  <button
-                    type="button"
-                    className={`sv-info ${hintOpen ? 'on' : ''}`}
-                    aria-expanded={hintOpen}
-                    aria-label={t.svViewInfo}
-                    title={t.svViewInfo}
-                    onClick={() => setHintOpen(!hintOpen)}
-                  >
-                    <Info size={13} />
-                  </button>
-                )}
-                {view === 'real' && standIn && (
-                  <span className="sv-standin" title={`${t.svRealStandIn} ${standIn.code} · ${l(standIn.title)}`}>
-                    ≈ {standIn.code}
-                  </span>
-                )}
-              </div>
-            </div>
-            {hintOpen && (viewHint || standIn) && (
-              <div className="sv-hint-pop" role="note" onClick={() => setHintOpen(false)}>
-                {view === 'real' && standIn && (
-                  <p>
-                    {t.svRealStandIn} <b>{standIn.code}</b> · {l(standIn.title)}
-                  </p>
-                )}
-                {viewHint && <p>{viewHint}</p>}
-              </div>
-            )}
-            <ZoomPane
-              resetKey={`${section.id}|${view}|${labels}`}
-              full={full}
-              onFull={setFull}
-              labels={{ zoomIn: t.svZoomIn, zoomOut: t.svZoomOut, reset: t.svZoomReset, full: t.svFull, exitFull: t.svFullExit }}
-            >
-              {cutView ? (
-                atlas?.data ? (
-                  <AtlasSliceView
-                    section={cutSec}
-                    slice={atlas.data}
-                    real={view === 'real' ? real : undefined}
-                    contours={contours}
-                    marks={view === 'real' && numbers ? marks : undefined}
-                    selected={atlasSel}
-                    highlightConcept={atlasSel ? null : (selInfo?.part ?? null)}
-                    labels={labels}
-                    axes={cutSec.axes.map((a) => l(a)) as [string, string, string, string]}
-                    onPick={setAtlasSel}
-                    focal={cutFocal}
-                  />
-                ) : (
-                  <div className="as-status">{atlas ? t.asEmpty : t.asLoading}</div>
-                )
-              ) : (
-                <Figure
-                  stain={view === 'scheme' ? undefined : view}
-                  section={section}
-                  numbered={numbered}
-                  active={active}
-                  selected={selected}
-                  focusCat={focusCat}
-                  numbers={numbers}
-                  labels={labels && !quiz}
-                  trace={tract && trace.length && view === 'scheme' ? { color: tract.color, items: trace } : undefined}
-                  lesion={territory ?? undefined}
-                  onPlace={placing ? (x, y) => placeFocus(section.id, x, y) : undefined}
-                  nameOf={nameOf}
-                  axes={section.axes.map((a) => l(a)) as [string, string, string, string]}
-                  onHover={setHover}
-                  onPick={pick}
-                />
-              )}
-            </ZoomPane>
-            <Locator section={section} onPick={(id) => openSection(id)} title={t.svLocator} />
-            {!cutView && (
-              <div className="sv-legend">
-                {cats.map((c) => (
-                  <button key={c} className={focusCat === c ? 'on' : focusCat ? 'dim' : ''} onClick={() => setFocusCat(focusCat === c ? null : c)}>
-                    <i style={{ background: CATEGORY[c].color }} />
-                    {l(CATEGORY[c].name)}
-                  </button>
-                ))}
-              </div>
-            )}
+        <aside className="sv-side">
+          <div className="sv-tabs" role="tablist">
+            <button role="tab" aria-selected={tab === 'structures'} className={tab === 'structures' ? 'active' : ''} onClick={() => setTab('structures')}>
+              {t.svStructures} <em>{numbered.length}</em>
+            </button>
+            <button role="tab" aria-selected={tab === 'level'} className={tab === 'level' ? 'active' : ''} onClick={() => setTab('level')}>
+              {t.svLevel}
+            </button>
+            <button role="tab" aria-selected={tab === 'lesion'} className={tab === 'lesion' ? 'active' : ''} onClick={() => setTab('lesion')}>
+              {t.svLesionTab}
+            </button>
           </div>
 
-          <aside className="sv-side">
-            <div className="sv-tabs" role="tablist">
-              <button role="tab" aria-selected={tab === 'structures'} className={tab === 'structures' ? 'active' : ''} onClick={() => setTab('structures')}>
-                {t.svStructures} <em>{numbered.length}</em>
-              </button>
-              <button role="tab" aria-selected={tab === 'level'} className={tab === 'level' ? 'active' : ''} onClick={() => setTab('level')}>
-                {t.svLevel}
-              </button>
-              <button role="tab" aria-selected={tab === 'lesion'} className={tab === 'lesion' ? 'active' : ''} onClick={() => setTab('lesion')}>
-                {t.svLesionTab}
-              </button>
-            </div>
-
-            {tab === 'lesion' ? (
-              <LesionPanel
-                section={section}
-                lesion={lesion}
-                setLesion={setLesion}
-                territory={territory}
-                onPick={pick}
-                point={{ on: pointMode, set: setPointMode, foci, setFoci, active: activeFocus, setActive: setActiveFocus, adding, setAdding, set$: fociSet, now, setNow }}
-              />
-            ) : tab === 'structures' && cutView ? (
-              <AtlasList
-                regions={atlas?.data?.regions ?? []}
-                selected={atlasSel}
-                part={atlasPart}
-                scheme={atlasSel ? marks.get(atlasSel) : undefined}
-                onPick={setAtlasSel}
-                onScheme={(concept) => {
-                  const match = numbered.find(({ item }) => STRUCTURE_BY_ID.get(item.id)?.part === concept)
-                  if (match) {
-                    setSelected(match.item.id)
-                    setView('scheme')
+          {tab === 'lesion' ? (
+            <LesionPanel
+              section={section}
+              lesion={lesion}
+              setLesion={setLesion}
+              territory={territory}
+              onPick={pick}
+              point={{ on: pointMode, set: setPointMode, foci, setFoci, active: activeFocus, setActive: setActiveFocus, adding, setAdding, set$: fociSet, now, setNow }}
+            />
+          ) : tab === 'structures' && cutView ? (
+            <AtlasList
+              regions={atlas?.data?.regions ?? []}
+              selected={atlasSel}
+              part={atlasPart}
+              scheme={atlasSel ? marks.get(atlasSel) : undefined}
+              onPick={setAtlasSel}
+              onScheme={(concept) => {
+                const match = numbered.find(({ item }) => STRUCTURE_BY_ID.get(item.id)?.part === concept)
+                if (match) {
+                  setSelected(match.item.id)
+                  setView('scheme')
+                }
+              }}
+              hasScheme={(concept) => numbered.some(({ item }) => STRUCTURE_BY_ID.get(item.id)?.part === concept)}
+              onShow3D={showIn3D}
+            />
+          ) : tab === 'structures' ? (
+            <>
+              {sel && selInfo && (
+                <div
+                  className="sv-detail"
+                  style={
+                    {
+                      '--cat': CATEGORY[selInfo.cat].color,
+                    } as React.CSSProperties
                   }
-                }}
-                hasScheme={(concept) => numbered.some(({ item }) => STRUCTURE_BY_ID.get(item.id)?.part === concept)}
-                onShow3D={showIn3D}
-              />
-            ) : tab === 'structures' ? (
-              <>
-                {sel && selInfo && (
-                  <div
-                    className="sv-detail"
-                    style={
-                      {
-                        '--cat': CATEGORY[selInfo.cat].color,
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div className="sv-detail-top">
-                      <span className="sv-num">{sel.n}</span>
-                      <span className="sv-cat">{l(CATEGORY[selInfo.cat].name)}</span>
-                    </div>
-                    {hidden(sel.item.id) ? (
-                      <>
-                        <h3 className="sv-quiz-q">{t.svWhat}</h3>
-                        <button className="sv-reveal" onClick={() => setRevealed(new Set([...revealed, sel.item.id]))}>
-                          <Eye size={14} /> {t.svReveal}
+                >
+                  <div className="sv-detail-top">
+                    <span className="sv-num">{sel.n}</span>
+                    <span className="sv-cat">{l(CATEGORY[selInfo.cat].name)}</span>
+                  </div>
+                  {hidden(sel.item.id) ? (
+                    <>
+                      <h3 className="sv-quiz-q">{t.svWhat}</h3>
+                      <button className="sv-reveal" onClick={() => setRevealed(new Set([...revealed, sel.item.id]))}>
+                        <Eye size={14} /> {t.svReveal}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <h3>
+                        {l(selInfo.name)}
+                        {sel.item.note && <small> — {l(sel.item.note)}</small>}
+                      </h3>
+                      {selInfo.name.la && <p className="sv-latin">{selInfo.name.la}</p>}
+                      {lang !== 'en' && <p className="sv-en">{selInfo.name.en}</p>}
+                      <p>{l(selInfo.info)}</p>
+                      {selInfo.lesion && (
+                        <p className="sv-lesion">
+                          <b>{t.svLesion}</b> {l(selInfo.lesion)}
+                        </p>
+                      )}
+                      {selInfo.part && CONCEPT_BY_ID.has(selInfo.part) && (
+                        <button className="sv-3d" onClick={() => showIn3D(selInfo.part!)}>
+                          <Box size={14} /> {t.svShow3D}
                         </button>
-                      </>
-                    ) : (
-                      <>
-                        <h3>
-                          {l(selInfo.name)}
-                          {sel.item.note && <small> — {l(sel.item.note)}</small>}
-                        </h3>
-                        {selInfo.name.la && <p className="sv-latin">{selInfo.name.la}</p>}
-                        {lang !== 'en' && <p className="sv-en">{selInfo.name.en}</p>}
-                        <p>{l(selInfo.info)}</p>
-                        {selInfo.lesion && (
-                          <p className="sv-lesion">
-                            <b>{t.svLesion}</b> {l(selInfo.lesion)}
-                          </p>
-                        )}
-                        {selInfo.part && CONCEPT_BY_ID.has(selInfo.part) && (
-                          <button className="sv-3d" onClick={() => showIn3D(selInfo.part!)}>
-                            <Box size={14} /> {t.svShow3D}
-                          </button>
-                        )}
-                      </>
-                    )}
-                  </div>
-                )}
-                {!sel && <p className="sv-hint">{quiz ? t.svQuizHint : t.svHint}</p>}
-                <div className="sv-list">
-                  {cats.map((c) => (
-                    <div key={c} className="sv-group">
-                      <div className="sv-group-name">
-                        <i style={{ background: CATEGORY[c].color }} />
-                        {l(CATEGORY[c].name)}
-                      </div>
-                      {numbered
-                        .filter(({ item }) => STRUCTURE_BY_ID.get(item.id)?.cat === c)
-                        .map(({ item, n }) => (
-                          <button
-                            key={item.id}
-                            className={`sv-row ${selected === item.id ? 'active' : ''} ${hover === item.id ? 'hover' : ''}`}
-                            onClick={() => pick(item.id)}
-                            onPointerEnter={() => setHover(item.id)}
-                            onPointerLeave={() => setHover(null)}
-                          >
-                            <span className="sv-num" style={{ borderColor: CATEGORY[c].color }}>
-                              {n}
-                            </span>
-                            <span className="sv-row-name">{hidden(item.id) ? <EyeOff size={12} /> : nameOf(item)}</span>
-                          </button>
-                        ))}
-                    </div>
-                  ))}
+                      )}
+                    </>
+                  )}
                 </div>
-              </>
-            ) : (
-              <div className="sv-level">
-                <h4>{t.svLandmarks}</h4>
-                <p>{l(section.landmarks)}</p>
-                <h4>{t.svBlood}</h4>
-                <p>{l(section.blood)}</p>
-                {section.plane && <PlaneFacts plane={section.plane} />}
-                {section.syndromes.length > 0 && <h4>{t.svSyndromes}</h4>}
-                {section.syndromes.map((s, i) => (
-                  <div className="sv-syndrome" key={i}>
-                    <b>{l(s.name)}</b>
-                    <p>{l(s.text)}</p>
+              )}
+              {!sel && <p className="sv-hint">{quiz ? t.svQuizHint : t.svHint}</p>}
+              <div className="sv-list">
+                {cats.map((c) => (
+                  <div key={c} className="sv-group">
+                    <div className="sv-group-name">
+                      <i style={{ background: CATEGORY[c].color }} />
+                      {l(CATEGORY[c].name)}
+                    </div>
+                    {numbered
+                      .filter(({ item }) => STRUCTURE_BY_ID.get(item.id)?.cat === c)
+                      .map(({ item, n }) => (
+                        <button
+                          key={item.id}
+                          className={`sv-row ${selected === item.id ? 'active' : ''} ${hover === item.id ? 'hover' : ''}`}
+                          onClick={() => pick(item.id)}
+                          onPointerEnter={() => setHover(item.id)}
+                          onPointerLeave={() => setHover(null)}
+                        >
+                          <span className="sv-num" style={{ borderColor: CATEGORY[c].color }}>
+                            {n}
+                          </span>
+                          <span className="sv-row-name">{hidden(item.id) ? <EyeOff size={12} /> : nameOf(item)}</span>
+                        </button>
+                      ))}
                   </div>
                 ))}
-                <h4>{t.sources}</h4>
-                {section.sources.map((s) => (
-                  <a key={s.url} className="source-link" href={s.url} target="_blank" rel="noreferrer">
-                    {s.title} <ArrowUpRight size={12} />
-                  </a>
-                ))}
-                <p className="sv-note">{t.svDisclaimer}</p>
               </div>
-            )}
-          </aside>
-        </div>
+            </>
+          ) : (
+            <div className="sv-level">
+              <h4>{t.svLandmarks}</h4>
+              <p>{l(section.landmarks)}</p>
+              <h4>{t.svBlood}</h4>
+              <p>{l(section.blood)}</p>
+              {section.plane && <PlaneFacts plane={section.plane} />}
+              {section.syndromes.length > 0 && <h4>{t.svSyndromes}</h4>}
+              {section.syndromes.map((s, i) => (
+                <div className="sv-syndrome" key={i}>
+                  <b>{l(s.name)}</b>
+                  <p>{l(s.text)}</p>
+                </div>
+              ))}
+              <h4>{t.sources}</h4>
+              {section.sources.map((s) => (
+                <a key={s.url} className="source-link" href={s.url} target="_blank" rel="noreferrer">
+                  {s.title} <ArrowUpRight size={12} />
+                </a>
+              ))}
+              <p className="sv-note">{t.svDisclaimer}</p>
+            </div>
+          )}
+        </aside>
       </div>
-    </div>
+    </MorphDialog>
   )
 }
 

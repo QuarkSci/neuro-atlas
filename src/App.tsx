@@ -58,8 +58,8 @@ export default function App() {
       <TabBar />
       <ViewGroup />
       <Sidebar />
-      {panel === 'search' && <SearchPanel />}
-      {cutaway && <PlanesPanel />}
+      <SearchPanel open={panel === 'search'} />
+      <PlanesPanel open={cutaway} />
       <BottomBar />
       <Footer />
       <Credit />

@@ -25,6 +25,7 @@ import {
   type Stats,
 } from '@/quiz/engine'
 import { useAtlas } from '@/store/useAtlas'
+import { MorphDialog } from './MorphPanel'
 
 const TX = {
   title: { en: 'Quiz', uz: 'Viktorina' },
@@ -85,12 +86,15 @@ const nameOf = (ref: string): L10n | undefined => CONCEPT_BY_ID.get(ref)?.name ?
 
 export function QuizPanel() {
   const topicId = useAtlas((s) => s.quizTopic)
-  return topicId ? <Quiz key={topicId} topicId={topicId} /> : null
+  // The last quiz stays until its card has poured away.
+  const [shown, setShown] = useState(topicId)
+  if (topicId && topicId !== shown) setShown(topicId)
+  return shown ? <Quiz key={shown} topicId={shown} open={!!topicId} onGone={() => setShown(null)} /> : null
 }
 
 type Phase = 'setup' | 'ask' | 'done'
 
-function Quiz({ topicId }: { topicId: string }) {
+function Quiz({ topicId, open, onGone }: { topicId: string; open: boolean; onGone: () => void }) {
   const l = useL()
   const { openQuiz, openSection, selectParts } = useAtlas()
   const topic = TOPIC_BY_ID.get(topicId)
@@ -197,16 +201,24 @@ function Quiz({ topicId }: { topicId: string }) {
     })
   const missedIds = answers.filter((a) => !a.ok).map((a) => a.id)
 
-  if (peek)
-    return (
-      <button className="qz-return glass" onClick={() => setPeek(false)}>
-        <ListChecks size={15} /> {l(TX.back)}
-      </button>
-    )
-
   return (
-    <div className="section-viewer qz" role="dialog" aria-modal="true" aria-label={l(TX.title)} onClick={() => openQuiz(null)}>
-      <div className="qz-card sv-card glass" onClick={(e) => e.stopPropagation()}>
+    <>
+      {peek && open && (
+        <button className="qz-return glass" data-opens="quiz-return" onClick={() => setPeek(false)}>
+          <ListChecks size={15} /> {l(TX.back)}
+        </button>
+      )}
+      <MorphDialog
+        open={open && !peek}
+        // Looking at the model for a moment folds the card into the button that brings it back.
+        from={peek ? 'quiz-return' : 'quiz'}
+        backdrop="section-viewer qz"
+        plain
+        onDismiss={() => openQuiz(null)}
+        onGone={() => !open && onGone()}
+        className="qz-card sv-card"
+        aria-label={l(TX.title)}
+      >
         <header className="qz-head">
           <ListChecks size={18} />
           <div className="sv-heading">
@@ -336,8 +348,8 @@ function Quiz({ topicId }: { topicId: string }) {
             />
           )}
         </div>
-      </div>
-    </div>
+      </MorphDialog>
+    </>
   )
 }
 

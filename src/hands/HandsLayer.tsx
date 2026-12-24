@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Crosshair, Hand, ScanFace, Video, VideoOff, X } from 'lucide-react'
 import { PART_BY_ID } from '@/data'
 import { useAtlas } from '@/store/useAtlas'
+import { MorphPanel } from '@/ui/MorphPanel'
 import { useL } from '@/i18n'
 import { activeScene } from '@/scene/sceneRef'
 import { HandsEngine } from './engine'
@@ -86,7 +87,7 @@ export function HandsLayer() {
         <span className="ring" />
         <HoverName />
       </div>
-      {status !== 'off' && <HandsHud engine={engine} />}
+      <HandsHud engine={engine} />
     </>
   )
 }
@@ -115,7 +116,7 @@ function HandsHud({ engine }: { engine: HandsEngine | null }) {
   const hint = status === 'starting' ? t.starting : status === 'error' ? t[error ?? 'load'] : hands && count > 0 ? handHint : head ? headHint : handHint
 
   return (
-    <div className={`hands-hud glass ${status}`} role="status" aria-live="polite">
+    <MorphPanel open={status !== 'off'} from="hands" className={`hands-hud ${status}`} role="status" aria-live="polite">
       <div className="hands-hud-row">
         <div className="hands-feats" role="group" aria-label={t.camera}>
           <button className={hands ? 'on' : ''} aria-pressed={hands} onClick={() => toggle('hands')} title={t.menu}>
@@ -161,6 +162,6 @@ function HandsHud({ engine }: { engine: HandsEngine | null }) {
       ) : (
         source === 'camera' && <p className="hands-privacy">{t.privacy}</p>
       )}
-    </div>
+    </MorphPanel>
   )
 }

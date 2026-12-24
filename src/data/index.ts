@@ -296,7 +296,7 @@ const SHELLS: DepthLevel[] = [
 ]
 
 /** One swatch per rank above: the colour of its leading system. */
-const SHELL_COLOR = (['skull', 'arteries', 'telencephalon', 'white-matter', 'basal-ganglia', 'ventricles', 'diencephalon', 'brainstem', 'cerebellum'] as SystemId[]).map(
+export const SHELL_COLOR = (['skull', 'arteries', 'telencephalon', 'white-matter', 'basal-ganglia', 'ventricles', 'diencephalon', 'brainstem', 'cerebellum'] as SystemId[]).map(
   (id) => SYSTEMS.find((s) => s.id === id)!.color,
 )
 

@@ -110,7 +110,7 @@ export function DbsPanel() {
   }
 
   return (
-    <aside className="or-panel glass" aria-label={S.title} style={{ maxHeight: 'calc(100vh - 120px)', overflowY: 'auto', width: 312 }}>
+    <div className="or-body" role="group" aria-label={S.title}>
       <header className="or-head">
         <strong>{S.title}</strong>
         <button className="or-close" onClick={() => useDbs.getState().set({ open: false })} aria-label="close" type="button">
@@ -376,6 +376,6 @@ export function DbsPanel() {
           )}
         </>
       )}
-    </aside>
+    </div>
   )
 }

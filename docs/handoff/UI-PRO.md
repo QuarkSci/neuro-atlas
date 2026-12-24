@@ -1,6 +1,6 @@
 # UI-PRO — shisha, tugma animatsiyasi, ranglar (yangi chat uchun, 2026-12-24)
 
-Foydalanuvchining uch talabi, uning so'zlari bilan. 1-vazifa ✅ (`atlas/ui-pro`, hamma brauzerda); 2-vazifa ishda; 3 boshlanmagan.
+Foydalanuvchining uch talabi, uning so'zlari bilan. 1-vazifa ✅ va 2-vazifa ✅ (`atlas/ui-pro`, hamma brauzerda); 3 (ranglar) boshlanmagan — keyingi ish. 2-vazifaning tafsiloti: `docs/HISTORY.md` "UI-PRO 2".
 Hammasi professional darajada bo'lsin, "qancha ketishidan qat'iy nazar".
 
 1. "liquid glass o'zgarib qolgan, transparency ni oshirish kerak, oldin unday emasdi, imkon qadar haqiqiy liquid glass ga yaqin qilish kerak"

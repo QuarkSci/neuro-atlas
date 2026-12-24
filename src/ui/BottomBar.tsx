@@ -1,11 +1,29 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Blocks, Check, ChevronDown, ChevronLeft, ChevronRight, Layers2, ListTree, RotateCcw, ScanLine, SquareDashed, X } from 'lucide-react'
-import { LessonProgress } from './LessonPanel'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import {
+  Blocks,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Layers2,
+  ListTree,
+  RotateCcw,
+  ScanLine,
+  SquareDashed,
+  X,
+} from 'lucide-react'
 import { DEPTH_LEVELS, shownShells, type ShownShell } from '@/data'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
 import { SECTION_BY_ID } from '@/data/sections'
+import { LESSON_BY_ID } from '@/data/lessons'
 import { useLens } from './useLens'
+import { MorphPanel } from './MorphPanel'
 
 /** Half the knob's width — the travel of a range input is inset by this much at both ends. */
 const KNOB = 19
@@ -89,7 +107,7 @@ function ExplodeRail() {
  * shells continuously and settles on the nearest whole one; the arrows and
  * the list go straight to a shell.
  */
-function DepthControl({ onList, listOpen, shells }: { onList: () => void; listOpen: boolean; shells: ShownShell[] }) {
+function DepthControl({ onList, listOpen, shells, listBtn }: { onList: () => void; listOpen: boolean; shells: ShownShell[]; listBtn: RefObject<HTMLButtonElement | null> }) {
   const t = useT()
   const l = useL()
   const { peel, setPeel, outline, setOutline } = useAtlas()
@@ -115,7 +133,7 @@ function DepthControl({ onList, listOpen, shells }: { onList: () => void; listOp
         label={t.peel}
         valueText={l(here.name)}
         title={
-          <button className="rail-name" onClick={onList} aria-haspopup="menu" aria-expanded={listOpen} title={t.peelShowing}>
+          <button ref={listBtn} className="rail-name" onClick={onList} aria-haspopup="menu" aria-expanded={listOpen} title={t.peelShowing}>
             <i className="swatch" style={{ background: here.color }} />
             <span>{l(here.name)}</span>
             <ChevronDown size={13} />
@@ -180,46 +198,100 @@ function useShellTravel(shells: ShownShell[]) {
   }, [shells])
 }
 
-/** Every shell on screen, outside in: its colour and how much it holds. Pick one to go there. */
-function ShellMenu({ shells }: { shells: ShownShell[] }) {
+/** Every shell on screen, outside in: its colour and how much it holds. Pick one to go there; the eye keeps or drops its hologram. */
+function ShellList({ shells }: { shells: ShownShell[] }) {
   const t = useT()
   const l = useL()
-  const peel = useAtlas((s) => s.peel)
+  const { peel, outline, ghostsOff, toggleGhost } = useAtlas()
   const go = useShellTravel(shells)
   const here = Math.round(shellPosition(shells, peel))
   return (
-    <div className="menu glass shell-menu" role="menu" aria-label={t.peelShowing}>
+    <>
       <div className="shell-head">{t.peelShowing}</div>
-      {shells.map((s, i) => (
-        <button key={s.index} role="menuitemradio" aria-checked={i === here} className={`menu-item ${i < here ? 'gone' : ''}`} onClick={() => go(i)}>
-          <span className="menu-check">{i === here && <Check size={15} />}</span>
-          <i className="swatch" style={{ background: s.color }} />
-          <span className="shell-name">
-            {l(s.name)}
-            <small>{t.structures(s.count)}</small>
-          </span>
+      {shells.map((s, i) => {
+        const on = !ghostsOff.includes(s.index)
+        return (
+          <div key={s.index} className="shell-row">
+            <button role="menuitemradio" aria-checked={i === here} className={`menu-item ${i < here ? 'gone' : ''}`} onClick={() => go(i)}>
+              <span className="menu-check">{i === here && <Check size={15} />}</span>
+              <i className="swatch" style={{ background: s.color }} />
+              <span className="shell-name">
+                {l(s.name)}
+                <small>{t.structures(s.count)}</small>
+              </span>
+            </button>
+            {outline && i < here && (
+              <button
+                className={`shell-ghost ${on ? 'on' : ''}`}
+                role="menuitemcheckbox"
+                aria-checked={on}
+                aria-label={`${t.ghostOf}: ${l(s.name)}`}
+                title={t.ghostOf}
+                onClick={() => toggleGhost(s.index)}
+              >
+                {on ? <Eye size={16} /> : <EyeOff size={16} />}
+              </button>
+            )}
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
+/**
+ * A tool of the dock: at rest a small pill that says what it is and where it
+ * stands; pressed, the pill itself swells into the full strip. The strip stays
+ * while the model is turned or tapped, and folds back with its arrow or Escape.
+ */
+function DockTool({ open, setOpen, name, pill, strip, shape }: { open: boolean; setOpen: (v: boolean) => void; name: string; pill: ReactNode; strip: ReactNode; shape: string }) {
+  const t = useT()
+  const btn = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    // Whatever lies above the strip (its list, a card, a menu) closes first.
+    const key = (e: KeyboardEvent) =>
+      e.key === 'Escape' && !document.querySelector('.menu.open, .section-viewer, .about-backdrop, .inspector.open, .search-panel.open, .ai-panel.open') && setOpen(false)
+    window.addEventListener('keydown', key, true)
+    return () => window.removeEventListener('keydown', key, true)
+  }, [open, setOpen])
+  return (
+    <>
+      <button ref={btn} className="dock-pill glass lens" onClick={() => setOpen(true)} aria-expanded={open} aria-label={name} title={name}>
+        <span className="dock-label">{pill}</span>
+        <ChevronUp size={15} className="dock-caret" />
+      </button>
+      <MorphPanel open={open} from={btn} whole shape={shape} className="tool-strip lens" role="toolbar" aria-label={name}>
+        {strip}
+        <button className="bar-icon dock-fold" onClick={() => setOpen(false)} aria-label={t.dockFold} title={t.dockFold}>
+          <ChevronDown size={18} />
         </button>
-      ))}
-    </div>
+      </MorphPanel>
+    </>
   )
 }
 
 /** Atlas tab: pick the tool (explode / peel by depth), drag its slider, reset the view. */
-function AtlasStrip() {
+function AtlasDock() {
   const t = useT()
-  const { mode, setMode, visible, layers, reset } = useAtlas()
+  const l = useL()
+  const { mode, setMode, visible, layers, reset, explode, peel } = useAtlas()
+  const [open, setOpen] = useState(false)
   const [list, setList] = useState(false)
-  const wrap = useRef<HTMLDivElement>(null)
+  const listBtn = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLElement>(null)
   const segRef = useRef<HTMLDivElement>(null)
   const blobRef = useRef<HTMLSpanElement>(null)
   useLens(segRef, blobRef, '.seg-item')
   const shells = useMemo(() => shownShells(visible, layers), [visible, layers])
   const peeling = mode === 'peel'
-  const open = list && peeling
+  const listOpen = open && list && peeling
+  const at = Math.round(shellPosition(shells, peel))
+  const here = shells[at]
 
   useEffect(() => {
-    if (!open) return
-    const away = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setList(false)
+    if (!listOpen) return
+    const away = (e: PointerEvent) => !menu.current?.contains(e.target as Node) && !listBtn.current?.contains(e.target as Node) && setList(false)
     const key = (e: KeyboardEvent) => e.key === 'Escape' && setList(false)
     window.addEventListener('pointerdown', away)
     window.addEventListener('keydown', key)
@@ -227,64 +299,165 @@ function AtlasStrip() {
       window.removeEventListener('pointerdown', away)
       window.removeEventListener('keydown', key)
     }
-  }, [open])
+  }, [listOpen])
 
   return (
-    <div className="strip-wrap" ref={wrap}>
-      <div className={`tool-strip glass lens ${peeling ? 'peeling' : ''}`}>
-        <div className="seg" role="tablist" aria-label={t.modeTabs} ref={segRef}>
-          <span className="lens-blob" ref={blobRef} aria-hidden />
-          <button role="tab" className={`seg-item ${peeling ? '' : 'active'}`} aria-selected={!peeling} onClick={() => setMode('explode')} title={t.explode}>
-            <Blocks size={16} /> <span>{t.tabExplode}</span>
+    <>
+      <DockTool
+        open={open}
+        setOpen={setOpen}
+        name={peeling ? t.tabPeel : t.tabExplode}
+        shape={mode}
+        pill={
+          peeling ? (
+            <>
+              <Layers2 size={17} />
+              <span className="dock-name">{peel > 0.01 && here ? l(here.name) : t.tabPeel}</span>
+              {peel > 0.01 && here && (
+                <small>
+                  {at + 1} / {shells.length}
+                </small>
+              )}
+            </>
+          ) : (
+            <>
+              <Blocks size={17} />
+              <span className="dock-name">{t.tabExplode}</span>
+              {explode > 0.005 && <small>{Math.round(explode * 100)}%</small>}
+            </>
+          )
+        }
+        strip={
+          <>
+            <div className="seg" role="tablist" aria-label={t.modeTabs} ref={segRef}>
+              <span className="lens-blob" ref={blobRef} aria-hidden />
+              <button role="tab" className={`seg-item ${peeling ? '' : 'active'}`} aria-selected={!peeling} onClick={() => setMode('explode')} title={t.explode}>
+                <Blocks size={16} /> <span>{t.tabExplode}</span>
+              </button>
+              <button role="tab" className={`seg-item ${peeling ? 'active' : ''}`} aria-selected={peeling} onClick={() => setMode('peel')} title={t.peel}>
+                <Layers2 size={16} /> <span>{t.tabPeel}</span>
+              </button>
+            </div>
+            {peeling ? <DepthControl shells={shells} listOpen={listOpen} onList={() => setList(!list)} listBtn={listBtn} /> : <ExplodeRail />}
+            <button className="bar-icon" onClick={reset} aria-label={t.reset} title={t.reset}>
+              <RotateCcw size={18} />
+            </button>
+          </>
+        }
+      />
+      <MorphPanel open={listOpen} from={listBtn} panelRef={menu} className="menu shell-menu" role="menu" aria-label={t.peelShowing}>
+        <ShellList shells={shells} />
+      </MorphPanel>
+    </>
+  )
+}
+
+/** A running lesson: which step this is; unfolded, every step as a dot to jump to. */
+function LessonDock() {
+  const t = useT()
+  const l = useL()
+  const [open, setOpen] = useState(false)
+  const { lesson, setLessonStep, setLesson } = useAtlas()
+  const ls = lesson ? LESSON_BY_ID.get(lesson.id) : undefined
+  if (!lesson || !ls) return null
+  return (
+    <DockTool
+      open={open}
+      setOpen={setOpen}
+      name={l(ls.title)}
+      shape={ls.id}
+      pill={
+        <>
+          <BookOpen size={16} />
+          <span className="dock-name">{t.lsStep}</span>
+          <small>
+            {lesson.step + 1} / {ls.steps.length}
+          </small>
+        </>
+      }
+      strip={
+        <>
+          <button className="strip-btn" onClick={() => setLesson(null)} title={t.lsAll}>
+            <BookOpen size={14} /> <span>{t.lsAll}</span>
           </button>
-          <button role="tab" className={`seg-item ${peeling ? 'active' : ''}`} aria-selected={peeling} onClick={() => setMode('peel')} title={t.peel}>
-            <Layers2 size={16} /> <span>{t.tabPeel}</span>
+          <div className="lesson-dots" role="tablist" aria-label={l(ls.title)}>
+            {ls.steps.map((st, i) => (
+              <button
+                key={i}
+                role="tab"
+                aria-selected={i === lesson.step}
+                className={`lesson-dot ${i === lesson.step ? 'on' : i < lesson.step ? 'done' : ''} ${st.quiz ? 'quiz' : ''}`}
+                onClick={() => setLessonStep(i)}
+                title={l(st.title)}
+              >
+                {st.quiz ? <GraduationCap size={12} /> : i + 1}
+              </button>
+            ))}
+          </div>
+        </>
+      }
+    />
+  )
+}
+
+/** The plate the model is cut along. It opens by itself: the way out of the cut must be in sight. */
+function CutDock({ id }: { id: string }) {
+  const t = useT()
+  const l = useL()
+  const [open, setOpen] = useState(true)
+  const { openSection, cutSection } = useAtlas()
+  const cut = SECTION_BY_ID.get(id)
+  if (!cut) return null
+  return (
+    <DockTool
+      open={open}
+      setOpen={setOpen}
+      name={l(cut.title)}
+      shape={cut.id}
+      pill={
+        <>
+          <span className="sv-code">{cut.code}</span>
+          <span className="dock-name">{l(cut.title)}</span>
+        </>
+      }
+      strip={
+        <>
+          <span className="sv-code">{cut.code}</span>
+          <strong className="tool-title">{l(cut.title)}</strong>
+          <button className="strip-btn accent" onClick={() => openSection(cut.id)}>
+            <ScanLine size={15} /> {t.svFace}
           </button>
-        </div>
-        {peeling ? <DepthControl shells={shells} listOpen={open} onList={() => setList(!list)} /> : <ExplodeRail />}
-        <button className="bar-icon" onClick={reset} aria-label={t.reset} title={t.reset}>
-          <RotateCcw size={18} />
-        </button>
-      </div>
-      {open && <ShellMenu shells={shells} />}
-    </div>
+          <button className="strip-btn" onClick={() => cutSection(null)}>
+            <X size={15} /> {t.svUncut}
+          </button>
+        </>
+      }
+    />
   )
 }
 
 /**
- * Study tab: the strip only carries what is in progress — a running lesson's
- * step dots, or the plate the model is cut along. Choosing a topic happens
- * in the sidebar; with it closed, the strip offers the way back to it.
+ * Study tab: the dock only carries what is in progress — a running lesson, or
+ * the plate the model is cut along. Choosing a topic happens in the sidebar;
+ * with it closed, the pill offers the way back to it.
  */
-function LearnStrip() {
+function LearnDock() {
   const t = useT()
-  const l = useL()
-  const { sectionCut, lesson, sidebar, setSidebar, openSection, cutSection } = useAtlas()
-  const cut = sectionCut ? SECTION_BY_ID.get(sectionCut) : undefined
-  if (lesson && !cut) return <LessonProgress />
-  if (cut)
-    return (
-      <div className="tool-strip glass lens">
-        <span className="sv-code">{cut.code}</span>
-        <strong className="tool-title">{l(cut.title)}</strong>
-        <button className="strip-btn accent" onClick={() => openSection(cut.id)}>
-          <ScanLine size={15} /> {t.svFace}
-        </button>
-        <button className="strip-btn" onClick={() => cutSection(null)}>
-          <X size={15} /> {t.svUncut}
-        </button>
-      </div>
-    )
+  const { sectionCut, lesson, sidebar, setSidebar } = useAtlas()
+  if (sectionCut) return <CutDock id={sectionCut} />
+  if (lesson) return <LessonDock />
   if (sidebar) return null
   return (
-    <button className="tool-strip glass lens as-button" onClick={() => setSidebar(true)}>
-      <ListTree size={17} /> {t.lnTopics}
+    <button className="dock-pill glass lens" data-opens="topics sidebar" onClick={() => setSidebar(true)}>
+      <span className="dock-label">
+        <ListTree size={17} /> {t.lnTopics}
+      </span>
     </button>
   )
 }
 
-/** The one strip under the model; its contents follow the current tab. */
+/** The one control under the model; what it holds follows the current tab. */
 export function BottomBar() {
   const mode = useAtlas((s) => s.mode)
-  return <div className="bottom-dock">{mode === 'learn' ? <LearnStrip /> : <AtlasStrip />}</div>
+  return <div className="bottom-dock">{mode === 'learn' ? <LearnDock /> : <AtlasDock />}</div>
 }

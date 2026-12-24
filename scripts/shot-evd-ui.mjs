@@ -40,8 +40,8 @@ try {
   await sleep(800)
 
   const dock = await page.evaluate(() => {
-    const a = document.querySelector('.evd-dock .or-panel')?.getBoundingClientRect()
-    const b = [...document.querySelectorAll('.or-panel')].find((e) => !e.closest('.evd-dock'))?.getBoundingClientRect()
+    const a = document.querySelector('.or-side')?.getBoundingClientRect()
+    const b = [...document.querySelectorAll('.or-panel')].find((e) => !e.matches('.or-side'))?.getBoundingClientRect()
     return a && b ? { a: [a.left, a.right], b: [b.left, b.right] } : null
   })
   check(dock && dock.a[0] >= dock.b[1] - 1, `EVD panel docks beside the OR panel (EVD from x=${dock?.a[0]}, OR panel ends x=${dock?.b[1]})`)
@@ -128,7 +128,7 @@ try {
   )
 
   await sleep(300) // the panel gets the last (throttled) snapshot
-  const panelDepth = await page.evaluate(() => document.querySelector('.evd-dock')?.textContent ?? '')
+  const panelDepth = await page.evaluate(() => document.querySelector('.or-side')?.textContent ?? '')
   check(/Passes:?\s*1|O.tishlar:?\s*1/i.test(panelDepth) || !/Awaiting CSF/.test(panelDepth), 'panel shows the final catheter state, not a stale throttled one')
   await page.evaluate(() => window.__tool.getState().set({ lock: true })) // no re-aim from the pointer while the picture is taken
   await page.evaluate(() => {
@@ -156,7 +156,8 @@ try {
   })
   check(fin && fin.kakarla <= 2 && fin.total > 3, `report: total ${fin?.total}, Kakarla ${fin?.kakarla}`)
   await page.evaluate(() => window.__orMode.exitOR())
-  const closed = await page.evaluate(() => ({ open: window.__evdUi.getState().open, dock: !!document.querySelector('.evd-dock') }))
+  await new Promise((r) => setTimeout(r, 1200)) // the panel pours back into its button first
+  const closed = await page.evaluate(() => ({ open: window.__evdUi.getState().open, dock: !!document.querySelector('.or-side') }))
   check(!closed.open && !closed.dock, 'leaving the room closes the EVD panel')
 } finally {
   await browser.close()

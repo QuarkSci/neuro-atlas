@@ -1,13 +1,43 @@
 import * as T from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+
+/** One geometry for a whole shell: two draws per hologram instead of two per structure. */
+function merged(geometries: T.BufferGeometry[]): T.BufferGeometry | null {
+  if (!geometries.length) return null
+  const plain = geometries.map((g) => {
+    const out = new T.BufferGeometry()
+    const p = g.getAttribute('position')
+    // Quantised meshes come with different array types; a hologram does not need them kept apart.
+    const read = (a: T.BufferAttribute | T.InterleavedBufferAttribute) => {
+      const to = new Float32Array(a.count * 3)
+      for (let i = 0; i < a.count; i++) to.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3)
+      return new T.BufferAttribute(to, 3)
+    }
+    out.setAttribute('position', read(p))
+    out.setAttribute('normal', read(g.getAttribute('normal')))
+    const index = g.getIndex()
+    const ids = new Uint32Array(index ? index.count : p.count)
+    for (let i = 0; i < ids.length; i++) ids[i] = index ? index.getX(i) : i
+    out.setIndex(new T.BufferAttribute(ids, 1))
+    return out
+  })
+  const all = mergeGeometries(plain)
+  for (const g of plain) g.dispose()
+  return all
+}
 
 /**
- * The brain's outline as faint glass: light only where the surface turns away
+ * One peeled-off shell as a hologram: light only where its surface turns away
  * from the eye, so what lies inside stays clear. A first pass writes depth
  * alone; the rim is then drawn on the outermost surface only, and the walls
- * between neighbouring gyri never show.
+ * between neighbouring structures of the shell never show.
+ *
+ * Shells are drawn from the inside out (`order`), so an outer one never hides
+ * the holograms within it.
  */
-export class BrainOutline {
+export class ShellGhost {
   readonly group = new T.Group()
+  private geometry: T.BufferGeometry | null
   private depth = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true })
   private rim = new T.ShaderMaterial({
     transparent: true,
@@ -34,14 +64,14 @@ export class BrainOutline {
       }`,
   })
 
-  constructor(geometries: T.BufferGeometry[]) {
-    for (const g of geometries) {
-      for (const [m, order] of [[this.depth, 900] as const, [this.rim, 901] as const]) {
-        const mesh = new T.Mesh(g, m)
-        mesh.renderOrder = order
+  constructor(geometries: T.BufferGeometry[], order: number) {
+    this.geometry = merged(geometries)
+    if (this.geometry)
+      for (const [m, at] of [[this.depth, order] as const, [this.rim, order + 0.5] as const]) {
+        const mesh = new T.Mesh(this.geometry, m)
+        mesh.renderOrder = at
         this.group.add(mesh)
       }
-    }
     // The prepass must land on exactly the same depths as the rim.
     this.depth.polygonOffset = true
     this.depth.polygonOffsetFactor = 1
@@ -53,14 +83,14 @@ export class BrainOutline {
     return this.rim.uniforms.strength.value as number
   }
 
-  set(strength: number, dark: boolean) {
+  set(strength: number, color: T.Color) {
     this.rim.uniforms.strength.value = strength
-    ;(this.rim.uniforms.color.value as T.Color).set(dark ? '#b9d2ff' : '#3f5c8c')
+    ;(this.rim.uniforms.color.value as T.Color).copy(color)
     this.group.visible = strength > 0.004
   }
 
-  /** Geometries belong to the parts; only the materials are ours. */
   dispose() {
+    this.geometry?.dispose()
     this.depth.dispose()
     this.rim.dispose()
   }
