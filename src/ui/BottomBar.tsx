@@ -14,6 +14,7 @@ import {
   ListTree,
   RotateCcw,
   Route,
+  Activity,
   ScanLine,
   SquareDashed,
   X,
@@ -29,6 +30,8 @@ import { useLens } from './useLens'
 import { useCorridor } from '@/store/useCorridor'
 import { mainRuns, runAt } from '@/scene/corridor'
 import { useTissueName } from './CorridorPanel'
+import { useStroke } from '@/store/useStroke'
+import { ARTERIES, STROKE_TEXT, bandsOf, place, routeLength } from '@/data/stroke'
 import { MorphPanel } from './MorphPanel'
 
 /** Half the knob's width — the travel of a range input is inset by this much at both ends. */
@@ -148,6 +151,36 @@ function CorridorRail() {
         </span>
       }
       detail={`${Math.round(depth)} / ${Math.round(path.length)} mm`}
+    />
+  )
+}
+
+/** The stroke: where along the artery the clot sits, on a track coloured by the artery's segments. */
+function StrokeRail() {
+  const l = useL()
+  const { artery, side, branch, mm, status, setMm } = useStroke()
+  const full = routeLength(artery, side, branch)
+  const here = place(artery, side, branch, mm)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the status tells when the arteries are there
+  const bands = useMemo(() => bandsOf(artery, side, branch), [artery, side, branch, status])
+  if (!here || !full) return <span className="rail-name rail-empty">{l(status === 'failed' ? STROKE_TEXT.failed : STROKE_TEXT.loading)}</span>
+  return (
+    <Rail
+      value={Math.min(1, mm / full)}
+      stops={Math.round(full) + 1}
+      bands={bands}
+      onInput={(v) => setMm(v * full)}
+      onStep={(by) => setMm(Math.round(mm) + by)}
+      label={l(STROKE_TEXT.slider)}
+      valueText={`${here.segment}, ${Math.round(here.mm)} mm`}
+      title={
+        <span className="rail-name">
+          <span>
+            {here.segment} · {l(here.name)}
+          </span>
+        </span>
+      }
+      detail={`${Math.round(here.mm)} mm`}
     />
   )
 }
@@ -340,6 +373,8 @@ function AtlasDock() {
   const shells = useMemo(() => shownShells(visible, layers), [visible, layers])
   const peeling = mode === 'peel'
   const boring = mode === 'corridor'
+  const stroke = mode === 'stroke'
+  const clot = useStroke((s) => place(s.artery, s.side, s.branch, s.mm)?.segment ?? ARTERIES[s.artery].abbr)
   const depth = useCorridor((s) => (s.path ? Math.round(s.at * s.path.length) : null))
   const listOpen = open && list && peeling
   const at = Math.round(shellPosition(shells, peel))
@@ -362,10 +397,16 @@ function AtlasDock() {
       <DockTool
         open={open}
         setOpen={setOpen}
-        name={boring ? t.tabCorridor : peeling ? t.tabPeel : t.tabExplode}
+        name={stroke ? l(STROKE_TEXT.tab) : boring ? t.tabCorridor : peeling ? t.tabPeel : t.tabExplode}
         shape={mode}
         pill={
-          boring ? (
+          stroke ? (
+            <>
+              <Activity size={17} />
+              <span className="dock-name">{l(STROKE_TEXT.tab)}</span>
+              <small>{clot}</small>
+            </>
+          ) : boring ? (
             <>
               <Route size={17} />
               <span className="dock-name">{t.tabCorridor}</span>
@@ -395,8 +436,8 @@ function AtlasDock() {
               <span className="lens-blob" ref={blobRef} aria-hidden />
               <button
                 role="tab"
-                className={`seg-item ${peeling || boring ? '' : 'active'}`}
-                aria-selected={!peeling && !boring}
+                className={`seg-item ${peeling || boring || stroke ? '' : 'active'}`}
+                aria-selected={!peeling && !boring && !stroke}
                 onClick={() => setMode('explode')}
                 title={t.explode}
               >
@@ -415,8 +456,26 @@ function AtlasDock() {
               >
                 <Route size={16} /> <span>{t.tabCorridor}</span>
               </button>
+              <button
+                role="tab"
+                data-opens="stroke"
+                className={`seg-item ${stroke ? 'active' : ''}`}
+                aria-selected={stroke}
+                onClick={() => setMode('stroke')}
+                title={l(STROKE_TEXT.title)}
+              >
+                <Activity size={16} /> <span>{l(STROKE_TEXT.tab)}</span>
+              </button>
             </div>
-            {boring ? <CorridorRail /> : peeling ? <DepthControl shells={shells} listOpen={listOpen} onList={() => setList(!list)} listBtn={listBtn} /> : <ExplodeRail />}
+            {stroke ? (
+              <StrokeRail />
+            ) : boring ? (
+              <CorridorRail />
+            ) : peeling ? (
+              <DepthControl shells={shells} listOpen={listOpen} onList={() => setList(!list)} listBtn={listBtn} />
+            ) : (
+              <ExplodeRail />
+            )}
             <button className="bar-icon" onClick={reset} aria-label={t.reset} title={t.reset}>
               <RotateCcw size={18} />
             </button>

@@ -181,7 +181,7 @@ function erode(m: Uint8Array, W: number, H: number, r: number) {
 }
 
 /** Marching squares on a binary mask → boundary segments [x0,y0,x1,y1,…] at cell-edge midpoints. */
-function marching(m: Uint8Array, W: number, H: number, ox: number, oy: number, cell: number) {
+export function marching(m: Uint8Array, W: number, H: number, ox: number, oy: number, cell: number) {
   const out: number[] = []
   const at = (i: number, j: number) => (i >= 0 && j >= 0 && i < W && j < H ? m[j * W + i] : 0)
   const X = (i: number) => ox + (i + 0.5) * cell,

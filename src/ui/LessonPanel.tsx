@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronsDownUp, ChevronsUpDown, Lightbulb, Microscope, RotateCcw, X } from 'lucide-react'
-import { PART_BY_ID } from '@/data'
+import { CONCEPT_BY_ID, PART_BY_ID, conceptLeafIds } from '@/data'
 import { LESSONS, LESSON_BY_ID } from '@/data/lessons'
 import { SECTION_BY_ID } from '@/data/sections'
 import { TOPIC_BY_ID } from '@/data/topics'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
 import { MorphPanel } from './MorphPanel'
+import { UseButtons } from './UseButtons'
 
 /**
  * The lesson card beside the 3D stage: what you are looking at, an analogy
@@ -31,7 +32,7 @@ export function LessonPanel() {
   // Quiz state, reset whenever the step changes.
   const [q, setQ] = useState(0)
   const [score, setScore] = useState(0)
-  const [verdict, setVerdict] = useState<{ ok: boolean; name: string } | null>(null)
+  const [verdict, setVerdict] = useState<{ ok: boolean; name: string; id: string } | null>(null)
   const stepKey = lesson ? `${lesson.id}:${lesson.step}` : ''
 
   useEffect(() => {
@@ -50,11 +51,11 @@ export function LessonPanel() {
     const name = l(part.name)
     const quiz = step.quiz
     if (!quiz || q >= quiz.length) {
-      setVerdict({ ok: true, name })
+      setVerdict({ ok: true, name, id: part.id })
       return
     }
     const ok = quiz[q].answer.includes(part.concept)
-    setVerdict({ ok, name })
+    setVerdict({ ok, name, id: part.id })
     if (ok) {
       setScore((s) => s + 1)
       const id = window.setTimeout(() => {
@@ -89,6 +90,10 @@ export function LessonPanel() {
   const next = LESSONS[LESSONS.indexOf(ls) + 1]
   const quiz = step.quiz
   const quizDone = quiz && q >= quiz.length
+  // What this step is about, or what the reader has just tapped: the first of these the atlas can put to use.
+  const about = quiz ? undefined : step.show.find((x) => CONCEPT_BY_ID.has(x.concept))
+  const useParts = quiz ? [] : verdict ? [verdict.id] : about ? conceptLeafIds(about.concept).filter((id) => !about.side || PART_BY_ID.get(id)?.side === about.side) : []
+  const useName = verdict?.name ?? (about ? l(CONCEPT_BY_ID.get(about.concept)!.name) : '')
   const plate = step.section ? SECTION_BY_ID.get(step.section) : undefined
   const topicPlates = last ? (TOPIC_BY_ID.get(topic ?? '')?.sections ?? []).map((id) => SECTION_BY_ID.get(id)).filter((s) => !!s) : []
 
@@ -159,6 +164,13 @@ export function LessonPanel() {
         {!quiz && verdict && (
           <div className="lesson-pick">
             {t.lsTapped}: <strong>{verdict.name}</strong>
+          </div>
+        )}
+
+        {useParts.length > 0 && (
+          <div className="lesson-use">
+            <span>{useName}</span>
+            <UseButtons parts={useParts} name={useName} />
           </div>
         )}
 

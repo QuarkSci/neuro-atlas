@@ -44,6 +44,7 @@ import { territoryOn, type TerritoryOnPlate } from './lesionTerritory'
 import { cutToPlate, focalPlate, focalSet, focalTerritory, plateToCut, type FocalLesion } from './lesionFocal'
 import type { Lesion } from '@/data/lesions'
 import { plateLevel } from './pathTrace'
+import { UseButtons } from './UseButtons'
 import { ZoomPane } from './ZoomPane'
 import { dorsalUp, targetsOn } from './slicePlane'
 import { MorphDialog, MorphPanel } from './MorphPanel'
@@ -698,6 +699,7 @@ export function SectionViewer() {
                           <Box size={14} /> {t.svShow3D}
                         </button>
                       )}
+                      {selInfo.part && CONCEPT_BY_ID.has(selInfo.part) && <UseButtons parts={conceptLeafIds(selInfo.part)} name={l(selInfo.name)} />}
                     </>
                   )}
                 </div>
@@ -1261,6 +1263,7 @@ function AtlasList({
               <Box size={14} /> {t.svShow3D}
             </button>
           </div>
+          <UseButtons parts={[part.part.id]} name={l(part.part.name)} />
         </div>
       )}
       {!part && <p className="sv-hint">{t.asHint}</p>}
