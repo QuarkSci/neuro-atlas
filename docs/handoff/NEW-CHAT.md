@@ -7,15 +7,18 @@ Avvalgi matn (eski promptlar bilan) git tarixida: `git show 22f37e8:docs/handoff
 
 | Ish | Branch | Holat |
 |---|---|---|
-| Yig'ma branch | `int/rl` | bosh, qo'llar (ikkalasi 2-bosqich bilan), operatsiya maydoni, travma kraniotomiyasi, yangi asboblar, ho'l to'qima shaderi. travma kraniotomiyasida bosh yonga burilgan. Tekshirilgan, push qilingan (`1d5f930`) |
+| Yig'ma branch | `int/rl` | bosh, qo'llar (ikkalasi 2-bosqich bilan), operatsiya maydoni, travma kraniotomiyasi, yangi asboblar, ho'l to'qima shaderi. travma kraniotomiyasida bosh yonga burilgan. Miya tomirlari uzluksiz. Tekshirilgan, push qilingan (`a424c27`) |
 | Bosh va teri, 2-bosqich (B-vazifa) | `rl/head-2` | ✅ `int/rl` da, hujjat `RL-B3.md` |
 | Jarroh qo'llari, 2-bosqich (A-vazifa) | `rl/hands-2` | ✅ `int/rl` da, hujjat `RL-C2.md` |
 | AG-24 jihozlari + AG-23 shaderi (C-vazifa) | `rl/integrate-ag` | ✅ `int/rl` da, hujjat `RL-E1.md` (nima olindi, nima olinmadi va nega) |
 | Bosh yonga burilgan holat | `rl/head-turn` | ✅ `int/rl` va `sx/main` da, hujjat `RL-F1.md` |
+| Uzluksiz miya tomirlari (AG-25 asosida) | `rl/vessels` | ✅ `int/rl` da, `sx/main` da hali YO'Q, hujjat `RL-G1.md` |
 | Asosiy OR | `sx/main` | ✅ `int/rl` foydalanuvchi roziligi bilan birlashtirildi (2026-12-23 `1b74082`, 2026-12-24 `8540a4a`); keyingi birlashtirish ham faqat rozilik bilan |
 | AG-22 boshi | `origin/ag/AG-22` | **birlashtirilmasin** (`RL-B2.md` dagi sabab) |
 
 ### Tekshiruv natijalari (`int/rl`)
+- 2026-12-24, tomirlar: to'liq ro'yxat, 27 skript (yangi: `shot-vessels`), xatosiz. Mesh o'lchovlari: `audit-vessel-gap.py`, `audit-vessel-breaks.py`.
+  Yangi mesh `public/meshes/gross/vessels-pial-smooth.glb` (retsept `pipeline/README.md` 8b); bo'lmasa eski tomirlar chiziladi.
 - 2026-12-24, bosh burilishi: to'liq ro'yxat, 26 skript (yangi: `audit-turn`, `audit-skin-turn`), xatosiz. Keyin 60° dagi xato tuzatildi va shu
   faylga bog'liq 7 skript qayta o'tdi; `shot-craniotomy --turn 0|30|45|60` da 64 tadan. Qolgan skriptlar tuzatishdan keyin qayta yurgizilmagan.
 - 2026-12-23: to'liq ro'yxat, 24 skript, `25d3986` da: hammasi xatosiz (craniotomy 63, hands3d 25, audit-exposure 24, audit-revisit 6, audit-wet 14).
@@ -32,7 +35,7 @@ qismini to'sadi (ayniqsa dura kesishda); bilak kuchli bukilganda qo'lqop bilan y
 Bosh: faqat travma kraniotomiyasida buriladi (pterional hali to'g'ri); bo'yin mushaklari taranglashmaydi, yelka ostida yostiqcha yo'q;
 teri olingan ko'rinishda bo'yin tomirlari burilmagan. Soch chizig'i ortida yaqindan mayda nuqtalar.
 Ho'l to'qima effekti o'rtacha: miya qizg'ishroq, haqiqiydagidek yaltiramaydi (rang va yaltirash ko'z bilan tanlangan).
-Kraniotomiya: miya yuzasi tomirlari uzuq-uzuq, pulsatsiya yo'q; qon oqmaydi; loskut cheti qutidek; suyak oynasi og'ir travmadagidan kichik.
+Kraniotomiya: tomirlar pulsatsiyasi yo'q (`_pulse_dist` atributi tayyor), yirik yuza venalari ajralib turmaydi; qon oqmaydi; loskut cheti qutidek; suyak oynasi og'ir travmadagidan kichik.
 
 ## Foydalanuvchi qarorlari (o'zgarmaydi)
 - Bitta Claude Code chati, ichida subagentlar (ruxsat berilgan). Antigravity alohida.
@@ -75,7 +78,7 @@ Manba: https://www.youtube.com/shorts/Cp74rEnwIVo (60 s, @Dr.Z_Neurosurgery izoh
 | ~39 s | Kraniotom bilan suyak darchasi | suyak qopqog'i butunlay olinadi, chetida suyak qalinligi ko'rinadi | bor, qo'lda |
 | ~43 s | Suyak ostida dura | oqish-kulrang, tarang, tomirli parda | bor |
 | ~47 s | Durani o'tkir asbob bilan ochish | xoch shaklida kesma, qopqoqlar chetga | bor, qo'lda |
-| ~51 s | Miya ochiq, asosiy operatsiya | egatlar va yuza tomirlari | bor; tomirlar uzuq-uzuq, pulsatsiya yo'q |
+| ~51 s | Miya ochiq, asosiy operatsiya | egatlar va yuza tomirlari | bor, tomirlar uzluksiz; pulsatsiya yo'q |
 | ~55 s | Qatlamlarni yopish | dura qaytariladi | bor |
 | ~58 s | Suyak qopqog'ini plastinka-vint bilan mahkamlash | titan plastinka | bor |
 
@@ -92,7 +95,8 @@ Videodagi holat travma kraniotomiyasi: bitta operatsiya boshidan oxirigacha, ket
 2. ✅ C-vazifa (`rl/integrate-ag`) tugadi, `int/rl` ga birlashtirildi.
 3. ✅ `int/rl` → `sx/main` birlashtirildi. Foydalanuvchi o'z Chrome'idagi tezlik va ko'rinish haqida hali fikr yozmagan: so'rang.
 4. ✅ Bosh yonga burildi (`RL-F1.md`), `int/rl` va `sx/main` da (2026-12-24).
-5. **Navbatdagi, foydalanuvchi tanlaydi:** pterionalda ham boshni burish; uzluksiz miya tomirlari (Antigravity, `ag/AG-25` branchi bor, hali ko'rib chiqilmagan), pulsatsiya, qon oqishi; bilak bukilishi;
+5. ✅ Uzluksiz miya tomirlari (`RL-G1.md`), `int/rl` da. `sx/main` ga birlashtirish uchun foydalanuvchi roziligi kerak.
+6. **Navbatdagi, foydalanuvchi tanlaydi:** pterionalda ham boshni burish; pulsatsiya, qon oqishi; bilak bukilishi;
    `audit-anatomy --strict` (oxirgi marta 1/4).
 
 ---
@@ -158,7 +162,7 @@ tekshiring. Kadr vaqtini oldin/keyin o'lchang (GPU, median/p95); sezilarli sekin
 4) To'liq regressiya, docs/handoff/RL-E1.md, commit, push. Hisobot: nima olindi, nima olinmadi va nega.
 ```
 
-## 2. Antigravity prompti (AG-25, taklif: uzluksiz miya tomirlari)
+## 2. Antigravity prompti (AG-25: uzluksiz miya tomirlari, ✅ bajarildi va ulandi)
 
 ```text
 Neuro Atlas, Antigravity roli. Papka /Users/apple/Documents/Loyihalar/neuro-atlas-ag, port 3020, yangi branch ag/AG-25 (origin/int/rl dan).

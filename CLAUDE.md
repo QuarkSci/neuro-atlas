@@ -67,7 +67,7 @@ GitHub: QuarkSci/neuro-atlas (akkaunt **QuarkSci**, git user `MuhammadYusuf-scie
 **Yagona boshlanish hujjati: `docs/handoff/NEW-CHAT.md`** — holat, foydalanuvchi qarorlari, qoidalar, keyingi qadamlar va tayyor promptlar
 (bitta Claude Code chati + subagentlar; Antigravity alohida). Uzoq muddatli reja: `docs/REALISM.md`.
 Holat: travma kraniotomiyasi, qo'llar va bosh (2-bosqich) `int/rl` da ✅; `ag/AG-24` (qisman) va `ag/AG-23` ham ulangan. Travma kraniotomiyasida bosh yonga burilgan ✅ (`docs/handoff/RL-F1.md`, `int/rl` da).
-Hammasi `sx/main` da (2026-12-24).
+Shulargacha hammasi `sx/main` da (2026-12-24). `int/rl` da yangi, `sx/main` da hali yo'q: uzluksiz miya tomirlari, `docs/handoff/RL-G1.md`.
 Brauzer testlari faqat navbat bilan: `scripts/or-verify.sh` (`int/rl` da). `sx/main` ga faqat foydalanuvchi roziligi bilan.
 
 ## KEYINGI SESSIYA — shu yerdan boshlang (2026-11-22, ikki agent: Claude + Antigravity)
