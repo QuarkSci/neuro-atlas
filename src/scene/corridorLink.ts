@@ -7,6 +7,7 @@ import { sceneWorld } from '@/or/evd/world'
 import { useAtlas } from '@/store/useAtlas'
 import { useCorridor } from '@/store/useCorridor'
 import type { BrainScene } from './BrainScene'
+import { autoEntry, beyond, heartOf } from './corridorAuto'
 import { along, analyse, cutPlane, tubeShares, type CorridorPath, type CorridorWorld } from './corridor'
 
 /** Vessels are drawn in 3D only this close to the path: farther ones would hide the cut. */
@@ -169,7 +170,7 @@ export function linkCorridor(scene: BrainScene): () => void {
   const measure = () => {
     const c = useCorridor.getState()
     const key = [...c.through, ...c.target].join()
-    if (key === lineKey) return
+    if (key === lineKey && !c.aim) return
     if (scene.tissueState !== 'ready') {
       const status = scene.tissueState === 'failed' ? 'failed' : 'loading'
       if (c.status !== status) useCorridor.setState({ status, path: null, shares: [] })
@@ -177,9 +178,19 @@ export function linkCorridor(scene: BrainScene): () => void {
       if (status === 'loading') wait = window.setTimeout(sync, 120)
       return
     }
-    lineKey = key
     world ??= worldOf(scene)
-    const path = analyse(world, c.through, c.target)
+    let path: CorridorPath | null
+    if (c.aim) {
+      const target = heartOf(world, c.aim)
+      path = target && autoEntry(world, target, c.aim)
+      lineKey = path ? [...beyond(path), ...path.target].join() : 'none'
+      shareKey = ''
+      if (path) drawing!.setPath(path)
+      useCorridor.setState({ aim: null, path, shares: [], status: path ? 'ready' : 'miss', ...(path ? { through: beyond(path), target: path.target } : {}) })
+      return
+    }
+    lineKey = key
+    path = analyse(world, c.through, c.target)
     if (path) drawing!.setPath(path)
     shareKey = ''
     // A line that misses the brain leaves the last good path nowhere to be shown.

@@ -346,7 +346,7 @@ function OrButton({ onOpen }: { onOpen: () => void }) {
       onClick={() => {
         onOpen()
         const a = useAtlas.getState()
-        if (!on && (a.mode === 'learn' || a.mode === 'corridor')) {
+        if (!on && (a.mode === 'learn' || a.mode === 'corridor' || a.mode === 'stroke')) {
           a.setMode('explode')
           // The scene drops the lesson (or the corridor's cut) on its next frame; the room opens on the one after.
           requestAnimationFrame(() => requestAnimationFrame(() => void toggleOR()))

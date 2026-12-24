@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronDown, ChevronsDownUp, ChevronsUpDown, Crosshair, X } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, ChevronsDownUp, ChevronsUpDown, Crosshair, Scan, X } from 'lucide-react'
 import { PART_BY_ID } from '@/data'
 import { CORRIDOR_BY_ID, CORRIDOR_TARGETS, CORRIDORS, type CorridorSide } from '@/data/corridors'
 import { grossColor, VESSEL_OVERLAY, type ColorLook } from '@/data/colours'
+import { MRI_TEXT } from '@/data/mriVolume'
 import type { SystemId } from '@/data/types'
 import { useL, useT } from '@/i18n'
 import { lineAngles, makeFrame } from '@/or/dbs/geometry'
@@ -11,11 +12,20 @@ import { along, mainRuns, runAt, type CorridorPath } from '@/scene/corridor'
 import { activeScene } from '@/scene/sceneRef'
 import { useAtlas } from '@/store/useAtlas'
 import { DIAMETER, useCorridor } from '@/store/useCorridor'
+import { useMri } from '@/store/useMri'
 import { useColorLook } from './ColourKey'
 import { drawEye, EYE_PX } from './corridorEye'
 import { MorphPanel } from './MorphPanel'
 
 const SPACE = '#27303d'
+const AUTO = {
+  title: (n: string) => ({ en: `Way to: ${n}`, uz: `Yo'lak: ${n}` }),
+  entry: { en: 'Entry found by the model', uz: 'Kirishni model topdi' },
+  note: {
+    en: 'The model looked for a short way that keeps off the motor and speech cortex, the deep nuclei and the vessels. You can move the entry. For learning only, not a surgical plan.',
+    uz: "Model qisqa va harakat, nutq po'stlog'i, chuqur yadrolar hamda tomirlardan imkon qadar chetroq yo'l qidirdi. Kirishni o'zingiz ko'chirishingiz mumkin. Faqat o'rganish uchun, operatsiya rejasi emas.",
+  },
+}
 
 /** Colour and name of whatever the path meets; '' is the fluid space between the gyri. */
 export function useTissueName() {
@@ -107,9 +117,9 @@ export function CorridorPanel() {
     <MorphPanel open={open} from="corridor" follow className={`inspector corridor-panel ${folded ? 'folded' : ''}`} role="complementary" aria-label={t.coTitle} shape={`${folded}`}>
       <header className="co-head">
         <div>
-          <h2>{ready ? l(ready.name) : t.coOwn}</h2>
+          <h2>{ready ? l(ready.name) : co.auto && co.targetId ? l(AUTO.title(name(co.targetId))) : t.coOwn}</h2>
           <p>
-            {ready ? `${l(ready.from)} (${side === 'right' ? t.coRightSide : t.coLeftSide})` : t.coOwnEntry} → {targetName}
+            {ready ? `${l(ready.from)} (${side === 'right' ? t.coRightSide : t.coLeftSide})` : co.auto ? l(AUTO.entry) : t.coOwnEntry} → {targetName}
           </p>
         </div>
         <button className="icon-button co-fold" onClick={fold} aria-expanded={!folded} aria-label={folded ? t.lsUnfold : t.lsFold} title={folded ? t.lsUnfold : t.lsFold}>
@@ -185,6 +195,9 @@ export function CorridorPanel() {
                 <Crosshair size={14} /> {t.coPickTarget}
               </button>
             </div>
+            <button className="st-mri" data-opens="mri" disabled={!path} onClick={() => useMri.getState().showPlan(co.targetId ? [co.targetId] : [])}>
+              <Scan size={15} /> {l(MRI_TEXT.title)}
+            </button>
             <label className="co-select">
               <span>{t.coAim}</span>
               <select
@@ -306,6 +319,7 @@ export function CorridorPanel() {
               </section>
             </>
           )}
+          {co.auto && <p className="co-note">{l(AUTO.note)}</p>}
           {ready?.note && <p className="co-note">{l(ready.note)}</p>}
           <p className="co-note">{t.coNote}</p>
           {ready && (

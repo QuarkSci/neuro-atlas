@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { LEAF_PARTS, PART_BY_ID } from '@/data'
 import type { LayerId } from '@/data/types'
+import { useMri } from '@/store/useMri'
 import { useAtlas, type AtlasState, type Lang } from '@/store/useAtlas'
 import { useT } from '@/i18n'
 import { registerSnapshot } from './capture'
@@ -8,6 +9,7 @@ import { setActiveScene } from './sceneRef'
 import { BrainScene, type SceneSnapshot } from './BrainScene'
 import { loadGeometries } from './loader'
 import { linkCorridor } from './corridorLink'
+import { linkStroke } from './strokeLink'
 import { SECTIONS } from '@/data/sections'
 import { LESSON_BY_ID, lessonStage, type LessonStage } from '@/data/lessons'
 import { TOPIC_BY_ID } from '@/data/topics'
@@ -93,6 +95,7 @@ export function SceneView() {
         scene.addGeometries(geometries)
         scene.setLabelsFor(labelsFor(store.getState().lang, new Set(parts.map((p) => p.id))))
         loaded.add(layer)
+        useMri.setState((m) => ({ layers: m.layers + 1 }))
       } catch (e) {
         console.error(e)
       } finally {
@@ -106,6 +109,11 @@ export function SceneView() {
       const need = new Set<LayerId>(s.layers)
       for (const l of stageOf(s)?.layers ?? []) need.add(l)
       for (const id of s.selected) {
+        const p = PART_BY_ID.get(id)
+        if (p) need.add(p.layer)
+      }
+      const mri = useMri.getState()
+      for (const id of mri.open ? mri.parts : []) {
         const p = PART_BY_ID.get(id)
         if (p) need.add(p.layer)
       }
@@ -142,7 +150,8 @@ export function SceneView() {
         scene.setState(snapshot(store.getState()))
         registerSnapshot((max) => scene!.snapshot(max))
         setActiveScene(scene)
-        unlink = linkCorridor(scene)
+        const offs = [linkCorridor(scene), linkStroke(scene)]
+        unlink = () => offs.forEach((off) => off())
         if (import.meta.env.DEV) (window as unknown as { __scene: BrainScene }).__scene = scene
         setProgress(100)
         for (const l of neededLayers(store.getState())) void loadLayer(l)
@@ -152,6 +161,9 @@ export function SceneView() {
         setError(tRef.current.webgl)
       })
 
+    const unsubscribeMri = useMri.subscribe((m, was) => {
+      if (scene && m.open && (m.parts !== was.parts || !was.open)) for (const l of neededLayers(store.getState())) void loadLayer(l)
+    })
     const unsubscribe = store.subscribe((s) => {
       if (!scene) return
       scene.setState(snapshot(s))
@@ -165,6 +177,7 @@ export function SceneView() {
     return () => {
       cancelled = true
       unsubscribe()
+      unsubscribeMri()
       registerSnapshot(null)
       setActiveScene(null)
       unlink()

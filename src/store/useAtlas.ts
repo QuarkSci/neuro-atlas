@@ -16,7 +16,7 @@ export type Panel = 'search' | null
  * cross-section plates (data/topics). Lessons and plates used to be two
  * tabs; they are one now so a topic is found in one place.
  */
-export type Mode = 'explode' | 'peel' | 'corridor' | 'learn'
+export type Mode = 'explode' | 'peel' | 'corridor' | 'stroke' | 'learn'
 export type Focus = { kind: 'concept'; id: string } | { kind: 'part'; id: string }
 
 /** One of the three orthogonal cross-section planes. */
@@ -350,9 +350,9 @@ export const useAtlas = create<AtlasState>((set) => ({
       if (mode === 'learn') return { ...base, ...enterLearn(s) }
       // Leaving it: drop the cut and hand back whatever was shown before.
       if (s.mode === 'learn')
-        return { ...base, sectionCut: null, sectionId: null, visible: s.sectionsPrevVisible ?? s.visible, sectionsPrevVisible: null, resetTick: s.resetTick + 1 }
+        Object.assign(base, { sectionCut: null, sectionId: null, visible: s.sectionsPrevVisible ?? s.visible, sectionsPrevVisible: null, resetTick: s.resetTick + 1 })
       // The corridor makes its own cut and needs the model whole around it.
-      if (mode === 'corridor') return { ...base, cutaway: false, autoRotate: false, selected: [], focus: null, inspectorOpen: false, panel: null }
+      if (mode === 'corridor' || mode === 'stroke') return { ...base, cutaway: false, autoRotate: false, selected: [], focus: null, inspectorOpen: false, panel: null }
       return base
     }),
   openSection: (sectionId) => set((s) => ({ sectionId, panel: null, sidebar: sectionId && isPhone() ? false : s.sidebar })),

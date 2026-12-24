@@ -22,6 +22,9 @@ Ushbu loyiha **faqat notijorat, ta'lim va ilmiy tadqiqot maqsadlari** uchun mo'l
 | *Real slices* (`public/sections/real/`) | BigBrain histological cross-sections / BigBrain real gistologik kesimlari | 21 kesim (`.webp`) | BigBrain 100 µm MNI ICBM152 2009b sym (Amunts et al. 2013) | **CC BY-NC-SA 4.0** | https://doi.org/10.1126/science.1235381 |
 | *MRI slices* (`public/sections/mri/`, T1/T2/PD) | ICBM 2009b average brain / o'rtacha miya MRI kesimlari | 57 kesim (`.webp`) | ICBM 2009b nonlinear symmetric, 0.5 mm (Fonov et al. 2011) | **MNI/McGill: free use, copyright notice kept** | https://doi.org/10.1016/j.neuroimage.2010.07.033 |
 | *MRI slices* (`public/sections/mri/`, 7T) | 7 T ex vivo brain / o'limdan keyingi 7 T MRI kesimlari | 18 kesim (`.webp`) | Synthesized FLASH25, 0.2 mm (Edlow et al. 2019) | **CC0 1.0** | https://doi.org/10.1038/s41597-019-0254-8 |
+| *Whole-head MRI* (`public/mri/t1-*`, `t2-*`) | ICBM 2009b average brain, three planes / uch tekislikdagi MRI | 30 varaq (`.webp`) | ICBM 2009b nonlinear symmetric, 0.5 mm (Fonov et al. 2011) | **MNI/McGill: free use, copyright notice kept** | https://doi.org/10.1016/j.neuroimage.2010.07.033 |
+| *MRI labels* (`public/mri/labels.bin.gz`) | Structure borders on the MRI / MRI'dagi chegaralar | 1 hajm | Allen Human Reference Atlas – 3D 2020 (Ding et al.) | **CC BY 4.0** (merged and resampled) | https://doi.org/10.1002/cne.24080 |
+| *Arterial territories* (`public/stroke/`, `public/mri/fed.bin.gz`, `src/data/stroke-tree.json`) | Computed from the atlas's own arteries / atlas arteriyalaridan hisoblangan | 2 hajm | Derived from BodyParts3D v4.3 (DBCLS) | **CC BY-SA 2.1 JP** (adapted) | https://lifesciencedb.jp/bp3d/ |
 
 ---
 

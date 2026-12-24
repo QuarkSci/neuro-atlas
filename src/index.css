@@ -1860,3 +1860,99 @@ button.co-row:hover { background: var(--fa-line); }
 .vc-card[aria-checked='true'], .vc-tq[aria-checked='true'] { background: var(--fa-accent); color: #fff; }
 .vc-card:disabled, .vc-tq:disabled { opacity: 0.35; }
 @media (prefers-reduced-motion: reduce) { .vc-card img { transition: none; } }
+
+/* ── Stroke (sample) ─────────────────────────────────────────────────── */
+.st-now { display: flex; align-items: center; gap: 12px; padding: 0 18px 14px; flex: none; }
+.st-now strong { font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.st-now span { font-size: 12.5px; line-height: 1.35; }
+.st-now small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--fa-muted); }
+.st-sign { display: flex; gap: 9px; padding: 5px 0; font-size: 13px; line-height: 1.35; }
+.st-sign i { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: #8f7cf0; box-shadow: 0 0 0 1.5px #8f7cf0; }
+.st-sign.maybe i { background: transparent; }
+.st-sign small { display: block; font-size: 11.5px; color: var(--fa-muted); }
+.st-aspects { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 12px; }
+.st-aspects span { height: 28px; display: grid; place-items: center; border-radius: 9px; font-size: 12px; font-weight: 500; background: var(--fa-fill); }
+.st-aspects span.lost { background: #5a49ad; color: #fff; }
+
+/* ── What to do with the chosen structure; MRI in three planes (sample) ── */
+.use-row { display: flex; gap: 6px; }
+.use-row button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px 8px; border-radius: 16px; font-size: 12px; font-weight: 500; background: var(--fa-fill); color: var(--foreground); transition: background 0.18s, scale 0.42s var(--lg-spring); }
+.use-row button:hover { background: color-mix(in oklab, var(--ink) 18%, transparent); }
+.use-row button:active { scale: 0.95; }
+.st-part { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; margin: 0 18px 14px; padding: 10px 12px 12px; border-radius: 14px; background: var(--fa-fill); font-size: 13px; flex: none; }
+.st-part b { font-variant-numeric: tabular-nums; }
+.st-part small { order: -1; grid-column: 1 / -1; font-size: 11.5px; color: var(--fa-muted); }
+.st-part i { grid-column: 1 / -1; height: 4px; margin-top: 5px; border-radius: 4px; background: linear-gradient(#8f7cf0, #8f7cf0) 0 / calc(var(--v) * 100%) 100% no-repeat, var(--fa-line); }
+.mv-card.glass { height: auto; max-height: 100%; }
+.mv-card > .morph-body { display: flex; flex-direction: column; min-height: 0; padding: 16px 20px 18px; overflow-y: auto; }
+.mv-head { display: flex; align-items: baseline; gap: 10px; }
+.mv-head h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.3px; }
+.mv-head span { flex: 1; font-size: 13px; color: var(--fa-muted); }
+.mv-head .icon-button { align-self: center; }
+.mv-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.mv-tools .seg { padding: 3px; }
+.mv-tools .seg button { height: 28px; padding: 0 14px; border-radius: 999px; font-size: 12.5px; font-weight: 500; }
+.mv-tools .sv-chip { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 13px; font-size: 12.5px; }
+.mv-planes { display: grid; grid-template-columns: 376fr 376fr 444fr; gap: 12px; align-items: start; }
+.mv-plane { margin: 0; min-width: 0; }
+.mv-plane figcaption { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12.5px; }
+.mv-plane figcaption span { color: var(--fa-muted); font-variant-numeric: tabular-nums; }
+.mv-view { position: relative; overflow: hidden; border-radius: 14px; background: #000; cursor: crosshair; touch-action: none; }
+.mv-view:focus-visible { outline: 2px solid var(--fa-accent); outline-offset: 2px; }
+.mv-inner { position: absolute; inset: 0; transform-origin: 0 0; }
+.mv-inner canvas, .mv-inner svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mv-area { fill: #ff7a45; fill-opacity: 0.24; stroke: #ff8a55; stroke-width: 1.8; stroke-linejoin: round; }
+.mv-cross { fill: none; stroke: #6fd0ff; stroke-width: 1; opacity: 0.75; }
+.mv-end { position: absolute; left: 8px; top: 8px; padding: 1px 7px 2px; border-radius: 99px; background: rgb(0 0 0 / 0.5); font-style: normal; font-size: 11px; color: rgb(255 255 255 / 0.8); text-shadow: 0 0 4px #000; pointer-events: none; }
+.mv-end.right { left: auto; right: 9px; }
+.mv-foot { margin-top: 14px; }
+.mv-read { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; min-height: 34px; font-size: 13px; }
+.mv-mni { color: var(--fa-muted); font-variant-numeric: tabular-nums; }
+.mv-foot p { margin: 6px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--fa-muted); }
+.mv-wait { margin: 60px auto; font-size: 14px; color: var(--fa-muted); }
+@media (max-width: 767px) {
+  .mv-card.glass { height: 100%; }
+  .mv-planes { grid-template-columns: 1fr; }
+  /* The page still scrolls under a finger; a tap moves the cross. */
+  .mv-view { touch-action: pan-y; }
+}
+
+/* The same three uses everywhere: inspector, search, lessons, sections, and a plan on the MRI. */
+.use-row.compact { gap: 2px; padding-right: 6px; }
+.use-row.compact button { flex: none; width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 50%; background: none; }
+.use-row.compact button:hover { background: color-mix(in oklab, var(--ink) 16%, transparent); }
+.search-row { display: flex; align-items: center; border-radius: 12px; }
+.search-row:hover, .search-row.at { background: var(--fa-line); }
+.search-row .search-result { flex: 1; min-width: 0; background: none; }
+@media (hover: hover) {
+  .search-row:not(.at):not(:hover):not(:focus-within) .use-row { display: none; }
+  .search-row:is(.at, :hover, :focus-within) .small-number { display: none; }
+}
+@media (hover: none) { .search-row .small-number { display: none; } }
+.lesson-use { margin-top: 14px; }
+.lesson-use > span { display: block; margin-bottom: 7px; font-size: 12px; color: var(--fa-muted); }
+.sv-detail .use-row { margin-top: 12px; }
+.st-mri { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 36px; margin-top: 8px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--fa-fill); }
+.st-mri:disabled { opacity: 0.45; }
+.st-arteries { display: grid; grid-template-columns: repeat(5, 1fr); }
+.st-arteries .co-chip { font-size: 12.5px; }
+.st-side { margin-top: 10px; }
+.st-wait { margin: 0; padding: 6px 18px 16px; font-size: 13px; color: var(--fa-muted); }
+.st-gap { margin-top: 0; }
+.st-aspects.back { grid-template-columns: repeat(4, 1fr); }
+.mv-chip i { width: 8px; height: 8px; border-radius: 50%; }
+.mv-lost { fill: #8f7cf0; fill-opacity: 0.34; stroke: #cbbcff; stroke-linejoin: round; }
+.mv-way { fill: none; stroke: #38b6ff; stroke-linecap: round; stroke-opacity: 0.55; }
+.mv-way.ahead { stroke-opacity: 1; }
+.mv-target { fill: #38b6ff; stroke: #fff; stroke-width: 1; }
+.mv-slide { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: 13px; }
+.mv-slide > span { flex: none; min-width: 190px; }
+.mv-slide .rail-track { flex: 1; }
+.mv-slide > b { flex: none; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .mv-slide { flex-wrap: wrap; gap: 6px 14px; }
+  .mv-slide > span { flex: 1; }
+  .mv-slide .rail-track { order: 3; flex: 1 0 100%; }
+}
+.stroke-panel .co-chips:not(.st-arteries) { flex-wrap: wrap; }
+.stroke-panel .co-chips:not(.st-arteries) .co-chip { flex: 1 0 auto; padding: 0 12px; }

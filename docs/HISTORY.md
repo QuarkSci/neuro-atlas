@@ -1720,3 +1720,21 @@ Foydalanuvchi g'oyasi: "kesimlarda MRI ko'rinish qo'shsak". Namuna (3 kesim) ma'
 - **Telefon:** asboblar bir qatorli, yon tomonga suriladigan bo'ldi; avval ular kesimni 40 px gacha siqib qo'yardi.
 - Tekshiruv: `scripts/shot-mri.mjs` (`--lang en --theme light --w 390 --h 800` bilan ham).
 - Qolgan imkoniyatlar: 7T ning 0,1 mm asli (4,7 GB, yuklanmagan); o'choqning MRI'dagi ko'rinishi (T2/FLAIR, DWI vaqt bo'yicha).
+
+## HAMMA JOYDA — MRI uch tekislikda, yo'lak va insult har qanday tuzilma uchun (2026-12-24, `atlas/use-anywhere`)
+
+Foydalanuvchi: "MRI ni axial, coronal, sagittal kesimlar bo'yicha qilish kerak, belgilangan sohani ko'rsatib; corridor va stroke … hamma narsada foydalansa bo'ladigan
+qilish kerak". Namuna ma'qullangach to'rt band to'liq qilindi. "Tarqatish" joyida.
+- **MRI ko'ruvchi** (`MriViewer.tsx`, `scene/mriVolume.ts`): butun bosh, 0,5 mm, T1/T2, uch tekislik bir xoch bilan. SABOQ: 3D model boshqa odamning miyasi, uning konturi MRI'da
+  tuzilmadan chetga tushadi. Shuning uchun chegara Allen atlasidan olinadi (aynan shu shablonda chizilgan). Boshqa atlaslar MNI meshidan, tomirlar taxminan.
+- **Insult** (`data/stroke.ts`, `arterial_territories.py`): 10 arteriya, ikki tomon, 45 shox. Tomir meshlari 5 daraxtga ulanadi (~1,2 mm bo'laklar), har to'qima nuqtasi eng yaqin bo'lakdan
+  oladi, bo'laklar daraxt bo'ylab raqamlangan: tromb = [n, last] oralig'i. Belgilar zararlangan tuzilma ulushidan chiqadi. PhD: ASPECTS / pc-ASPECTS, sindromlar, hajm, manbalar.
+  Atlasda yo'q shoxlar kartada ochiq yozilgan ("Bu yerda atlasda nima yo'q").
+  SABOQ: yuza bo'yog'i aynan yuzadan o'qilsa, miyacha ustiga ensa bo'lagining qoni tushardi (8 %); 1 mm ichkaridan o'qilsa 0 %.
+- **MRI'da insult va yo'lak** (`scene/mriPlan.ts`, `mri_territories.py`): model MRI'ga 82 juft tuzilma markazi bo'yicha silliq siljitiladi (o'rtacha farq 7,1 → 5,8 mm, har biri navbat bilan
+  chiqarib o'lchangan). Yo'lak nishoni tanlangan tuzilmaning MRI'dagi o'z chegarasiga keltiriladi. Slayder: yo'lak bo'ylab uch tekislik birga yuradi (navigatsiyadagidek), insultda tromb suriladi.
+  Xato o'rtacha ~6 mm ekani ekranda yozilgan; operatsiya rejasi uchun emas.
+- **Tugmalar** (`UseButtons.tsx`): tuzilma kartasi, qidiruv, dars, kesim. Boshqa atlaslarning 1182 qismi ham arteriyasiga bog'langan (`stroke-index.json`).
+  Insult/yo'lak MRI'da faqat o'z bo'limidan ochilganda chiziladi, aks holda aloqasi yo'q tuzilma ustida ko'rinardi.
+- Tezlik (WebKit): MRI ~0,4 s da ochiladi, tromb slayderi 17 ms (avval 78), yo'lak slayderi 27 ms.
+- Tekshiruv: `shot-stroke.mjs [numbers|pictures]`, `shot-use.mjs [mri|plan|places]`. Haqiqiy telefonda sinalmagan (faqat o'lchami taqlid qilingan).

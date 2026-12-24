@@ -8,6 +8,7 @@ import { INDEX, normalise, searchAtlas, type SearchResult } from '@/data/search'
 import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
 import { MorphPanel } from './MorphPanel'
+import { UseButtons } from './UseButtons'
 
 const FEATURED = ['precentral-gyrus', 'hippocampus-proper', 'thalamus', 'amygdala', 'cerebellum', 'corpus-callosum', 'j-area-4a-precg', 'j-area-hoc1-v1-17-calcs']
 
@@ -92,27 +93,22 @@ function SearchBody() {
         {results.map((r, i) => {
           const system = SYSTEM_BY_ID.get(r.system)
           return (
-            <button
-              key={`${r.kind}-${r.id}`}
-              id={`sr-${r.kind}-${r.id}`}
-              role="option"
-              aria-selected={i === cursor}
-              className="search-result"
-              onMouseEnter={() => setCursor(i)}
-              onClick={() => choose(r)}
-            >
-              <span>
-                {l(r.name)}
-                <span className="sub">
-                  {system && <span className="system-dot" style={{ background: dot(r), display: 'inline-block', marginRight: 6, verticalAlign: 'middle' }} />}
-                  {system ? l(system.name) : ''}
-                  {r.kind === 'concept' && <span className="kind-badge">{t.conceptBadge}</span>}
+            <div key={`${r.kind}-${r.id}`} className={`search-row ${i === cursor ? 'at' : ''}`} onMouseEnter={() => setCursor(i)}>
+              <button id={`sr-${r.kind}-${r.id}`} role="option" aria-selected={i === cursor} className="search-result" onClick={() => choose(r)}>
+                <span>
+                  {l(r.name)}
+                  <span className="sub">
+                    {system && <span className="system-dot" style={{ background: dot(r), display: 'inline-block', marginRight: 6, verticalAlign: 'middle' }} />}
+                    {system ? l(system.name) : ''}
+                    {r.kind === 'concept' && <span className="kind-badge">{t.conceptBadge}</span>}
+                  </span>
                 </span>
-              </span>
-              <span className="small-number">
-                {r.count} {r.count === 1 ? t.piece : t.pieces}
-              </span>
-            </button>
+                <span className="small-number">
+                  {r.count} {r.count === 1 ? t.piece : t.pieces}
+                </span>
+              </button>
+              <UseButtons compact parts={r.kind === 'concept' ? conceptLeafIds(r.id) : leafIds(r.id)} name={l(r.name)} />
+            </div>
           )
         })}
       </div>

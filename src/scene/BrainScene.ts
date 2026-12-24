@@ -1053,7 +1053,7 @@ export class BrainScene {
 
   /** Choose the framing for the current mode: assembled, exploded or isolated. */
   private frameFor(s: SceneSnapshot, animate: boolean, dir?: T.Vector3) {
-    if (this.corridorView && s.mode === 'corridor' && !s.isolate) {
+    if (this.corridorView && (s.mode === 'corridor' || s.mode === 'stroke') && !s.isolate) {
       const picked = this.last && this.last.view !== s.view
       this.fitBox(this.corridorView.box, dir ?? (picked ? s.view : this.corridorView.dir), this.insets(), animate, 1)
       return

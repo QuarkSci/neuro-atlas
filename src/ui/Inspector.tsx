@@ -9,6 +9,7 @@ import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
 import { activeScene } from '@/scene/sceneRef'
 import { MorphPanel } from './MorphPanel'
+import { UseButtons } from './UseButtons'
 
 export function Inspector() {
   const t = useT()
@@ -237,6 +238,7 @@ export function Inspector() {
             )}
           </div>
           <div className="detail-actions">
+            <UseButtons parts={selected} name={heading} />
             <button className={`primary-action ${isolate ? 'active' : ''}`} onClick={() => setIsolate(!isolate)}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Focus size={17} />
