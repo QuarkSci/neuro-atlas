@@ -2518,5 +2518,263 @@
         "url": "https://en.wikipedia.org/wiki/Periventricular_nucleus"
       }
     ]
+  },
+  "trunk-of-right-facial-nerve": {
+    "la": "Nervus facialis (CN VII)",
+    "uz": "Yuz nervi (VII)",
+    "description": {
+      "en": "Leaves the pontomedullary junction beside CN VIII, crosses the cerebellopontine angle into the internal acoustic meatus, takes a long tortuous course through the temporal bone (geniculate ganglion) and exits at the stylomastoid foramen to fan out in the parotid gland.",
+      "uz": "Ko'prik-uzunchoq miya chegarasidan VIII nerv yonida chiqadi, miyacha-ko'prik burchagini kesib ichki eshituv yo'liga kiradi, chakka suyagi ichida uzun egri yo'l o'tadi (tizzasimon tugun) va bigizsimon-so'rg'ichsimon teshikdan chiqib quloq oldi bezida shoxlanadi."
+    },
+    "role": {
+      "en": "Muscles of facial expression, taste from the anterior two-thirds of the tongue (chorda tympani), the stapedius, and parasympathetic supply to the lacrimal, submandibular and sublingual glands.",
+      "uz": "Mimika mushaklari, tilning oldingi uchdan ikki qismidan ta'm (chorda tympani), stapedius mushagi va ko'z yosh, jag' osti va til osti bezlarining parasimpatik innervatsiyasi."
+    },
+    "clinical": {
+      "en": "Bell's palsy — sudden lower motor neuron weakness of the whole half-face (forehead included), unlike a stroke which spares the forehead. Also injured by parotid surgery, temporal bone fracture and acoustic neuroma.",
+      "uz": "Bell falaji — yuzning butun yarmining (peshona ham) to'satdan pastki motoneyron kuchsizligi; insultda esa peshona saqlanadi. Quloq oldi bezi jarrohligi, chakka suyagi sinishi va akustik nevromada ham zararlanadi."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia — Facial nerve",
+        "url": "https://en.wikipedia.org/wiki/Facial_nerve"
+      }
+    ]
+  },
+  "trunk-of-right-vagus-nerve": {
+    "la": "Nervus vagus (CN X)",
+    "uz": "Adashgan nerv (X)",
+    "description": {
+      "en": "The 'wandering' nerve: leaves the lateral medulla, exits through the jugular foramen and descends in the carotid sheath through the neck into the chest and abdomen.",
+      "uz": "'Sayr qiluvchi' nerv: uzunchoq miyaning lateral yuzasidan chiqib, bo'yinturuq teshigi orqali o'tadi va uyqu arteriyasi qinida bo'yindan ko'krak va qorin bo'shlig'iga tushadi."
+    },
+    "role": {
+      "en": "Parasympathetic control of the heart, lungs and gut down to the splenic flexure; motor to the pharynx and larynx (speech and swallowing); sensation from the pharynx, larynx, viscera and part of the ear; efferent limb of the gag reflex.",
+      "uz": "Yurak, o'pka va ichakning taloq egilmasigacha parasimpatik boshqaruvi; halqum va hiqildoq harakati (nutq va yutish); halqum, hiqildoq, ichki a'zolar va quloqning bir qismidan sezgi; qusish refleksining efferent bo'g'ini."
+    },
+    "clinical": {
+      "en": "Lesions cause hoarseness, dysphagia, a uvula deviating away from the side of the lesion and loss of the gag reflex; the recurrent laryngeal branch is at risk in thyroid surgery; vagus nerve stimulation treats epilepsy and depression.",
+      "uz": "Zararlanishi bo'g'iq ovoz, disfagiya, tilchaning zararlangan tomondan teskari og'ishi va qusish refleksi yo'qolishini beradi; qaytuvchi hiqildoq shoxi qalqonsimon bez jarrohligida xavf ostida; vagus stimulyatsiyasi epilepsiya va depressiyani davolaydi."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia — Vagus nerve",
+        "url": "https://en.wikipedia.org/wiki/Vagus_nerve"
+      }
+    ]
+  },
+  "trunk-of-right-accessory-nerve": {
+    "la": "Nervus accessorius (CN XI)",
+    "uz": "Qo'shimcha nerv (XI)",
+    "description": {
+      "en": "Its spinal root rises from the upper cervical cord through the foramen magnum, joins briefly with the cranial root and leaves through the jugular foramen to the neck.",
+      "uz": "Orqa miya ildizi yuqori bo'yin segmentlaridan katta teshik orqali ko'tarilib, qisqa vaqt bosh ildizi bilan qo'shiladi va bo'yinturuq teshigi orqali bo'yinga chiqadi."
+    },
+    "role": {
+      "en": "Motor supply to the sternocleidomastoid (turns the head to the opposite side) and trapezius (shrugs the shoulder).",
+      "uz": "To'sh-o'mrov-so'rg'ichsimon mushak (boshni qarama-qarshi tomonga buradi) va trapetsiyasimon mushak (yelkani ko'taradi) harakati."
+    },
+    "clinical": {
+      "en": "Commonly injured during lymph node biopsy in the posterior neck triangle → drooping shoulder and weak shrug.",
+      "uz": "Bo'yinning orqa uchburchagida limfa tuguni biopsiyasida tez-tez jarohatlanadi → yelka osilishi va zaif yelka ko'tarish."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia — Accessory nerve",
+        "url": "https://en.wikipedia.org/wiki/Accessory_nerve"
+      }
+    ]
+  },
+  "trunk-of-right-hypoglossal-nerve": {
+    "la": "Nervus hypoglossus (CN XII)",
+    "uz": "Til osti nervi (XII)",
+    "description": {
+      "en": "Leaves the medulla between the pyramid and the olive as several rootlets, exits through the hypoglossal canal and curves forward under the tongue.",
+      "uz": "Uzunchoq miyadan piramida bilan zaytun orasidan bir nechta ildizcha bo'lib chiqadi, til osti kanali orqali o'tib til ostida oldinga egiladi."
+    },
+    "role": {
+      "en": "Motor supply to all intrinsic and most extrinsic muscles of the tongue.",
+      "uz": "Tilning barcha ichki va ko'pchilik tashqi mushaklari harakati."
+    },
+    "clinical": {
+      "en": "A lesion makes the protruded tongue deviate toward the weak side, with wasting and fasciculation; at risk in carotid endarterectomy.",
+      "uz": "Zararlanishida chiqarilgan til zaif tomonga og'adi, atrofiya va fastsikulyatsiya bilan; uyqu arteriyasi endarterektomiyasida xavf ostida."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia — Hypoglossal nerve",
+        "url": "https://en.wikipedia.org/wiki/Hypoglossal_nerve"
+      }
+    ]
+  },
+  "trunk-of-right-oculomotor-nerve": {
+    "la": "Nervus oculomotorius (CN III)",
+    "uz": "Ko'zni harakatlantiruvchi nerv (III)",
+    "description": {
+      "en": "Leaves the midbrain between the cerebral peduncles, runs between the posterior cerebral and superior cerebellar arteries, along the wall of the cavernous sinus and through the superior orbital fissure into the orbit.",
+      "uz": "O'rta miyadan miya oyoqchalari orasidan chiqadi, orqa miya va yuqori miyacha arteriyalari orasidan, g'orsimon sinus devori bo'ylab va yuqori ko'z kosasi yorig'i orqali ko'z kosasiga kiradi."
+    },
+    "role": {
+      "en": "Moves the eye (all extraocular muscles except lateral rectus and superior oblique), lifts the eyelid, and carries parasympathetic fibres that constrict the pupil and focus the lens.",
+      "uz": "Ko'zni harakatlantiradi (lateral to'g'ri va yuqori qiyshiq mushakdan tashqari barcha mushaklar), qovoqni ko'taradi, qorachiqni toraytiruvchi va gavharni fokuslovchi parasimpatik tolalarni olib boradi."
+    },
+    "clinical": {
+      "en": "Palsy → ptosis, eye 'down and out', diplopia. A dilated pupil points to compression (posterior communicating aneurysm, uncal herniation); a spared pupil suggests diabetic microvascular palsy.",
+      "uz": "Falaji → ptoz, ko'z 'pastga va tashqariga', diplopiya. Kengaygan qorachiq siqilishni (orqa bog'lovchi arteriya anevrizmasi, uncus churrasi) ko'rsatadi; qorachiq saqlangan bo'lsa diabetik mikrovaskulyar falaj ehtimoli."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia — Oculomotor nerve",
+        "url": "https://en.wikipedia.org/wiki/Oculomotor_nerve"
+      }
+    ]
+  },
+  "trunk-of-right-trigeminal-nerve": {
+    "la": "Nervus trigeminus (CN V)",
+    "uz": "Uch shoxli nerv (V)",
+    "description": {
+      "en": "The largest cranial nerve, leaving the side of the pons with a large sensory and a small motor root. Its trigeminal (Gasserian) ganglion in Meckel's cave gives off three divisions: ophthalmic (V1), maxillary (V2) and mandibular (V3).",
+      "uz": "Eng katta bosh nervi; ko'prik yonidan katta sezgi va kichik harakat ildizi bilan chiqadi. Meckel g'oridagi uch shoxli (Gasser) tuguni uchta shox beradi: ko'z (V1), yuqori jag' (V2) va pastki jag' (V3)."
+    },
+    "role": {
+      "en": "Sensation of the face, scalp, cornea, teeth, mouth and dura; motor supply to the chewing muscles (via V3); afferent limb of the corneal reflex.",
+      "uz": "Yuz, bosh terisi, shox parda, tishlar, og'iz va qattiq parda sezgisi; chaynov mushaklarining harakati (V3 orqali); shox parda refleksining afferent bo'g'ini."
+    },
+    "clinical": {
+      "en": "Trigeminal neuralgia — brief electric shocks of facial pain, usually from an artery (SCA) compressing the root; treated with carbamazepine or microvascular decompression. Herpes zoster of V1 threatens the eye.",
+      "uz": "Uch shoxli nerv nevralgiyasi — yuzda qisqa elektr zarbasiga o'xshash og'riq, odatda ildizni siquvchi arteriya (SCA) tufayli; karbamazepin yoki mikrovaskulyar dekompressiya bilan davolanadi. V1 zonasidagi zoster ko'zga xavf soladi."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia — Trigeminal nerve",
+        "url": "https://en.wikipedia.org/wiki/Trigeminal_nerve"
+      }
+    ]
+  },
+  "half-of-tentorium-cerebelli": {
+    "la": "Tentorium cerebelli",
+    "uz": "Miyacha chodiri yarmi",
+    "description": {
+      "en": "A tent-like horizontal fold of dura separating the occipital lobes above from the cerebellum below. Its free anterior edge forms the tentorial notch around the midbrain; the transverse sinuses run in its attached edge.",
+      "uz": "Yuqoridagi ensa bo'laklarini pastdagi miyachadan ajratuvchi chodirsimon gorizontal parda burmasi. Erkin oldingi qirrasi o'rta miya atrofida tentorial o'yiqni hosil qiladi; birikkan qirrasida ko'ndalang sinuslar o'tadi."
+    },
+    "role": {
+      "en": "Supports the weight of the occipital lobes and divides the cranial cavity into supratentorial and infratentorial compartments.",
+      "uz": "Ensa bo'laklarining og'irligini ko'taradi va bosh suyagi bo'shlig'ini supratentorial va infratentorial bo'limlarga ajratadi."
+    },
+    "clinical": {
+      "en": "Uncal (transtentorial) herniation squeezes the uncus through the notch: dilated pupil (CN III), then contralateral hemiparesis and coma. Tentorial meningiomas are a classic neurosurgical challenge.",
+      "uz": "Uncal (transtentorial) churra uncusni o'yiq orqali itaradi: kengaygan qorachiq (III nerv), keyin qarama-qarshi gemiparez va koma. Tentorial meningiomalar — klassik neyroxirurgik murakkab holat."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia — Cerebellar tentorium",
+        "url": "https://en.wikipedia.org/wiki/Cerebellar_tentorium"
+      }
+    ]
+  },
+  "brachium-of-left-superior-colliculus": {
+    "la": "Brachium colliculi superioris",
+    "uz": "Yuqori do'nglik dastasi",
+    "description": {
+      "en": "Ridge of fibres that runs from the region of the lateral geniculate body and optic tract, between the pulvinar and the medial geniculate body, to the superior colliculus and pretectal area.",
+      "uz": "Lateral tizzasimon tana va ko'ruv trakti sohasidan pulvinar bilan medial tizzasimon tana orasidan o'tib, yuqori do'nglik va pretektal sohaga boruvchi tolalar valigi."
+    },
+    "role": {
+      "en": "Carries retinal and cortical fibres for reflex gaze and, to the pretectal nuclei, the afferent limb of the pupillary light reflex.",
+      "uz": "Nigohning reflektor harakati uchun to'r parda va po'stloq tolalarini, pretektal yadrolarga esa qorachiqning yorug'lik refleksining kiruvchi qismini olib boradi."
+    },
+    "clinical": {
+      "en": "A lesion here can weaken the light reflex while vision and the visual fields are kept, because these fibres have already left the path to the geniculate body.",
+      "uz": "Bu yerdagi o'choq ko'rish va ko'ruv maydonlari saqlangan holda yorug'lik refleksini susaytirishi mumkin, chunki bu tolalar tizzasimon tanaga boruvchi yo'ldan ajralib chiqqan."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia — Superior colliculus",
+        "url": "https://en.wikipedia.org/wiki/Superior_colliculus"
+      },
+      {
+        "title": "Wikipedia — Pupillary light reflex",
+        "url": "https://en.wikipedia.org/wiki/Pupillary_light_reflex"
+      }
+    ]
+  },
+  "brachium-of-left-inferior-colliculus": {
+    "la": "Brachium colliculi inferioris",
+    "uz": "Pastki do'nglik dastasi",
+    "description": {
+      "en": "Bundle on the side of the midbrain that joins the inferior colliculus to the medial geniculate body.",
+      "uz": "O'rta miyaning yon yuzasida pastki do'nglikni medial tizzasimon tana bilan tutashtiruvchi tutam."
+    },
+    "role": {
+      "en": "Auditory pathway: carries fibres from the inferior colliculus to the medial geniculate body, the last relay before the auditory cortex.",
+      "uz": "Eshituv yo'li: pastki do'nglikdan eshituv po'stlog'i oldidagi so'nggi bekat bo'lgan medial tizzasimon tanaga tolalarni olib boradi."
+    },
+    "clinical": {
+      "en": "Hearing is carried on both sides above the cochlear nuclei, so a one-sided lesion here impairs sound localisation rather than causing deafness.",
+      "uz": "Chig'anoq yadrolaridan yuqorida eshitish ikki tomonlama o'tadi, shuning uchun bir tomonlama o'choq karlikka emas, tovush manbasini aniqlashning buzilishiga olib keladi."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia — Inferior colliculus",
+        "url": "https://en.wikipedia.org/wiki/Inferior_colliculus"
+      },
+      {
+        "title": "Wikipedia — Medial geniculate nucleus",
+        "url": "https://en.wikipedia.org/wiki/Medial_geniculate_nucleus"
+      }
+    ]
+  },
+  "brachium-of-right-superior-colliculus": {
+    "la": "Brachium colliculi superioris",
+    "uz": "Yuqori do'nglik dastasi",
+    "description": {
+      "en": "Ridge of fibres that runs from the region of the lateral geniculate body and optic tract, between the pulvinar and the medial geniculate body, to the superior colliculus and pretectal area.",
+      "uz": "Lateral tizzasimon tana va ko'ruv trakti sohasidan pulvinar bilan medial tizzasimon tana orasidan o'tib, yuqori do'nglik va pretektal sohaga boruvchi tolalar valigi."
+    },
+    "role": {
+      "en": "Carries retinal and cortical fibres for reflex gaze and, to the pretectal nuclei, the afferent limb of the pupillary light reflex.",
+      "uz": "Nigohning reflektor harakati uchun to'r parda va po'stloq tolalarini, pretektal yadrolarga esa qorachiqning yorug'lik refleksining kiruvchi qismini olib boradi."
+    },
+    "clinical": {
+      "en": "A lesion here can weaken the light reflex while vision and the visual fields are kept, because these fibres have already left the path to the geniculate body.",
+      "uz": "Bu yerdagi o'choq ko'rish va ko'ruv maydonlari saqlangan holda yorug'lik refleksini susaytirishi mumkin, chunki bu tolalar tizzasimon tanaga boruvchi yo'ldan ajralib chiqqan."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia — Superior colliculus",
+        "url": "https://en.wikipedia.org/wiki/Superior_colliculus"
+      },
+      {
+        "title": "Wikipedia — Pupillary light reflex",
+        "url": "https://en.wikipedia.org/wiki/Pupillary_light_reflex"
+      }
+    ]
+  },
+  "brachium-of-right-inferior-colliculus": {
+    "la": "Brachium colliculi inferioris",
+    "uz": "Pastki do'nglik dastasi",
+    "description": {
+      "en": "Bundle on the side of the midbrain that joins the inferior colliculus to the medial geniculate body.",
+      "uz": "O'rta miyaning yon yuzasida pastki do'nglikni medial tizzasimon tana bilan tutashtiruvchi tutam."
+    },
+    "role": {
+      "en": "Auditory pathway: carries fibres from the inferior colliculus to the medial geniculate body, the last relay before the auditory cortex.",
+      "uz": "Eshituv yo'li: pastki do'nglikdan eshituv po'stlog'i oldidagi so'nggi bekat bo'lgan medial tizzasimon tanaga tolalarni olib boradi."
+    },
+    "clinical": {
+      "en": "Hearing is carried on both sides above the cochlear nuclei, so a one-sided lesion here impairs sound localisation rather than causing deafness.",
+      "uz": "Chig'anoq yadrolaridan yuqorida eshitish ikki tomonlama o'tadi, shuning uchun bir tomonlama o'choq karlikka emas, tovush manbasini aniqlashning buzilishiga olib keladi."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia — Inferior colliculus",
+        "url": "https://en.wikipedia.org/wiki/Inferior_colliculus"
+      },
+      {
+        "title": "Wikipedia — Medial geniculate nucleus",
+        "url": "https://en.wikipedia.org/wiki/Medial_geniculate_nucleus"
+      }
+    ]
   }
 }

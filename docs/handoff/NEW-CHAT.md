@@ -13,6 +13,7 @@ Avvalgi matn (eski promptlar bilan) git tarixida: `git show 22f37e8:docs/handoff
 | AG-24 jihozlari + AG-23 shaderi (C-vazifa) | `rl/integrate-ag` | ✅ `int/rl` da, hujjat `RL-E1.md` (nima olindi, nima olinmadi va nega) |
 | Bosh yonga burilgan holat | `rl/head-turn` | ✅ `int/rl` va `sx/main` da, hujjat `RL-F1.md` |
 | Uzluksiz miya tomirlari (AG-25 asosida) | `rl/vessels` | ✅ `int/rl` va `sx/main` da, hujjat `RL-G1.md` |
+| Umumiy atlas (tomonlar, egatlar, kesimlar, chuqurlik, logo, xona tugmasi) | `atlas/pro-or` | tayyor, or-verify to'liq ro'yxati xatosiz (2026-12-24); birlashtirilmagan |
 | Asosiy OR | `sx/main` | ✅ `int/rl` foydalanuvchi roziligi bilan birlashtirildi (2026-12-23 `1b74082`, 2026-12-24 `8540a4a` va `a6046ae`); keyingi birlashtirish ham faqat rozilik bilan |
 | AG-22 boshi | `origin/ag/AG-22` | **birlashtirilmasin** (`RL-B2.md` dagi sabab) |
 

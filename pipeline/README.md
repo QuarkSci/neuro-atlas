@@ -163,6 +163,22 @@ NA_URL=http://localhost:3019/ NA_GPU=1 node scripts/audit-skin.mjs <out>   # atl
 NA_URL=http://localhost:3019/ NA_GPU=1 node scripts/audit-prep.mjs <out>   # clamp pins, shaved state, cost of the hair
 ```
 
+## 10. Gross atlas additions (atlas/pro, 2026-12-24)
+
+All read `src/data/parts.json` and the gross meshes; run from the repository root in this order.
+
+```bash
+pipeline/.venv/bin/python pipeline/complete_sides.py   # left/right halves of parts that existed on one side only → meshes/gross/sides/, data/gross_sides.json
+python3 pipeline/build_catalogue.py
+pipeline/.venv/bin/python pipeline/tissue_volume.py    # continuous tissue volume for the cut faces → meshes/volume/tissue.bin.gz, src/data/tissue.json
+pipeline/.venv/bin/python pipeline/sulci.py            # 20 named sulci per side → meshes/gross/sulci/, data/gross_sulci.json
+pipeline/.venv/bin/python pipeline/depth.py            # depth of each structure below the brain surface, mm → data/gross_depth.json
+python3 pipeline/build_catalogue.py
+```
+
+`meshes/volume` must be rebuilt when the ids or meshes of the solid parts change (its label channel indexes `tissue.json`).
+Without the volume the app falls back to the old per-mesh cut caps.
+
 ## Standalone preview (no app build)
 
 ```bash

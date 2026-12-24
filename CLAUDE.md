@@ -70,6 +70,13 @@ Holat: travma kraniotomiyasi, qo'llar va bosh (2-bosqich) `int/rl` da ✅; `ag/A
 Uzluksiz miya tomirlari ✅ (`docs/handoff/RL-G1.md`). Hammasi `sx/main` da (2026-12-24).
 Brauzer testlari faqat navbat bilan: `scripts/or-verify.sh` (`int/rl` da). `sx/main` ga faqat foydalanuvchi roziligi bilan.
 
+## ATLAS-PRO (2026-12-24) — umumiy atlas tuzatishlari
+
+Branch `atlas/pro-or` (= `int/rl` + `atlas/pro`), worktree `.claude/worktrees/atlas-pro`; tafsilot `docs/HISTORY.md` "ATLAS-PRO".
+Chap/o'ng to'liq, `sulci` tizimi (20 juft egat), uzluksiz kesim hajmi (`tissueCap.ts`), chuqurlik boshqaruvi, logo, operatsiya xonasi tugmasi.
+Meshlar: `public/meshes/{gross/sides,gross/sulci,volume}` (retsept `pipeline/README.md` 10). `sx/main`/`master` ga faqat rozilik bilan.
+Ochiq qaror: "Tarqatish" (Explode) o'rniga nima bo'ladi — foydalanuvchi javobisiz o'zgartirilmaydi.
+
 ## KEYINGI SESSIYA — shu yerdan boshlang (2026-11-22, ikki agent: Claude + Antigravity)
 
 **Avval `AI.md` ni o'qing** (0–4, 6–9-bo'limlar) — yagona ish hujjati: holat, rollar, tasdiqlash protokoli, vazifalar

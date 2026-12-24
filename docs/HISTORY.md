@@ -1591,3 +1591,20 @@ Test: `scripts/shot-head.mjs` (15 ✓: qatlamlar, ketma-ket kesilish, suyak ochi
 ### RL-B B-2 — real bemor boshi, 2026-12-12
 
 CC0 MakeHuman asosida `head_fit.py` (qovoq yopish, landmark + RBF, gumbaz 7.25 mm, Laplas deformatsiya, Catmull-Clark) + `head_ao.mjs`; `src/or/head/` (yuklash, protsedural teri shaderi), lampa soyasi. AG-22 ning moslashi rad etildi (gumbaz median 13 mm, ko'z ochiq). Audit: kirish 0, gumbaz median 8.45 mm. Saboqlar: (1) suyak ichidagi nuqtani normal bo'yicha itarish yo'nalishi teskari chiqadi; (2) radial pastki chegara yuzni shishiradi — Laplas deformatsiya kerak; (3) qovoqlarni suyak cheklovidan chiqarish kerak. Qolgan kamchiliklar: `docs/handoff/RL-B2.md`.
+
+## ATLAS-PRO — umumiy atlasni professional darajaga keltirish, 2026-12-24
+
+Foydalanuvchi talabi: chap tomon to'liq bo'lsin, egatlar tanlansin, kesimlar real bo'lsin, pastki panel, logo, operatsiya xonasi yuqori o'ngda.
+Branchlar: `atlas/pro` (master ustida, umumiy ish) → `atlas/pro-or` (`int/rl` bilan birga + xona tugmasi).
+
+- **Tomonlar** — `pipeline/complete_sides.py`: jufti yo'q tuzilmalar 18 tadan 7 taga tushdi; o'rta chiziqdagi yaxlit qismlar ikki yarmiga bo'lindi.
+- **Logo** — `src/ui/Brand.tsx`: Quark Neuro (mavzuga mos), o'ng pastda QuarkSci belgisi.
+- **Kesimlar** — `pipeline/tissue_volume.py` + `src/scene/tissueCap.ts`: kesim yuzasi endi alohida mesh qopqoqlaridan emas, uzluksiz hajmdan
+  chiziladi (po'stloq, oq modda, yadrolar, qorinchalar tutash). Miyacha varaqlari sxematik.
+- **Egatlar** — `pipeline/sulci.py`, tizim `sulci`: 20 juft; matn `gross-sulci.json` (`expert` — jarrohlik izohi). Chuqurlik shu modelniki:
+  kalkarin egat manbada juda sayoz (o'rtacha 2.6 mm), haqiqiy qiymat deb olinmasin.
+- **Chuqurlik** — `BottomBar.tsx` `DepthControl`: faqat ekrandagi qobiqlar, qo'yib yuborilganda butun qobiqqa tushadi, ro'yxat, `[outline]` konturi
+  (`src/scene/outline.ts`), kamera burilgan tomonni va foydalanuvchi zoomini saqlaydi. `pipeline/depth.py`: tuzilmaning yuzadan chuqurligi (mm).
+- **Operatsiya xonasi tugmasi** — `Header.tsx` `OrButton`; xonada atlas egatlari yashirin va asboblarga nishon emas.
+
+Ochiq: "Tarqatish" o'rniga nima bo'lishi foydalanuvchi bilan muhokama qilinadi; 7 tuzilmaning juftida farq qolgan.
