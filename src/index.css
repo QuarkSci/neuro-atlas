@@ -139,6 +139,9 @@
  */
 :root, .dark {
   --fa-accent: #0088ff;
+  /* The accent as text or icon, and as a body under white text: #0088ff itself reaches only 3.5:1 on white. */
+  --fa-accent-ink: #0850ab;
+  --fa-accent-fill: #0070e0;
   --fa-accent-soft: color-mix(in oklab, var(--fa-accent) 24%, transparent);
   --fa-glass-border: color-mix(in oklab, var(--ink) 20%, transparent);
   --fa-glass-shadow:
@@ -187,44 +190,38 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
  * Liquid Glass, taken layer for layer from the kit's "BG" component
  * (falcon-anatomy Figma file) instead of being decorated by hand:
  *
- *   Fill      a neutral grey body (the kit stacks 25% white, 25% black,
- *             #444 plus-lighter and #f8f8f8 luminosity; on a dark scene that
- *             nets out to a soft grey lift, not a white gradient);
- *   Rim       two hairlines on the left and right flanks (±1.25px, spread
- *             −0.75px) and a 0.5px contour all round — no bright bottom
- *             edge, no coloured ring, no painted specular spots;
+ *   Body      none. A flat fill turns milky and washes the colours out, so the
+ *             tone filters in liquidGlass.ts move only the luminance of what is
+ *             behind, and hues come through at full strength;
+ *   Rim       lit from above: a hairline along the top and a fainter one along
+ *             the bottom, dying out on the flanks (measured on a recording of
+ *             the system menus), over a 0.5px contour;
  *   Shadow    one soft, wide drop.
- *
- * Anything brighter than this at the edge reads as plastic trim.
  */
-:root {
-  --lg-fill: color-mix(in oklab, #9aa1ad 8%, transparent);
-  /* Dims what shows through, so labels stay readable over bright tissue. */
-  --lg-through: brightness(0.74) saturate(1.5);
-  --lg-rim: 1.25px 0 0 -0.75px color-mix(in oklab, #fff 30%, transparent), -1.25px 0 0 -0.75px color-mix(in oklab, #fff 30%, transparent), 0 0 0 0.5px color-mix(in oklab, #fff 15%, transparent);
-  --lg-drop: 0 8px 24px color-mix(in oklab, #000 26%, transparent);
-  /*
-   * The dome. A convex slab curves away from the viewer at its rim: the top
-   * shoulder catches the light as a thin line, the rest of the rim turns
-   * away and darkens, and the bottom shoulder shows a faint light that has
-   * travelled through the body. All inset, all soft — the bend itself is
-   * done by the refraction filter, this only shades it.
-   */
-  --lg-dome:
-    inset 0 1px 0.5px -0.25px color-mix(in oklab, #fff 55%, transparent),
-    inset 0 5px 7px -5px color-mix(in oklab, #fff 26%, transparent),
-    inset 0 -1px 0.5px -0.25px color-mix(in oklab, #fff 20%, transparent),
-    inset 0 -7px 9px -6px color-mix(in oklab, #000 42%, transparent),
-    inset 0 0 7px 0 color-mix(in oklab, #000 16%, transparent);
-}
 .glass {
   position: relative;
-  background: var(--lg-fill);
   border: 0;
-  backdrop-filter: blur(8px) var(--lg-through);
-  -webkit-backdrop-filter: blur(8px) var(--lg-through);
-  box-shadow: var(--lg-dome), var(--lg-rim), var(--lg-drop);
+  /* Secondary labels sit on live colour here, not on a flat body: they need more ink. */
+  --fa-muted: color-mix(in oklab, var(--ink) 74%, transparent);
+  --lg-frost: 14px;
+  /* Without `lg-on` (WebKit, Gecko): a tint does the job of the tone filter. */
+  background: var(--lg-fill-deep);
+  backdrop-filter: blur(var(--lg-frost)) var(--lg-through);
+  -webkit-backdrop-filter: blur(var(--lg-frost)) var(--lg-through);
+  box-shadow: var(--lg-rim), var(--lg-drop);
   isolation: isolate;
+}
+/* Controls are clear, menus and panels frosted: the system draws the same line. */
+.glass.lens { --lg-frost: 6px; --fa-muted: color-mix(in oklab, var(--ink) 88%, transparent); background: var(--lg-fill); }
+:where(.lg-on) .glass { background: none; backdrop-filter: blur(var(--lg-frost)) var(--lg-url,) var(--lg-tone-deep); -webkit-backdrop-filter: blur(var(--lg-frost)) var(--lg-url,) var(--lg-tone-deep); }
+:where(.lg-on) .glass.lens { --lg-frost: 1.2px; background: none; backdrop-filter: blur(var(--lg-frost)) var(--lg-url,) var(--lg-tone); -webkit-backdrop-filter: blur(var(--lg-frost)) var(--lg-url,) var(--lg-tone); }
+/* The selection adds contrast instead of spending it: no tray, a pale capsule under dark ink, a faint one under white. */
+.glass.lens .seg { background: none; }
+.glass.lens .lens-blob:not(.held) { background: var(--lg-pick); }
+/* Glass inside glass sees only its parent, not the scene: give it a body. */
+.glass .glass { background: var(--popover); backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass.lens { background: var(--popover); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 
@@ -270,7 +267,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .sheet-title { flex: 1; text-align: center; font-size: 14.5px; font-weight: 600; letter-spacing: -0.2px; }
 .sheet-round { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--foreground); background: var(--fa-fill); flex-shrink: 0; }
 .sheet-round:hover { background: color-mix(in oklab, var(--ink) 18%, transparent); }
-.sheet-round.accent { background: var(--fa-accent); color: #fff; }
+.sheet-round.accent { background: var(--fa-accent-fill); color: #fff; }
 .sheet-round.accent:hover { filter: brightness(1.08); }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; min-height: 22px; padding-top: 10px; }
 .small-number { font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--fa-muted); }
@@ -307,7 +304,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .planes-divider { height: 1px; background: var(--fa-line); margin: 14px 0; }
 .plane-row { display: grid; grid-template-columns: 62px 1fr 30px 24px; align-items: center; gap: 8px; margin-bottom: 10px; }
 .plane-toggle { text-align: left; font-size: 12px; color: var(--fa-muted); padding: 4px 0; }
-.plane-toggle.active { color: var(--fa-accent); font-weight: 600; }
+.plane-toggle.active { color: var(--fa-accent-ink); font-weight: 600; }
 .plane-row output { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--foreground); text-align: right; }
 .plane-flip { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 8px; color: var(--fa-muted); }
 .plane-flip:hover:not(:disabled) { background: var(--fa-line); color: var(--foreground); }
@@ -316,7 +313,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .level-group-name { font-size: 11.5px; color: var(--fa-muted); margin-bottom: 6px; }
 .level-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 .level-btn { font-size: 11.5px; padding: 6px 10px; border-radius: 10px; background: var(--fa-line); color: var(--foreground); text-align: left; line-height: 1.3; }
-.level-btn.active { color: var(--fa-accent); background: var(--fa-accent-soft); font-weight: 600; }
+.level-btn.active { color: var(--fa-accent-ink); background: var(--fa-accent-soft); font-weight: 600; }
 .level-hint { font-size: 10.5px; color: var(--fa-muted); margin: -4px 0 10px; line-height: 1.4; }
 .level-results { display: flex; flex-direction: column; gap: 2px; }
 .level-results li button { width: 100%; text-align: left; font-size: 12.5px; padding: 6px 8px; border-radius: 8px; }
@@ -385,7 +382,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .spec-grid dt { color: var(--fa-muted); }
 .spec-grid dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
 .fact { display: flex; gap: 10px; font-size: 12.5px; line-height: 1.55; margin-bottom: 8px; }
-.fact::before { content: '—'; color: var(--fa-accent); flex-shrink: 0; }
+.fact::before { content: '—'; color: var(--fa-accent-ink); flex-shrink: 0; }
 .schematic-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 9px 11px; border-radius: 6px; background: color-mix(in oklab, #e0a84a 12%, transparent); color: color-mix(in oklab, var(--foreground) 85%, #e0a84a); font-size: 11.5px; line-height: 1.5; }
 .structure-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--fa-line); font-size: 11px; color: var(--fa-muted); }
 .structure-meta strong { display: block; font-weight: 500; color: var(--foreground); margin-top: 3px; font-size: 12.5px; }
@@ -395,7 +392,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .source-link { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--fa-muted); text-decoration: none; padding: 5px 0; }
 .source-link:hover { color: var(--foreground); }
 .detail-actions { padding: 12px 16px 14px; border-top: 1px solid var(--fa-line); display: flex; flex-direction: column; gap: 6px; }
-.primary-action { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; background: var(--fa-accent); color: #fff; }
+.primary-action { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; background: var(--fa-accent-fill); color: #fff; }
 .primary-action.active { background: var(--fa-fill); color: var(--foreground); }
 .primary-action:hover { opacity: 0.9; }
 .secondary-action { font-size: 12.5px; color: var(--fa-muted); padding: 9px; border-radius: 999px; }
@@ -409,7 +406,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .about-copy p { font-size: 13.5px; line-height: 1.65; margin: 0 0 12px; }
 .about-copy h3 { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fa-muted); margin: 22px 0 8px; font-weight: 500; }
 .about-copy a { display: flex; align-items: center; gap: 4px; font-size: 13px; padding: 6px 0; text-decoration: none; color: var(--foreground); }
-.about-copy a:hover { color: var(--fa-accent); }
+.about-copy a:hover { color: var(--fa-accent-ink); }
 
 /*
  * Three real layouts, not one layout with hidden labels: a desktop with
@@ -483,15 +480,6 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .about-credit { margin-top: 18px; }
 .inherited-note { font-size: 11px; color: var(--fa-muted); margin: 0 0 8px; padding: 6px 9px; border-radius: 8px; background: var(--fa-fill); }
 .structure-latin { font-style: italic; font-size: 12.5px; color: var(--fa-muted); margin-top: 4px; }
-/* The inspector carries paragraphs of text over a busy 3D scene, so its
-   glass is denser than the controls': the body ramp starts near-opaque dark
-   and the frost is heavier. Enough that small text stays legible whatever
-   the brain behind it is doing; still a ramp, so it reads as glass. */
-.inspector.glass {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--background) 76%, transparent), color-mix(in oklab, var(--background) 68%, transparent));
-  backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-}
 @media (max-width: 640px) {
   /* The dock spans the full width on a phone; the credit tucks under the top bar instead. */
   .studio-credit { bottom: auto; top: calc(var(--gap-edge) + var(--ctl-h) + 10px); right: var(--gap-edge); }
@@ -529,10 +517,10 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .strip-cut { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .strip-cut strong { font-size: 12.5px; font-weight: 600; }
 .strip-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; background: var(--fa-fill); }
-.strip-btn.accent { background: var(--fa-accent); color: #fff; }
+.strip-btn.accent { background: var(--fa-accent-fill); color: #fff; }
 .sv-chip { min-width: 34px; height: 26px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--fa-fill); color: var(--foreground); transition: background 0.15s; }
 .sv-chip:hover { background: color-mix(in oklab, var(--ink) 22%, transparent); }
-.sv-chip.active { background: var(--fa-accent); color: #fff; }
+.sv-chip.active { background: var(--fa-accent-fill); color: #fff; }
 .sv-code { display: inline-grid; place-items: center; min-width: 30px; height: 26px; padding: 0 7px; border-radius: 8px; background: #5ad1ff; color: #06202c; font-weight: 700; font-size: 13px; flex: none; }
 
 /* The viewer. */
@@ -552,7 +540,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .sv-icon { width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; background: var(--fa-fill); }
 .sv-icon:disabled { opacity: 0.35; }
 .sv-learn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px; border-radius: 999px; background: rgba(184, 211, 58, 0.16); color: color-mix(in oklab, var(--ink) 32%, #86a315); font-size: 12.5px; font-weight: 600; }
-.sv-cut { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px; border-radius: 999px; background: var(--fa-accent); color: #fff; font-size: 12.5px; font-weight: 600; }
+.sv-cut { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px; border-radius: 999px; background: var(--fa-accent-fill); color: #fff; font-size: 12.5px; font-weight: 600; }
 .sv-regions { display: flex; gap: 14px; padding: 2px 18px 10px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--fa-line); }
 .sv-region { display: flex; align-items: center; gap: 4px; flex: none; }
 .sv-region > span { font-size: 10.5px; color: var(--fa-muted); margin-right: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -563,7 +551,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .sv-tools button.on { color: #fff; background: color-mix(in oklab, var(--fa-accent) 70%, transparent); }
 .sv-tools button.on.quiz { background: #b8862a; }
 .sv-tools button:disabled { opacity: 0.4; }
-.sv-score { font-size: 12px; font-variant-numeric: tabular-nums; color: color-mix(in oklab, var(--ink) 28%, #d49400); margin-left: 4px; }
+.sv-score { font-size: 12px; font-variant-numeric: tabular-nums; color: color-mix(in oklab, var(--ink) 46%, #d49400); margin-left: 4px; }
 .sv-svg { flex: 1; min-height: 0; width: 100%; user-select: none; }
 .sv-axis { font-size: 10px; fill: var(--fa-muted); letter-spacing: 0.06em; text-transform: uppercase; }
 .sv-outline { fill: #1c232d; stroke: #8792a2; stroke-width: 1.6; }
@@ -587,7 +575,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .sv-svg.stained .sv-item.dim { opacity: 0.45; }
 .sv-views { align-self: flex-start; margin-bottom: 6px; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--fa-fill); }
 .sv-views button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; color: var(--fa-muted); }
-.sv-views button.on { background: var(--fa-accent); color: #fff; }
+.sv-views button.on { background: var(--fa-accent-fill); color: #fff; }
 .sv-views button:disabled { opacity: 0.35; }
 @media (max-width: 560px) {
   .sv-views { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
@@ -659,7 +647,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .sv-lesion b { color: color-mix(in oklab, var(--ink) 22%, #e53935); font-weight: 600; }
 .sv-3d, .sv-reveal { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--fa-fill); font-size: 12px; }
 .sv-reveal { background: #b8862a; color: #fff; }
-.sv-quiz-q { color: color-mix(in oklab, var(--ink) 28%, #d49400); }
+.sv-quiz-q { color: color-mix(in oklab, var(--ink) 46%, #d49400); }
 .sv-hint { margin: 2px 16px 10px; font-size: 12px; color: var(--fa-muted); line-height: 1.45; }
 .sv-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 14px; scrollbar-width: thin; }
 .sv-group { margin-bottom: 8px; }
@@ -706,7 +694,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .lesson-cards { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .lesson-card { display: flex; align-items: center; gap: 10px; text-align: left; flex: 1 1 0; min-width: 220px; padding: 9px 12px; border-radius: 14px; background: var(--fa-fill); transition: background 0.15s; }
 .lesson-card:hover { background: color-mix(in oklab, var(--ink) 16%, transparent); }
-.lesson-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12.5px; background: var(--fa-accent); color: #fff; }
+.lesson-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12.5px; background: var(--fa-accent-fill); color: #fff; }
 .lesson-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .lesson-card-text strong { font-size: 12.5px; font-weight: 600; }
 .lesson-card-text small { font-size: 10.5px; color: var(--fa-muted); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -715,10 +703,9 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .lesson-dots { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
 .lesson-dot { flex: none; width: 26px; height: 26px; border-radius: 50%; font-size: 11px; font-weight: 600; display: grid; place-items: center; background: var(--fa-fill); color: var(--fa-muted); transition: background 0.15s, color 0.15s; }
 .lesson-dot.done { color: var(--foreground); background: rgba(0, 136, 255, 0.22); }
-.lesson-dot.on { background: var(--fa-accent); color: #fff; }
+.lesson-dot.on { background: var(--fa-accent-fill); color: #fff; }
 
 .lesson-panel { position: absolute; top: 64px; right: var(--gap-edge); bottom: 32px; width: var(--side-panel-w); border-radius: 24px; display: flex; flex-direction: column; z-index: 4; overflow: hidden; animation: lesson-in var(--lg-glide-t) var(--lg-glide) both; }
-.lesson-panel.glass { background: linear-gradient(180deg, color-mix(in oklab, var(--background) 84%, transparent), color-mix(in oklab, var(--background) 80%, transparent)); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); }
 @keyframes lesson-in { from { translate: 28px 0; scale: 0.96; opacity: 0; filter: blur(5px); } }
 .lesson-head { display: flex; justify-content: space-between; gap: 10px; padding: 16px 14px 8px 18px; }
 .lesson-eyebrow { font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fa-muted); }
@@ -728,7 +715,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .lesson-memo, .lesson-deep, .lesson-quiz, .lesson-pick { border-radius: 14px; padding: 10px 12px; font-size: 12.8px; line-height: 1.5; }
 .lesson-memo { background: rgba(255, 206, 84, 0.1); border: 1px solid rgba(255, 206, 84, 0.28); }
 .lesson-memo p { margin-top: 5px; color: color-mix(in oklab, var(--ink) 88%, #ffb82e); }
-.lesson-box-title { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in oklab, var(--ink) 28%, #d49400); }
+.lesson-box-title { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in oklab, var(--ink) 46%, #d49400); }
 .lesson-deep { background: rgba(120, 140, 255, 0.08); border: 1px solid rgba(120, 140, 255, 0.24); }
 .lesson-deep .lesson-box-title { color: color-mix(in oklab, var(--ink) 35%, #5b6ef5); width: 100%; }
 .lesson-deep .chev { margin-left: auto; transition: transform 0.2s; }
@@ -809,12 +796,6 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
   }
 }
 
-/* Refracting controls: a thinner frost, so the bend at the rim stays readable. */
-.lg-on .glass.lens {
-  backdrop-filter: var(--lg-url,) blur(1.2px) var(--lg-through);
-  -webkit-backdrop-filter: var(--lg-url,) blur(1.2px) var(--lg-through);
-}
-
 /* The sliding selection capsule. Items sit above it at rest. */
 .tab, .seg-item { position: relative; z-index: 1; transition: scale 0.42s var(--lg-spring), color 0.18s; }
 .lens-blob {
@@ -833,7 +814,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 /* Tracking the pointer: no glide lag, it has to stay under the finger. */
 .lens-blob.drag { transition: translate 0.07s linear, width 0.2s ease, height 0.2s ease, scale 0.16s ease-out, opacity 0.2s, background 0.25s, box-shadow 0.25s; }
 /* The item under the lens: tinted and enlarged, as if seen through it. */
-.lens-over { color: var(--fa-accent) !important; scale: 1.16; z-index: 4; }
+.lens-over { color: var(--fa-accent-ink) !important; scale: 1.16; z-index: 4; }
 
 /* Press physics: give under the finger, overshoot on the way back. */
 .bar-icon, .side-mark, .icon-button, .sheet-round, .strip-btn, .level-btn, .sv-chip, .primary-action, .secondary-action, .lang-toggle button, .plane-flip, .gauge {
@@ -877,7 +858,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .studio:has(.sidebar.open) { --free-x: calc((var(--side-w) + var(--edge)) / 2); }
 
 .identity { position: absolute; left: var(--edge); top: var(--edge); z-index: 3; display: flex; align-items: center; gap: 10px; }
-.identity-mark { width: var(--bar-h); height: var(--bar-h); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fa-accent); flex-shrink: 0; transition: scale 0.55s var(--lg-spring); }
+.identity-mark { width: var(--bar-h); height: var(--bar-h); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fa-accent-ink); flex-shrink: 0; transition: scale 0.55s var(--lg-spring); }
 .identity-mark:active { scale: 1.12; transition-duration: 0.14s; }
 .identity-text { pointer-events: none; }
 .identity h1 { font-size: 18px; line-height: 1.15; }
@@ -885,13 +866,14 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 
 .bar-icon { display: inline-flex; align-items: center; justify-content: center; width: var(--bar-h); height: var(--tab-h); border-radius: 999px; color: color-mix(in oklab, var(--foreground) 88%, transparent); flex-shrink: 0; }
 .bar-icon:hover:not(:disabled) { background: var(--fa-fill); }
-.bar-icon.active { color: var(--fa-accent); }
+.bar-icon.active { color: var(--fa-accent-ink); }
 .bar-icon:disabled { opacity: 0.3; }
 
 .tab-bar { position: absolute; top: var(--edge); left: calc(50% + var(--free-x)); translate: -50% 0; display: flex; align-items: center; height: var(--bar-h); padding: 4px; border-radius: 999px; z-index: 5; transition: left 0.45s var(--lg-glide); }
 .tab-group { position: relative; display: flex; align-items: center; }
-.tab { display: inline-flex; align-items: center; justify-content: center; height: var(--tab-h); padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 500; letter-spacing: -0.23px; color: color-mix(in oklab, var(--foreground) 88%, transparent); white-space: nowrap; }
-.tab.active { color: var(--fa-accent); }
+.tab { display: inline-flex; align-items: center; justify-content: center; height: var(--tab-h); padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 500; letter-spacing: -0.23px; color: color-mix(in oklab, var(--foreground) 94%, transparent); white-space: nowrap; }
+/* Marked by its capsule, like the strip's segments: a blue word gets lost over red vessels. */
+.tab.active { color: var(--foreground); }
 
 .view-wrap { position: absolute; top: var(--edge); right: var(--edge); z-index: 5; }
 .view-group { display: flex; align-items: center; height: var(--bar-h); padding: 4px; border-radius: 999px; }
@@ -899,12 +881,11 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 
 /* Menus: a sibling of the glass that opens them, growing out of its corner. */
 .menu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 256px; padding: 6px; border-radius: 22px; display: flex; flex-direction: column; transform-origin: 85% 0; animation: menu-in var(--lg-glide-t) var(--lg-glide) both; }
-.menu.glass { background: linear-gradient(180deg, color-mix(in oklab, var(--background) 50%, transparent), color-mix(in oklab, var(--background) 38%, transparent)); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6); }
 @keyframes menu-in { from { opacity: 0; scale: 0.7; filter: blur(6px); } }
 .menu-item { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 8px; border-radius: 14px; font-size: 14px; text-align: left; }
 .menu-item:hover:not(:disabled) { background: var(--fa-fill); }
 .menu-item:disabled { opacity: 0.35; }
-.menu-check { width: 18px; display: inline-flex; justify-content: center; color: var(--fa-accent); flex-shrink: 0; }
+.menu-check { width: 18px; display: inline-flex; justify-content: center; color: var(--fa-accent-ink); flex-shrink: 0; }
 .menu-trail { margin-left: auto; color: var(--fa-muted); }
 .menu-sep { height: 1px; background: var(--fa-line); margin: 5px 12px; }
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 0 6px 0 12px; }
@@ -925,10 +906,9 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .sidebar { position: absolute; left: var(--edge); top: var(--edge); bottom: var(--edge); width: var(--side-w); border-radius: 26px; display: flex; flex-direction: column; z-index: 4; opacity: 0; pointer-events: none; translate: calc(-100% - var(--edge)) 0; transition: translate var(--lg-glide-t) var(--lg-glide), opacity 0.25s; }
 .sidebar.open { opacity: 1; pointer-events: auto; translate: 0 var(--sheet-dy, 0px); }
 .sidebar.dragging { transition: opacity 0.22s; }
-.sidebar.glass { background: linear-gradient(180deg, color-mix(in oklab, var(--background) 44%, transparent), color-mix(in oklab, var(--background) 32%, transparent)); backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6); }
 .sidebar .sheet-grabber { display: none; margin: 0; }
 .side-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 6px; }
-.side-mark { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fa-accent); background: var(--fa-fill); flex-shrink: 0; }
+.side-mark { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fa-accent-ink); background: var(--fa-fill); flex-shrink: 0; }
 .side-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .side-brand .quark-word { font-size: 17px; color: #0b0e14; }
 .dark .side-brand .quark-word { color: #ffffff; }
@@ -951,14 +931,14 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .topic-head { display: flex; align-items: flex-start; gap: 6px; width: 100%; text-align: left; padding: 9px 10px 9px 6px; border-radius: 14px; }
 .topic-head:hover { background: var(--fa-fill); }
 .topic-caret { flex-shrink: 0; margin-top: 2px; color: var(--fa-muted); transition: rotate 0.3s var(--lg-spring); }
-.topic.open .topic-caret { rotate: 90deg; color: var(--fa-accent); }
+.topic.open .topic-caret { rotate: 90deg; color: var(--fa-accent-ink); }
 .topic-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .topic-name strong { font-size: 14px; font-weight: 600; letter-spacing: -0.15px; }
 .topic-name small { font-size: 12px; line-height: 1.35; color: var(--fa-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .topic.open .topic-name small { -webkit-line-clamp: 6; }
 .topic-body { padding: 2px 8px 10px 27px; display: flex; flex-direction: column; gap: 6px; }
 .topic-lesson { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 11px; border-radius: 13px; background: var(--fa-accent-soft); color: var(--foreground); }
-.topic-lesson svg { color: var(--fa-accent); flex-shrink: 0; }
+.topic-lesson svg { color: var(--fa-accent-ink); flex-shrink: 0; }
 .topic-lesson span { display: flex; flex-direction: column; min-width: 0; }
 .topic-lesson strong { font-size: 13px; font-weight: 600; }
 .topic-lesson small { font-size: 11.5px; color: var(--fa-muted); }
@@ -1043,20 +1023,19 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
   --fa-muted: color-mix(in oklab, var(--ink) 62%, transparent);
   --fa-fill: color-mix(in oklab, var(--ink) 7%, transparent);
   --fa-glass-shadow: 0 6px 20px color-mix(in oklab, #000 12%, transparent);
-  /* The kit's light glass: a milky body, white hairlines, a faint drop. */
-  --lg-fill: color-mix(in oklab, #fff 26%, transparent);
-  --lg-through: brightness(1.05) saturate(1.5);
-  --lg-rim: 1.25px 0 0 -0.75px color-mix(in oklab, #fff 85%, transparent), -1.25px 0 0 -0.75px color-mix(in oklab, #fff 85%, transparent), 0 0 0 0.5px color-mix(in oklab, #0d1524 9%, transparent);
+  /* Glass: tone filters where they work, tints where they do not. */
+  --lg-tone: url(#lg-tone-light);
+  --lg-tone-deep: url(#lg-tone-light-deep);
+  --lg-fill: color-mix(in oklab, #fff 46%, transparent);
+  --lg-fill-deep: color-mix(in oklab, #fff 66%, transparent);
+  --lg-through: saturate(1.8);
+  --lg-pick: color-mix(in oklab, #fff 50%, transparent);
+  --lg-rim: inset 0 1px 0 -0.25px #fff, inset 0 -1px 0 -0.25px color-mix(in oklab, #fff 85%, transparent), inset 0 0 0 0.75px color-mix(in oklab, #fff 42%, transparent), inset 0 6px 9px -7px color-mix(in oklab, #fff 55%, transparent), inset 0 -8px 10px -8px color-mix(in oklab, #1d2a44 10%, transparent), 0 0 0 0.5px color-mix(in oklab, #0d1524 12%, transparent);
   --lg-drop: 0 8px 20px color-mix(in oklab, #1d2a44 10%, transparent);
-  --lg-dome:
-    inset 0 1px 0.5px -0.25px color-mix(in oklab, #fff 95%, transparent),
-    inset 0 5px 7px -5px color-mix(in oklab, #fff 70%, transparent),
-    inset 0 -1px 0.5px -0.25px color-mix(in oklab, #fff 60%, transparent),
-    inset 0 -7px 9px -6px color-mix(in oklab, #1d2a44 16%, transparent),
-    inset 0 0 7px 0 color-mix(in oklab, #1d2a44 6%, transparent);
 }
 .dark {
   --ink: #fff;
+  --fa-accent-ink: #6cbaff;
   --background: oklch(0.17 0.012 255);
   --foreground: oklch(0.985 0 0);
   --popover: oklch(0.2 0.012 255);
@@ -1066,16 +1045,14 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
   --fa-muted: color-mix(in oklab, var(--ink) 62%, transparent);
   --fa-fill: color-mix(in oklab, var(--ink) 13%, transparent);
   --fa-glass-shadow: 0 6px 20px color-mix(in oklab, #000 38%, transparent), inset 0 1px 0 color-mix(in oklab, #fff 24%, transparent), inset 0 -1px 0 color-mix(in oklab, #000 20%, transparent);
-  --lg-fill: color-mix(in oklab, #9aa1ad 8%, transparent);
-  --lg-through: brightness(0.74) saturate(1.5);
-  --lg-rim: 1.25px 0 0 -0.75px color-mix(in oklab, #fff 30%, transparent), -1.25px 0 0 -0.75px color-mix(in oklab, #fff 30%, transparent), 0 0 0 0.5px color-mix(in oklab, #fff 15%, transparent);
+  --lg-tone: url(#lg-tone-dark);
+  --lg-tone-deep: url(#lg-tone-dark-deep);
+  --lg-fill: color-mix(in oklab, #14171d 30%, transparent);
+  --lg-fill-deep: color-mix(in oklab, #14171d 48%, transparent);
+  --lg-through: brightness(0.6) saturate(1.7);
+  --lg-pick: color-mix(in oklab, #fff 12%, transparent);
+  --lg-rim: inset 0 1px 0 -0.25px color-mix(in oklab, #fff 52%, transparent), inset 0 -1px 0 -0.25px color-mix(in oklab, #fff 34%, transparent), inset 0 0 0 0.75px color-mix(in oklab, #fff 12%, transparent), inset 0 6px 9px -7px color-mix(in oklab, #fff 14%, transparent), inset 0 -8px 10px -8px color-mix(in oklab, #000 26%, transparent), 0 0 0 0.5px color-mix(in oklab, #000 30%, transparent);
   --lg-drop: 0 8px 24px color-mix(in oklab, #000 26%, transparent);
-  --lg-dome:
-    inset 0 1px 0.5px -0.25px color-mix(in oklab, #fff 55%, transparent),
-    inset 0 5px 7px -5px color-mix(in oklab, #fff 26%, transparent),
-    inset 0 -1px 0.5px -0.25px color-mix(in oklab, #fff 20%, transparent),
-    inset 0 -7px 9px -6px color-mix(in oklab, #000 42%, transparent),
-    inset 0 0 7px 0 color-mix(in oklab, #000 16%, transparent);
 }
 /* Light room: the selected segment is a white pill, as in the kit. */
 :root:not(.dark) .seg > button:not(.seg-item).active { background: #fff; box-shadow: 0 1px 3px color-mix(in oklab, #000 14%, transparent); }
@@ -1089,8 +1066,6 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
   .studio:has(.sidebar.open):has(.lesson-panel) .tool-strip .seg-item span { display: none; }
   .studio:has(.sidebar.open):has(.inspector.open) .tool-slider { width: clamp(120px, 14vw, 220px); }
 }
-/* Menus sit over text as often as over the model: a denser body than the bars. */
-.menu.glass { background: linear-gradient(180deg, color-mix(in oklab, var(--background) 74%, transparent), color-mix(in oklab, var(--background) 64%, transparent)); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); }
 
 /* Real view: the slice itself, and atlas borders as dashed outlines over it. */
 .as-real { image-rendering: auto; }
@@ -1155,7 +1130,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .lz h4 { margin: 8px 0 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fa-muted); }
 .lz-modes, .lz-seg { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--fa-fill); align-self: flex-start; }
 .lz-modes button, .lz-seg button { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px; border-radius: 999px; font-size: 11.5px; color: var(--fa-muted); white-space: nowrap; }
-.lz-modes button.on, .lz-seg button.on { background: var(--fa-accent); color: #fff; }
+.lz-modes button.on, .lz-seg button.on { background: var(--fa-accent-fill); color: #fff; }
 .lz-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .lz-chips button { height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; color: var(--fa-muted); border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent); }
 .lz-chips button.on { color: var(--foreground); background: color-mix(in oklab, var(--fa-accent) 40%, transparent); border-color: var(--fa-accent); }
@@ -1187,7 +1162,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .sv-zoom-ctl { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in oklab, var(--background) 75%, transparent); border: 1px solid var(--fa-line); backdrop-filter: blur(8px); }
 .sv-zoom-ctl button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 999px; color: var(--fa-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .sv-zoom-ctl button:hover:not(:disabled) { color: var(--foreground); background: color-mix(in oklab, var(--ink) 10%, transparent); }
-.sv-zoom-ctl button.on { color: #fff; background: var(--fa-accent); }
+.sv-zoom-ctl button.on { color: #fff; background: var(--fa-accent-fill); }
 .sv-zoom-ctl button:disabled { opacity: 0.35; }
 .sv-card.full .sv-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .sv-card.full .sv-side, .sv-card.full .sv-regions, .sv-card.full .sv-trace-bar, .sv-card.full .sv-legend, .sv-card.full .sv-locator { display: none; }
@@ -1274,7 +1249,6 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .ai-panel { position: absolute; top: 64px; right: var(--gap-edge); bottom: 32px; width: clamp(320px, 26vw + 90px, 420px); border-radius: 24px; display: flex; flex-direction: column; z-index: 24; overflow: hidden;
   transform: translateX(24px); opacity: 0; pointer-events: none; transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.22s; }
 .ai-panel.open { transform: none; opacity: 1; pointer-events: auto; }
-.ai-panel.glass { background: linear-gradient(180deg, color-mix(in oklab, var(--background) 93%, transparent), color-mix(in oklab, var(--background) 88%, transparent)); backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); }
 .ai-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 8px 6px 18px; }
 .ai-title { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 650; }
 .ai-title svg { color: #b48cff; }
@@ -1298,7 +1272,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .ai-msg code { font-size: 12px; padding: 1px 5px; border-radius: 6px; background: var(--fa-fill); }
 .ai-msg pre { font-size: 12px; padding: 8px 10px; border-radius: 10px; background: var(--fa-fill); overflow-x: auto; white-space: pre; }
 .ai-msg blockquote { margin: 0; padding: 2px 0 2px 10px; border-left: 2px solid color-mix(in oklab, var(--ink) 25%, transparent); color: var(--fa-muted); }
-.ai-msg a { color: var(--fa-accent); text-decoration: underline; text-underline-offset: 2px; }
+.ai-msg a { color: var(--fa-accent-ink); text-decoration: underline; text-underline-offset: 2px; }
 .ai-thinking { color: var(--fa-muted); font-size: 12.5px; animation: ai-pulse 1.2s ease-in-out infinite; }
 @keyframes ai-pulse { 50% { opacity: 0.4; } }
 .ai-meta { font-size: 10.5px; color: var(--fa-muted); opacity: 0.8; }
@@ -1324,7 +1298,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .ai-connect-mark { color: #b48cff; }
 .ai-connect h3 { font-size: 16px; font-weight: 650; margin: 0; }
 .ai-connect p { font-size: 12.8px; line-height: 1.5; color: var(--fa-muted); margin: 0; }
-.ai-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 18px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff; background: #8b5cf6; }
+.ai-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 18px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff; background: #7c4df0; }
 .ai-primary:disabled { opacity: 0.6; }
 .ai-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; color: var(--foreground); background: var(--fa-fill); border: 1px solid color-mix(in oklab, var(--ink) 10%, transparent); }
 .ai-secondary:disabled { opacity: 0.4; }
@@ -1341,7 +1315,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .ai-key { display: flex; gap: 6px; }
 .ai-input { flex: 1; min-width: 0; height: 30px; padding: 0 10px; border-radius: 10px; font-size: 12.5px; color: var(--foreground); background: color-mix(in oklab, var(--background) 60%, transparent); border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); outline: none; }
 .ai-input:focus { border-color: color-mix(in oklab, #8b5cf6 70%, transparent); }
-.ai-link { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 11.5px; color: var(--fa-accent); }
+.ai-link { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 11.5px; color: var(--fa-accent-ink); }
 .ai-remember { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; padding: 4px 2px; }
 .ai-remember small { display: block; font-size: 11px; color: var(--fa-muted); }
 .ai-accounts .ai-foot { padding: 0 2px; }
@@ -1435,7 +1409,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .sv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 6px; }
 .sv-bar .sv-views { margin-bottom: 0; align-self: auto; }
 .sv-info { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--fa-fill); color: var(--fa-muted); }
-.sv-info.on { background: var(--fa-accent); color: #fff; }
+.sv-info.on { background: var(--fa-accent-fill); color: #fff; }
 .sv-standin { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: color-mix(in oklab, #d49400 20%, transparent); color: color-mix(in oklab, var(--ink) 30%, #d49400); }
 .sv-figure { position: relative; }
 .sv-hint-pop { position: absolute; z-index: 6; left: 18px; right: 14px; top: 46px; padding: 10px 14px; border-radius: 14px; background: color-mix(in oklab, var(--background) 96%, transparent); border: 1px solid var(--fa-line); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); font-size: 12px; line-height: 1.5; color: color-mix(in oklab, var(--ink) 86%, transparent); cursor: pointer; }
@@ -1454,7 +1428,7 @@ body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiase
 .qz-group > span { width: 100%; font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--fa-muted); }
 .qz-group .sv-chip { height: 30px; padding: 0 12px; font-size: 12.5px; }
 .qz-group .sv-chip em { font-style: normal; opacity: 0.65; margin-left: 3px; }
-.qz-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 20px; border-radius: 999px; background: var(--fa-accent); color: #fff; font-weight: 600; font-size: 14px; align-self: flex-start; }
+.qz-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 20px; border-radius: 999px; background: var(--fa-accent-fill); color: #fff; font-weight: 600; font-size: 14px; align-self: flex-start; }
 .qz-primary:disabled { opacity: 0.4; }
 .qz-q { margin: 6px 0 10px; font-size: 16.5px; font-weight: 600; line-height: 1.45; }
 .qz-sure { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fa-muted); padding: 3px 10px; border-radius: 999px; background: var(--fa-fill); cursor: pointer; margin-bottom: 10px; }
@@ -1658,8 +1632,6 @@ html.or-on .bottom-dock, html.or-on .studio-credit { display: none; }
 /* ── The strip's slider: a readout over a rail with its stops on the track ── */
 .strip-wrap { position: relative; display: flex; min-width: 0; max-width: 100%; }
 .strip-wrap > .tool-strip { min-width: 0; min-height: 56px; }
-/* Small type over red vessels: a denser body than the buttons' glass. */
-.strip-wrap > .tool-strip.glass { background: color-mix(in oklab, var(--background) 52%, transparent); }
 .rail { display: flex; flex-direction: column; gap: 1px; width: clamp(180px, 25vw, 320px); min-width: 0; padding: 0 2px; }
 .rail-read { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 18px; padding: 0 8px; }
 .rail-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 18px; color: var(--foreground); }
@@ -1713,3 +1685,4 @@ html.or-on .bottom-dock, html.or-on .studio-credit { display: none; }
 /* Over the busy, half-dark room the bars need a body of their own to stay readable. */
 html.or-on .tab-bar.glass, html.or-on .view-group.glass { background: color-mix(in oklab, var(--background) 78%, transparent); }
 html.or-on .identity-text { display: none; }
+

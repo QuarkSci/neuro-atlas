@@ -1608,3 +1608,14 @@ Branchlar: `atlas/pro` (master ustida, umumiy ish) → `atlas/pro-or` (`int/rl` 
 - **Operatsiya xonasi tugmasi** — `Header.tsx` `OrButton`; xonada atlas egatlari yashirin va asboblarga nishon emas.
 
 Ochiq: "Tarqatish" o'rniga nima bo'lishi foydalanuvchi bilan muhokama qilinadi; 7 tuzilmaning juftida farq qolgan.
+
+## UI-PRO — shisha, 1-qism (Chromium), 2026-12-24
+
+Branch `atlas/ui-pro` (`atlas/pro-or` dan). Panellarning zich fonlari (52–93 %) olib tashlandi, hammasi bitta `.glass` materialiga o'tdi.
+- **Sinish** (`liquidGlass.ts`): Snell qonuni bo'yicha dumaloq qirra (n = 1.5), 2x zichlikdagi xarita. `.lens` to'liq optika, kichik panel bitta o'tish, 130 000 px² dan
+  kattasi faqat xiralik: ikki katta panel ochiq turganda kadr 16 → 33 ms ga chiqqan edi, endi eskisi bilan teng (7–8 ms).
+- **Rang** : oq/qora parda o'rniga faqat yorqinlikni suradigan filtr (`TONES`), rang farqi saqlanadi.
+- **Kontrast** : `scripts/audit-glass.mjs` 11 holat × 2 mavzu, 4.5 dan past 0; `--plain` (sinishsiz zaxira) ham 0. Faol tab matni endi ko'k emas, `--foreground`.
+- Operatsiya xonasining zich panellari ataylab o'zgarmadi.
+- Testlar: tsc, build ✓; `or-verify.sh` 27/27; audit-lesions 0; audit-sections 7 ta ustma-ustlik (avvalgidek); audit-pick oddiy 0, GPU 55 (branch asosida ham 55).
+- **Cheklov:** sinish faqat Chromium'da. Foydalanuvchi Safari'da ishlaydi va uni ko'rmadi; keyingi qadam WebGL linza.

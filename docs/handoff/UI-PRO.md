@@ -1,6 +1,6 @@
 # UI-PRO — shisha, tugma animatsiyasi, ranglar (yangi chat uchun, 2026-12-24)
 
-Foydalanuvchining uch talabi, uning so'zlari bilan. Hech biri hali **boshlanmagan**, quyida faqat o'lchov va sabablar bor.
+Foydalanuvchining uch talabi, uning so'zlari bilan. 1-vazifaning Chromium qismi tayyor (`atlas/ui-pro`), Safari qismi ishda; 2 va 3 boshlanmagan.
 Hammasi professional darajada bo'lsin, "qancha ketishidan qat'iy nazar".
 
 1. "liquid glass o'zgarib qolgan, transparency ni oshirish kerak, oldin unday emasdi, imkon qadar haqiqiy liquid glass ga yaqin qilish kerak"
@@ -21,11 +21,22 @@ Hammasi professional darajada bo'lsin, "qancha ketishidan qat'iy nazar".
   - `6-apple-control-center.jpg`: Apple boshqaruv markazi; `7-ranglar-kesim.jpg`: ranglar yaqinligi (ikkalasi shu talabga ilova)
   - `1.jpg`–`5.jpg`: avvalgi talabning rasmlari; `oldin-shisha-3021-vs-3025.png` (chap eski, o'ng yangi), `oldin-ranglar-real-vs-atlas.png`
 
-**Video yo'q.** Xabarda faqat ikkita rasm keldi. 15-noyabr yozuvi (`Screen Recording 2026-11-15 at 18.54.53.mov`) ham diskda topilmadi; LG-3 da ham
+**Video bor** (2026-12-24): `neuro-atlas-ref/ScreenRecording_12-24-2026 10-46-32_1.mp4` (2360×1640, 13.65 s). Undan o'lchangan: bosilgan guruh yorishadi →
+tugmadan tomchi ajralib, dumaloq shaklga shishadi → burchagi yumaloq to'rtburchak, biroz oshib ketib ~0.3–0.4 s da tinchiydi; mazmun avval xira, keyin aniq.
+Yopilishda mazmun so'nadi, panel tomchiga kichrayib ~0.25–0.3 s da tugmaga qo'shiladi, belgilar qaytadi. Menyu ochiq paytda tugma guruhi ko'rinmaydi.
+
+*(Eski yozuv, video kelishidan oldin:)* Xabarda faqat ikkita rasm keldi. 15-noyabr yozuvi (`Screen Recording 2026-11-15 at 18.54.53.mov`) ham diskda topilmadi; LG-3 da ham
 shu sabab kadrlar bilan solishtirilmagan. Foydalanuvchidan videoni `neuro-atlas-ref/` ga qo'yishni so'rang. Kelsa, kadrlarga bo'ling:
 `ffmpeg -i video.mov -vf fps=30,scale=900:-1 kadr-%04d.png` va animatsiya bosqichlarini (vaqt, shakl, overshoot) undan o'lchang.
 
 ## 1. Shisha
+
+**Foydalanuvchi Safari'da ishlaydi** (3025 ga ulangan jarayon bo'yicha aniqlandi). `backdrop-filter: url()` u yerda hech narsa chizmaydi, shuning uchun Chromium'dagi
+sinish unga ko'rinmaydi. Har tekshiruv WebKit'da ham qilinsin. Yechim yo'nalishi: linzani `BrainScene` ichida WebGL bilan chizish.
+
+**Ochiq (shishaga aloqasiz):** `audit-pick` GPU bilan (`NA_GPU=1`) 55 ta farq beradi, dasturiy rejimda 0; `atlas/pro-or` da ham aynan shunday. Taxmin: GPU'da to'qima
+hajmi 6 s ichida yuklanadi va kesimda nom hajmdan olinadi, audit esa meshlar bilan solishtiradi. Ayrimlari shubhali (yuqori peshona pushtasi → "chap chakka oq moddasi").
+Skript farq bo'lsa ham 0 kod bilan chiqadi, ya'ni `or-verify.sh` buni sezmaydi.
 
 **Nega o'zgargan (aniqlangan):**
 - Pastki panel: `7f0ec31` commiti `.strip-wrap > .tool-strip.glass` ga 52 % zich fon qo'ygan (`src/index.css` ~1662). Avval tana 8 % (qora) / 26 % (yorug') edi.

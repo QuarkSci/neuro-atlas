@@ -4,7 +4,7 @@
  * CSS alone can frost and tint what is behind an element, but it cannot bend
  * it — and the bending at the rim is what makes Apple's material read as a
  * thick piece of glass rather than a blurred card. Chromium accepts an SVG
- * filter as a `backdrop-filter`, so for every `.lens` element we build a
+ * filter as a `backdrop-filter`, so for every `.glass` element we build a
  * displacement map that matches its exact size and corner radius and hand it
  * over through the `--lg-url` custom property. Other engines never get the
  * `lg-on` class and keep the plain frosted material from index.css.
@@ -17,7 +17,8 @@
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
-const SELECTOR = '.lens'
+// The plate viewer and quiz cards are near-opaque sheets: nothing to refract.
+const SELECTOR = '.glass:not(.sv-card)'
 
 interface Entry {
   key: string
@@ -44,40 +45,90 @@ function roundedRect(px: number, py: number, hw: number, hh: number, r: number):
   return [qy - r, 0, sy]
 }
 
+/** Refractive index of the slab; crown glass. */
+const IOR = 1.5
+/** The map is painted denser than CSS pixels, so the bend stays smooth on retina screens. */
+const MAP_DENSITY = 2
+
 /**
- * Paint the displacement map: R carries the x offset, G the y offset, 128 is
- * "no shift". The offset points inwards, so the rim shows content pulled
- * from deeper inside the shape — the squeeze a convex glass edge produces.
+ * How far a ray entering the bezel at `t` (0 rim → 1 flat) lands from where it
+ * went in, in units of the bezel width. The surface is a round shoulder,
+ * y = √(1 − (1−t)²): vertical at the rim, level where it meets the flat top. Snell's law bends the ray at the surface, then it crosses the body.
  */
-function buildMap(w: number, h: number, r: number): string {
+function bend(t: number, body: number): number {
+  const u = 1 - t
+  const y = Math.sqrt(1 - u * u)
+  const slope = y < 1e-4 ? 1e4 : u / y
+  const incidence = Math.atan(slope)
+  const refracted = Math.asin(Math.sin(incidence) / IOR)
+  return Math.tan(incidence - refracted) * (y + body)
+}
+
+/**
+ * Displacement map of the slab, and the shift in px that full scale stands
+ * for. R carries the x offset, G the y offset, mid-grey is "no shift". The
+ * offset points inwards: the rim shows content from deeper inside the shape.
+ */
+function buildMap(w: number, h: number, r: number): { href: string; shift: number } {
   const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
+  const W = Math.round(w * MAP_DENSITY)
+  const H = Math.round(h * MAP_DENSITY)
+  canvas.width = W
+  canvas.height = H
   const ctx = canvas.getContext('2d')!
-  const img = ctx.createImageData(w, h)
+  const img = ctx.createImageData(W, H)
   const hw = w / 2
   const hh = h / 2
   const half = Math.min(hw, hh)
-  const bezel = Math.max(6, Math.min(half * 0.95, 20))
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const [sd, nx, ny] = roundedRect(x + 0.5 - hw, y + 0.5 - hh, hw, hh, r)
-      const depth = -sd // distance inside the edge
-      let mag = 0
-      if (depth < bezel) {
-        const t = Math.max(0, depth) / bezel // 0 at the edge → 1 where the glass turns flat
-        // Circular bezel profile: steep at the very edge, easing to flat.
-        mag = 1 - Math.sqrt(1 - (1 - t) * (1 - t))
-      }
-      const i = (y * w + x) * 4
+  const bezel = Math.max(6, Math.min(half * 0.85, 26))
+  const LUT = 256
+  const lut = Array.from({ length: LUT + 1 }, (_, i) => bend(i / LUT, 0.9))
+  const peak = Math.max(...lut)
+  // Only the bezel band bends; the rest is neutral, so a tall panel costs no more than its outline.
+  new Uint32Array(img.data.buffer).fill(0xff808080)
+  const band = Math.ceil(Math.max(bezel, r) * MAP_DENSITY)
+  for (let y = 0; y < H; y++) {
+    const edgeRow = y < band || y >= H - band
+    for (let x = 0; x < W; x++) {
+      if (!edgeRow && x === band && W > 2 * band) x = W - band
+      const [sd, nx, ny] = roundedRect((x + 0.5) / MAP_DENSITY - hw, (y + 0.5) / MAP_DENSITY - hh, hw, hh, r)
+      const t = Math.min(1, Math.max(0, -sd / bezel))
+      if (t >= 1) continue
+      const at = t * LUT
+      const i0 = Math.min(LUT - 1, Math.floor(at))
+      const mag = (lut[i0] + (lut[i0 + 1] - lut[i0]) * (at - i0)) / peak
+      const i = (y * W + x) * 4
       img.data[i] = Math.round(128 - nx * mag * 127)
       img.data[i + 1] = Math.round(128 - ny * mag * 127)
-      img.data[i + 2] = 128
-      img.data[i + 3] = 255
     }
   }
   ctx.putImageData(img, 0, 0)
-  return canvas.toDataURL('image/png')
+  return { href: canvas.toDataURL('image/png'), shift: Math.min(peak * bezel, half * 1.15) }
+}
+
+/**
+ * Tone filters, two per theme. A flat tint makes glass milky: it washes the
+ * colours out together with the contrast. These move only the luminance of
+ * the backdrop — down under white labels, up under dark ones — and keep most
+ * of the colour differences (`chroma`; all of them would glow, since the same
+ * difference looks stronger on a darker ground), so a vessel stays red while the text over it
+ * stays readable.
+ */
+const LUMA = [0.2126, 0.7152, 0.0722]
+const TONES: Record<string, { pull: number; lift: number; chroma: number }> = {
+  // Controls: a few words each, over clear glass.
+  dark: { pull: 0.6, lift: 0.05, chroma: 0.85 },
+  light: { pull: 0.46, lift: 0.46, chroma: 0.95 },
+  // Menus and panels: paragraphs of small text over a frosted body.
+  'dark-deep': { pull: 0.74, lift: 0.07, chroma: 0.62 },
+  'light-deep': { pull: 0.64, lift: 0.64, chroma: 0.8 },
+}
+function buildTone(name: string): SVGFilterElement {
+  const { pull, lift, chroma } = TONES[name]
+  const filter = el('filter', { id: `lg-tone-${name}`, x: 0, y: 0, width: '100%', height: '100%', 'color-interpolation-filters': 'sRGB' })
+  const row = (c: number) => LUMA.map((l, i) => (chroma * ((i === c ? 1 : 0) - l) + (1 - pull) * l).toFixed(4)).join(' ') + ` 0 ${lift}`
+  filter.appendChild(el('feColorMatrix', { type: 'matrix', values: `${row(0)}  ${row(1)}  ${row(2)}  0 0 0 1 0` }))
+  return filter
 }
 
 function el<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
@@ -91,15 +142,20 @@ function el<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string,
  * different strengths, keep one colour channel of each, and add them back
  * together. The mismatch between channels is the chromatic fringe at the rim.
  */
-function buildFilter(id: string, w: number, h: number, r: number): SVGFilterElement {
-  const half = Math.min(w, h) / 2
-  const scale = Math.max(10, Math.min(half * 1.9, 44))
-  // Dispersion 20 in the kit: a hint of colour at the rim, not a rainbow.
-  const spread = 0.03
+function buildFilter(id: string, w: number, h: number, r: number, fringe: boolean): SVGFilterElement {
+  const map = buildMap(w, h, r)
+  // feDisplacementMap moves by scale × (value − ½), so full scale is twice the shift.
+  const scale = map.shift * 2
+  // A hint of colour at the rim, not a rainbow.
+  const spread = 0.015
   const filter = el('filter', { id, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' })
   const image = el('feImage', { x: 0, y: 0, width: w, height: h, result: 'map', preserveAspectRatio: 'none' })
-  image.setAttribute('href', buildMap(w, h, r))
+  image.setAttribute('href', map.href)
   filter.appendChild(image)
+  if (!fringe) {
+    filter.appendChild(el('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale, xChannelSelector: 'R', yChannelSelector: 'G' }))
+    return filter
+  }
   const channels: [string, number, string][] = [
     ['r', 1, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
     ['g', 1 - spread, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
@@ -114,15 +170,25 @@ function buildFilter(id: string, w: number, h: number, r: number): SVGFilterElem
   return filter
 }
 
+/**
+ * Displacement is the expensive stage: with two side panels open on a retina
+ * screen it doubled the frame time (16 → 33 ms), while under their 14px frost
+ * the bend is all but invisible. So clear controls get the full optics, small
+ * frosted panels a single pass without the colour fringe, tall ones only the
+ * frost and the tone.
+ */
+const MAX_BENT_AREA = 130_000
+
 let installed = false
 
-/** Start refracting every `.lens` element, now and as they mount. */
+/** Start refracting every `.glass` element, now and as they mount. */
 export function installLiquidGlass(): void {
   if (installed || typeof document === 'undefined' || !supported()) return
   installed = true
 
   const defs = el('svg', { width: 0, height: 0, 'aria-hidden': 'true' })
   defs.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none'
+  for (const name of Object.keys(TONES)) defs.appendChild(buildTone(name))
   document.body.appendChild(defs)
   document.documentElement.classList.add('lg-on')
 
@@ -143,9 +209,15 @@ export function installLiquidGlass(): void {
     if (!entry) return
     if (w < 8 || h < 8) return // hidden; keep whatever it had
     const r = Math.round(Math.min(parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0, w / 2, h / 2))
-    const key = `lg-${w}x${h}r${r}`
+    const fringe = node.classList.contains('lens')
+    if (!fringe && w * h > MAX_BENT_AREA) {
+      if (entry.key) release(entry.key)
+      entry.key = ''
+      return void node.style.removeProperty('--lg-url')
+    }
+    const key = `lg-${w}x${h}r${r}${fringe ? 'f' : ''}`
     if (key === entry.key) return
-    if (!uses.has(key)) defs.appendChild(buildFilter(key, w, h, r))
+    if (!uses.has(key)) defs.appendChild(buildFilter(key, w, h, r, fringe))
     uses.set(key, (uses.get(key) ?? 0) + 1)
     if (entry.key) release(entry.key)
     entry.key = key
