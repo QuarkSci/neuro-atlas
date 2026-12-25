@@ -248,6 +248,16 @@ export class TissueCap {
     this.palette.needsUpdate = true
   }
 
+  /** The brain's outline for another painter of the same faces; a step of 0 until the volume is there. */
+  shape() {
+    return {
+      field: { value: this.field },
+      fieldOrigin: { value: ORIGIN },
+      fieldSize: { value: new T.Vector3(NX, NY, NZ) },
+      fieldStep: { value: this.field ? STEP : 0 },
+    }
+  }
+
   get anyShown() {
     return this.hiddenIds.size < TISSUE_INDEX.size
   }

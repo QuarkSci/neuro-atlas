@@ -1,3 +1,4 @@
+import type { CutTone } from '@/data/mriVolume'
 import { TOPICS } from '@/data/topics'
 import { PATHWAY_BY_ID } from '@/data/pathways'
 import { create } from 'zustand'
@@ -19,6 +20,7 @@ export type Panel = 'search' | null
 export type Mode = 'explode' | 'peel' | 'corridor' | 'stroke' | 'learn'
 export type Focus = { kind: 'concept'; id: string } | { kind: 'part'; id: string }
 
+export type CutFace = 'tissue' | 't1' | 't2'
 /** One of the three orthogonal cross-section planes. */
 export type ClipAxis = 'sagittal' | 'coronal' | 'axial'
 export interface ClipState {
@@ -70,6 +72,13 @@ export interface AtlasState {
   cutaway: boolean
   /** Sagittal (x), coronal (y) and axial (z) clip planes, each independently toggled. */
   clip: Record<ClipAxis, ClipState>
+  /** What the cut face of those planes shows: the model's own tissue, or the MRI scan on the same plane. */
+  cutFace: CutFace
+  /** MRI face: the whole head instead of the brain alone. */
+  cutHead: boolean
+  /** MRI face: how much of it covers the tissue, 0–100. */
+  cutMix: number
+  cutTone: CutTone
   /** Cross-section schematic open in the viewer (see data/sections), or null. */
   sectionId: string | null
   /** Section whose oblique plane currently cuts the 3D model, or null. */
@@ -117,6 +126,10 @@ export interface AtlasState {
   setAutoRotate: (v: boolean) => void
   setCutaway: (v: boolean) => void
   setClipAxis: (axis: ClipAxis, patch: Partial<ClipState>) => void
+  setCutFace: (f: CutFace) => void
+  setCutHead: (on: boolean) => void
+  setCutMix: (percent: number) => void
+  setCutTone: (tone: CutTone) => void
   /** Jumps to a classic teaching cross-section: axial clip only, at this MNI z. */
   jumpToLevel: (mm: number) => void
   /** Opens (or closes, with null) the cross-section viewer. */
@@ -230,6 +243,10 @@ const sceneDefaults = {
     coronal: { enabled: false, mm: 0, flip: false },
     axial: { enabled: false, mm: 0, flip: false },
   } as Record<ClipAxis, ClipState>,
+  cutFace: 'tissue' as CutFace,
+  cutHead: false,
+  cutMix: 100,
+  cutTone: 'standard' as CutTone,
   panel: null as Panel,
   inspectorOpen: false,
   hovered: null as string | null,
@@ -433,6 +450,10 @@ export const useAtlas = create<AtlasState>((set) => ({
       clip: cutaway && !s.clip.sagittal.enabled && !s.clip.coronal.enabled && !s.clip.axial.enabled ? { ...s.clip, sagittal: { ...s.clip.sagittal, enabled: true } } : s.clip,
     })),
   setClipAxis: (axis, patch) => set((s) => ({ clip: { ...s.clip, [axis]: { ...s.clip[axis], ...patch } } })),
+  setCutFace: (cutFace) => set((s) => ({ cutFace, cutMix: s.cutFace === 'tissue' ? 100 : s.cutMix })),
+  setCutHead: (cutHead) => set({ cutHead }),
+  setCutMix: (cutMix) => set({ cutMix }),
+  setCutTone: (cutTone) => set({ cutTone }),
   jumpToLevel: (mm) =>
     set((s) => ({
       cutaway: true,

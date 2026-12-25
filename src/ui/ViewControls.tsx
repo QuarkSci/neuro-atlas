@@ -4,6 +4,7 @@ import { Slider } from '@/components/ui/slider'
 import { useL, useT } from '@/i18n'
 import { useAtlas, type ClipAxis } from '@/store/useAtlas'
 import { useDraggable } from './useDraggable'
+import { CutFaceControls } from './CutFaceControls'
 import { MorphPanel } from './MorphPanel'
 
 const AXES: ClipAxis[] = ['sagittal', 'coronal', 'axial']
@@ -67,6 +68,8 @@ export function PlanesPanel({ open }: { open: boolean }) {
           </div>
         )
       })}
+
+      <CutFaceControls />
 
       <div className="planes-divider" />
       <div className="planes-title">

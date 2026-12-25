@@ -1,4 +1,5 @@
 import raw from './mri-volume.json'
+import fit from './mri-fit.json'
 import type { L10n } from './types'
 
 /**
@@ -13,8 +14,20 @@ export const MRI_VOLUME = {
   step: raw.step,
   cols: raw.cols,
   rows: raw.rows,
+  /** Brightness (0–1) of cortex, white matter and ventricular fluid in each scan. */
+  means: raw.means as unknown as Record<'t1' | 't2', [number, number, number]>,
   /** Index in the label volume minus one → Allen id, acronym, name. */
   labels: raw.labels as [number, string, string][],
+}
+
+/** How a scan's brightness is spread over black to white, as on a scanner: the middle and the width of the range, 0–1. */
+export type CutTone = 'standard' | 'grey' | { level: number; width: number }
+/** `grey`: the range narrowed around cortex and white matter, so the border between them stands out. */
+export function toneOf(kind: 't1' | 't2', tone: CutTone): { level: number; width: number } {
+  if (typeof tone === 'object') return tone
+  if (tone === 'standard') return { level: 0.5, width: 1 }
+  const [grey, white] = MRI_VOLUME.means[kind]
+  return { level: (grey + white) / 2, width: 2.2 * Math.abs(grey - white) }
 }
 
 /** Structure of the 3D model (id without `g-` and side) → Allen ids that make it up. */
@@ -140,6 +153,25 @@ export function labelName(label: number): L10n {
 }
 
 export const MRI_TEXT = {
+  cutFace: { en: 'What the cut shows', uz: "Kesimda nima ko'rinadi" },
+  cutTissue: { en: 'Tissue', uz: "To'qima" },
+  cutExtent: { en: 'How much of the scan', uz: 'MRI qamrovi' },
+  cutHead: { en: 'Whole head', uz: 'Butun bosh' },
+  cutBrain: { en: 'Brain only', uz: 'Faqat miya' },
+  cutMix: { en: 'From tissue to MRI', uz: "To'qimadan MRI ga" },
+  cutNote: {
+    en: `The scan and the model are two different brains, about ${Math.round(fit.before)} mm apart on average.`,
+    uz: `MRI va model ikki xil odamning miyasi: farqi o'rtacha ${Math.round(fit.before)} mm.`,
+  },
+  window: { en: 'Brightness and contrast', uz: 'Yorqinlik va kontrast' },
+  toneStandard: { en: 'Standard', uz: 'Oddiy' },
+  toneGrey: { en: 'Grey / white', uz: 'Kulrang / oq modda' },
+  brightness: { en: 'Brightness', uz: 'Yorqinlik' },
+  contrast: { en: 'Contrast', uz: 'Kontrast' },
+  windowNote: {
+    en: 'The scanner window (width, level). A narrow one around cortex and white matter makes their border easier to judge.',
+    uz: "Tomografdagi oyna (kengligi, markazi). U po'stloq va oq modda atrofida toraytirilsa, chegarasi aniqroq ko'rinadi.",
+  },
   title: { en: 'On MRI', uz: 'MRI da' },
   axial: { en: 'Axial', uz: 'Aksial' },
   coronal: { en: 'Coronal', uz: 'Koronal' },

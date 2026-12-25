@@ -299,6 +299,13 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .planes-title span { flex: 1; }
 .planes-divider { height: 1px; background: var(--fa-line); margin: 14px 0; }
 .plane-row { display: grid; grid-template-columns: 62px 1fr 30px 24px; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cut-face { display: grid; gap: 8px; margin-top: 14px; }
+.cut-face .seg > button { padding: 0 6px; flex: 1 1 auto; }
+.cut-mix { display: grid; gap: 6px; padding: 8px 2px 2px; }
+.cut-mix > div { display: flex; justify-content: space-between; font-size: 11px; color: var(--fa-muted); }
+.cut-row { display: grid; grid-template-columns: 70px 1fr 26px; align-items: center; gap: 10px; font-size: 12px; min-height: 26px; }
+.cut-row output { text-align: right; font-variant-numeric: tabular-nums; }
+.cut-note { font-size: 11px; line-height: 1.45; color: var(--fa-muted); }
 .plane-toggle { text-align: left; font-size: 12px; color: var(--fa-muted); padding: 4px 0; }
 .plane-toggle.active { color: var(--fa-accent-ink); font-weight: 600; }
 .plane-row output { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--foreground); text-align: right; }

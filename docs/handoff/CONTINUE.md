@@ -10,11 +10,11 @@ Tafsilot: `docs/HISTORY.md` (kerakli bo'limni `grep` qiling). Jarrohlik simulyat
 | Eng yangi kod | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`3f0330d`), **GitHub'ga yuborilmagan** |
 | Asosiy OR | `sx/main` (`a6046ae`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
 | `master` | `/Users/apple/Documents/Loyihalar/neuro-atlas` (`60d6655`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
-| Ish papkasi | `.claude/worktrees/atlas-pro`, branch `atlas/use-anywhere` | hammasi `int/rl` da, commit qilinmagan ish yo'q |
+| Ish papkasi | `.claude/worktrees/atlas-pro`, branch `atlas/cut-mri` | 3D kesimda MRI: testlardan o'tgan, commit qilingan, **`int/rl` ga birlashtirilmagan** |
 
 **Xavf:** `int/rl` dagi atlas commitlari faqat shu Mac'da (`git log --oneline int/rl --not --remotes`). Disk buzilsa, yo'qoladi. Yuborish uchun foydalanuvchi roziligi kerak.
 
-## Qilindi (hammasi `int/rl` da)
+## Qilindi (oxirgi qatordan boshqasi `int/rl` da)
 
 | Ish | HISTORY bo'limi |
 |---|---|
@@ -25,12 +25,13 @@ Tafsilot: `docs/HISTORY.md` (kerakli bo'limni `grep` qiling). Jarrohlik simulyat
 | Silliq ko'rinish almashishi, kub menyusi | KUB |
 | Kesimlarda MRI: T1, T2, PD, 7T, slayder, klinik ko'rinish, o'lchash, DBS nishonlari | KESIMDA MRI |
 | Butun bosh MRI'si uch tekislikda; insult 10 arteriya, 45 shox; MRI, Yo'lak, Insult tugmalari hamma joyda | HAMMA JOYDA |
+| 3D modelning o'z kesimida MRI: T1, T2, butun bosh, to'qima bilan aralashtirish, yorqinlik va kontrast (**faqat `atlas/cut-mri` da**) | KESIMDA MRI 3D |
 
 Oxirgi tekshiruv (2026-12-24, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 8 ta sinovi, tsc va build xatosiz.
 
 ## Hozir qilinayotgan ish
 
-Yo'q. Yarim qolgan kod yoki ochiq so'rov yo'q, keyingi ishni foydalanuvchi tanlaydi.
+Yarim qolgan kod yo'q. `atlas/cut-mri` ni `int/rl` ga birlashtirish foydalanuvchi roziligini kutmoqda.
 
 ## Oldinda
 
@@ -63,7 +64,7 @@ Yo'q. Yarim qolgan kod yoki ochiq so'rov yo'q, keyingi ishni foydalanuvchi tanla
 - **Tartib:** avval kichik namuna rasm bilan → foydalanuvchi ma'qullaydi → to'liq qilinadi → testlar → branch'ga commit → birlashtirish alohida rozilik bilan.
 - **Testlar** (bir vaqtda bitta brauzer; test paytida o'sha papkada hech narsa tahrirlanmaydi, `.md` ham: Tailwind sahifani qayta yuklaydi):
   `NA_URL=http://localhost:3025/ scripts/or-verify.sh <papka>` (to'liq, 27 skript); atlas uchun `scripts/or-lock.sh node scripts/<x>.mjs <papka>`:
-  `shot-use.mjs [mri|plan|places]`, `shot-stroke.mjs [numbers|pictures]`, `shot-corridor.mjs`, `shot-mri.mjs`, `shot-views.mjs`. `<x>` ning tartibi: avval papka, keyin qism.
+  `shot-use.mjs [mri|plan|places]`, `shot-stroke.mjs [numbers|pictures]`, `shot-corridor.mjs`, `shot-mri.mjs`, `shot-views.mjs`, `shot-cutmri.mjs`. `<x>` ning tartibi: avval papka, keyin qism.
 - **Safari:** foydalanuvchi Safari'da ishlaydi, shuning uchun har ko'rinish WebKit'da ham tekshiriladi: `swiftc -O scripts/wkshot.swift -o <vaqtinchalik>/wkshot`, keyin
   `scripts/or-lock.sh <vaqtinchalik>/wkshot http://localhost:3025/ 1280 800 steps.json` (qadamlar formati fayl boshida; 85 s da o'zi to'xtaydi).
 - **Commit oldidan:** `npx tsc -p tsconfig.app.json --noEmit && npm run build && rm -rf dist`. Xabar o'zbekcha: nima va NEGA. Fayllar nomi bilan qo'shiladi, `git add -A` yo'q.
