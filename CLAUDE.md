@@ -62,6 +62,11 @@ GitHub: QuarkSci/neuro-atlas (akkaunt **QuarkSci**, git user `MuhammadYusuf-scie
 - Rejimlar: `explode | peel | learn`. Yangi dars/kesim → tegishli mavzuga (`topics.ts`) yozilsin; yangi tab ochilmaydi.
 - Pipeline vositalari: `pipeline/tools/slice_svg.py`, `landmarks.py` (`pipeline/.venv/bin/python`, repo ildizidan).
 
+## ATLAS — shu yerdan davom eting (2026-12-25)
+
+**`docs/handoff/CONTINUE.md`**: holat, qilingan va oldindagi ishlar, qoidalar, tayyor promptlar. Yangi atlas ishlari (shisha, ranglar, yo'lak, kub, MRI, insult) `int/rl` da,
+GitHub'ga yuborilmagan; `sx/main` va `master` da yo'q.
+
 ## REALIZM (jarrohlik simulyatori, `int/rl` → `sx/main`) — shu yerdan (2026-12-23)
 
 **Yagona boshlanish hujjati: `docs/handoff/NEW-CHAT.md`** — holat, foydalanuvchi qarorlari, qoidalar, keyingi qadamlar va tayyor promptlar

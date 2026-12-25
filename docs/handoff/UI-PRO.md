@@ -1,5 +1,7 @@
 # UI-PRO — shisha, tugma animatsiyasi, ranglar (yangi chat uchun, 2026-12-24)
 
+> **Tugagan ish (2026-12-24).** Davomi: `docs/handoff/CONTINUE.md`. Pastdagi holat va prompt eski.
+
 Foydalanuvchining uch talabi, uning so'zlari bilan. 1-vazifa ✅ va 2-vazifa ✅ (`atlas/ui-pro`, hamma brauzerda); 3-vazifa (ranglar) ✅. Tafsilot: `docs/HISTORY.md` "UI-PRO 2", "UI-PRO 3". Qoldi: foydalanuvchi ko'rigi va birlashtirishga roziligi.
 Hammasi professional darajada bo'lsin, "qancha ketishidan qat'iy nazar".
 
