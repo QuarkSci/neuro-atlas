@@ -10,6 +10,8 @@ interface MriState {
   layers: number
   /** Opened from the stroke or the corridor. Any other structure is shown without them: they may have nothing to do with it. */
   plan: boolean
+  /** The scan painted on the cut faces of the 3D model. */
+  cut: 'loading' | 'ready' | 'failed'
   show: (parts: string[], name: string, plan?: boolean) => void
   showPlan: (parts?: string[]) => void
   close: () => void
@@ -21,6 +23,7 @@ export const useMri = create<MriState>((set) => ({
   name: '',
   layers: 0,
   plan: false,
+  cut: 'loading',
   show: (parts, name, plan = false) => set({ open: true, parts, name, plan }),
   showPlan: (parts = []) => set({ open: true, parts, name: null, plan: true }),
   close: () => set({ open: false }),

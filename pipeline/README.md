@@ -198,15 +198,15 @@ The planes come from `section_frames.json` (`scripts/export-section-frames.mjs`)
 
 ## 12. Whole-head MRI and arterial territories (atlas/use-anywhere, 2026-12-24)
 
-Uses the ICBM files of step 11, the Allen labels of `bstem`, the meshes and `meshes/volume`. The output (about 8 MB) is committed. In this order:
+Uses the ICBM files of step 11, the Allen labels of `bstem`, the meshes and `meshes/volume`. The output (about 9 MB) is committed. In this order:
 
 ```bash
-pipeline/.venv/bin/python pipeline/tools/mri_volume.py             # → public/mri/ (scan, labels), src/data/mri-volume.json
+pipeline/.venv/bin/python pipeline/tools/mri_volume.py             # → public/mri/ (scan, labels, head and brain mask), src/data/mri-volume.json
 pipeline/.venv/bin/python pipeline/tools/arterial_territories.py   # → public/stroke/fed.bin.gz, src/data/stroke-tree.json, stroke-index.json
 pipeline/.venv/bin/python pipeline/tools/mri_territories.py        # → public/mri/fed.bin.gz, src/data/mri-fit.json, adds to stroke-index.json
 ```
 
-Rerun the last two when artery or tissue meshes, or the ids in `tissue.json`, change.
+After `mri_volume.py` always rerun `mri_territories.py`: it shares its grid. Rerun the last two when artery or tissue meshes, or the ids in `tissue.json`, change.
 
 ## Standalone preview (no app build)
 

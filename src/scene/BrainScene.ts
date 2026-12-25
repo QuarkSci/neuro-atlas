@@ -6,7 +6,7 @@ import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from 'three-
 import type { LayerId, Part, SystemId } from '@/data/types'
 import { DEPTH_LEVELS, SHELL_SYSTEM, coveredIds, depthOf } from '@/data'
 import { systemColors, type ColorBasis, type ColorMode } from '@/data/colours'
-import type { ClipAxis, ClipState, View } from '@/store/useAtlas'
+import type { ClipAxis, CutFace, ClipState, View } from '@/store/useAtlas'
 import { ShellGhost } from './outline'
 import { restRect } from '@/ui/morph'
 import { inventoryLayout, separationVector } from './explode'
@@ -19,6 +19,8 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { SECTIONS, scenePlane, type Section } from '@/data/sections'
 import { buildCap } from './caps'
+import { toneOf, type CutTone } from '@/data/mriVolume'
+import { MriCap } from './mriCap'
 import { TissueCap } from './tissueCap'
 import { GlassPass } from './glassPass'
 import { chainLoops, decimate, planeBasis, sliceSegments, smoothLoop, unionOutline } from './slice'
@@ -55,6 +57,10 @@ export interface SceneSnapshot {
   autoRotate: boolean
   cutaway: boolean
   clip: Record<ClipAxis, ClipState>
+  cutFace: CutFace
+  cutHead: boolean
+  cutMix: number
+  cutTone: CutTone
   mode: Mode
   sectionCut: string | null
   /** Viewer open: markers stay but the scene behind is idle. */
@@ -258,6 +264,13 @@ export class BrainScene {
   /** The brain's own cut faces, from the tissue volume: these follow the plane at once. */
   private tissueGroup: T.Group | null = null
   private tissueKey = ''
+  /** The MRI painted on the cut faces instead, once asked for. */
+  private mri: MriCap | null = null
+  private mriHead: boolean | null = null
+  private mriGroup: T.Group | null = null
+  private mriKey = ''
+  /** The tissue still shows through the MRI. */
+  private mriMixed = false
   private tissue = new TissueCap(() => {
     this.capsVis++
     this.dirty = true
@@ -537,6 +550,7 @@ export class BrainScene {
     this.disposed = true
     this.clearTissue()
     this.tissue.dispose()
+    this.mri?.dispose()
     this.glass.dispose()
     for (const shell of [...this.ghosts.keys()]) this.dropGhost(shell)
     cancelAnimationFrame(this.frame)
@@ -638,9 +652,52 @@ export class BrainScene {
     this.tissueGroup = null
   }
 
+  private clearMri() {
+    this.mriKey = ''
+    this.mriHead = null
+    this.mriMixed = false
+    if (!this.mriGroup) return
+    this.scene.remove(this.mriGroup)
+    for (const o of this.mriGroup.children as T.Mesh[]) {
+      o.geometry.dispose()
+      ;(o.material as T.Material).dispose()
+    }
+    this.mriGroup = null
+    this.dirty = true
+  }
+
+  /** Lays the MRI over the cut faces of the cutaway panel's planes; until it has loaded they stay tissue. */
+  private updateMri(s: SceneSnapshot, active: number[], key: string) {
+    const kind = s.cutaway && s.cutFace !== 'tissue' && key !== '' && !active.includes(3) ? s.cutFace : null
+    if (kind) this.mri ??= new MriCap(this.tissue, () => (this.dirty = true))
+    else if (s.cutFace === 'tissue') this.mri?.rest()
+    if (!kind || !this.mri!.ready(kind) || !(this.tissue.ready || this.tissue.broken)) return this.clearMri()
+    if (this.mri!.tune(s.cutMix / 100, toneOf(kind, s.cutTone))) this.dirty = true
+    this.mriMixed = s.cutMix < 100
+    const want = `${key}@${kind}:${s.cutHead}:${s.selected.join()}`
+    if (want === this.mriKey) return
+    this.clearMri()
+    this.mriKey = want
+    this.mriHead = s.cutHead
+    this.mriMixed = s.cutMix < 100
+    this.mri!.choose(s.selected)
+    this.mriGroup = new T.Group()
+    for (const k of active)
+      this.mriGroup.add(
+        this.mri!.face(
+          kind,
+          s.cutHead,
+          this.clipPlanes[k],
+          this.clipPlanes.filter((_, j) => j !== k),
+        ),
+      )
+    this.scene.add(this.mriGroup)
+    this.dirty = true
+  }
+
   /** Repaints the tissue faces for the current planes; true when they carry the brain's section. */
   private updateTissue(s: SceneSnapshot, active: number[], key: string): boolean {
-    const on = key !== '' && this.tissue.ready
+    const on = key !== '' && this.tissue.ready && (this.mriHead === null || this.mriMixed)
     const want = on ? `${key}@${s.colorMode}:${s.colorBasis}:${s.safeColors}` : ''
     if (want !== this.tissueKey) {
       this.tissueKey = want
@@ -684,9 +741,13 @@ export class BrainScene {
           })
           .join('|') + `#${this.capsVis}`
       : ''
+    this.updateMri(s, active, key)
     const tissue = this.updateTissue(s, active, key)
-    if (key !== this.capsKey) {
-      this.capsKey = key
+    // Under a full MRI nothing of the model's own section is needed.
+    const bare = this.mriHead !== null && !this.mriMixed
+    const capsKey = bare ? `${key}@mri` : key
+    if (capsKey !== this.capsKey) {
+      this.capsKey = capsKey
       this.capsAt = performance.now()
       this.capsBuilt = false
       // Faces built for the old planes would hang in the air: hide them until the new ones are ready.
@@ -710,7 +771,7 @@ export class BrainScene {
     for (const k of active) {
       const plane = this.clipPlanes[k]
       const parts = this.parts
-        .filter((p) => p.mesh.visible && plane.intersectsBox(p.bounds) && !(tissue && this.tissue.has(p.id)))
+        .filter((p) => p.mesh.visible && plane.intersectsBox(p.bounds) && !bare && !(tissue && this.tissue.has(p.id)))
         .map((p) => ({ geometry: p.mesh.geometry, colour: (p.mesh.material.userData.base as T.Color).clone().multiplyScalar(0.92) }))
       const geometry = buildCap(parts, plane)
       if (!geometry) continue
@@ -1510,16 +1571,24 @@ export class BrainScene {
     const shown = (q: T.Vector3) => this.clipPlanes.every((p) => p.constant >= 1e4 || p.distanceToPoint(q) >= -1e-3)
     const hit = hits.find((q) => shown(q.point))
     // The cut face of the brain is a painted plane, not a mesh: ask the volume what is there.
-    if (this.tissueGroup) {
+    if (this.tissueGroup || this.mriGroup) {
+      const scanned = this.mriHead !== null && (this.state?.cutMix ?? 100) >= 50
       const q = new T.Vector3()
       let near: { id: string; d: number } | null = null
       for (const plane of this.clipPlanes) {
         if (plane.constant >= 1e4 || !this.raycaster.ray.intersectPlane(plane, q) || !shown(q)) continue
         const d = q.distanceTo(this.raycaster.ray.origin)
+        if (scanned) {
+          // On the scan names come from the atlas drawn on it; unnamed tissue still hides what lies behind.
+          const ids: string[] | null = near && d >= near.d ? null : this.mri!.at(q, this.mriHead!)
+          if (ids) near = { id: ids.find((i) => this.parts.some((p) => p.id === i)) ?? '', d }
+          continue
+        }
         const id: string | null = !near || d < near.d ? this.tissue.at(q) : null
         if (id) near = { id, d }
       }
       if (near && (!hit || hit.distance > near.d - 0.05)) {
+        if (scanned) return near.id || null
         // A vessel or nerve cut across: the ray enters through its own cut face and first meets its far wall.
         const tube = hit && !this.tissue.has(hit.object.name) && hit.distance - near.d < 8 && hit.normal && hit.normal.dot(this.raycaster.ray.direction) > 0
         const inTube = tube && hits.filter((h) => h.object === hit.object && h.distance > near.d).length % 2 === 1

@@ -1740,3 +1740,21 @@ qilish kerak". Namuna ma'qullangach to'rt band to'liq qilindi. "Tarqatish" joyid
 - Tekshiruv: `shot-stroke.mjs [numbers|pictures]`, `shot-use.mjs [mri|plan|places]`. Haqiqiy telefonda sinalmagan (faqat o'lchami taqlid qilingan).
 - **Birlashtirish (2026-12-24):** foydalanuvchi roziligi bilan `int/rl` da (`3f0330d`), GitHub'ga yuborilmagan, `sx/main` va `master` da yo'q. `int/rl` ning o'zida qayta tekshirildi:
   `or-verify` 27/27, `shot-use` ×3, `shot-stroke` ×2, `shot-corridor`, `shot-mri`, `shot-views`, tsc va build xatosiz.
+
+## KESIMDA MRI 3D — modelning o'z kesimida MRI (2026-12-25, `atlas/cut-mri`)
+
+Foydalanuvchi rasm bilan ko'rsatdi: MRI u aytgan joyda emas edi. Avval u O'rganish kesimlariga va alohida ko'ruvchiga qo'yilgan, so'ralgani esa 3D modelning "Kesim ko'rinishi" paneli
+(Sagittal, Koronal, Aksial). SABOQ: "kesim" so'zi ilovada uch joyni bildiradi, qaysi ekran ekanini boshlashdan oldin rasmda aniqlashtirish kerak.
+- **Panel** (`CutFaceControls.tsx`): To'qima | MRI T1 | MRI T2; Faqat miya | Butun bosh; to'qimadan MRI ga slayder; yorqinlik va kontrast. Uch tekislikda, birga ham ishlaydi.
+- **Kesim yuzasi** (`scene/mriCap.ts`): MRI egilmaydi, haqiqiy tekisligida o'zidek chiziladi. Nomlar va tanlangan soha shu MRI ustida chizilgan Allen atlasidan. MRI va model ikki xil odam
+  (o'rtacha 7 mm), panelda yozilgan. "Faqat miya" da model konturi ham MRI piksellari bilan to'ldiriladi, aks holda ikki miya orasida teshik qolardi.
+- **Bosh tepasi:** hajm z 98 da kesilgan edi, endi 110 (bosh terisi ~106). Kulrang darajalar avvalgi oynadan olinadi, ko'rinish o'zgarmadi.
+- **Chetlar:** `mask.bin.gz` (1 MB): bosh va miya chegarasigacha masofa. Avval havo yorqinlikdan topilardi, chet g'adir-budir chiqardi.
+- **Nuqtalar:** MRI'dan emas, tekislikka tik tushgan mesh devorlaridan edi (meshlar yashirilganda yo'qoldi). Yechim: `polygonOffset`, MRI modeldan keyin chiziladi.
+  Shu tartib aralash holatdagi oq teshiklarni ham yo'qotdi (avval MRI ortida model emas, fon ko'rinardi).
+- **Mutaxassis uchun, tomograf oynasi (W/L):** "Kulrang / oq modda" oynasi shu MRI'dan o'lchangan medianalar atrofida toraytiriladi (T1: po'stloq 0,68, oq modda 0,90; T2: 0,62 va 0,45).
+  Bu ko'p odam o'rtachasi, shuning uchun bemorning mayda o'chog'ini izlashga yaramaydi.
+- **Telefon:** MRI 1 mm da yuklanadi (xotira 8 marta kam). Panel kesimning ko'p qismini yopadi, bu avvaldan shunday.
+- Tekshiruv: `scripts/shot-cutmri.mjs <papka> [--phone] [--dark]` (nomlar, aralash holat, panel kengligi, slayder tezligi). WebKit: ~0,8 s da tayyor, surish to'liq tezlikda.
+  To'liq tekshiruv: `or-verify` 27/27, atlasning 8 ta sinovi, `shot-cutmri` (kompyuter va telefon o'lchami, qora rejim), tsc va build xatosiz. Keyin yuklanish xatosi holati tuzatildi
+  (T2 yuklanmasa, T1 ga qaytganda yozuv qolmaydi, qayta tanlansa qayta yuklanadi); undan so'ng `shot-cutmri`, `audit-pick`, `shot-or` qayta o'tdi. Haqiqiy telefonda sinalmagan.
