@@ -1758,3 +1758,5 @@ Foydalanuvchi rasm bilan ko'rsatdi: MRI u aytgan joyda emas edi. Avval u O'rgani
 - Tekshiruv: `scripts/shot-cutmri.mjs <papka> [--phone] [--dark]` (nomlar, aralash holat, panel kengligi, slayder tezligi). WebKit: ~0,8 s da tayyor, surish to'liq tezlikda.
   To'liq tekshiruv: `or-verify` 27/27, atlasning 8 ta sinovi, `shot-cutmri` (kompyuter va telefon o'lchami, qora rejim), tsc va build xatosiz. Keyin yuklanish xatosi holati tuzatildi
   (T2 yuklanmasa, T1 ga qaytganda yozuv qolmaydi, qayta tanlansa qayta yuklanadi); undan so'ng `shot-cutmri`, `audit-pick`, `shot-or` qayta o'tdi. Haqiqiy telefonda sinalmagan.
+- **Birlashtirish (2026-12-25):** foydalanuvchi roziligi bilan `int/rl` da (`3732e92`), GitHub'ga yuborilmagan, `sx/main` va `master` da yo'q. `int/rl` ning o'zida qayta tekshirildi:
+  `or-verify` 27/27, atlasning 10 ta sinovi, tsc va build xatosiz.

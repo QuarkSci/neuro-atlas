@@ -7,14 +7,14 @@ Tafsilot: `docs/HISTORY.md` (kerakli bo'limni `grep` qiling). Jarrohlik simulyat
 
 | Nima | Qayerda | Holat |
 |---|---|---|
-| Eng yangi kod | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`3f0330d`), **GitHub'ga yuborilmagan** |
+| Eng yangi kod | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`3732e92`), **GitHub'ga yuborilmagan** |
 | Asosiy OR | `sx/main` (`a6046ae`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
 | `master` | `/Users/apple/Documents/Loyihalar/neuro-atlas` (`60d6655`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
-| Ish papkasi | `.claude/worktrees/atlas-pro`, branch `atlas/cut-mri` | 3D kesimda MRI: testlardan o'tgan, commit qilingan, **`int/rl` ga birlashtirilmagan** |
+| Ish papkasi | `.claude/worktrees/atlas-pro`, branch `atlas/cut-mri` | hammasi `int/rl` da, commit qilinmagan ish yo'q |
 
 **Xavf:** `int/rl` dagi atlas commitlari faqat shu Mac'da (`git log --oneline int/rl --not --remotes`). Disk buzilsa, yo'qoladi. Yuborish uchun foydalanuvchi roziligi kerak.
 
-## Qilindi (oxirgi qatordan boshqasi `int/rl` da)
+## Qilindi (hammasi `int/rl` da)
 
 | Ish | HISTORY bo'limi |
 |---|---|
@@ -25,13 +25,13 @@ Tafsilot: `docs/HISTORY.md` (kerakli bo'limni `grep` qiling). Jarrohlik simulyat
 | Silliq ko'rinish almashishi, kub menyusi | KUB |
 | Kesimlarda MRI: T1, T2, PD, 7T, slayder, klinik ko'rinish, o'lchash, DBS nishonlari | KESIMDA MRI |
 | Butun bosh MRI'si uch tekislikda; insult 10 arteriya, 45 shox; MRI, Yo'lak, Insult tugmalari hamma joyda | HAMMA JOYDA |
-| 3D modelning o'z kesimida MRI: T1, T2, butun bosh, to'qima bilan aralashtirish, yorqinlik va kontrast (**faqat `atlas/cut-mri` da**) | KESIMDA MRI 3D |
+| 3D modelning o'z kesimida MRI: T1, T2, butun bosh, to'qima bilan aralashtirish, yorqinlik va kontrast | KESIMDA MRI 3D |
 
-Oxirgi tekshiruv (2026-12-24, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 8 ta sinovi, tsc va build xatosiz.
+Oxirgi tekshiruv (2026-12-25, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 10 ta sinovi, tsc va build xatosiz.
 
 ## Hozir qilinayotgan ish
 
-Yarim qolgan kod yo'q. `atlas/cut-mri` ni `int/rl` ga birlashtirish foydalanuvchi roziligini kutmoqda.
+Yo'q. Yarim qolgan kod yoki ochiq so'rov yo'q, keyingi ishni foydalanuvchi tanlaydi.
 
 ## Oldinda
 
