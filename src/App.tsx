@@ -18,6 +18,8 @@ import { About } from '@/ui/About'
 import { Credit, Footer, HoverLabel, Loading } from '@/ui/Overlays'
 import { AIPanel } from '@/ui/AIPanel'
 import { SimulatorLayers } from '@/ui/simulator'
+import { TextIndex } from '@/ui/TextIndex'
+import { CONCEPT_BY_ID, conceptLeafIds } from '@/data'
 import { completeOpenRouterLogin, useAI } from '@/ai/useAI'
 
 export default function App() {
@@ -26,7 +28,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = `${t.title} · ${t.eyebrow.charAt(0) + t.eyebrow.slice(1).toLowerCase()}`
+    document.title = t.docTitle
   }, [lang, t])
 
   useEffect(() => {
@@ -52,8 +54,23 @@ export default function App() {
     completeOpenRouterLogin()
   }, [])
 
+  // A structure's text page links here as ?s=<concept>&lang=uz: open on that structure, then clean the address.
+  useEffect(() => {
+    const url = new URL(location.href)
+    const id = url.searchParams.get('s')
+    const to = url.searchParams.get('lang')
+    if (!id && !to) return
+    const s = useAtlas.getState()
+    if (to === 'uz' || to === 'en') s.setLang(to)
+    if (id && CONCEPT_BY_ID.has(id)) s.selectParts(conceptLeafIds(id), { kind: 'concept', id })
+    url.searchParams.delete('s')
+    url.searchParams.delete('lang')
+    history.replaceState(null, '', url.toString())
+  }, [])
+
   return (
     <main className="studio">
+      <TextIndex />
       <SceneView />
       <div className="vignette" />
       <Identity />

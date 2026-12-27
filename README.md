@@ -3,7 +3,7 @@
 **Ochiq, bepul, ta'limiy 3D neyroanatomiya atlasi** — tibbiyot talabasidan tortib PhD tadqiqotchi va neyroxirurggacha.
 **An open, free, educational 3D neuroanatomy atlas** — from medical students to PhD researchers and neurosurgeons.
 
-**Live:** https://quarksci.github.io/neuro-atlas/ · **Asos / Foundation:** [Falcon Atlas](https://github.com/QuarkSci/falcon-atlas) · **Reja / Roadmap:** [PLAN.md](PLAN.md) · **Manbalar / Licences:** [ATTRIBUTION.md](ATTRIBUTION.md)
+**Live:** https://quarkneuro.com/ · **Asos / Foundation:** [Falcon Atlas](https://github.com/QuarkSci/falcon-atlas) · **Reja / Roadmap:** [PLAN.md](PLAN.md) · **Manbalar / Licences:** [ATTRIBUTION.md](ATTRIBUTION.md)
 
 ---
 

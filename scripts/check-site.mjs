@@ -38,6 +38,14 @@ for (const top of readdirSync('public')) {
   for (const f of statSync(p).isDirectory() ? files(p) : [p]) need(path.relative('public', f))
 }
 
+// What search engines read (scripts/build-pages.mjs).
+for (const f of ['robots.txt', 'sitemap.xml', 'og.jpg', 'structures/index.html', 'uz/index.html', 'uz/structures/index.html']) need(f, 50)
+if (existsSync(path.join(dist, 'sitemap.xml'))) {
+  const listed = [...readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/quarkneuro\.com(.*?)<\/loc>/g)].map((m) => m[1])
+  if (listed.length < 300) bad.push(`only ${listed.length} addresses in sitemap.xml`)
+  for (const u of listed) need(`${u.slice(1)}index.html`, 500)
+}
+
 for (const d of ['or', 'models']) if (existsSync(path.join(dist, d))) bad.push(`simulator files in the site: ${d}/`)
 const MARKS = ['Operatsiya xonasi', 'Operating room', 'getUserMedia', 'hand_landmarker', 'or/hands/', 'or/head/', 'vision_wasm', 'pial-unified']
 for (const f of files(path.join(dist, 'assets'))) {

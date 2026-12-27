@@ -15,7 +15,7 @@ const MORE = [
 
 export function About() {
   const t = useT()
-  const { aboutOpen, setAboutOpen } = useAtlas()
+  const { aboutOpen, setAboutOpen, lang } = useAtlas()
   // It stands on the side it was opened from (the mark is on the left, the menu on the right).
   const side = useRef<{ open: boolean; at: 'left' | 'right' }>({ open: false, at: 'right' })
   if (aboutOpen !== side.current.open) side.current = { open: aboutOpen, at: aboutOpen ? pressedSide() : side.current.at }
@@ -36,6 +36,9 @@ export function About() {
       <div className="about-copy">
         <p>{t.aboutBody1}</p>
         <p>{t.aboutBody2}</p>
+        <a href={lang === 'uz' ? '/uz/structures/' : '/structures/'}>
+          {t.textPages} <ArrowUpRight size={14} />
+        </a>
         <h3>{t.aboutSources}</h3>
         {LAYERS.map((l) => (
           <a key={l.id} href={l.url} target="_blank" rel="noreferrer">
