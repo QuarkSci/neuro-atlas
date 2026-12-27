@@ -9,9 +9,9 @@ import type { L10n } from '@/data/types'
 export type Tier = 'axon' | 'nucleus' | 'cortex'
 
 export const TIERS: { id: Tier; name: string; hint: L10n }[] = [
-  { id: 'axon', name: 'Axon', hint: { en: 'Conducts fast: quick facts, short answers.', uz: "Tez o'tkazadi: tezkor fakt, qisqa javob." } },
-  { id: 'nucleus', name: 'Nucleus', hint: { en: 'Integrates: explanations, lesions, everyday study.', uz: "Birlashtiradi: tushuntirish, o'choqlar, kundalik o'qish." } },
-  { id: 'cortex', name: 'Cortex', hint: { en: 'Reasons deeply: hard cases and research.', uz: 'Chuqur fikrlaydi: murakkab keyslar va tadqiqot.' } },
+  { id: 'axon', name: 'Axon', hint: { en: 'Quick facts, short answers', uz: 'Tezkor fakt, qisqa javob' } },
+  { id: 'nucleus', name: 'Nucleus', hint: { en: 'Explanations, everyday study', uz: "Tushuntirish, kundalik o'qish" } },
+  { id: 'cortex', name: 'Cortex', hint: { en: 'Hard cases and research', uz: 'Murakkab keyslar, tadqiqot' } },
 ]
 
 export interface AtlasModel {

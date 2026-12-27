@@ -55,7 +55,7 @@ const fits = (name) =>
   p
     .evaluate(() => {
       const box = document.querySelector('.ai-panel').getBoundingClientRect()
-      return [...document.querySelectorAll('.ai-panel button, .ai-panel .ai-pick span, .ai-panel p, .ai-panel li, .ai-panel b')]
+      return [...document.querySelectorAll('.ai-panel button, .ai-panel .ai-pick b, .ai-panel .ai-pick small, .ai-panel p, .ai-panel li, .ai-panel b')]
         .filter((e) => e.offsetWidth && !e.closest('.ai-context-row'))
         .filter((e) =>
           e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === 'hidden'
@@ -79,6 +79,10 @@ check(
   (await p.$$('.ai-hello .quark-mark')).length === 1 && (await p.$$('.ai-messages button')).length === 0,
   `an empty room holds the logo and one line: ${await text('.ai-hello')}`,
 )
+{
+  const gap = await p.evaluate(() => document.querySelector('.ai-context').getBoundingClientRect().top - document.querySelector('.ai-hello').getBoundingClientRect().bottom)
+  check(gap > 8 && gap < 40, `the line stands just over the box: ${Math.round(gap)} px`)
+}
 await fits('chat')
 await shot('0-empty')
 await ask(en ? 'Where is the thalamus?' : 'Talamus qayerda?')
@@ -91,7 +95,7 @@ await wait(800)
 for (const n of [1, 2, 3]) {
   await p.click(`.ai-tiers button:nth-child(${n})`)
   await wait(100)
-  const makers = await p.$$eval('.ai-pick span small', (x) => x.map((e) => e.innerText))
+  const makers = await p.$$eval('.ai-pick .maker', (x) => x.map((e) => e.innerText))
   check(
     ['Anthropic', 'OpenAI', 'Google'].every((m) => makers.includes(m)),
     `tier ${n}: ${makers.join(', ')}`,
@@ -99,6 +103,8 @@ for (const n of [1, 2, 3]) {
 }
 await p.click('.ai-tiers button:nth-child(2)')
 await shot('2-models')
+const menu = await p.$eval('.ai-model-menu', (e) => ({ w: e.offsetWidth, h: e.offsetHeight }))
+check(menu.w <= 290 && menu.h < 215, `the model list is small: ${menu.w} x ${menu.h}`)
 await fits('models')
 await p.keyboard.press('Escape')
 await wait(600)
@@ -198,7 +204,10 @@ await p.click('.ai-limit button')
 check(!(await p.$('.ai-limit')) && (await text('.ai-model-btn')).includes('GPT-6 Luna'), 'one press moves to a model of the same maker that still fits')
 await spend(120000)
 await wait(900)
-check(!!(await p.$('.ai-limit')) && !(await p.$('.ai-limit button')) && !!(await p.$('.ai-brain-btn .full')), 'with nothing left no other model is offered and the brain is empty')
+check(
+  !!(await p.$('.ai-limit')) && !(await p.$('.ai-limit button')) && (await p.$eval('.ai-brain-btn .ai-brain', (e) => getComputedStyle(e).getPropertyValue('--gone'))) === '100%',
+  'with nothing left no other model is offered and the brain is empty',
+)
 await shot('5-empty')
 await spend(36000)
 await p.click('.ai-brain-btn')

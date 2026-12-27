@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import brainSide from '@/assets/brain-side.webp'
+import brainBody from '@/assets/brain-body.webp'
+import brainLines from '@/assets/brain-lines.webp'
+import brainLinesSmall from '@/assets/brain-lines-small.webp'
 import { ArrowRight, Check, ChevronDown, ChevronRight, Clock, LoaderCircle, LogOut, Sparkles } from 'lucide-react'
 import type { L10n } from '@/data/types'
 import { useL } from '@/i18n'
@@ -32,6 +34,7 @@ const TX = {
   resets: { en: 'Starts again at {t}', uz: 'Yangilanadi: {t}' },
   shared: { en: 'One limit for all models: a stronger one uses more of it.', uz: 'Hamma modelga bitta limit: kuchlirog‘i undan ko‘proq oladi.' },
   upTo: { en: 'up to ~{n} questions', uz: 'ko‘pi bilan ~{n} savol' },
+  zero: { en: '0 questions', uz: '0 savol' },
   questions: { en: '~{n} questions', uz: '~{n} savol' },
   signOut: { en: 'Sign out', uz: 'Chiqish' },
   use: { en: 'Use Neuro Atlas AI', uz: 'Neuro Atlas AI ga qaytish' },
@@ -94,15 +97,15 @@ const percent = (q: Quota) => Math.min(100, Math.round(((q.limit - left(q)) / q.
 /** How far down the picture each tenth of the brain's area ends, so the coloured area is the share that is left. */
 const LEVEL = [0, 16, 24, 31, 38, 44, 51, 57, 63, 72, 100]
 
-/** Today's allowance as a brain that drains: the coloured part is what is left. The picture: scripts/render-brain-gauge.mjs. */
+/** Today's allowance as a brain that drains: teal with drawn sulci is what is left, bare with teal sulci is used. The pictures: scripts/render-brain-gauge.mjs. */
 export function BrainGauge({ quota, size = 30 }: { quota: Quota; size?: number }) {
   const gone = percent(quota)
   const i = Math.min(9, Math.floor(gone / 10))
   const level = LEVEL[i] + ((LEVEL[i + 1] - LEVEL[i]) * (gone - i * 10)) / 10
   return (
     <span
-      className={`ai-brain ${gone >= 100 ? 'full' : gone >= 80 ? 'low' : ''}`}
-      style={{ width: size, '--gone': `${level}%`, '--pic': `url(${brainSide})` } as CSSProperties}
+      className="ai-brain"
+      style={{ width: size, '--gone': `${level}%`, '--body': `url(${brainBody})`, '--lines': `url(${size < 60 ? brainLinesSmall : brainLines})` } as CSSProperties}
       aria-hidden
     />
   )
@@ -190,12 +193,10 @@ export function ModelButton() {
         {MODELS.filter((x) => x.tier === tier).map((x) => {
           const n = quota ? questionsLeft(quota, questionCost(x)) : 0
           return (
-            <button key={x.id} type="button" className="ai-pick" aria-pressed={x.id === now.id} onClick={() => (setAtlasModel(x.id), setOpen(false))}>
-              <span>
-                <b>{x.name}</b>
-                <small>{x.maker}</small>
-              </span>
-              <small className={n ? '' : 'none'}>{n ? fill(l(TX.questions), { n }) : l(TX.none)}</small>
+            <button key={x.id} type="button" className={`ai-pick ${n ? '' : 'none'}`} aria-pressed={x.id === now.id} onClick={() => (setAtlasModel(x.id), setOpen(false))}>
+              <b>{x.name}</b>
+              <small className="maker">{x.maker}</small>
+              <small>{fill(l(n ? TX.questions : TX.zero), { n })}</small>
               <Check size={15} />
             </button>
           )

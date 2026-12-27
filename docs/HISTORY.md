@@ -1874,3 +1874,9 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Limit xabari:** sariq kartochka o'rniga yozish paneli ortidagi yorliqda bitta qator (`LimitBar`, kontekst o'rnida): qachon yangilanadi va yetadigan model.
 - **Miya rasmi:** chizma emas, atlasning o'z 3D modelidan (chap yarim shar, miyacha, miya ustuni) — `scripts/render-brain-gauge.mjs` → `src/assets/brain-side.webp`. Rang CSS da (`hard-light`), bo'yalgan yuza qolgan ulushga teng (`LEVEL`).
 - Axon / Nucleus / Cortex nomlari teal rangda (yozish panelida va javob ostida).
+
+### AI-7d: ixcham model paneli, brend rangidagi miya (2026-12-28)
+
+- **Miya faqat brend rangida:** `brain-side.webp` (soyali) o'rniga ikki niqob: `brain-body.webp` va egatlar `brain-lines.webp` (30 px uchun `-small`), hammasi `scripts/render-brain-gauge.mjs` dan. Qolgan qismi teal, chiziq oq (yorug' rejimda qora); sarflangan qismi qora (yorug'da oq), chiziq teal. Sariq/qizil holat yo'q.
+- **Model paneli** 286×160 px (kompyuterda), har model bitta qatorda; limit yetmasa "0 savol" va xira nom.
+- Bo'sh oynadagi savol yozish paneli ustiga tushirildi.
