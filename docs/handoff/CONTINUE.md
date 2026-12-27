@@ -1,17 +1,17 @@
-# Davom ettirish: yangi chat uchun (2026-12-27)
+# Davom ettirish: yangi chat uchun (2026-12-28)
 
 **Atlas ishining yagona boshlanish hujjati.** Yangi chatga pastdagi "1. Asosiy prompt" ni nusxalang; aniq ish tanlagan bo'lsangiz, 2-bo'limdagi promptni.
 Tafsilot: `docs/HISTORY.md` (kerakli bo'limni `grep` qiling). Jarrohlik simulyatori: `docs/handoff/NEW-CHAT.md`.
-Erkin o'choqlar haqida eng yangi nusxa shu: `atlas/focal-full` branchi (`.claude/worktrees/atlas-pro`). `int/rl` dagi (`neuro-atlas-sx`) nusxa sayt va birlashtirishlar bo'yicha yangiroq bo'lishi mumkin: ikkalasini o'qing.
+Eng yangi nusxa shu: `int/rl` branchi, `neuro-atlas-sx` papkasi. `.claude/worktrees/atlas-pro` dagi nusxa eskirgan.
 
 ## Holat
 
 | Nima | Qayerda | Holat |
 |---|---|---|
-| Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | saytdagi hamma narsa ichida (`master` `39b374d` gacha, `f9001ee`), testlardan o'tgan, GitHub'da (2026-12-27) |
+| Asosiy ish branchi, eng yangi kod | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | saytdagi hamma narsa + to'liq erkin o'choqlar MRI'da (`c072ed4`, 2026-12-28), testlardan o'tgan. Oxirgi birlashtirish **faqat shu Mac'da**, GitHub'da yo'q |
 | Asosiy OR | `sx/main` (`a6046ae`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
 | `master` | GitHub'da = `release/site`; Mac'dagi `/Users/apple/Documents/Loyihalar/neuro-atlas` papkasi hali eski (`60d6655`), `git pull` kerak | yangi atlas, saytga shu chiqadi |
-| Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/focal-full` | erkin o'choqlar MRI'da: **to'liq**, birlashtirilmagan, GitHub'da yo'q |
+| Yangi ish joyi | `.claude/worktrees/atlas-pro`, hozir `atlas/focal-full` | `int/rl` ga birlashtirilgan; keyingi ish uchun shu yerda `int/rl` dan yangi branch ochiladi |
 | Jonli sayt | https://quarkneuro.com | yangi atlas, operatsiya xonasisiz (2026-12-27) |
 
 **Zaxira:** ikkala branch 2026-12-27 da foydalanuvchi roziligi bilan GitHub'ga yuborildi. Keyingi yuborishlar uchun yana rozilik kerak. **Xavf:** `public/meshes` dagi 89 ta yangi 3D fayl (91 MB) va `data/raw` git'da yo'q, faqat shu Mac'da.
@@ -29,16 +29,19 @@ Erkin o'choqlar haqida eng yangi nusxa shu: `atlas/focal-full` branchi (`.claude
 | Butun bosh MRI'si uch tekislikda; insult 10 arteriya, 45 shox; MRI, Yo'lak, Insult tugmalari hamma joyda | HAMMA JOYDA |
 | 3D modelning o'z kesimida MRI: T1, T2, butun bosh, to'qima bilan aralashtirish, yorqinlik va kontrast | KESIMDA MRI 3D |
 | Insult MRI'da va modelning o'z kesimida, 1 soatdan 6 oygacha: DWI, ADC, FLAIR, T2, T1 | INSULT MRI'DA |
+| Erkin o'choqlar MRI'da: bir nechta o'choq birga, har birining yoshi alohida, hamma plastinkada | Erkin o'choqlar MRI'da |
 
-Oxirgi tekshiruv (2026-12-27, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 16 ta sinovi, tsc va build xatosiz (`f9001ee`: ikonka va Google qidiruvi sahifalari qo'shilgandan keyin).
+Oxirgi tekshiruv (2026-12-28, `int/rl` ning o'zida, `c072ed4`): `or-verify` 27/27, atlasning 18 ta sinovi, tsc va build xatosiz. Haqiqiy telefon va Firefox sinalmagan.
 
-## Hozir qilinayotgan ish
+## Hozirgi yo'nalish: AI
 
-**Erkin o'choqlar MRI'da: to'liq tayyor** (`atlas/focal-full`), foydalanuvchi namunani ma'qullagan. `int/rl` ga birlashtirilmagan, saytda faqat bitta o'choqli namuna turibdi; ikkalasi uchun ham rozilik kerak.
-Ko'rish: http://localhost:3025 → B5 (ichki kapsula) → Shikastlanish → Nuqta → plastinkani bosing → "Yana o'choq" → "Barcha o'choqlar MRI da, infarkt sifatida".
-Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-focalmri.mjs <papka> [--phone] [--dark]` va `audit-focalmri.mjs` (papkasiz).
+**Keyingi mavzu AI.** Rejalarni foydalanuvchi o'zi aytadi; aytmaguncha ish boshlanmaydi. Mavjud kod: `src/ai/`, `src/ui/AIPanel.tsx`; tarix: HISTORY "AI-1"…"AI-5", reja: `PLAN.md` 5.6.
 
-1. Foydalanuvchi ko'rigi, keyin rozilik bilan birlashtirish.
+**Erkin o'choqlar MRI'da: tayyor va `int/rl` ga birlashtirilgan** (2026-12-28). Saytda hali faqat bitta o'choqli namuna; to'liq variantni chiqarish uchun rozilik kerak.
+Ko'rish: http://localhost:3021 → B5 (ichki kapsula) → Shikastlanish → Nuqta → plastinkani bosing → "Yana o'choq" → "Barcha o'choqlar MRI da, infarkt sifatida".
+Tekshirish: `NA_URL=http://localhost:3021/ scripts/or-lock.sh node scripts/shot-focalmri.mjs <papka> [--phone] [--dark]` va `audit-focalmri.mjs` (papkasiz).
+
+1. Rozilik bilan: GitHub'ga yuborish va saytga chiqarish.
 2. Keyingi alohida ish: skleroz o'choqlari MRI'da. Ular infarktdan boshqacha ko'rinadi (`FocalLesion.t` va `gd` skleroz uchun).
 3. Modelda yo'q: shish va o'rta chiziq siljishi, qon quyilishi (SWI), penumbra va kollaterallar (PWI–DWI nomuvofiqligi), laminar nekroz.
 4. "Taxminiy" egri chiziq nuqtalariga manba topish (`src/data/strokeMri.ts`, `rough`).
@@ -58,7 +61,7 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 ## Oldinda
 
 **Birinchi navbatda (foydalanuvchi ishtirokida):**
-1. Foydalanuvchi ko'rigi: Safari'da http://localhost:3025 (erkin o'choqlar) va http://localhost:3021 (MRI, yo'lak). Hali fikr bildirmagan.
+1. Foydalanuvchi ko'rigi: Safari'da http://localhost:3021 (erkin o'choqlar, MRI, yo'lak). Safari'da hali fikr bildirmagan.
 2. Haqiqiy telefonda sinash. Hozirgacha faqat telefon o'lchami taqlid qilingan. Firefox ham sinalmagan.
 
 **Yangi imkoniyatlar (foydalanuvchi tanlaydi):**
@@ -85,7 +88,7 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Tartib:** avval kichik namuna rasm bilan → foydalanuvchi ma'qullaydi → to'liq qilinadi → testlar → branch'ga commit → birlashtirish alohida rozilik bilan.
 - **Testlar** (bir vaqtda bitta brauzer; test paytida o'sha papkada hech narsa tahrirlanmaydi, `.md` ham: Tailwind sahifani qayta yuklaydi):
   `NA_URL=http://localhost:3025/ scripts/or-verify.sh <papka>` (to'liq, 27 skript); atlas uchun `scripts/or-lock.sh node scripts/<x>.mjs <papka>`:
-  `shot-use.mjs [mri|plan|places]`, `shot-stroke.mjs [numbers|pictures]`, `shot-corridor.mjs`, `shot-mri.mjs`, `shot-views.mjs`, `shot-cutmri.mjs`, `shot-strokemri.mjs [--phone] [--light]`, `shot-cutstroke.mjs [--phone]`, `audit-smallstroke.mjs [--all]` (papkasiz), `shot-focalmri.mjs [--phone]`. **Hammasiga `NA_URL=http://localhost:3025/` kerak**, bo'lmasa 3019 ni qidirib yiqiladi. `<x>` ning tartibi: avval papka, keyin qism.
+  `shot-use.mjs [mri|plan|places]`, `shot-stroke.mjs [numbers|pictures]`, `shot-corridor.mjs`, `shot-mri.mjs`, `shot-views.mjs`, `shot-cutmri.mjs`, `shot-strokemri.mjs [--phone] [--light]`, `shot-cutstroke.mjs [--phone]`, `audit-smallstroke.mjs [--all]` (papkasiz), `shot-focalmri.mjs [--phone] [--dark]`, `audit-focalmri.mjs` (papkasiz). `shot-cutmri` papkani o'zi yaratmaydi: avval `mkdir -p`. **Hammasiga `NA_URL=http://localhost:3025/` kerak**, bo'lmasa 3019 ni qidirib yiqiladi. `<x>` ning tartibi: avval papka, keyin qism.
 - **Safari:** foydalanuvchi Safari'da ishlaydi, shuning uchun har ko'rinish WebKit'da ham tekshiriladi: `swiftc -O scripts/wkshot.swift -o <vaqtinchalik>/wkshot`, keyin
   `scripts/or-lock.sh <vaqtinchalik>/wkshot http://localhost:3025/ 1280 800 steps.json` (qadamlar formati fayl boshida; 85 s da o'zi to'xtaydi).
 - **Commit oldidan:** `npx tsc -p tsconfig.app.json --noEmit && npm run build && rm -rf dist`. Xabar o'zbekcha: nima va NEGA. Fayllar nomi bilan qo'shiladi, `git add -A` yo'q.
@@ -104,9 +107,9 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 
 ```text
 Neuro Atlas ishini davom ettiramiz. Avval shu hujjatni to'liq o'qing:
-/Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md
-Keyin haqiqiy holatni tekshiring (git status, oxirgi commitlar, http://localhost:3025 va 3021 ishlayaptimi; ishlamasa, yoqing).
-Erkin o'choqlar MRI'da atlas/focal-full branchida to'liq tayyor: rasmini ko'rsating, birlashtirishni mendan so'rang.
+/Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md
+Keyin haqiqiy holatni tekshiring (git status, oxirgi commitlar, http://localhost:3021 ishlayaptimi; ishlamasa, yoqing).
+Erkin o'choqlar MRI'da tayyor va int/rl ga birlashtirilgan. Keyingi mavzu AI: rejalarni men aytaman, aytmagunimcha boshlamang.
 Menga qisqa ayting: qayerdamiz, quarkneuro.com ishlayaptimi va "Oldinda" ro'yxatidan qaysi birini tavsiya qilasiz.
 Har ishda avval kichik namunani rasm bilan ko'rsating, ma'qullasam to'liq qiling, tekshiring va branchga commit qiling.
 Hammasi professional darajada bo'lsin, qancha vaqt ketishidan qat'iy nazar. Javoblar oddiy o'zbekcha.
@@ -118,24 +121,19 @@ Birlashtirish, GitHub'ga yuborish va saytga chiqarish faqat mening rozligim bila
 ### A. Ko'rikdan keyingi tuzatishlar
 
 ```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Men http://localhost:3025 ni ko'rdim, kamchiliklar:
+Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md ni o'qing. Men http://localhost:3021 ni ko'rdim, kamchiliklar:
 1) ...
 2) ...
-(rasmlar ilovada). atlas/focal-full branchida davom eting, har birining sababini toping, tuzating, Safari dvigatelida ham tekshiring.
+(rasmlar ilovada). int/rl dan yangi branch oching, har birining sababini toping, tuzating, Safari dvigatelida ham tekshiring.
 Oldin/keyin rasmini ko'rsating va branchga commit qiling. Birlashtirmang.
 ```
 
-### B. Erkin o'choqlar: birlashtirish (bu promptni yuborish = `int/rl` ga birlashtirishga rozilik)
-
-```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Erkin o'choqlar ma'qul.
-atlas/focal-full ni int/rl ga birlashtiring, testlardan qayta o'tkazing. GitHub'ga yubormang va saytga chiqarmang.
-```
+### B. (bajarildi) Erkin o'choqlar int/rl ga birlashtirildi: 2026-12-28, `c072ed4`
 
 ### C. Telefon va Firefox tekshiruvi
 
 ```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Saytni haqiqiy telefonimda va Firefox'da sinaymiz.
+Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md ni o'qing. Saytni haqiqiy telefonimda va Firefox'da sinaymiz.
 Telefondan shu Mac'dagi saytga bir xil Wi-Fi orqali qanday kirishni oddiy qadamlar bilan ayting va nimalarni bosib ko'rishim kerakligini ro'yxat qiling
 (MRI, yo'lak, insult, kub, kesim, panellar). Men topganlarimni yozaman, siz sababini topib tuzatasiz. Yangi branchda ishlang, birlashtirmang.
 ```
@@ -149,14 +147,14 @@ Telefondan shu Mac'dagi saytga bir xil Wi-Fi orqali qanday kirishni oddiy qadaml
 ### H. Keyingi yangilanishni saytga chiqarish (bu promptni yuborish = rozilik)
 
 ```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md dagi "Sayt" bo'limini o'qing.
+Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md dagi "Sayt" bo'limini o'qing.
 Roziman: tayyor yangi ishlarni quarkneuro.com ga chiqaring, operatsiya xonasi yashirin qolsin. Avval sayt nusxasini shu Mac'da to'liq sinang, keyin chiqaring va jonli saytni tekshiring.
 ```
 
 ### F. Jarrohlik simulyatori
 
 ```text
-Neuro Atlas jarrohlik simulyatori. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md va shu papkadagi NEW-CHAT.md ni o'qing.
+Neuro Atlas jarrohlik simulyatori. /Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md va shu papkadagi NEW-CHAT.md ni o'qing.
 Vazifa: pterional operatsiyada ham bosh yonga burilsin (namuna: RL-F1.md), keyin miya tomirlari pulsatsiyasi (_pulse_dist atributi tayyor).
 int/rl dan yangi branch oching. Har birida avval namunani rasmda ko'rsating, ma'qullasam to'liq qiling, or-verify to'liq o'tsin. Birlashtirmang.
 ```

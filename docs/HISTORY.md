@@ -1812,6 +1812,8 @@ Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o
 
 ### Erkin o'choqlar MRI'da (2026-12-27, `atlas/focal-full`, to'liq)
 
+`int/rl` ga birlashtirildi: 2026-12-28, `c072ed4`; birlashgan kodda `or-verify` 27/27, atlas sinovlari 18/18, tsc va build xatosiz.
+
 - Shikastlanish → Nuqta dagi o'choqlar MRI'da infarkt sifatida ko'rinadi: bittasi "MRI da, infarkt sifatida", bir nechtasi "Barcha o'choqlar MRI da, infarkt sifatida". DWI, ADC, FLAIR, T2, T1, 1 soat – 6 oy. Signal modeli insultniki (`scene/mriStroke.ts`).
 - **Bir nechta o'choq:** raqamli nishon va ro'yxat, har birining va hammasining hajmi. Har infarkt alohida chiziladi (`drawStrokes`), chunki chandiq kengligi o'choq hajmiga bog'liq. Tegib turganlari bitta infarkt: bitta chegara, yosh, hajm (`ballsOnScan`, `BallGroup`).
 - **Mutaxassis uchun:** "Har biri alohida yoshda": eski infarktlar orasidan yangisini DWI/ADC bo'yicha topish.
