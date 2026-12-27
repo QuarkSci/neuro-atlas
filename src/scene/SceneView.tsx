@@ -87,7 +87,10 @@ export function SceneView() {
     const loaded = new Set<LayerId>()
     const loading = new Set<LayerId>()
 
-    const progress = (done: number, total: number) => setProgress(Math.min(95, Math.round((done / total) * 95)))
+    // A load that was given up (StrictMode mounts twice in dev) must not pull the bar back from 100.
+    const progress = (done: number, total: number) => {
+      if (!cancelled) setProgress(Math.min(95, Math.round((done / total) * 95)))
+    }
 
     const loadLayer = async (layer: LayerId) => {
       if (loaded.has(layer) || loading.has(layer)) return
