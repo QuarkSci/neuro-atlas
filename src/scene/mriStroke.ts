@@ -275,14 +275,20 @@ function walk(id: PlaneId, p: V3) {
   return { x, y, z, right: id === 'sagittal' ? 1 : 0, down: id === 'axial' ? 1 : 2 }
 }
 
+/** One infarct of a picture with its own look: a scan can hold a fresh one among old ones. */
+export interface Aged {
+  lesion: Lesion
+  look: Look
+}
 /** What every sequence of a plane has in common: the infarct's share of each pixel, its hollow core, and the brain's rim. */
 interface Cut {
   share: Float32Array
   hollow: Float32Array | null
   brain: Float32Array
 }
+/** Three planes of each infarct on screen are kept; `room` grows with their number. */
 let cuts: { key: string; lesion: Lesion | null; mask: Uint8Array; cut: Cut }[] = []
-function cutOf(mask: Uint8Array, lesion: Lesion | null, old: boolean, id: PlaneId, p: V3): Cut {
+function cutOf(mask: Uint8Array, lesion: Lesion | null, old: boolean, id: PlaneId, p: V3, room = 3): Cut {
   const w0 = walk(id, p)
   const key = `${id}${id === 'axial' ? w0.z : id === 'coronal' ? w0.y : w0.x}${old}`
   const kept = cuts.find((c) => c.key === key && c.lesion === lesion && c.mask === mask)
@@ -329,21 +335,26 @@ function cutOf(mask: Uint8Array, lesion: Lesion | null, old: boolean, id: PlaneI
       hollow[o] = share[o] * (small * deep(thinCore) + (1 - small) * deep(wideCore))
     }
   const cut = { share, hollow, brain }
-  cuts = [{ key, lesion, mask, cut }, ...cuts].slice(0, 3)
+  cuts = [{ key, lesion, mask, cut }, ...cuts].slice(0, room)
   return cut
 }
 
 /** One plane of a sequence with the infarct in it. */
 export function drawStroke(cv: HTMLCanvasElement, base: Uint8Array, mask: Uint8Array, kind: StrokeKind, lesion: Lesion | null, look: Look, id: PlaneId, p: V3) {
+  drawStrokes(cv, base, mask, kind, lesion ? [{ lesion, look }] : [], id, p)
+}
+
+/** The same with any number of separate infarcts. Each is drawn by its own size: three lacunes must not get the wide scar of one large infarct. */
+export function drawStrokes(cv: HTMLCanvasElement, base: Uint8Array, mask: Uint8Array, kind: StrokeKind, all: readonly Aged[], id: PlaneId, p: V3) {
   const { w, h } = PLANES[id]
   const g = cv.getContext('2d')!
   const img = g.createImageData(w, h)
   const px = new Uint32Array(img.data.buffer)
   const { solid, fluid, wet } = tableOf(kind)
   const plain = kind === 't1' || kind === 't2'
-  const change = look[kind] - 1
   const outside = outsideOf(kind)
-  const { share, hollow, brain } = cutOf(mask, lesion, look.cavity > 0, id, p)
+  const parts = all.map(({ lesion, look }) => ({ ...cutOf(mask, lesion, look.cavity > 0, id, p, 3 * all.length), change: look[kind] - 1, cavity: look.cavity }))
+  const { brain } = parts[0] ?? cutOf(mask, null, false, id, p)
   const s0 = walk(id, p)
   const stride = [1, NX, NX * NY]
   const start = s0.z * stride[2] + s0.y * NX + s0.x
@@ -352,12 +363,13 @@ export function drawStroke(cv: HTMLCanvasElement, base: Uint8Array, mask: Uint8A
       const v = base[at]
       let s = solid[v],
         f = fluid[v]
-      const part = share[o]
-      if (part) {
+      for (const { share, hollow, change, cavity } of parts) {
+        const part = share[o]
+        if (!part) continue
         // Fluid of the furrows is not brain and does not die; plain scans carry it in the same number.
         s *= 1 + change * part * (plain ? 1 - f : 1)
         if (hollow) {
-          const c = hollow[o] * look.cavity
+          const c = hollow[o] * cavity
           if (plain) s += (wet - s) * c
           else f += (1 - f) * c
         }

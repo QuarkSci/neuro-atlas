@@ -1,7 +1,6 @@
 import { MRI_VOLUME } from '@/data/mriVolume'
 import type { P2 } from './slice'
 import { clampMni, toPicture, type MriRegion } from './mriVolume'
-import { toScan } from './mriPlan'
 import type { Lesion } from './mriStroke'
 
 /** A lesion the reader put down by hand: a ball in the brain of the scan, drawn by the same rules as a stroke (mriStroke.ts). */
@@ -12,9 +11,9 @@ const G = H * 2
 /** The mask's brain channel starts to count as brain here, as in the pictures. */
 const BRAIN = 103
 
-/** `at`: in the space of the 3D model, as the section plates give it; r in mm. */
+/** `at`: on the scan (plateOnScan.ts); r in mm. */
 export function ballOnScan(at: V3, r: number, mask: Uint8Array): { lesion: Lesion; region: MriRegion } | null {
-  const c = clampMni(toScan(at))
+  const c = clampMni(at)
   const q = c.map((v, k) => (v - O[k]) / G)
   const size = [MX, MY, MZ]
   const lo = q.map((v) => Math.max(0, Math.floor(v - r / G))),
@@ -59,4 +58,44 @@ export function ballOnScan(at: V3, r: number, mask: Uint8Array): { lesion: Lesio
       },
     },
   }
+}
+
+export interface Ball {
+  at: V3
+  r: number
+}
+/** Lesions that touch are one infarct: one border, one scar, one age. */
+export interface BallGroup {
+  members: number[]
+  lesion: Lesion
+  ml: number
+}
+
+/** Every lesion put down by hand: its own border (null outside the brain), and the infarcts they make up together. */
+export function ballsOnScan(balls: readonly Ball[], mask: Uint8Array): { regions: (MriRegion | null)[]; groups: BallGroup[] } {
+  const made = balls.map((b) => ballOnScan(b.at, b.r, mask))
+  const near = (i: number, j: number) => {
+    const a = made[i]!.region.centre,
+      b = made[j]!.region.centre
+    return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= balls[i].r + balls[j].r
+  }
+  const groups: BallGroup[] = []
+  const seen = new Set<number>()
+  made.forEach((m, i) => {
+    if (!m || seen.has(i)) return
+    seen.add(i)
+    const members = [i]
+    for (const k of members)
+      made.forEach((n, j) => {
+        if (n && !seen.has(j) && near(k, j)) {
+          seen.add(j)
+          members.push(j)
+        }
+      })
+    if (members.length === 1) return groups.push({ members, lesion: m.lesion, ml: m.region.ml! })
+    // A voxel of the mask is 1 mm³; what two lesions share counts once.
+    const list = Uint32Array.from(new Set(members.flatMap((k) => [...made[k]!.lesion.list])))
+    groups.push({ members: members.sort((a, b) => a - b), lesion: { list, from: 0, to: list.length }, ml: (list.length * G ** 3) / 1000 })
+  })
+  return { regions: made.map((m) => m?.region ?? null), groups }
 }
