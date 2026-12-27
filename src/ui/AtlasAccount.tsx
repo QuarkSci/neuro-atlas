@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { Check, ChevronDown, ChevronRight, Clock, LoaderCircle, LogOut, Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import brainSide from '@/assets/brain-side.webp'
+import { ArrowRight, Check, ChevronDown, ChevronRight, Clock, LoaderCircle, LogOut, Sparkles } from 'lucide-react'
 import type { L10n } from '@/data/types'
 import { useL } from '@/i18n'
 import { MODELS, TIERS, modelOf, questionCost, tierOf, type Tier } from '@/ai/atlas/levels'
@@ -34,9 +35,8 @@ const TX = {
   questions: { en: '~{n} questions', uz: '~{n} savol' },
   signOut: { en: 'Sign out', uz: 'Chiqish' },
   use: { en: 'Use Neuro Atlas AI', uz: 'Neuro Atlas AI ga qaytish' },
-  outTitle: { en: "Today's free limit is used up", uz: 'Bugungi bepul limit tugadi' },
-  outLevel: { en: 'Not enough left for {l}', uz: '{l} uchun bugungi limit yetmaydi' },
-  switchTo: { en: 'Continue with {l} (~{n})', uz: '{l} bilan davom etish (~{n})' },
+  back: { en: 'Limit resets at {t}', uz: 'Limit {t} da yangilanadi' },
+  switchTo: { en: 'Continue with {l}', uz: '{l} bilan davom etish' },
 } satisfies Record<string, L10n>
 
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k]))
@@ -91,46 +91,20 @@ export function AtlasSignIn() {
 
 const percent = (q: Quota) => Math.min(100, Math.round(((q.limit - left(q)) / q.limit) * 100))
 
-const BRAIN = 'M5 29C2 19 9 8 23 5C37 2 52 7 57 18C60 25 59 32 54 35C49 37.500 45 36 41 38.500C34 43 24 43.500 19 39.500C16.500 37.500 16.500 35 18 33C12 34.500 6.500 33.500 5 29Z'
-const CEREBELLUM = 'M41 41C45 37.500 53 37 55 40.500C56.500 44 52 48.500 46 48C41.500 47.500 38.500 44 41 41Z'
-const STEM = 'M33 43.500C35 46 36 50 36 54L41 54C41 50 40 47 38.500 44Z'
-const FOLDS = [
-  'M18 33C25 29.500 33 29 41 23',
-  'M34 4.500C31 11 36 15 32 26',
-  'M23 6C21 12 25 16 21 23',
-  'M45 8C43 13 47 17 44 22',
-  'M9 20C13 20 16 18 17 14',
-  'M50 20C49 25 52 28 56 28',
-  'M24 36.500C31 37 38 34 43 30',
-]
+/** How far down the picture each tenth of the brain's area ends, so the coloured area is the share that is left. */
+const LEVEL = [0, 16, 24, 31, 38, 44, 51, 57, 63, 72, 100]
 
-/** Today's allowance as a brain that drains: the coloured part is what is left. */
-export function BrainGauge({ quota, size = 27 }: { quota: Quota; size?: number }) {
-  const id = useId()
+/** Today's allowance as a brain that drains: the coloured part is what is left. The picture: scripts/render-brain-gauge.mjs. */
+export function BrainGauge({ quota, size = 30 }: { quota: Quota; size?: number }) {
   const gone = percent(quota)
-  // The drawing spans y 4 to 54.
-  const top = 4 + (gone / 100) * 50
+  const i = Math.min(9, Math.floor(gone / 10))
+  const level = LEVEL[i] + ((LEVEL[i + 1] - LEVEL[i]) * (gone - i * 10)) / 10
   return (
-    <svg className={`ai-brain ${gone >= 100 ? 'full' : gone >= 80 ? 'low' : ''}`} width={size} height={size * 0.92} viewBox="1 1 60 55" aria-hidden>
-      <clipPath id={id}>
-        <rect x="0" width="64" height="60" style={{ transform: `translateY(${top}px)` }} />
-      </clipPath>
-      <g className="empty">
-        <path d={BRAIN} />
-        <path d={CEREBELLUM} />
-        <path d={STEM} />
-      </g>
-      <g className="left" clipPath={`url(#${id})`}>
-        <path d={BRAIN} />
-        <path d={CEREBELLUM} />
-        <path d={STEM} />
-      </g>
-      <g className="folds">
-        {FOLDS.slice(0, size < 40 ? 4 : undefined).map((d) => (
-          <path key={d} d={d} />
-        ))}
-      </g>
-    </svg>
+    <span
+      className={`ai-brain ${gone >= 100 ? 'full' : gone >= 80 ? 'low' : ''}`}
+      style={{ width: size, '--gone': `${level}%`, '--pic': `url(${brainSide})` } as CSSProperties}
+      aria-hidden
+    />
   )
 }
 
@@ -148,10 +122,14 @@ export function BrainLimit() {
 }
 
 /** When the day turns, in the reader's own clock. */
+function useResetTime(quota: Quota | null) {
+  const lang = useAtlas((s) => s.lang)
+  return quota ? new Date(quota.resetAt).toLocaleTimeString(lang === 'uz' ? 'uz-Latn-UZ' : 'en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }) : ''
+}
+
 function Resets({ quota }: { quota: Quota }) {
   const l = useL()
-  const lang = useAtlas((s) => s.lang)
-  const t = new Date(quota.resetAt).toLocaleTimeString(lang === 'uz' ? 'uz-Latn-UZ' : 'en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })
+  const t = useResetTime(quota)
   return (
     <span className="ai-resets">
       <Clock size={11} /> {fill(l(TX.resets), { t })}
@@ -227,24 +205,27 @@ export function ModelButton() {
   )
 }
 
-/** Over the box when the chosen model no longer fits today's limit: when it returns, and what still fits. */
-export function LimitNotice() {
+/** Behind the box, in place of the context, when the chosen model no longer fits today's limit: when it returns, and what still fits. */
+export function LimitBar() {
   const l = useL()
-  const { atlasModel, env, setAtlasModel, quota, busy } = useAI()
+  const { atlasModel, env, setAtlasModel, quota } = useAI()
+  const time = useResetTime(quota)
+  if (!quota) return null
   const now = modelOf(atlasModel[env])!
-  if (!quota || busy || questionsLeft(quota, questionCost(now)) > 0) return null
   // The strongest one that still fits, from the same maker if there is one.
   const fits = MODELS.filter((x) => questionsLeft(quota, questionCost(x)) > 0).sort((a, b) => questionCost(b) - questionCost(a))
   const other = fits.find((x) => x.maker === now.maker) ?? fits[0]
   return (
-    <div className="ai-out" role="status">
-      <b>{other ? fill(l(TX.outLevel), { l: now.name }) : l(TX.outTitle)}</b>
-      <Resets quota={quota} />
-      {other && (
-        <button className="ai-secondary" onClick={() => setAtlasModel(other.id)}>
-          {fill(l(TX.switchTo), { l: other.name, n: questionsLeft(quota, questionCost(other)) })}
-        </button>
-      )}
+    <div className="ai-context ai-limit" role="status">
+      <div className="ai-context-row">
+        <BrainGauge quota={quota} size={22} />
+        <span>{fill(l(TX.back), { t: time })}</span>
+        {other && (
+          <button type="button" onClick={() => setAtlasModel(other.id)} aria-label={fill(l(TX.switchTo), { l: other.name })} title={fill(l(TX.switchTo), { l: other.name })}>
+            {other.name} <ArrowRight size={13} />
+          </button>
+        )}
+      </div>
     </div>
   )
 }
@@ -277,7 +258,7 @@ export function AtlasAccountCard() {
         </button>
       </div>
       <div className="ai-quota">
-        <BrainGauge quota={quota} size={92} />
+        <BrainGauge quota={quota} size={112} />
         <span>
           <small>{l(TX.today)}</small>
           <b>{fill(l(TX.remains), { n: 100 - percent(quota) })}</b>

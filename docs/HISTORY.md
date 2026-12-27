@@ -1867,3 +1867,10 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Yozish paneli:** model va "+" pastda, kontekst panel ortidagi yorliqda, rasm panel ostida. Rang: brend teal `#0F766E` / `#14B8A6` (`--ai`).
 - **Limit — miya rasmi** (`BrainGauge`): qolgan ulush bo'yalgan; 80% dan keyin sariq, tugasa qizil.
 - Tekshiruv: `shot-account.mjs` (shisha tekshiruvi tuzatishsiz yiqilishi sinab ko'rilgan).
+
+### AI-7c: bo'sh oyna va limit (2026-12-28)
+
+- **"Sinab ko'ring" savollari olib tashlandi:** bo'sh suhbatda faqat Quark Neuro belgisi va har rejimga bitta qisqa savol (`HELLO`, `AIPanel.tsx`).
+- **Limit xabari:** sariq kartochka o'rniga yozish paneli ortidagi yorliqda bitta qator (`LimitBar`, kontekst o'rnida): qachon yangilanadi va yetadigan model.
+- **Miya rasmi:** chizma emas, atlasning o'z 3D modelidan (chap yarim shar, miyacha, miya ustuni) — `scripts/render-brain-gauge.mjs` → `src/assets/brain-side.webp`. Rang CSS da (`hard-light`), bo'yalgan yuza qolgan ulushga teng (`LEVEL`).
+- Axon / Nucleus / Cortex nomlari teal rangda (yozish panelida va javob ostida).

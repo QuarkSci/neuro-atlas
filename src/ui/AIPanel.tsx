@@ -38,11 +38,12 @@ import { SECTION_BY_ID } from '@/data/sections'
 import { brief } from '@/ai/context'
 import { useScreen } from '@/ai/screen'
 import { useAtlas } from '@/store/useAtlas'
+import { QuarkMark } from './Brand'
 import { MorphPanel } from './MorphPanel'
 import { ATLAS_AI } from '@/ai/atlas/provider'
 import { modelOf, questionCost, tierOf } from '@/ai/atlas/levels'
 import { questionsLeft } from '@/ai/atlas/server'
-import { AtlasAccountCard, AtlasSignIn, BrainLimit, LimitNotice, ModelButton, useQuotaRefresh } from './AtlasAccount'
+import { AtlasAccountCard, AtlasSignIn, BrainLimit, LimitBar, ModelButton, useQuotaRefresh } from './AtlasAccount'
 import { useShallow } from 'zustand/react/shallow'
 
 const TX = {
@@ -74,10 +75,6 @@ const TX = {
   },
   signInOR: { en: 'Sign in with OpenRouter', uz: 'OpenRouter bilan kirish' },
   addKey: { en: 'Add an API key', uz: "API kalit qo'shish" },
-  suggest: { en: 'Try', uz: "Sinab ko'ring" },
-  s1: { en: 'Explain the thalamic nuclei and where each one projects', uz: 'Talamus yadrolarini va har biri qayerga proyeksiya berishini tushuntir' },
-  s2: { en: 'Why does a lateral medullary lesion give crossed sensory loss?', uz: "Nega lateral uzunchoq miya o'chog'i kesishgan sezgi yo'qolishini beradi?" },
-  s3: { en: 'Show me a Wallenberg lesion and explain the signs', uz: "Wallenberg o'chog'ini ko'rsat va belgilarini tushuntir" },
   model: { en: 'Model', uz: 'Model' },
   noModels: { en: 'Connect an account to pick a model', uz: 'Model tanlash uchun hisob ulang' },
   // Accounts sheet
@@ -140,15 +137,6 @@ const TX = {
   cardsTitle: { en: 'Anki cards', uz: 'Anki kartalari' },
   cardsDownload: { en: 'Download for Anki (.txt)', uz: 'Anki uchun yuklab olish (.txt)' },
   cardsHow: { en: 'Anki → File → Import → this file (tab-separated: front, back).', uz: 'Anki → File → Import → shu fayl (tab bilan ajratilgan: savol, javob).' },
-  c1: { en: 'Give me a brainstem case to localise', uz: 'Menga topish uchun miya ustuni keysini ber' },
-  c2: { en: 'A harder case: two lesions, PhD level', uz: "Qiyinroq keys: ikki o'choq, PhD darajasi" },
-  c3: { en: 'An internal capsule lacune case', uz: 'Ichki kapsula lakunasi keysi' },
-  q1: { en: 'Why is the lesion contralateral above the decussation?', uz: "Nega kesishmadan yuqoridagi o'choq qarama-qarshi tomonda belgi beradi?" },
-  q2: { en: 'Help me work out the blood supply of the medulla', uz: "Uzunchoq miyaning qon ta'minotini o'zim topishimga yordam ber" },
-  q3: { en: 'Quiz me on the facial colliculus', uz: "Yuz do'ngligi bo'yicha meni sinab ko'r" },
-  r1: { en: 'Current evidence on lateral medullary syndrome outcomes', uz: "Lateral uzunchoq miya sindromi oqibatlari bo'yicha hozirgi dalillar" },
-  r2: { en: 'Central vein sign in MS diagnosis: what does the literature say?', uz: 'TS tashxisida markaziy vena belgisi: adabiyot nima deydi?' },
-  r3: { en: 'DTI of the corticospinal tract after capsular stroke', uz: "Kapsula insultidan keyin kortikospinal yo'lning DTI tasviri" },
   attach: { en: 'Attach a picture', uz: 'Rasm biriktirish' },
   shot3d: { en: '3D view as it is now', uz: "3D ko'rinish (hozirgi holati)" },
   shotPlate: { en: 'The open plate', uz: 'Ochiq kesim plastinkasi' },
@@ -279,10 +267,10 @@ function Chat() {
     if (open) input.current?.focus()
   }, [open])
 
-  const submit = (text = draft) => {
-    if ((!text.trim() && !attachments.length) || busy || out) return
+  const submit = () => {
+    if ((!draft.trim() && !attachments.length) || busy || out) return
     setDraft('')
-    send(text.trim())
+    send(draft.trim())
   }
 
   return (
@@ -296,21 +284,16 @@ function Chat() {
       )}
       <div className="ai-body ai-messages" ref={list}>
         {messages.length === 0 && (
-          <div className="ai-suggest">
-            <span>{l(TX.suggest)}</span>
-            {SUGGEST[mode].map((s) => (
-              <button key={s.en} onClick={() => submit(l(s))} disabled={out}>
-                {l(s)}
-              </button>
-            ))}
+          <div className="ai-hello">
+            <QuarkMark size={30} />
+            <h3>{l(HELLO[mode])}</h3>
           </div>
         )}
         {messages.map((m, i) => (
           <Message key={i} m={m} last={i === messages.length - 1} />
         ))}
       </div>
-      {own && <LimitNotice />}
-      <ContextBar />
+      {out && !busy ? <LimitBar /> : <ContextBar />}
       <form
         className="ai-composer"
         onSubmit={(e) => {
@@ -403,7 +386,13 @@ function Message({ m, last }: { m: ChatMessage; last?: boolean }) {
       {m.error && last && <RetryBar m={m} />}
       {!m.live && (m.usage || m.model) && (
         <span className="ai-meta">
-          {m.provider === 'atlas' ? `${tierOf(modelOf(m.model)!).name} · ${modelOf(m.model)!.name}` : m.model}
+          {m.provider === 'atlas' ? (
+            <>
+              <b>{tierOf(modelOf(m.model)!).name}</b> · {modelOf(m.model)!.name}
+            </>
+          ) : (
+            m.model
+          )}
           {m.usage && m.provider !== 'atlas' ? ` · ${(m.usage.input ?? 0) + (m.usage.output ?? 0)} ${l(TX.tokens)}` : ''}
         </span>
       )}
@@ -761,11 +750,12 @@ const MODES: { id: StudyMode; name: L10n; hint: L10n; icon: typeof Sparkles }[] 
   { id: 'case', name: TX.modeCase, hint: TX.modeCaseHint, icon: Stethoscope },
 ]
 
-const SUGGEST: Record<TutorMode, L10n[]> = {
-  tutor: [TX.s1, TX.s2, TX.s3],
-  socratic: [TX.q1, TX.q2, TX.q3],
-  case: [TX.c1, TX.c2, TX.c3],
-  research: [TX.r1, TX.r2, TX.r3],
+/** The empty room asks one short question of its own. */
+const HELLO: Record<TutorMode, L10n> = {
+  tutor: { en: 'Where in the brain shall we begin?', uz: 'Miyaning qayeridan boshlaymiz?' },
+  socratic: { en: 'Which question shall we think through?', uz: 'Qaysi savol ustida o‘ylaymiz?' },
+  case: { en: 'Which patient shall we see?', uz: 'Qaysi bemorni ko‘ramiz?' },
+  research: { en: 'Which hypothesis shall we test?', uz: 'Qaysi gipotezani tekshiramiz?' },
 }
 
 const ROOMS: { id: Env; name: L10n; icon: typeof Sparkles }[] = [

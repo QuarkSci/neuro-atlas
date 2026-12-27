@@ -75,7 +75,12 @@ await p.waitForSelector('.ai-model-btn')
 check((await p.$$('.ai-rooms button')).length === 2 && (await p.$$('.ai-modes button')).length === 3, 'two rooms, three ways to study')
 check((await text('.ai-model-btn')).includes('Claude Haiku 5.5'), 'the model stands in the box')
 await wait(700)
+check(
+  (await p.$$('.ai-hello .quark-mark')).length === 1 && (await p.$$('.ai-messages button')).length === 0,
+  `an empty room holds the logo and one line: ${await text('.ai-hello')}`,
+)
 await fits('chat')
+await shot('0-empty')
 await ask(en ? 'Where is the thalamus?' : 'Talamus qayerda?')
 let d = await db()
 check(d.spent > 0 && !Object.keys(d.holds).length, `an answer was charged (${d.spent} µ$) and its hold returned`)
@@ -177,7 +182,11 @@ await idle()
 check(!Object.keys((await db()).holds).length, 'a stopped answer gives its hold back')
 // The limit runs out.
 await spend(100000)
-await p.waitForSelector('.ai-out')
+await p.waitForSelector('.ai-limit')
+check(
+  (await p.$$('.ai-context')).length === 1 && (await p.$eval('.ai-limit', (e) => e.offsetHeight)) < 60,
+  `the limit is one quiet line behind the box: ${(await text('.ai-limit')).replace(/\s+/g, ' ')}`,
+)
 await p.type('.ai-composer textarea', 'draft')
 await p.keyboard.press('Enter')
 await wait(200)
@@ -185,8 +194,12 @@ check(!(await p.evaluate(() => __ai.getState().busy)) && (await p.$eval('.ai-com
 await wait(700)
 await shot('5-limit')
 await fits('limit')
-await p.click('.ai-out button')
-check(!(await p.$('.ai-out')) && (await text('.ai-model-btn')).includes('GPT-6 Luna'), 'one press moves to a model of the same maker that still fits')
+await p.click('.ai-limit button')
+check(!(await p.$('.ai-limit')) && (await text('.ai-model-btn')).includes('GPT-6 Luna'), 'one press moves to a model of the same maker that still fits')
+await spend(120000)
+await wait(900)
+check(!!(await p.$('.ai-limit')) && !(await p.$('.ai-limit button')) && !!(await p.$('.ai-brain-btn .full')), 'with nothing left no other model is offered and the brain is empty')
+await shot('5-empty')
 await spend(36000)
 await p.click('.ai-brain-btn')
 await wait(900)
