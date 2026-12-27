@@ -1808,3 +1808,4 @@ Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o
   (`edge` sakrashi → `fwidth` katta; qutidan tashqari qiymat uning bo'sh hoshiyasi bilan bir xil bo'lishi shart); (3) telefonda panel va karta modelni to'sardi.
 - Joylashuv: 1024 px dan keng oynada panel karta yonida; torroqda uning o'rnida (`StrokePanel.tsx`, `ROOM`), telefonda pastki varaq.
 - Ma'lum: miyachaning chap va o'ng yarmi orasidagi tirqishdan orqadagi rang 1 pikselda xira bilinadi (PICA).
+- `int/rl` ga birlashtirildi: 2026-12-27, `2701cb9`; u yerda `or-verify` 27/27 va atlasning 14 ta sinovi qayta o'tdi.

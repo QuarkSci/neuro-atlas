@@ -2,20 +2,20 @@
 
 **Atlas ishining yagona boshlanish hujjati.** Yangi chatga pastdagi "1. Asosiy prompt" ni nusxalang; aniq ish tanlagan bo'lsangiz, 2-bo'limdagi promptni.
 Tafsilot: `docs/HISTORY.md` (kerakli bo'limni `grep` qiling). Jarrohlik simulyatori: `docs/handoff/NEW-CHAT.md`.
-Bu hujjatning eng yangi nusxasi `atlas/stroke-mri` branchida (`.claude/worktrees/atlas-pro`). `neuro-atlas-sx` dagi nusxa birlashtirilguncha eski.
+Bu hujjatning eng yangi nusxasi `atlas/focal-mri` branchida (`.claude/worktrees/atlas-pro`), u birlashtirilguncha `neuro-atlas-sx` dagi nusxa ham to'g'ri.
 
 ## Holat
 
 | Nima | Qayerda | Holat |
 |---|---|---|
-| Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`3732e92`), **GitHub'ga yuborilmagan** |
+| Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`2701cb9`), **GitHub'ga yuborilmagan** |
 | Asosiy OR | `sx/main` (`a6046ae`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
 | `master` | `/Users/apple/Documents/Loyihalar/neuro-atlas` (`60d6655`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
-| Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/stroke-mri` | insult MRI'da va 3D modelning o'z kesimida, 10 arteriyada tekshirilgan: commit qilingan, **`int/rl` ga birlashtirilmagan**, yuborilmagan |
+| Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/focal-mri` | erkin o'choqlar MRI'da: namuna boshlangan |
 
-**Xavf:** `int/rl` va `atlas/stroke-mri` dagi commitlar faqat shu Mac'da (`git log --oneline atlas/stroke-mri --not --remotes`). Disk buzilsa, yo'qoladi. Yuborish uchun foydalanuvchi roziligi kerak.
+**Xavf:** `int/rl` dagi commitlar faqat shu Mac'da (`git log --oneline int/rl --not --remotes`). Disk buzilsa, yo'qoladi. Yuborish uchun foydalanuvchi roziligi kerak.
 
-## Qilindi (oxirgi qatordan boshqa hammasi `int/rl` da)
+## Qilindi (hammasi `int/rl` da)
 
 | Ish | HISTORY bo'limi |
 |---|---|
@@ -27,9 +27,9 @@ Bu hujjatning eng yangi nusxasi `atlas/stroke-mri` branchida (`.claude/worktrees
 | Kesimlarda MRI: T1, T2, PD, 7T, slayder, klinik ko'rinish, o'lchash, DBS nishonlari | KESIMDA MRI |
 | Butun bosh MRI'si uch tekislikda; insult 10 arteriya, 45 shox; MRI, Yo'lak, Insult tugmalari hamma joyda | HAMMA JOYDA |
 | 3D modelning o'z kesimida MRI: T1, T2, butun bosh, to'qima bilan aralashtirish, yorqinlik va kontrast | KESIMDA MRI 3D |
-| Insult MRI'da va modelning o'z kesimida, 1 soatdan 6 oygacha: DWI, ADC, FLAIR, T2, T1 (`atlas/stroke-mri`) | INSULT MRI'DA |
+| Insult MRI'da va modelning o'z kesimida, 1 soatdan 6 oygacha: DWI, ADC, FLAIR, T2, T1 | INSULT MRI'DA |
 
-Oxirgi tekshiruv (2026-12-25, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 10 ta sinovi, tsc va build xatosiz.
+Oxirgi tekshiruv (2026-12-27, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 14 ta sinovi, tsc va build xatosiz.
 
 ## Hozir qilinayotgan ish
 
@@ -126,12 +126,7 @@ Telefondan shu Mac'dagi saytga bir xil Wi-Fi orqali qanday kirishni oddiy qadaml
 (MRI, yo'lak, insult, kub, kesim, panellar). Men topganlarimni yozaman, siz sababini topib tuzatasiz. Yangi branchda ishlang, birlashtirmang.
 ```
 
-### D. Insultni int/rl ga birlashtirish (bu promptni yuborish = rozilik)
-
-```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Roziman: atlas/stroke-mri ni int/rl ga --no-ff bilan birlashtiring,
-int/rl ning o'zida testlarni qayta o'tkazing, CONTINUE.md dagi holat va yo'llarni yangilang. GitHub'ga yubormang.
-```
+### D. (bajarildi) Insult int/rl ga birlashtirildi: 2026-12-27, `2701cb9`
 
 ### E. GitHub'ga yuborish va sx/main (bu promptni yuborish = rozilik)
 
