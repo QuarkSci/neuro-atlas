@@ -13,10 +13,11 @@ const y = (r: number) => H - 22 - (Math.min(r, TOP) / TOP) * (H - 32)
 const steps = Array.from({ length: 121 }, (_, i) => hoursOf(i / 120))
 const curves = STROKE_KINDS.map((k) => ({ k, d: `M${steps.map((h) => `${x(h).toFixed(1)},${y(lookAt(h)[k]).toFixed(1)}`).join('L')}` }))
 
-/** How old the stroke on the MRI is, what each sequence shows at that age, and the curves behind it. `small`: a perforator infarct of lacunar size. */
-export function StrokeAge({ small }: { small: boolean }) {
+/** How old the stroke on the MRI is, what each sequence shows at that age, and the curves behind it. `small`: a perforator infarct of lacunar size. `own`: the age of one lesion among several, instead of the shared one. */
+export function StrokeAge({ small, own }: { small: boolean; own?: { hours: number; setHours: (h: number) => void } }) {
   const l = useL()
-  const { hours, setHours } = useStroke()
+  const shared = useStroke()
+  const { hours, setHours } = own ?? shared
   const [expert, setExpert] = useState(false)
   const stage = stageAt(hours)
   const look = lookAt(hours)

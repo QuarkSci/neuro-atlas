@@ -207,6 +207,19 @@ export const MRI_TEXT = {
   },
   lesion: { en: 'Lesion', uz: "O'choq" },
   lesionMl: { en: 'Lesion volume', uz: "O'choq hajmi" },
+  lesions: { en: 'Lesions', uz: "O'choqlar" },
+  allMl: { en: 'All lesions', uz: "Hamma o'choq" },
+  offBrain: { en: 'Outside the brain on this scan', uz: 'Bu MRI da miyadan tashqarida' },
+  ages: { en: 'Each its own age', uz: 'Har biri alohida yoshda' },
+  agesHint: {
+    en: 'The slider now ages the chosen lesion only. A fresh infarct among old ones: bright on DWI and dark on ADC, while the old ones are dark on DWI and bright on T2.',
+    uz: "Endi slayder faqat tanlangan o'choqning yoshini o'zgartiradi. Eskilar orasidagi yangi infarkt DWI da yorug', ADC da qora; eskilari DWI da qora, T2 da yorug'.",
+  },
+  touching: { en: 'Lesions that touch are drawn as one infarct.', uz: "Bir-biriga tegib turgan o'choqlar bitta infarkt bo'lib chizilgan." },
+  notMs: {
+    en: 'Drawn as infarcts. Multiple sclerosis lesions look different on MRI.',
+    uz: "Infarkt sifatida chizilgan. Tarqoq skleroz o'choqlari MRI da boshqacha ko'rinadi.",
+  },
   movedWay: { en: 'Corridor: carried over from the 3D model.', uz: "Yo'lak 3D modeldan ko'chirilgan." },
   moved: {
     en: 'The model is another head: expect about 6 mm of error. Not for planning an operation.',

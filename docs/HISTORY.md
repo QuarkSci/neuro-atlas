@@ -1810,13 +1810,17 @@ Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o
 - Ma'lum: miyachaning chap va o'ng yarmi orasidagi tirqishdan orqadagi rang 1 pikselda xira bilinadi (PICA).
 - `int/rl` ga birlashtirildi: 2026-12-27, `2701cb9`; u yerda `or-verify` 27/27 va atlasning 14 ta sinovi qayta o'tdi.
 
-### Erkin o'choqlar MRI'da (2026-12-27, `atlas/focal-mri`, namuna, hali ma'qullanmagan)
+### Erkin o'choqlar MRI'da (2026-12-27, `atlas/focal-full`, to'liq)
 
-- Shikastlanish → Nuqta da qo'yilgan tanlangan o'choq MRI'da infarkt sifatida ko'rinadi ("MRI da, infarkt sifatida"): DWI, ADC, FLAIR, T2, T1, 1 soat – 6 oy. Signal modeli insultniki (`scene/mriStroke.ts`).
-- `scene/mriBall.ts` `ballOnScan()`: plastinkadagi disk shar deb olinadi, miya niqobi bilan kesiladi; joyi `focalMni` → `toScan`. `useMri.focus`, `showFocus()`.
-- Aniqlik: diensefalon, bazal yadrolar va o'rta miya plastinkalaridagi 124 ta tuzilma markazi MRI'dagi o'z tuzilmasidan o'rtacha 1,9 mm chetda (`toScan` siz 2,8 mm). Ko'prik va uzunchoq miyada o'lchanmagan, mos yorliq yo'q.
-- Tekshirildi: `shot-focalmri` (kapsula va ko'prik; kompyuter, telefon o'lchami), `shot-strokemri`, `shot-use mri|plan`, WebKit, tsc, build. Qilinmagan: `or-verify`, qolgan atlas sinovlari, ikki rang rejimi, haqiqiy telefon, Firefox.
-- Chegara: faqat bitta (tanlangan) o'choq; skleroz o'choqlari kirmagan.
+- Shikastlanish → Nuqta dagi o'choqlar MRI'da infarkt sifatida ko'rinadi: bittasi "MRI da, infarkt sifatida", bir nechtasi "Barcha o'choqlar MRI da, infarkt sifatida". DWI, ADC, FLAIR, T2, T1, 1 soat – 6 oy. Signal modeli insultniki (`scene/mriStroke.ts`).
+- **Bir nechta o'choq:** raqamli nishon va ro'yxat, har birining va hammasining hajmi. Har infarkt alohida chiziladi (`drawStrokes`), chunki chandiq kengligi o'choq hajmiga bog'liq. Tegib turganlari bitta infarkt: bitta chegara, yosh, hajm (`ballsOnScan`, `BallGroup`).
+- **Mutaxassis uchun:** "Har biri alohida yoshda": eski infarktlar orasidan yangisini DWI/ADC bo'yicha topish.
+- `scene/mriBall.ts`: plastinkadagi disk shar deb olinadi, miya niqobi bilan kesiladi. `useMri.foci`, `focus`, `showFoci()`.
+- **Miya ustunining joylashuvi (`ui/plateOnScan.ts`):** model orqali ko'chirilganda pastki uzunchoq miya ~8 mm orqaga, K3 o'rta miya balandligiga tushardi; u yerda skanda nomli tuzilma yo'q, audit ko'rmagan, faqat ustma-ust rasm ko'rsatdi. Endi U1–U4, K1–K3, O1, O2 to'g'ridan-to'g'ri skanga qo'yiladi: ustunga perpendikulyar tekislik (15°), old chegara va kenglik T1'dan o'lchangan. O3 va yuqorisi eski yo'lda (`focalMni` → `toScan`), O3 da u aniqroq (2,6 va 3,1 mm). 3D model o'zgarmagan.
+- **Aniqlik** (`audit-focalmri`): 16 plastinkaning har tuzilmasiga 3 mm o'choq qo'yildi: hammasi miya ichida va to'g'ri tomonda; skanda nomi bor 114 tasida o'z tuzilmasigacha o'rtacha 1,8 mm, eng ko'pi 10,7 mm (B3, dumli yadro dumi). U1–K3 da millimetrda o'lchab bo'lmaydi: kontur va rasm bo'yicha tekshirilgan.
+- **Sinovdagi ikki xato:** qarama-qarshi tomon bilan solishtirish simmetrik ikki o'choqda 1,00 beradi (o'choq joyi almashtirildi); zsh `$a` ni bo'lmaydi, shuning uchun `"--phone --dark"` bitta so'z bo'lib, telefon aslida sinalmay qolgan edi.
+- Tekshirildi: `or-verify` 27/27, atlasning 18 sinovi, `shot-focalmri` (kompyuter va telefon o'lchami, yorug' va qora), WebKit (kompyuter o'lchami, qora), tsc, build. Haqiqiy telefon va Firefox sinalmagan.
+- Chegara: skleroz o'choqlari kirmagan, ular infarktdan boshqacha ko'rinadi (ekranda yozilgan).
 
 ## SAYT — yangi atlas quarkneuro.com da, operatsiya xonasisiz (2026-12-27, `release/site`)
 

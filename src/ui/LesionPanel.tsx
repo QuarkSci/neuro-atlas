@@ -12,7 +12,8 @@ import { plateLevel } from './pathTrace'
 import { CATEGORY } from './sectionStyle'
 import type { TerritoryOnPlate } from './lesionTerritory'
 import { cranialSigns, localiseWithSigns, type CranialFindings, type SignHit } from './lesionSigns'
-import { focalMni, focalPlate, type FocalLesion, type FocalSet } from './lesionFocal'
+import { focalPlate, type FocalLesion, type FocalSet } from './lesionFocal'
+import { focalOnScan } from './plateOnScan'
 import { FocusTime, McDonaldPanel } from './McDonaldPanel'
 import { msCase } from './mcdonald'
 import { focalLesson } from './focalLesson'
@@ -85,6 +86,8 @@ const TX = {
   msCase: { en: 'MS case', uz: 'TS keysi' },
   all3d: { en: 'All lesions in 3D', uz: "Barcha o'choqlar 3D da" },
   focalMri: { en: 'On MRI, as an infarct', uz: 'MRI da, infarkt sifatida' },
+  allMri: { en: 'All lesions on MRI, as infarcts', uz: "Barcha o'choqlar MRI da, infarkt sifatida" },
+  nFoci: { en: '{n} lesions', uz: "{n} ta o'choq" },
   focal3d: { en: 'This lesion in 3D', uz: "Shu o'choq 3D da" },
   zone3d: { en: 'Nearest territory in 3D', uz: 'Eng yaqin hudud 3D da' },
   msCaseHint: {
@@ -253,6 +256,21 @@ export function LesionPanel({
       const id = focalLesson(foci, set$)
       if (id) setLesson(id)
     }
+    // Lesions the time axis has not reached yet stay out, as they do on the plates.
+    const onScan = foci.flatMap((x, i) => {
+      const e = set$.each[i]
+      const place = e && focalOnScan(x)
+      if (!place) return []
+      const side = e.side === 'B' ? '' : `, ${l(TX[e.side]).toLowerCase()}`
+      return [{ ...place, n: i + 1, name: `${l(LEVEL_BY_ID.get(e.level)!.name)}${side}, ≈ ${(x.rMm * 2).toFixed(0)} mm`, ms: !!x.gd || !!x.t }]
+    })
+    const openMri = () => {
+      const at = Math.max(
+        0,
+        onScan.findIndex((x) => x.n === active + 1),
+      )
+      useMri.getState().showFoci(onScan, at, onScan.length > 1 ? l(TX.nFoci).replace('{n}', String(onScan.length)) : onScan[0].name)
+    }
     const remove = (i: number) => {
       point.setFoci(foci.filter((_, j) => j !== i))
       point.setActive(Math.max(0, Math.min(active > i ? active - 1 : active, foci.length - 2)))
@@ -337,6 +355,11 @@ export function LesionPanel({
             <h4>{l(TX.cranial)}</h4>
             {signTable(set$.signs)}
             <div className="lz-actions">
+              {onScan.length > 0 && (
+                <button className="sv-3d" data-opens="mri" onClick={openMri}>
+                  <Scan size={13} /> {l(TX.allMri)}
+                </button>
+              )}
               <button className="sv-3d" onClick={() => open3d()}>
                 <Box size={13} /> {l(TX.all3d)}
               </button>
@@ -396,16 +419,8 @@ export function LesionPanel({
               })}
             </div>
             <div className="lz-actions">
-              {f && focalMni(f) && (
-                <button
-                  className="sv-3d"
-                  data-opens="mri"
-                  onClick={() =>
-                    useMri
-                      .getState()
-                      .showFocus(focalMni(f)!, `${l(LEVEL_BY_ID.get(r.level)!.name)}${r.side === 'B' ? '' : `, ${l(TX[r.side]).toLowerCase()}`}, ≈ ${(rMm * 2).toFixed(0)} mm`)
-                  }
-                >
+              {!many && onScan.length > 0 && (
+                <button className="sv-3d" data-opens="mri" onClick={openMri}>
                   <Scan size={13} /> {l(TX.focalMri)}
                 </button>
               )}

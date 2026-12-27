@@ -2,7 +2,7 @@
 
 **Atlas ishining yagona boshlanish hujjati.** Yangi chatga pastdagi "1. Asosiy prompt" ni nusxalang; aniq ish tanlagan bo'lsangiz, 2-bo'limdagi promptni.
 Tafsilot: `docs/HISTORY.md` (kerakli bo'limni `grep` qiling). Jarrohlik simulyatori: `docs/handoff/NEW-CHAT.md`.
-Bu hujjatning eng yangi nusxasi `atlas/focal-mri` branchida (`.claude/worktrees/atlas-pro`), u birlashtirilguncha `neuro-atlas-sx` dagi nusxa ham to'g'ri.
+Erkin o'choqlar haqida eng yangi nusxa shu: `atlas/focal-full` branchi (`.claude/worktrees/atlas-pro`). `int/rl` dagi (`neuro-atlas-sx`) nusxa sayt va birlashtirishlar bo'yicha yangiroq bo'lishi mumkin: ikkalasini o'qing.
 
 ## Holat
 
@@ -11,7 +11,7 @@ Bu hujjatning eng yangi nusxasi `atlas/focal-mri` branchida (`.claude/worktrees/
 | Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`2701cb9`), GitHub bilan bir xil (`b48a6aa`, 2026-12-27) |
 | Asosiy OR | `sx/main` (`a6046ae`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
 | `master` | GitHub'da = `release/site`; Mac'dagi `/Users/apple/Documents/Loyihalar/neuro-atlas` papkasi hali eski (`60d6655`), `git pull` kerak | yangi atlas, saytga shu chiqadi |
-| Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/focal-mri` | erkin o'choqlar MRI'da: **namuna tayyor, foydalanuvchi hali ma'qullamagan**; GitHub'da ham bor |
+| Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/focal-full` | erkin o'choqlar MRI'da: **to'liq**, birlashtirilmagan, GitHub'da yo'q |
 | Jonli sayt | https://quarkneuro.com | yangi atlas, operatsiya xonasisiz (2026-12-27) |
 
 **Zaxira:** ikkala branch 2026-12-27 da foydalanuvchi roziligi bilan GitHub'ga yuborildi. Keyingi yuborishlar uchun yana rozilik kerak. **Xavf:** `public/meshes` dagi 89 ta yangi 3D fayl (91 MB) va `data/raw` git'da yo'q, faqat shu Mac'da.
@@ -34,15 +34,14 @@ Oxirgi tekshiruv (2026-12-27, `int/rl` ning o'zida): `or-verify` 27/27, atlasnin
 
 ## Hozir qilinayotgan ish
 
-**Erkin o'choqlar MRI'da, namuna** (`atlas/focal-mri`). Insult MRI'da va 3D kesimda to'liq tayyor, `int/rl` da.
-Ko'rish: http://localhost:3025 → kesimlardan B5 (ichki kapsula) → Shikastlanish → Nuqta → plastinkani bosing → "MRI da, infarkt sifatida".
-Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-focalmri.mjs <papka> [--phone]`.
+**Erkin o'choqlar MRI'da: to'liq tayyor** (`atlas/focal-full`), foydalanuvchi namunani ma'qullagan. `int/rl` ga birlashtirilmagan, saytda faqat bitta o'choqli namuna turibdi; ikkalasi uchun ham rozilik kerak.
+Ko'rish: http://localhost:3025 → B5 (ichki kapsula) → Shikastlanish → Nuqta → plastinkani bosing → "Yana o'choq" → "Barcha o'choqlar MRI da, infarkt sifatida".
+Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-focalmri.mjs <papka> [--phone] [--dark]` va `audit-focalmri.mjs` (papkasiz).
 
-1. **Avval foydalanuvchi javobi:** namuna ma'qulmi?
-2. Ma'qul bo'lsa: bir nechta o'choq MRI'da birga (hozir faqat tanlangani), qolgan plastinkalar, yorug' va qora rejim, `or-verify` to'liq, atlasning 14 ta sinovi, WebKit, hujjat, commit.
-3. Keyingi alohida ish: skleroz o'choqlari MRI'da. Ular infarktdan boshqacha ko'rinadi, namunaga kirmagan (`FocalLesion.t` va `gd` skleroz uchun).
-4. Modelda yo'q: shish va o'rta chiziq siljishi, qon quyilishi (SWI), penumbra va kollaterallar (PWI–DWI nomuvofiqligi), laminar nekroz.
-5. "Taxminiy" egri chiziq nuqtalariga manba topish (`src/data/strokeMri.ts`, `rough`).
+1. Foydalanuvchi ko'rigi, keyin rozilik bilan birlashtirish.
+2. Keyingi alohida ish: skleroz o'choqlari MRI'da. Ular infarktdan boshqacha ko'rinadi (`FocalLesion.t` va `gd` skleroz uchun).
+3. Modelda yo'q: shish va o'rta chiziq siljishi, qon quyilishi (SWI), penumbra va kollaterallar (PWI–DWI nomuvofiqligi), laminar nekroz.
+4. "Taxminiy" egri chiziq nuqtalariga manba topish (`src/data/strokeMri.ts`, `rough`).
 
 ## Sayt (quarkneuro.com)
 
@@ -59,12 +58,12 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 ## Oldinda
 
 **Birinchi navbatda (foydalanuvchi ishtirokida):**
-1. Foydalanuvchi ko'rigi: Safari'da http://localhost:3025 (erkin o'choq namunasi) va http://localhost:3021 (MRI, yo'lak). Hali fikr bildirmagan.
+1. Foydalanuvchi ko'rigi: Safari'da http://localhost:3025 (erkin o'choqlar) va http://localhost:3021 (MRI, yo'lak). Hali fikr bildirmagan.
 2. Haqiqiy telefonda sinash. Hozirgacha faqat telefon o'lchami taqlid qilingan. Firefox ham sinalmagan.
 3. `release/site` ni `int/rl` ga qaytarish (rozilik kerak).
 
 **Yangi imkoniyatlar (foydalanuvchi tanlaydi):**
-4. MRI'da o'choqlar: "Hozir qilinayotgan ish" ning 2-5-bandlari.
+4. MRI'da o'choqlar: "Hozir qilinayotgan ish" ning 2-4-bandlari.
 5. "Tarqatish" o'rniga "Insult". Hozircha "Tarqatish" joyida qoladi, bu foydalanuvchi qarori; o'zi aytmaguncha tegilmaydi.
 6. 7T MRI ning 0,1 mm asli (4,7 GB). Yuklash uchun rozilik kerak.
 7. Yo'lak: Frazier va Keen yo'llari (inion va eshituv yo'lini modelda ishonchli topish kerak).
@@ -108,7 +107,7 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 Neuro Atlas ishini davom ettiramiz. Avval shu hujjatni to'liq o'qing:
 /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md
 Keyin haqiqiy holatni tekshiring (git status, oxirgi commitlar, http://localhost:3025 va 3021 ishlayaptimi; ishlamasa, yoqing).
-Erkin o'choqlar MRI'da namunasi atlas/focal-mri branchida tayyor, men uni hali ma'qullamaganman: rasmini qayta ko'rsating va javobimni kuting.
+Erkin o'choqlar MRI'da atlas/focal-full branchida to'liq tayyor: rasmini ko'rsating, birlashtirishni mendan so'rang.
 Menga qisqa ayting: qayerdamiz, quarkneuro.com ishlayaptimi va "Oldinda" ro'yxatidan qaysi birini tavsiya qilasiz.
 Har ishda avval kichik namunani rasm bilan ko'rsating, ma'qullasam to'liq qiling, tekshiring va branchga commit qiling.
 Hammasi professional darajada bo'lsin, qancha vaqt ketishidan qat'iy nazar. Javoblar oddiy o'zbekcha.
@@ -123,16 +122,15 @@ Birlashtirish, GitHub'ga yuborish va saytga chiqarish faqat mening rozligim bila
 Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Men http://localhost:3025 ni ko'rdim, kamchiliklar:
 1) ...
 2) ...
-(rasmlar ilovada). atlas/focal-mri branchida davom eting, har birining sababini toping, tuzating, Safari dvigatelida ham tekshiring.
+(rasmlar ilovada). atlas/focal-full branchida davom eting, har birining sababini toping, tuzating, Safari dvigatelida ham tekshiring.
 Oldin/keyin rasmini ko'rsating va branchga commit qiling. Birlashtirmang.
 ```
 
-### B. Erkin o'choqlar: namunani to'liq qilish (bu promptni yuborish = namuna ma'qul)
+### B. Erkin o'choqlar: birlashtirish (bu promptni yuborish = `int/rl` ga birlashtirishga rozilik)
 
 ```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Erkin o'choqlar namunasi ma'qul.
-atlas/focal-mri branchida to'liq qiling: bir nechta o'choq MRI'da birga ko'rinsin, qolgan plastinkalarda ham tekshirilsin, yorug' va qora rejimda, telefonda ham.
-Klinik raqamlar manbali bo'lsin, topilmasa "taxminiy" deb yozing. Hamma testlardan keyin commit qiling, birlashtirmang.
+Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Erkin o'choqlar ma'qul.
+atlas/focal-full ni int/rl ga birlashtiring, testlardan qayta o'tkazing. GitHub'ga yubormang va saytga chiqarmang.
 ```
 
 ### C. Telefon va Firefox tekshiruvi
