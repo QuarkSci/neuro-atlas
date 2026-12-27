@@ -60,12 +60,13 @@ function blur(from: Uint8Array, [w, h, d]: V3, r: number) {
   return a
 }
 
-/** The same over three voxels, run straight through memory: this one has to keep up with a slider. The box's empty margin takes care of the ends. */
-function soften(from: Uint8Array, [w, h]: V3) {
+/** The same over three voxels, run straight through memory: this one has to keep up with a slider. `light`: the middle one counts twice. The box's empty margin takes care of the ends. */
+function soften(from: Uint8Array, [w, h]: V3, light = false) {
   let a = from
   for (const s of [1, w, w * h]) {
     const b = new Uint8Array(a.length)
-    for (let i = s, end = a.length - s; i < end; i++) b[i] = ((a[i - s] + a[i] + a[i + s]) * 21846) >> 16
+    if (light) for (let i = s, end = a.length - s; i < end; i++) b[i] = (a[i - s] + 2 * a[i] + a[i + s] + 2) >> 2
+    else for (let i = s, end = a.length - s; i < end; i++) b[i] = ((a[i - s] + a[i] + a[i + s]) * 21846) >> 16
     a = b
   }
   return a
@@ -129,13 +130,14 @@ function slab({ list, from, to }: Lesion, axis: number, at: number, reach: numbe
   for (let q = 0; q < near.length; q += 3) v[((near[q + 2] - lo[2]) * n[1] + near[q + 1] - lo[1]) * n[0] + near[q] - lo[0]] = 255
   return { lo, n, v }
 }
-const edgeAt = (l: Lesion, axis: number, at: number) => {
+const edgeAt = (l: Lesion, axis: number, at: number, small: boolean) => {
   const b = slab(l, axis, at, 1)
-  return b && { ...b, v: soften(b.v, b.n) }
+  return b && { raw: b, soft: { ...b, v: soften(b.v, b.n) }, light: small ? { ...b, v: soften(b.v, b.n, true) } : null }
 }
-const coreAt = (l: Lesion, axis: number, at: number) => {
+/** How far inside the infarct a voxel lies. The wide kernel leaves about 5 mm of scar around the hollow, the narrow one about 2 mm. */
+const coreAt = (l: Lesion, axis: number, at: number, narrow: boolean) => {
   const b = slab(l, axis, at, 5)
-  return b && { ...b, v: blur(blur(b.v, b.n, 3), b.n, 2) }
+  return b && { ...b, v: narrow ? blur(blur(b.v, b.n, 1), b.n, 1) : blur(blur(b.v, b.n, 3), b.n, 2) }
 }
 
 const step = (a: number, b: number, v: number) => {
@@ -194,8 +196,14 @@ function cutOf(mask: Uint8Array, lesion: Lesion | null, old: boolean, id: PlaneI
     brain = new Float32Array(w * h)
   const axis = id === 'axial' ? 2 : id === 'coronal' ? 1 : 0
   const layer = (id === 'axial' ? w0.z : id === 'coronal' ? w0.y : w0.x) >> 1
-  const edge = lesion && edgeAt(lesion, axis, layer)
-  const core = lesion && old ? coreAt(lesion, axis, layer) : null
+  // 1 up to 3 ml, 0 from 8 ml (a voxel is 1 mm³). The soft border wipes out an infarct only one or two mm wide, so a small one
+  // gets a lighter border, and a mere speck counts by its bare voxels. Its scar is thin, for within the wide one it could never hollow out.
+  const count = lesion ? lesion.to - lesion.from : 0
+  const small = lesion ? 1 - step(3000, 8000, count) : 0
+  const speck = lesion ? 1 - step(150, 400, count) : 0
+  const edge = lesion && edgeAt(lesion, axis, layer, small > 0)
+  const wideCore = lesion && old && small < 1 ? coreAt(lesion, axis, layer, false) : null
+  const thinCore = lesion && old && small > 0 ? coreAt(lesion, axis, layer, true) : null
   /** Odd voxels lie between two of the 1 mm grid: the mean of the eight around. */
   const mean = (a: Uint8Array, q: number, dx: number, dy: number, dz: number) =>
     (a[q] + a[q + dx] + a[q + dy] + a[q + dx + dy] + a[q + dz] + a[q + dx + dz] + a[q + dy + dz] + a[q + dx + dy + dz]) / 8
@@ -219,8 +227,11 @@ function cutOf(mask: Uint8Array, lesion: Lesion | null, old: boolean, id: PlaneI
       const r = mask[m]
       brain[o] = r >= 120 ? 1 : r < 80 ? 0 : Math.max(0, Math.min(1, (mean(mask, m, x & 1, (y & 1) * MX, (z & 1) * MX * MY) - 99) / 7))
       if (!edge) continue
-      share[o] = step(64, 191, inBox(edge, x, y, z))
-      if (core && share[o]) hollow![o] = share[o] * step(199, 255, inBox(core, x, y, z))
+      share[o] = step(64, 191, inBox(edge.soft, x, y, z))
+      if (edge.light && share[o] < 1) share[o] = Math.max(share[o], small * step(38, 140, inBox(edge.light, x, y, z)), speck && (speck * inBox(edge.raw, x, y, z)) / 255)
+      if (!hollow || !share[o]) continue
+      const deep = (b: Box | null) => (b ? step(199, 255, inBox(b, x, y, z)) : 0)
+      hollow[o] = share[o] * (small * deep(thinCore) + (1 - small) * deep(wideCore))
     }
   const cut = { share, hollow, brain }
   cuts = [{ key, lesion, mask, cut }, ...cuts].slice(0, 3)

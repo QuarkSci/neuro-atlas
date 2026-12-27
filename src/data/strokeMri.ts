@@ -155,6 +155,11 @@ export const STROKE_MRI_TEXT = {
     'Modelled picture, not a patient: the whole territory is taken as dead, without collaterals, swelling or bleeding. Do not use it to date a real stroke.',
     "Tasvir modellashtirilgan, bemor rasmi emas: butun hudud o'lgan deb olingan, yordamchi qon yo'llari, shish va qon quyilishi hisobga olinmagan. Haqiqiy insult vaqtini aniqlash uchun emas.",
   ),
+  // Loos 2012: 94 % of 82 after 2 years. Lee 2017: 52 % of 64 after 23 months on average, 14 to 8 mm. Moreau 2012: at 90 days T1 94 %, FLAIR in brain stem and thalamus 10 of 18.
+  small: t(
+    'Most small deep infarcts hollow out and shrink: a cavity was found in 52 % to 94 % after about two years. In the thalamus and brain stem FLAIR showed it in only 10 of 18 patients, so look at T1 as well. The cavity is always drawn here, the shrinking is not.',
+    "Kichik chuqur infarktlarning ko'pida bo'shliq hosil bo'ladi va o'choq kichrayadi: taxminan ikki yildan keyin bo'shliq 52–94 % bemorda topilgan. Talamus va miya ustunida FLAIR uni 18 bemordan faqat 10 tasida ko'rsatgan, shuning uchun T1 ga ham qarang. Bu yerda bo'shliq doim chizilgan, kichrayish chizilmagan.",
+  ),
   expert: t('For specialists: signal over time', "Mutaxassis uchun: signal vaqt bo'yicha"),
   ratio: t('Infarct signal ÷ healthy side', "O'choq signali ÷ sog'lom tomon"),
   mismatch: t('DWI–FLAIR mismatch: seen on DWI, not on FLAIR.', "DWI–FLAIR nomuvofiqligi: DWI da ko'rinadi, FLAIR da yo'q."),
@@ -169,6 +174,9 @@ export const STROKE_MRI_REFS = [
   { label: 'Schlaug 1997', url: 'https://doi.org/10.1212/wnl.49.1.113' },
   { label: 'Lansberg 2001', url: 'https://pubmed.ncbi.nlm.nih.gov/11290470/' },
   { label: "O'Brien 2004", url: 'https://doi.org/10.1007/s00234-004-1230-2' },
+  { label: 'Loos 2012', url: 'https://doi.org/10.1161/STROKEAHA.112.660076' },
+  { label: 'Moreau 2012', url: 'https://doi.org/10.1161/STROKEAHA.111.647859' },
+  { label: 'Lee 2017', url: 'https://doi.org/10.1016/j.jstrokecerebrovasdis.2017.01.017' },
   { label: 'PRE-FLAIR 2011', url: 'https://doi.org/10.1016/S1474-4422(11)70192-2' },
   { label: 'WAKE-UP 2018', url: 'https://doi.org/10.1056/NEJMoa1804355' },
 ]

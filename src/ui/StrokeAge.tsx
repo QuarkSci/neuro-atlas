@@ -13,8 +13,8 @@ const y = (r: number) => H - 22 - (Math.min(r, TOP) / TOP) * (H - 32)
 const steps = Array.from({ length: 121 }, (_, i) => hoursOf(i / 120))
 const curves = STROKE_KINDS.map((k) => ({ k, d: `M${steps.map((h) => `${x(h).toFixed(1)},${y(lookAt(h)[k]).toFixed(1)}`).join('L')}` }))
 
-/** How old the stroke on the MRI is, what each sequence shows at that age, and the curves behind it. */
-export function StrokeAge() {
+/** How old the stroke on the MRI is, what each sequence shows at that age, and the curves behind it. `small`: a perforator infarct of lacunar size. */
+export function StrokeAge({ small }: { small: boolean }) {
   const l = useL()
   const { hours, setHours } = useStroke()
   const [expert, setExpert] = useState(false)
@@ -50,6 +50,7 @@ export function StrokeAge() {
       <p className="sa-stage">
         <b>{l(stage.name)}.</b> {l(stage.read)}
       </p>
+      {small && hours >= 21 * 24 && <p className="sa-stage">{l(S.small)}</p>}
       <button className="co-more" aria-expanded={expert} onClick={() => setExpert(!expert)}>
         {l(S.expert)} <ChevronDown size={14} />
       </button>

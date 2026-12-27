@@ -1779,3 +1779,13 @@ Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o
   To'liq tekshiruv: `or-verify` 27/27; atlas sinovlari: `shot-use` ×3, `shot-stroke` ×2, `shot-corridor`, `shot-cutmri`, `shot-mri`, `shot-views` o'tdi; keyin faqat `mriStroke.ts` tezlashtirildi,
   undan so'ng `shot-strokemri` (kompyuter, telefon o'lchami), `shot-use` ×3, WebKit, tsc va build qayta o'tdi. Haqiqiy telefonda va Firefox'da sinalmagan.
 - **Holat:** commit `atlas/stroke-mri` da, `int/rl` ga birlashtirilmagan, GitHub'ga yuborilmagan.
+
+### Kichik o'choqlar MRI'da (2026-12-27, `atlas/stroke-mri`)
+
+- **Topildi** (`scripts/audit-smallstroke.mjs` hududning o'z piksellarini sog'lom rasm bilan solishtiradi): 0,15 ml dan kichik o'choqda signal 0–72 % edi, yumshoq chegara (3 mm) uni yeb qo'yardi;
+  talamus va yon ko'prikda 6 oydan keyin bo'shliq chiqmasdi, chunki 5 mm chandiq butun o'choqni egallardi.
+- **Tuzatildi** (`scene/mriStroke.ts`, `cutOf`): 3 ml gacha yengil chegara va ~2 mm chandiq, 8 ml dan boshlab avvalgisi, orasida silliq o'tish; 0,4 ml dan kichigida hududning o'z nuqtalari ham sanaladi.
+  Chandiq qalinligi taxminiy. O'rta miya arteriyasining katta insulti piksel darajasida o'zgarmadi.
+- **Ko'rinish:** 4,2 ml gacha (20 mm li shar) MRI 2× da ochiladi; chuqur shoxlarda 3 haftadan keyin izoh: bo'shliq 52–94 % (Lee 2017, Loos 2012), talamus va miya ustunida FLAIR 18 dan 10 (Moreau 2012), T1 ga qarash kerak.
+  Uchala maqolaning faqat annotatsiyasi o'qilgan. Kichrayish chizilmagan, ekranda yozilgan.
+- Tekshiruv: `or-verify` 27/27, atlasning 13 ta sinovi, WebKit, tsc, build. SABOQ: `shot-cutmri.mjs` natija papkasini o'zi ochmaydi, oldin `mkdir -p`.

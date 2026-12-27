@@ -21,6 +21,9 @@ type V3 = [number, number, number]
 const ORDER: PlaneId[] = ['axial', 'coronal', 'sagittal']
 const LETTER = ['x', 'y', 'z']
 const ZOOMS = [1, 2, 4]
+/** Arteries and branches that feed only deep tissue: a small infarct there is a lacunar one. A ball 20 mm wide, the usual upper limit, holds 4.2 ml. */
+const PERFORATOR = /^(pons|acha\/|pca\/(thalamic|midbrain)|(mca|aca)\/deep)/
+const LACUNE_ML = 4.2
 
 /** A corridor in the viewer: the line, how far along it the tip is, and the tube's width. */
 interface Way {
@@ -244,6 +247,8 @@ function Viewer() {
     placed.current = true
     setAt(lost.centre)
     setCentre(lost.centre)
+    // A few millimetres in a whole head are easy to miss.
+    if (lost.ml != null && lost.ml <= LACUNE_ML) setZoom(2)
   }, [lost, parts])
   // The three planes follow the tip of the instrument.
   useEffect(() => {
@@ -383,7 +388,7 @@ function Viewer() {
           <b>{Math.round(clot.mm)} mm</b>
         </label>
       )}
-      {clot && <StrokeAge />}
+      {clot && <StrokeAge small={!!lost?.ml && lost.ml <= LACUNE_ML && PERFORATOR.test(`${st.artery}/${st.branch}`)} />}
       {line && (
         <label className="mv-slide">
           <span>
