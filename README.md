@@ -46,25 +46,25 @@ npm run dev        # http://localhost:3019
 npm run build      # TypeScript tekshiruvi + dist/ ga yig'ish
 ```
 
-> **3D meshlar (`public/meshes/`):** 1637 ta `.glb` fayl (siqilmagan holda ~196 MB, Draco bilan **~21 MB**) `.gitignore` da turadi. Ularni hosil qilish retsepti [`pipeline/README.md`](pipeline/README.md) da, Draco bilan siqish va GitHub Release'ga chiqarish esa quyida keltirilgan.
+> **3D meshlar (`public/meshes/`):** saytga 1682 ta `.glb` fayl va to'qima hajmi kerak (siqilmagan holda ~201 MB, Draco bilan **~25 MB**), ular `.gitignore` da turadi. Ularni hosil qilish retsepti [`pipeline/README.md`](pipeline/README.md) da, Draco bilan siqish va GitHub Release'ga chiqarish esa quyida keltirilgan.
 
 ### Draco bilan siqish va Deploy (GitHub Pages + Release)
 
 ```bash
-# 1. public/meshes/ ichidagi GLB'larni Draco bilan siqish va Release arxivini yaratish (~196 MB -> ~21 MB):
-pipeline/.venv/bin/python pipeline/tools/draco_meshes.py \
+# 1. Saytga kerakli modellar (parts.json) va to'qima hajmi, bo'sh papkaga (~201 MB -> ~25 MB):
+pipeline/.venv/bin/python pipeline/tools/draco_meshes.py --site \
   --src public/meshes \
   --out /tmp/neuro-atlas-meshes-draco \
   --tar /tmp/meshes-draco.tar.gz
 
-# 2. GitHub Release ('meshes-v1') yaratib, arxivni asset sifatida yuklash:
-gh release create meshes-v1 /tmp/meshes-draco.tar.gz \
+# 2. YANGI raqamli Release yaratib (eskisi ustidan yozilmaydi, orqaga qaytish uchun kerak) va deploy.yml dagi tegni yangilab, arxivni asset sifatida yuklash:
+gh release create meshes-v2 /tmp/meshes-draco.tar.gz \
   --repo QuarkSci/neuro-atlas \
-  --title "3D Meshes v1 (Draco)" \
-  --notes "Draco-compressed GLB meshes for Neuro Atlas (1637 files, 21 MB)."
+  --title "3D Meshes v2 (Draco)" \
+  --notes "Draco-compressed GLB meshes for Neuro Atlas (1682 files + tissue volume, 25 MB)."
 ```
 
-- **Standart deploy (`.github/workflows/deploy.yml`):** `master` ga har push bo'lganda workflow `meshes-v1` (yoki `vars.MESH_RELEASE_TAG`) relizidan `meshes-draco.tar.gz` assetini yuklab olib `public/meshes/` ga yoyadi va GitHub Pages artefaktiga qo'shadi (bir xil origin — CORS muammosi yo'q, sahifa ~21 MB mesh to'plami bilan tez yuklanadi).
+- **Standart deploy (`.github/workflows/deploy.yml`):** `master` ga har push bo'lganda workflow `meshes-v2` (yoki `vars.MESH_RELEASE_TAG`) relizidan `meshes-draco.tar.gz` assetini yuklab olib `public/meshes/` ga yoyadi va GitHub Pages artefaktiga qo'shadi (bir xil origin — CORS muammosi yo'q, sahifa ~25 MB to'plam). Chiqishdan oldin `scripts/check-site.mjs` ishlaydi: model yetishmasa yoki operatsiya xonasi kodi qolsa, deploy to'xtaydi va eski sayt joyida qoladi.
 - **Maxsus CDN / tashqi URL (`VITE_MESH_BASE`):** Agar meshlarni alohida CDN yoki tashqi manzildan bermoqchi bo'lsangiz, `VITE_MESH_BASE=https://.../meshes/` muhit o'zgaruvchisini bering (`src/scene/loader.ts` uni avtomatik o'qiydi, standart qiymati `${BASE_URL}meshes/`).
 - **Lokal Draco decode:** Three.js `DRACOLoader` dekoder fayllari (`draco_decoder.wasm`, `draco_wasm_wrapper.js`, `draco_decoder.js`) `public/draco/` ichida saqlanadi — tashqi CDN talab qilinmaydi.
 

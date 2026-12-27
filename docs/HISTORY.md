@@ -1817,3 +1817,11 @@ Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o
 - Aniqlik: diensefalon, bazal yadrolar va o'rta miya plastinkalaridagi 124 ta tuzilma markazi MRI'dagi o'z tuzilmasidan o'rtacha 1,9 mm chetda (`toScan` siz 2,8 mm). Ko'prik va uzunchoq miyada o'lchanmagan, mos yorliq yo'q.
 - Tekshirildi: `shot-focalmri` (kapsula va ko'prik; kompyuter, telefon o'lchami), `shot-strokemri`, `shot-use mri|plan`, WebKit, tsc, build. Qilinmagan: `or-verify`, qolgan atlas sinovlari, ikki rang rejimi, haqiqiy telefon, Firefox.
 - Chegara: faqat bitta (tanlangan) o'choq; skleroz o'choqlari kirmagan.
+
+## SAYT — yangi atlas quarkneuro.com da, operatsiya xonasisiz (2026-12-27, `release/site`)
+
+- **Yashirish:** `src/ui/simulator.tsx` atlasdan operatsiya xonasi va kameraga yagona eshik. `VITE_SIMULATOR=off` da vite uni `simulator.none.tsx` bilan almashtiradi: kod, tugma va fayllar (`or/`, `models/`) saytda yo'q.
+- **3D fayllar:** `draco_meshes.py --site` katalogdagi 1682 model va to'qima hajmini oladi: 201 → 22 MB, arxiv 25 MB (`meshes-v2`). Har model asli bilan solishtirildi: eng katta siljish 0,024 mm, o'rtacha 0,0015 mm.
+- **Topildi:** yuklash ko'rsatkichi 95 % da qolardi. Faqat ishlab chiqish serverida: StrictMode bekor qilgan birinchi yuklash ko'rsatkichni 100 dan qaytarardi (`SceneView.tsx`). Tuzatilgach 6/6.
+- **Tekshiruv:** atlasning 18 sinovi siqilgan modellar bilan; `or-verify` 27/27 mahalliy (simulyatorli) nusxada; `shot-site.mjs` tayyor nusxada kompyuter va telefon o'lchami, qora va yorug'; WebKit. Haqiqiy telefon va Firefox sinalmagan.
+- Erkin o'choqlar MRI'da (bitta o'choqli namuna) ham saytga chiqdi: foydalanuvchi "qolgan hammasini chiqar" dedi.

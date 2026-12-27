@@ -10,9 +10,9 @@ Bu hujjatning eng yangi nusxasi `atlas/focal-mri` branchida (`.claude/worktrees/
 |---|---|---|
 | Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`2701cb9`), GitHub bilan bir xil (`b48a6aa`, 2026-12-27) |
 | Asosiy OR | `sx/main` (`a6046ae`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
-| `master` | `/Users/apple/Documents/Loyihalar/neuro-atlas` (`60d6655`) | GitHub'dan **1 commit orqada** (`0b10dba`: sayt domeni, 2026-12-26); atlasning yangi ishlari **yo'q** |
+| `master` | GitHub'da = `release/site`; Mac'dagi `/Users/apple/Documents/Loyihalar/neuro-atlas` papkasi hali eski (`60d6655`), `git pull` kerak | yangi atlas, saytga shu chiqadi |
 | Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/focal-mri` | erkin o'choqlar MRI'da: **namuna tayyor, foydalanuvchi hali ma'qullamagan**; GitHub'da ham bor |
-| Jonli sayt | https://quarkneuro.com, GitHub `master` dan o'zi yangilanadi | ishlayapti, lekin eski atlas; pastda "Saytga chiqarish" |
+| Jonli sayt | https://quarkneuro.com | yangi atlas, operatsiya xonasisiz (2026-12-27) |
 
 **Zaxira:** ikkala branch 2026-12-27 da foydalanuvchi roziligi bilan GitHub'ga yuborildi. Keyingi yuborishlar uchun yana rozilik kerak. **Xavf:** `public/meshes` dagi 89 ta yangi 3D fayl (91 MB) va `data/raw` git'da yo'q, faqat shu Mac'da.
 
@@ -44,25 +44,23 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 4. Modelda yo'q: shish va o'rta chiziq siljishi, qon quyilishi (SWI), penumbra va kollaterallar (PWI–DWI nomuvofiqligi), laminar nekroz.
 5. "Taxminiy" egri chiziq nuqtalariga manba topish (`src/data/strokeMri.ts`, `rough`).
 
-## Saytga chiqarish (quarkneuro.com)
+## Sayt (quarkneuro.com)
 
-**Sana belgilanmagan.** `master` ga har push saytni ~1 daqiqada yangilaydi (`.github/workflows/deploy.yml`). Yangi atlas saytda yo'q, chunki u `int/rl` da. 2026-12-27 da tekshirildi:
+**2026-12-27 da yangi atlas chiqarildi**, operatsiya xonasi va kamera funksiyalarisiz (foydalanuvchi qarori). Branch: `release/site` = `master`. Natijalar: HISTORY "SAYT".
 
-- `int/rl` ni GitHub'ga yuborishning o'zi saytni **o'zgartirmaydi**, faqat zaxira nusxa. Yuborildi: 2026-12-27.
-- `origin/master` + `int/rl` sinov birlashtirishida to'qnashuv yo'q (`git merge-tree`). Haqiqiy birlashtirish va build qilinmagan.
-- **To'siq 1, fayllar:** 22-noyabrdan keyin paydo bo'lgan 89 ta 3D fayl (qaysi biri faqat simulyatorga kerakligi ajratilmagan; 91 MB: `gross/sides`, `gross/sulci`, pardalar, pial tomirlar, `volume/tissue.bin.gz`) saytda yo'q, hammasi 404. Ular `meshes-v1` arxivida bo'lishi kerak.
-  `pipeline/tools/draco_meshes.py` faqat `.glb` ni oladi, `tissue.bin.gz` ni qo'shmaydi: vosita tuzatilishi kerak. Yangi arxiv alohida `meshes-v2` relizga qo'yiladi va `MESH_RELEASE_TAG` o'zgaruvchisi bilan ulanadi,
-  shunda eski sayt buzilmaydi va orqaga qaytish oson. Siqilgan fayllar bilan sayt avval shu Mac'da sinaladi.
-- **To'siq 2, qaror:** foydalanuvchi qarori bo'yicha simulyator va kamera kodi `master` ga qo'shilmaydi (`docs/SURGERY.md` 1-qoida, `docs/HANDS.md`). `int/rl` da esa atlas va simulyator birga. Foydalanuvchi tanlaydi:
-  (a) saytda simulyator yashiriladi, (b) simulyator ham chiqadi.
-- Tartib: qaror → arxiv → `master` dan sinov branchi, shu Mac'da build va testlar → foydalanuvchi ko'rigi → rozilik → `master` ga push → jonli saytni tekshirish.
+- `master` ga har push saytni ~1 daqiqada yangilaydi. **Rozilik har safar kerak.** Mahalliy serverda simulyator avvalgidek ochiladi, faqat sayt `VITE_SIMULATOR=off` bilan quriladi.
+- 3D fayllar `meshes-v2` relizida (1682 model + to'qima hajmi). Yangi model qo'shilsa: `draco_meshes.py --site` → yangi reliz (`meshes-v3`) → `deploy.yml` dagi teg. Eski reliz ustidan yozilmaydi.
+- Himoya: `scripts/check-site.mjs` deploydan oldin ishlaydi; biror fayl yetishmasa, eski sayt joyida qoladi.
+- Chiqarishdan oldin: toza klonda `npm ci`, arxivni ochish, `VITE_BASE=/ VITE_SIMULATOR=off npm run build`, `check-site.mjs`, `vite preview`, so'ng `node scripts/shot-site.mjs <url> <papka> [--phone] [--light]`. Oxirgisi jonli sayt uchun ham.
+- **Orqaga qaytarish:** `master` da chiqarish commitlarini `git revert` qilib push (`--force` siz). Eski holat: `0b10dba`, uning arxivi `meshes-v1` saqlanadi.
+- Keyingi qadam: `release/site` ni `int/rl` ga qaytarish (rozilik kerak), aks holda ikki yo'l ajralib ketadi.
 
 ## Oldinda
 
 **Birinchi navbatda (foydalanuvchi ishtirokida):**
 1. Foydalanuvchi ko'rigi: Safari'da http://localhost:3025 (erkin o'choq namunasi) va http://localhost:3021 (MRI, yo'lak). Hali fikr bildirmagan.
 2. Haqiqiy telefonda sinash. Hozirgacha faqat telefon o'lchami taqlid qilingan. Firefox ham sinalmagan.
-3. Saytga chiqarish. **Rozilik berilmagan**, G prompt.
+3. `release/site` ni `int/rl` ga qaytarish (rozilik kerak).
 
 **Yangi imkoniyatlar (foydalanuvchi tanlaydi):**
 4. MRI'da o'choqlar: "Hozir qilinayotgan ish" ning 2-5-bandlari.
@@ -110,7 +108,7 @@ Neuro Atlas ishini davom ettiramiz. Avval shu hujjatni to'liq o'qing:
 /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md
 Keyin haqiqiy holatni tekshiring (git status, oxirgi commitlar, http://localhost:3025 va 3021 ishlayaptimi; ishlamasa, yoqing).
 Erkin o'choqlar MRI'da namunasi atlas/focal-mri branchida tayyor, men uni hali ma'qullamaganman: rasmini qayta ko'rsating va javobimni kuting.
-Menga qisqa ayting: qayerdamiz, quarkneuro.com ga chiqarish uchun nima qoldi va "Oldinda" ro'yxatidan qaysi birini tavsiya qilasiz.
+Menga qisqa ayting: qayerdamiz, quarkneuro.com ishlayaptimi va "Oldinda" ro'yxatidan qaysi birini tavsiya qilasiz.
 Har ishda avval kichik namunani rasm bilan ko'rsating, ma'qullasam to'liq qiling, tekshiring va branchga commit qiling.
 Hammasi professional darajada bo'lsin, qancha vaqt ketishidan qat'iy nazar. Javoblar oddiy o'zbekcha.
 Birlashtirish, GitHub'ga yuborish va saytga chiqarish faqat mening rozligim bilan.
@@ -148,13 +146,13 @@ Telefondan shu Mac'dagi saytga bir xil Wi-Fi orqali qanday kirishni oddiy qadaml
 
 ### E. (bajarildi) GitHub'ga zaxira: 2026-12-27, `int/rl` va `atlas/focal-mri`
 
-### G. quarkneuro.com ga chiqarishga tayyorlash (push alohida rozilik bilan)
+### G. (bajarildi) quarkneuro.com ga chiqarildi: 2026-12-27
+
+### H. Keyingi yangilanishni saytga chiqarish (bu promptni yuborish = rozilik)
 
 ```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md dagi "Saytga chiqarish" bo'limini o'qing.
-Yangi atlasni quarkneuro.com ga chiqarishga tayyorlang. Avval mendan so'rang: simulyator saytda yashirilsinmi yoki u ham chiqsinmi.
-Keyin 3D fayllar arxivini tayyorlang (tissue.bin.gz ham), yangi branchda master bilan birlashtirib, saytni shu Mac'da siqilgan fayllar bilan sinang va rasmda ko'rsating.
-Reliz yaratish, master ga birlashtirish va push qilishdan oldin rozligimni so'rang.
+Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md dagi "Sayt" bo'limini o'qing.
+Roziman: tayyor yangi ishlarni quarkneuro.com ga chiqaring, operatsiya xonasi yashirin qolsin. Avval sayt nusxasini shu Mac'da to'liq sinang, keyin chiqaring va jonli saytni tekshiring.
 ```
 
 ### F. Jarrohlik simulyatori

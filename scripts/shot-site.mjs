@@ -143,7 +143,8 @@ try {
   await step('study: a section with its real slice, MRI and a lesion', async () => {
     await p.evaluate(() => document.querySelectorAll('.tab-group .tab')[1].click())
     await wait(1200)
-    if (!(await has('.sidebar.open, .sidebar'))) await click('[data-opens~="sidebar"]')
+    // On a phone the topics wait behind their own button.
+    if (await has('.dock-pill[data-opens~="topics"]')) await click('.dock-pill[data-opens~="topics"]')
     await shot('8-study')
     const opened = await p.evaluate(async () => {
       const w = (ms) => new Promise((r) => setTimeout(r, ms))
