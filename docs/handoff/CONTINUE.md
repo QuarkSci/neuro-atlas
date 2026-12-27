@@ -8,7 +8,7 @@ Bu hujjatning eng yangi nusxasi `atlas/focal-mri` branchida (`.claude/worktrees/
 
 | Nima | Qayerda | Holat |
 |---|---|---|
-| Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | sayt nusxasi (`release/site`) birlashtirilgan (`b39e2ed`), testlardan o'tgan, GitHub'da (2026-12-27) |
+| Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | saytdagi hamma narsa ichida (`master` `39b374d` gacha, `f9001ee`), testlardan o'tgan, GitHub'da (2026-12-27) |
 | Asosiy OR | `sx/main` (`a6046ae`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
 | `master` | GitHub'da = `release/site`; Mac'dagi `/Users/apple/Documents/Loyihalar/neuro-atlas` papkasi hali eski (`60d6655`), `git pull` kerak | yangi atlas, saytga shu chiqadi |
 | Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/focal-mri` | erkin o'choqlar MRI'da: **namuna tayyor, foydalanuvchi hali ma'qullamagan**; GitHub'da ham bor |
@@ -30,7 +30,7 @@ Bu hujjatning eng yangi nusxasi `atlas/focal-mri` branchida (`.claude/worktrees/
 | 3D modelning o'z kesimida MRI: T1, T2, butun bosh, to'qima bilan aralashtirish, yorqinlik va kontrast | KESIMDA MRI 3D |
 | Insult MRI'da va modelning o'z kesimida, 1 soatdan 6 oygacha: DWI, ADC, FLAIR, T2, T1 | INSULT MRI'DA |
 
-Oxirgi tekshiruv (2026-12-27, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 16 ta sinovi, tsc va build xatosiz (`release/site` birlashtirilgandan keyin).
+Oxirgi tekshiruv (2026-12-27, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 16 ta sinovi, tsc va build xatosiz (`f9001ee`: ikonka va Google qidiruvi sahifalari qo'shilgandan keyin).
 
 ## Hozir qilinayotgan ish
 
@@ -54,7 +54,7 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - Chiqarishdan oldin: toza klonda `npm ci`, arxivni ochish, `VITE_BASE=/ VITE_SIMULATOR=off npm run build`, `check-site.mjs`, `vite preview`, so'ng `node scripts/shot-site.mjs <url> <papka> [--phone] [--light]`. Oxirgisi jonli sayt uchun ham.
 - **Orqaga qaytarish:** `master` da chiqarish commitlarini `git revert` qilib push (`--force` siz). Eski holat: `0b10dba`, uning arxivi `meshes-v1` saqlanadi.
 - **Sekin:** bu yerdan GitHub serveri 0,2–0,3 MB/s, sayt 50–70 soniyada ochiladi. Tavsiya: CDN (masalan Cloudflare) yoki modellarni bitta faylga yig'ish.
-- `release/site` `int/rl` ga qaytarildi (`b39e2ed`, 2026-12-27): yangi ishlar yana `int/rl` dan boshlanadi.
+- `release/site` `int/rl` ga qaytarildi (`b39e2ed`, 2026-12-27): yangi ishlar yana `int/rl` dan boshlanadi. Keyin `master` ga to'g'ridan-to'g'ri tushgan ikonka (`dab7a17`) va Google qidiruvi (`39b374d`) ham qo'shildi. `master` ga alohida commit tushsa, uni `int/rl` ga ham qaytaring.
 
 ## Oldinda
 
