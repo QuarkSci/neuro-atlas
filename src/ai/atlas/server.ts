@@ -1,5 +1,3 @@
-import type { Level } from './levels'
-
 /**
  * What the panel needs from the Neuro Atlas AI server. Stage 1 answers it
  * with `fakeServer.ts`, in this browser; stage 2 puts a real one behind the
@@ -37,7 +35,7 @@ export interface AtlasServer {
    * that hold, so an answer is not cut off half way.
    * Throws AIError 'auth' | 'credit' | 'rate'.
    */
-  begin(token: string, question: string, level: Level): Promise<void>
+  begin(token: string, question: string, model: string): Promise<void>
   /** The real cost of one request. */
   charge(token: string, question: string, use: TokenUse): Promise<void>
   /** The question is over (answered, stopped or failed): what is left of its hold goes back. */

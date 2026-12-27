@@ -1,11 +1,12 @@
-import { useEffect } from 'react'
-import { ChevronRight, Clock, LoaderCircle, LogOut, Sparkles } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { Check, ChevronDown, ChevronRight, Clock, LoaderCircle, LogOut, Sparkles } from 'lucide-react'
 import type { L10n } from '@/data/types'
 import { useL } from '@/i18n'
-import { LEVEL, LEVELS } from '@/ai/atlas/levels'
+import { MODELS, TIERS, modelOf, questionCost, tierOf, type Tier } from '@/ai/atlas/levels'
 import { left, questionsLeft, type Quota } from '@/ai/atlas/server'
 import { useAI } from '@/ai/useAI'
 import { useAtlas } from '@/store/useAtlas'
+import { MorphPanel } from './MorphPanel'
 
 const TX = {
   title: { en: 'Ask the atlas', uz: "Atlasdan so'rang" },
@@ -22,18 +23,19 @@ const TX = {
   },
   sample: { en: 'Sample: no real Google account, answers are scripted.', uz: 'Namuna: haqiqiy Google hisobi ulanmaydi, javoblar tayyor matn.' },
   own: { en: 'Use my own API key', uz: "O'z API kalitim bilan" },
-  strength: { en: 'Answer strength', uz: 'Javob kuchi' },
-  more: { en: '~{n} more today', uz: 'bugun yana ~{n} savol' },
+  model: { en: 'Choose a model', uz: 'Model tanlash' },
+  tier: { en: 'Tier', uz: 'Daraja' },
+  remains: { en: '{n}% left', uz: '{n}% qoldi' },
   none: { en: 'not enough left today', uz: 'bugungi limit yetmaydi' },
   today: { en: "Today's free limit", uz: 'Bugungi bepul limit' },
-  used: { en: '{n}% used', uz: '{n}% ishlatildi' },
   resets: { en: 'Starts again at {t}', uz: 'Yangilanadi: {t}' },
-  shared: { en: 'One limit for all three: a stronger answer uses more of it.', uz: 'Uchalasiga bitta limit: kuchliroq javob undan ko‘proq oladi.' },
+  shared: { en: 'One limit for all models: a stronger one uses more of it.', uz: 'Hamma modelga bitta limit: kuchlirog‘i undan ko‘proq oladi.' },
+  upTo: { en: 'up to ~{n} questions', uz: 'ko‘pi bilan ~{n} savol' },
   questions: { en: '~{n} questions', uz: '~{n} savol' },
   signOut: { en: 'Sign out', uz: 'Chiqish' },
   use: { en: 'Use Neuro Atlas AI', uz: 'Neuro Atlas AI ga qaytish' },
   outTitle: { en: "Today's free limit is used up", uz: 'Bugungi bepul limit tugadi' },
-  outLevel: { en: 'Not enough left for a “{l}” question', uz: '“{l}” savolga bugungi limit yetmaydi' },
+  outLevel: { en: 'Not enough left for {l}', uz: '{l} uchun bugungi limit yetmaydi' },
   switchTo: { en: 'Continue with {l} (~{n})', uz: '{l} bilan davom etish (~{n})' },
 } satisfies Record<string, L10n>
 
@@ -89,13 +91,59 @@ export function AtlasSignIn() {
 
 const percent = (q: Quota) => Math.min(100, Math.round(((q.limit - left(q)) / q.limit) * 100))
 
-function Bar({ quota }: { quota: Quota }) {
-  const l = useL()
-  const n = percent(quota)
+const BRAIN = 'M5 29C2 19 9 8 23 5C37 2 52 7 57 18C60 25 59 32 54 35C49 37.500 45 36 41 38.500C34 43 24 43.500 19 39.500C16.500 37.500 16.500 35 18 33C12 34.500 6.500 33.500 5 29Z'
+const CEREBELLUM = 'M41 41C45 37.500 53 37 55 40.500C56.500 44 52 48.500 46 48C41.500 47.500 38.500 44 41 41Z'
+const STEM = 'M33 43.500C35 46 36 50 36 54L41 54C41 50 40 47 38.500 44Z'
+const FOLDS = [
+  'M18 33C25 29.500 33 29 41 23',
+  'M34 4.500C31 11 36 15 32 26',
+  'M23 6C21 12 25 16 21 23',
+  'M45 8C43 13 47 17 44 22',
+  'M9 20C13 20 16 18 17 14',
+  'M50 20C49 25 52 28 56 28',
+  'M24 36.500C31 37 38 34 43 30',
+]
+
+/** Today's allowance as a brain that drains: the coloured part is what is left. */
+export function BrainGauge({ quota, size = 27 }: { quota: Quota; size?: number }) {
+  const id = useId()
+  const gone = percent(quota)
+  // The drawing spans y 4 to 54.
+  const top = 4 + (gone / 100) * 50
   return (
-    <span className="ai-bar" role="progressbar" aria-label={l(TX.today)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={n}>
-      <i className={n >= 100 ? 'full' : n >= 80 ? 'low' : ''} style={{ width: `${n}%` }} />
-    </span>
+    <svg className={`ai-brain ${gone >= 100 ? 'full' : gone >= 80 ? 'low' : ''}`} width={size} height={size * 0.92} viewBox="1 1 60 55" aria-hidden>
+      <clipPath id={id}>
+        <rect x="0" width="64" height="60" style={{ transform: `translateY(${top}px)` }} />
+      </clipPath>
+      <g className="empty">
+        <path d={BRAIN} />
+        <path d={CEREBELLUM} />
+        <path d={STEM} />
+      </g>
+      <g className="left" clipPath={`url(#${id})`}>
+        <path d={BRAIN} />
+        <path d={CEREBELLUM} />
+        <path d={STEM} />
+      </g>
+      <g className="folds">
+        {FOLDS.slice(0, size < 40 ? 4 : undefined).map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </g>
+    </svg>
+  )
+}
+
+/** The limit in the header; pressing it opens the account sheet with the details. */
+export function BrainLimit() {
+  const l = useL()
+  const { quota, setView } = useAI()
+  if (!quota) return null
+  const text = `${l(TX.today)}: ${fill(l(TX.remains), { n: 100 - percent(quota) })}`
+  return (
+    <button className="icon-button ai-brain-btn" onClick={() => setView('accounts')} aria-label={text} title={text}>
+      <BrainGauge quota={quota} />
+    </button>
   )
 }
 
@@ -124,47 +172,77 @@ export function useQuotaRefresh() {
   }, [open, token, refresh])
 }
 
-/** Fast · Strong · Research, the model behind the choice, and how far today's limit still goes with it. */
-export function LevelBar() {
+/** The model, chosen in the box where the question is written: a tier first, then one maker's model in it. */
+export function ModelButton() {
   const l = useL()
-  const { level, setLevel, quota, setView, busy } = useAI()
-  const spec = LEVEL[level]
-  const n = quota ? questionsLeft(quota, spec.question) : null
+  const { atlasModel, env, setAtlasModel, quota, busy } = useAI()
+  const now = modelOf(atlasModel[env])!
+  const [open, setOpen] = useState(false)
+  const [tier, setTier] = useState<Tier>(now.tier)
+  const btn = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const away = (e: PointerEvent) => !menu.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node) && setOpen(false)
+    // Escape closes the list, not the whole panel.
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && (e.stopImmediatePropagation(), setOpen(false), btn.current?.focus())
+    window.addEventListener('pointerdown', away)
+    window.addEventListener('keydown', key, true)
+    return () => {
+      window.removeEventListener('pointerdown', away)
+      window.removeEventListener('keydown', key, true)
+    }
+  }, [open])
   return (
-    <div className="ai-level">
-      <div className="ai-modes ai-levels" role="radiogroup" aria-label={l(TX.strength)}>
-        {LEVELS.map((x) => (
-          <button key={x.id} role="radio" aria-checked={level === x.id} className={level === x.id ? 'on' : ''} onClick={() => setLevel(x.id)} disabled={busy} title={l(x.hint)}>
-            {l(x.name)}
-          </button>
-        ))}
-      </div>
-      <button className="ai-limit" onClick={() => setView('accounts')} title={l(TX.today)}>
-        <span className="ai-limit-row">
-          <span>{spec.modelName}</span>
-          {n !== null && <span className={n ? '' : 'none'}>{n ? fill(l(TX.more), { n }) : l(TX.none)}</span>}
-        </span>
-        {quota && <Bar quota={quota} />}
+    <>
+      <button ref={btn} type="button" className="ai-model-btn" onClick={() => (setTier(now.tier), setOpen(!open))} aria-expanded={open} title={l(TX.model)} disabled={busy}>
+        <b>{now.name}</b>
+        <span>{tierOf(now).name}</span>
+        <ChevronDown size={13} />
       </button>
-      {level === 'research' && <p className="ai-level-hint">{l(spec.hint)}</p>}
-    </div>
+      <MorphPanel open={open} from={btn} panelRef={menu} className="ai-model-menu menu" role="dialog" aria-label={l(TX.model)}>
+        <div className="ai-tiers" role="radiogroup" aria-label={l(TX.tier)}>
+          {TIERS.map((x) => (
+            <button key={x.id} type="button" role="radio" aria-checked={tier === x.id} onClick={() => setTier(x.id)}>
+              {x.name}
+            </button>
+          ))}
+        </div>
+        <p className="ai-tier-hint">{l(TIERS.find((x) => x.id === tier)!.hint)}</p>
+        {MODELS.filter((x) => x.tier === tier).map((x) => {
+          const n = quota ? questionsLeft(quota, questionCost(x)) : 0
+          return (
+            <button key={x.id} type="button" className="ai-pick" aria-pressed={x.id === now.id} onClick={() => (setAtlasModel(x.id), setOpen(false))}>
+              <span>
+                <b>{x.name}</b>
+                <small>{x.maker}</small>
+              </span>
+              <small className={n ? '' : 'none'}>{n ? fill(l(TX.questions), { n }) : l(TX.none)}</small>
+              <Check size={15} />
+            </button>
+          )
+        })}
+      </MorphPanel>
+    </>
   )
 }
 
-/** Over the box when the chosen strength no longer fits today's limit: when it returns, and what still fits. */
+/** Over the box when the chosen model no longer fits today's limit: when it returns, and what still fits. */
 export function LimitNotice() {
   const l = useL()
-  const { level, setLevel, quota, busy } = useAI()
-  if (!quota || busy || questionsLeft(quota, LEVEL[level].question) > 0) return null
-  // The strongest one that still fits.
-  const other = [...LEVELS].reverse().find((x) => x.id !== level && questionsLeft(quota, x.question) > 0)
+  const { atlasModel, env, setAtlasModel, quota, busy } = useAI()
+  const now = modelOf(atlasModel[env])!
+  if (!quota || busy || questionsLeft(quota, questionCost(now)) > 0) return null
+  // The strongest one that still fits, from the same maker if there is one.
+  const fits = MODELS.filter((x) => questionsLeft(quota, questionCost(x)) > 0).sort((a, b) => questionCost(b) - questionCost(a))
+  const other = fits.find((x) => x.maker === now.maker) ?? fits[0]
   return (
     <div className="ai-out" role="status">
-      <b>{other ? fill(l(TX.outLevel), { l: l(LEVEL[level].name) }) : l(TX.outTitle)}</b>
+      <b>{other ? fill(l(TX.outLevel), { l: now.name }) : l(TX.outTitle)}</b>
       <Resets quota={quota} />
       {other && (
-        <button className="ai-secondary" onClick={() => setLevel(other.id)}>
-          {fill(l(TX.switchTo), { l: l(other.name), n: questionsLeft(quota, other.question) })}
+        <button className="ai-secondary" onClick={() => setAtlasModel(other.id)}>
+          {fill(l(TX.switchTo), { l: other.name, n: questionsLeft(quota, questionCost(other)) })}
         </button>
       )}
     </div>
@@ -199,22 +277,24 @@ export function AtlasAccountCard() {
         </button>
       </div>
       <div className="ai-quota">
-        <span className="ai-limit-row">
-          <b>{l(TX.today)}</b>
-          <span>{fill(l(TX.used), { n: percent(quota) })}</span>
+        <BrainGauge quota={quota} size={92} />
+        <span>
+          <small>{l(TX.today)}</small>
+          <b>{fill(l(TX.remains), { n: 100 - percent(quota) })}</b>
+          <Resets quota={quota} />
         </span>
-        <Bar quota={quota} />
-        <Resets quota={quota} />
       </div>
       <ul className="ai-left">
-        {LEVELS.map((x) => (
-          <li key={x.id}>
-            <span>
-              {l(x.name)} <small>{x.modelName}</small>
-            </span>
-            <span>{questionsLeft(quota, x.question) ? fill(l(TX.questions), { n: questionsLeft(quota, x.question) }) : l(TX.none)}</span>
-          </li>
-        ))}
+        {TIERS.map((x) => {
+          // A tier in questions, by its least expensive model.
+          const n = questionsLeft(quota, Math.min(...MODELS.filter((y) => y.tier === x.id).map(questionCost)))
+          return (
+            <li key={x.id}>
+              <span>{x.name}</span>
+              <span>{n ? fill(l(TX.upTo), { n }) : l(TX.none)}</span>
+            </li>
+          )
+        })}
       </ul>
       <p>{l(TX.shared)}</p>
       {provider !== 'atlas' && (

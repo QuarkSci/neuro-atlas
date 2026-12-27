@@ -1841,7 +1841,7 @@ Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o
 Foydalanuvchi: "AI openrouter bilan kiriladi, bu juda noqulay". Endi foydalanuvchi Google bilan kiradi va yozadi; kalit va limit serverda bo'ladi.
 
 **Qarorlar (foydalanuvchi, 2026-12-28):** bepul kunlik limit + keyinroq oylik obuna; O'zbekiston va chet el, bittasidan boshlab; YTT hali yo'q; oylik narx keyin;
-tugmalar Tez / Kuchli / Tadqiqot (yana gaplashiladi); OpenRouter va o'z kaliti "Qo'shimcha" ga yashiriladi. Server ortida bitta OpenRouter (Gemini maslahati), to'lov eng oxirida.
+tugmalar Tez / Kuchli / Tadqiqot (keyin Axon / Nucleus / Cortex bo'ldi, "AI-7b"); OpenRouter va o'z kaliti "Qo'shimcha" ga yashiriladi. Server ortida bitta OpenRouter (Gemini maslahati), to'lov eng oxirida.
 
 **Bosqichlar:** 1) namuna, $0; 2) Supabase + OpenRouter, $5 kredit ($5.80), $1 sinov balansi, haqiqiy narxni o'lchash; 3) 5–10 kishi; 4) ruxsatlar; 5) to'lov.
 Pul olishdan oldin: notijorat manbalar egalaridan (Julich, SUIT, JHU, BigBrain) va OpenRouter'dan (shartlari "reselling API access" ni taqiqlaydi) yozma javob.
@@ -1857,3 +1857,13 @@ Pul olishdan oldin: notijorat manbalar egalaridan (Julich, SUIT, JHU, BigBrain) 
 umumiy kunlik chegara, Supabase bepul tarifida 150 s javob chegarasi.
 
 Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-account.mjs <papka> [--phone] [--dark] [--en]` (23 tekshiruv), `audit-glass` 0, WebKit ko'rilgan.
+
+### AI-7b: foydalanuvchi ko'rigidan keyin (2026-12-28)
+
+- **Yon oyna shaffof bo'lib qolardi:** `BrainScene.snapshot()` sahnani shishasiz chizib, shu holda qoldirardi (AI ga "3D ko'rinish" rasmi biriktirilganda). Endi rasmdan keyin `dirty = true`.
+- **Miya uchun joy:** `insets()` AI oynasini hisobga oladi, `makeRoom()` kadrni bo'sh joyga suradi (yo'nalish va masofa o'zgarmaydi), oyna yopilsa qaytadi.
+- **Darajalar:** Axon / Nucleus / Cortex (`levels.ts` `TIERS`, `MODELS`); har birida Anthropic, OpenAI va Google'ning teng modellari, tanlov foydalanuvchida. Id va narxlar OpenRouter ro'yxatidan. Savol narxi `questionCost()` — taxmin.
+- **Ikki xona** (`env: 'study' | 'lab'`, yuqoridagi almashtirgich): O'qish (Repetitor, Sokratik, Keys) va Laboratoriya (PubMed/Crossref, to'q fon). Har birining suhbati (`aside`) va modeli alohida.
+- **Yozish paneli:** model va "+" pastda, kontekst panel ortidagi yorliqda, rasm panel ostida. Rang: brend teal `#0F766E` / `#14B8A6` (`--ai`).
+- **Limit — miya rasmi** (`BrainGauge`): qolgan ulush bo'yalgan; 80% dan keyin sariq, tugasa qizil.
+- Tekshiruv: `shot-account.mjs` (shisha tekshiruvi tuzatishsiz yiqilishi sinab ko'rilgan).

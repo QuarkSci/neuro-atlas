@@ -1,7 +1,7 @@
 import { mock } from '../providers/mock'
 import { AIError, type Provider, type StreamEvent } from '../types'
 import { fakeServer } from './fakeServer'
-import { LEVELS, levelOfModel } from './levels'
+import { MODELS, modelOf } from './levels'
 import type { AtlasServer } from './server'
 
 /** Shown only in development until the real server exists: the published site keeps its present sign-in. */
@@ -17,15 +17,14 @@ const sent = new Map<string, number>()
 export const atlas: Provider = {
   id: 'atlas',
   async listModels() {
-    return LEVELS.map((x) => ({ id: x.model, name: x.modelName }))
+    return MODELS.map((x) => ({ id: x.id, name: x.name }))
   },
   async *stream(cred, req): AsyncGenerator<StreamEvent> {
     const token = cred.key
-    const level = levelOfModel(req.model)
     const question = req.question
     if (!token) throw new AIError('auth', 'not signed in', 401)
-    if (!level || !question) throw new AIError('bad', 'no level or question id')
-    await server.begin(token, question, level.id)
+    if (!modelOf(req.model) || !question) throw new AIError('bad', 'no model or question id')
+    await server.begin(token, question, req.model)
     const all = tokens(req.system.length + JSON.stringify(req.messages).length + JSON.stringify(req.tools ?? []).length)
     const cached = Math.min(all, sent.get(question) ?? 0)
     sent.set(question, all)

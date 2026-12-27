@@ -1,5 +1,5 @@
 import { AIError } from '../types'
-import { LEVEL, type Level } from './levels'
+import { modelOf, questionCost } from './levels'
 import { left, type AtlasServer, type Quota } from './server'
 
 /**
@@ -23,7 +23,7 @@ interface Db {
   sessions: string[]
   day: number
   spent: number
-  holds: Record<string, { level: Level; held: number; rounds: number; at: number }>
+  holds: Record<string, { model: string; held: number; rounds: number; at: number }>
 }
 
 const today = () => Math.floor((Date.now() + ZONE) / DAY)
@@ -72,13 +72,15 @@ export const fakeServer: AtlasServer = {
     if (!db.sessions.includes(token)) return null
     return { account: { name: 'Sinov Talaba', email: 'sinov@example.com' }, quota: quota(db) }
   },
-  async begin(token, question, level) {
+  async begin(token, question, model) {
     const db = open(token)
     const h = db.holds[question]
     if (!h) {
-      const cost = LEVEL[level].question
+      const spec = modelOf(model)
+      if (!spec) throw new AIError('model', 'not offered', 400)
+      const cost = questionCost(spec)
       if (left(quota(db)) < cost) throw new AIError('credit', '', 402)
-      db.holds[question] = { level, held: cost, rounds: 1, at: Date.now() }
+      db.holds[question] = { model, held: cost, rounds: 1, at: Date.now() }
     } else if (++h.rounds > MAX_ROUNDS) throw new AIError('rate', 'too many steps in one question', 429)
     write(db)
   },
@@ -86,7 +88,8 @@ export const fakeServer: AtlasServer = {
     const db = open(token)
     const h = db.holds[question]
     if (!h) return
-    const p = LEVEL[h.level].price
+    const p = modelOf(h.model)?.price
+    if (!p) return
     // USD per million tokens = millionths of a dollar per token.
     const cost = Math.ceil(use.input * p.input + use.cached * p.cached + use.output * p.output)
     db.spent += cost

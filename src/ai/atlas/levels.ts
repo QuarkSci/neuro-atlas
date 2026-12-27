@@ -1,59 +1,56 @@
 import type { L10n } from '@/data/types'
 
 /**
- * The three strengths of "Neuro Atlas AI": the reader picks how hard the
- * question is, not a model name; the model behind it is shown, never hidden.
- * Prices are USD per million tokens (OpenRouter passes the makers' own
- * prices through; read 2026-12-28) and the question cost is an estimate
- * until stage 2 measures real answers.
+ * The models behind Neuro Atlas AI, in three tiers named after what they do
+ * in the brain. A tier holds each maker's equivalent model; the reader picks
+ * the model itself. Ids and prices: OpenRouter's public list, read 2026-12-28
+ * (USD per million tokens, the makers' own prices).
  */
-export type Level = 'fast' | 'strong' | 'research'
+export type Tier = 'axon' | 'nucleus' | 'cortex'
 
-export interface LevelSpec {
-  id: Level
-  /** OpenRouter model id. */
-  model: string
-  modelName: string
-  name: L10n
-  hint: L10n
-  /** USD per 1M tokens. */
-  price: { input: number; cached: number; output: number }
-  /** What one question is expected to cost, in millionths of a dollar: held back before the answer starts. */
-  question: number
-}
-
-export const LEVELS: LevelSpec[] = [
-  {
-    id: 'fast',
-    model: 'anthropic/claude-haiku-5.5',
-    modelName: 'Claude Haiku 5.5',
-    name: { en: 'Fast', uz: 'Tez' },
-    hint: { en: 'Quick facts and short explanations.', uz: 'Tezkor faktlar va qisqa tushuntirish.' },
-    price: { input: 0.1, cached: 0.01, output: 0.5 },
-    question: 2_000,
-  },
-  {
-    id: 'strong',
-    model: 'anthropic/claude-opus-5.6',
-    modelName: 'Claude Opus 5.6',
-    name: { en: 'Strong', uz: 'Kuchli' },
-    hint: { en: 'Hard questions, lesions and cases, step by step.', uz: "Qiyin savollar, o'choqlar va keyslar, bosqichma-bosqich." },
-    price: { input: 4, cached: 0.2, output: 20 },
-    question: 50_000,
-  },
-  {
-    id: 'research',
-    model: 'anthropic/claude-fable-5.2',
-    modelName: 'Claude Fable 5.2',
-    name: { en: 'Research', uz: 'Tadqiqot' },
-    hint: {
-      en: 'PhD and neurosurgeon level, with references checked in PubMed and Crossref.',
-      uz: 'PhD va neyroxirurg darajasi, manbalari PubMed va Crossref bilan tekshiriladi.',
-    },
-    price: { input: 8, cached: 0.2, output: 40 },
-    question: 100_000,
-  },
+export const TIERS: { id: Tier; name: string; hint: L10n }[] = [
+  { id: 'axon', name: 'Axon', hint: { en: 'Conducts fast: quick facts, short answers.', uz: "Tez o'tkazadi: tezkor fakt, qisqa javob." } },
+  { id: 'nucleus', name: 'Nucleus', hint: { en: 'Integrates: explanations, lesions, everyday study.', uz: "Birlashtiradi: tushuntirish, o'choqlar, kundalik o'qish." } },
+  { id: 'cortex', name: 'Cortex', hint: { en: 'Reasons deeply: hard cases and research.', uz: 'Chuqur fikrlaydi: murakkab keyslar va tadqiqot.' } },
 ]
 
-export const LEVEL = Object.fromEntries(LEVELS.map((x) => [x.id, x])) as Record<Level, LevelSpec>
-export const levelOfModel = (model?: string) => LEVELS.find((x) => x.model === model)
+export interface AtlasModel {
+  /** OpenRouter model id. */
+  id: string
+  name: string
+  maker: string
+  tier: Tier
+  /** USD per 1M tokens. */
+  price: { input: number; cached: number; output: number }
+}
+
+const m = (tier: Tier, maker: string, id: string, name: string, input: number, output: number, cached: number): AtlasModel => ({
+  tier,
+  maker,
+  id,
+  name,
+  price: { input, output, cached },
+})
+
+export const MODELS: AtlasModel[] = [
+  m('axon', 'Anthropic', 'anthropic/claude-haiku-5.5', 'Claude Haiku 5.5', 0.1, 0.5, 0.01),
+  m('axon', 'OpenAI', 'openai/gpt-6-luna', 'GPT-6 Luna', 0.1, 0.5, 0.01),
+  m('axon', 'Google', 'google/gemini-helium', 'Gemini Helium', 1.5, 7.5, 0.075),
+  m('nucleus', 'Anthropic', 'anthropic/claude-sonnet-5.6', 'Claude Sonnet 5.6', 2, 10, 0.1),
+  m('nucleus', 'OpenAI', 'openai/gpt-6.2-sol', 'GPT-6.2 Sol', 2, 10, 0.1),
+  m('nucleus', 'Google', 'google/gemini-4-neon', 'Gemini 4 Neon', 3, 15, 0.15),
+  m('cortex', 'Anthropic', 'anthropic/claude-opus-5.6', 'Claude Opus 5.6', 4, 20, 0.2),
+  m('cortex', 'Anthropic', 'anthropic/claude-fable-5.2', 'Claude Fable 5.2', 8, 40, 0.2),
+  m('cortex', 'OpenAI', 'openai/gpt-6.3-astra', 'GPT-6.3 Astra', 8, 40, 0.4),
+  m('cortex', 'Google', 'google/gemini-4-carbon', 'Gemini 4 Carbon', 4, 20, 0.2),
+]
+
+export const modelOf = (id?: string) => MODELS.find((x) => x.id === id)
+export const tierOf = (x: AtlasModel) => TIERS.find((t) => t.id === x.tier)!
+
+/**
+ * What one question is expected to cost, in millionths of a dollar: held back
+ * before the answer starts. About 2,500 output tokens' worth, input included;
+ * an estimate until stage 2 measures real answers.
+ */
+export const questionCost = (x: AtlasModel) => Math.max(2_000, Math.round(x.price.output * 2_500))

@@ -4,12 +4,14 @@ import {
   Box,
   Check,
   ChevronRight,
+  ChevronDown,
   CircleUserRound,
+  FlaskConical,
+  Plus,
   Eye,
   EyeOff,
   ExternalLink,
   FileImage,
-  ImagePlus,
   KeyRound,
   Layers,
   LoaderCircle,
@@ -26,8 +28,8 @@ import { useL } from '@/i18n'
 import { downloadAnki } from '@/quiz/anki'
 import { PROVIDER_META, PROVIDER_ORDER, pickModel } from '@/ai/providers'
 import { DEFAULT_LOCAL_URL } from '@/ai/providers/compat'
-import { connected, teachingMode, useAI, type ChatMessage, type TutorMode } from '@/ai/useAI'
-import { BookOpen, Download, GraduationCap, MessageCircleQuestion, Stethoscope } from 'lucide-react'
+import { connected, teachingMode, useAI, type ChatMessage, type Env, type StudyMode, type TutorMode } from '@/ai/useAI'
+import { Download, GraduationCap, MessageCircleQuestion, Stethoscope } from 'lucide-react'
 import type { AIErrorKind, ProviderId } from '@/ai/types'
 import { Markdown } from './aiMarkdown'
 import { capturePlate, captureFile, plateFigure } from './plateCapture'
@@ -38,13 +40,17 @@ import { useScreen } from '@/ai/screen'
 import { useAtlas } from '@/store/useAtlas'
 import { MorphPanel } from './MorphPanel'
 import { ATLAS_AI } from '@/ai/atlas/provider'
-import { LEVEL, levelOfModel } from '@/ai/atlas/levels'
+import { modelOf, questionCost, tierOf } from '@/ai/atlas/levels'
 import { questionsLeft } from '@/ai/atlas/server'
-import { AtlasAccountCard, AtlasSignIn, LevelBar, LimitNotice, useQuotaRefresh } from './AtlasAccount'
+import { AtlasAccountCard, AtlasSignIn, BrainLimit, LimitNotice, ModelButton, useQuotaRefresh } from './AtlasAccount'
 import { useShallow } from 'zustand/react/shallow'
 
 const TX = {
   title: { en: 'AI tutor', uz: 'AI yordamchi' },
+  lab: { en: 'Research lab', uz: 'Laboratoriya' },
+  room: { en: 'Study or research', uz: "O'qish yoki tadqiqot" },
+  labPlaceholder: { en: 'Ask a research question…', uz: 'Ilmiy savol bering…' },
+  labStrip: { en: 'Sources checked in PubMed and Crossref', uz: 'Manbalar PubMed va Crossref’da tekshiriladi' },
   accounts: { en: 'Accounts', uz: 'Hisoblar' },
   account: { en: 'Account', uz: 'Hisob' },
   extra: { en: 'Advanced: your own key or model', uz: "Qo'shimcha: o'z kalitingiz yoki modelingiz" },
@@ -120,14 +126,13 @@ const TX = {
   modeTutor: { en: 'Tutor', uz: 'Repetitor' },
   modeSocratic: { en: 'Socratic', uz: 'Sokratik' },
   modeCase: { en: 'Case', uz: 'Keys' },
-  modeResearch: { en: 'Research', uz: 'Tadqiqot' },
   modeTutorHint: { en: 'Explains and shows on the model.', uz: "Tushuntiradi va modelda ko'rsatadi." },
   modeSocraticHint: { en: 'Leads you to the answer with one question at a time.', uz: 'Javobga bittadan savol bilan olib boradi.' },
   modeCaseHint: {
     en: 'A patient case built from the simulator: you localise the lesion, it grades with the reverse mode and shows it.',
     uz: "Simulyatordan qurilgan bemor keysi: siz o'choqni topasiz, u teskari rejim bilan baholaydi va ko'rsatadi.",
   },
-  modeResearchHint: {
+  labHint: {
     en: 'PhD level, with PubMed and Crossref: cites only references it has checked.',
     uz: 'PhD darajasi, PubMed va Crossref bilan: faqat tekshirilgan manbalarni keltiradi.',
   },
@@ -187,7 +192,9 @@ const ERR: Record<AIErrorKind, L10n> = {
  */
 export function AIPanel() {
   const l = useL()
-  const { open, view, setOpen, setView, clear, messages, provider, account } = useAI()
+  const { open, view, setOpen, setView, clear, messages, provider, account, env } = useAI()
+  const chatting = view === 'chat' && !!provider
+  const lab = chatting && env === 'lab'
   const accountsName = l(ATLAS_AI ? TX.account : TX.accounts)
   useQuotaRefresh()
   useEffect(() => {
@@ -199,12 +206,14 @@ export function AIPanel() {
   }, [open, setOpen])
 
   return (
-    <MorphPanel open={open} from="ai" keep className="ai-panel" role="complementary" aria-label={l(TX.title)}>
+    <MorphPanel open={open} from="ai" keep className={`ai-panel ${lab ? 'dark lab' : ''}`} role="complementary" aria-label={l(TX.title)}>
       <header className="ai-head">
         <span className="ai-title">
-          <Sparkles size={16} /> {view === 'accounts' ? accountsName : l(TX.title)}
+          {chatting ? <RoomSwitch /> : <Sparkles size={16} />}
+          <span>{view === 'accounts' ? accountsName : l(lab ? TX.lab : TX.title)}</span>
         </span>
         <span className="ai-head-actions">
+          {chatting && provider === 'atlas' && <BrainLimit />}
           {view === 'chat' && messages.length > 0 && (
             <button className="icon-button" onClick={clear} aria-label={l(TX.clear)} title={l(TX.clear)}>
               <RotateCcw size={15} />
@@ -250,11 +259,11 @@ function Connect() {
 
 function Chat() {
   const l = useL()
-  const { messages, busy, send, stop, attachments, provider, level, quota } = useAI()
+  const { messages, busy, send, stop, attachments, provider, atlasModel, env, quota } = useAI()
   const mode = useAI(teachingMode)
   const own = provider === 'atlas'
   // Nothing is sent that the limit would refuse: the draft stays in the box.
-  const out = own && !!quota && questionsLeft(quota, LEVEL[level].question) < 1
+  const out = own && !!quota && questionsLeft(quota, questionCost(modelOf(atlasModel[env])!)) < 1
   const [draft, setDraft] = useState('')
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -265,7 +274,7 @@ function Chat() {
   useEffect(() => {
     const el = list.current
     if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 120) el.scrollTop = el.scrollHeight
-  }, [messages.length, last, busy])
+  }, [messages.length, last, busy, env])
   useEffect(() => {
     if (open) input.current?.focus()
   }, [open])
@@ -278,8 +287,13 @@ function Chat() {
 
   return (
     <>
-      {own ? <LevelBar /> : <ModelPicker />}
-      {!(own && level === 'research') && <ModeBar />}
+      {env === 'lab' ? (
+        <p className="ai-lab-strip" title={l(TX.labHint)}>
+          <Check size={12} /> {l(TX.labStrip)}
+        </p>
+      ) : (
+        <ModeBar />
+      )}
       <div className="ai-body ai-messages" ref={list}>
         {messages.length === 0 && (
           <div className="ai-suggest">
@@ -297,7 +311,6 @@ function Chat() {
       </div>
       {own && <LimitNotice />}
       <ContextBar />
-      <Attachments />
       <form
         className="ai-composer"
         onSubmit={(e) => {
@@ -305,7 +318,6 @@ function Chat() {
           submit()
         }}
       >
-        <AttachButton />
         <textarea
           ref={input}
           onPaste={(e) => {
@@ -317,7 +329,7 @@ function Chat() {
           }}
           value={draft}
           rows={1}
-          placeholder={l(TX.placeholder)}
+          placeholder={l(env === 'lab' ? TX.labPlaceholder : TX.placeholder)}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -326,16 +338,21 @@ function Chat() {
             }
           }}
         />
-        {busy ? (
-          <button type="button" className="ai-send stop" onClick={stop} aria-label={l(TX.stop)} title={l(TX.stop)}>
-            <Square size={12} fill="currentColor" />
-          </button>
-        ) : (
-          <button type="submit" className="ai-send" disabled={out || (!draft.trim() && !attachments.length)} aria-label={l(TX.send)} title={l(TX.send)}>
-            <ArrowUp size={16} />
-          </button>
-        )}
+        <div className="ai-composer-row">
+          <AttachButton />
+          {own ? <ModelButton /> : <ModelPicker />}
+          {busy ? (
+            <button type="button" className="ai-send stop" onClick={stop} aria-label={l(TX.stop)} title={l(TX.stop)}>
+              <Square size={12} fill="currentColor" />
+            </button>
+          ) : (
+            <button type="submit" className="ai-send" disabled={out || (!draft.trim() && !attachments.length)} aria-label={l(TX.send)} title={l(TX.send)}>
+              <ArrowUp size={16} />
+            </button>
+          )}
+        </div>
       </form>
+      <Attachments />
       <p className="ai-foot">{l(TX.disclaimer)}</p>
     </>
   )
@@ -386,7 +403,7 @@ function Message({ m, last }: { m: ChatMessage; last?: boolean }) {
       {m.error && last && <RetryBar m={m} />}
       {!m.live && (m.usage || m.model) && (
         <span className="ai-meta">
-          {m.provider === 'atlas' ? `${l(LEVEL[levelOfModel(m.model)!.id].name)} · ${levelOfModel(m.model)!.modelName}` : m.model}
+          {m.provider === 'atlas' ? `${tierOf(modelOf(m.model)!).name} · ${modelOf(m.model)!.name}` : m.model}
           {m.usage && m.provider !== 'atlas' ? ` · ${(m.usage.input ?? 0) + (m.usage.output ?? 0)} ${l(TX.tokens)}` : ''}
         </span>
       )}
@@ -405,8 +422,8 @@ function ModelPicker() {
   const value = provider ? `${provider}|${model[provider] ?? ''}` : ''
   return (
     <label className="ai-model">
-      <span>{l(TX.model)}</span>
       <select
+        aria-label={l(TX.model)}
         value={value}
         onFocus={() => live.forEach((p) => !models[p] && loadModels(p).catch(() => {}))}
         onChange={(e) => {
@@ -425,6 +442,7 @@ function ModelPicker() {
           </optgroup>
         ))}
       </select>
+      <ChevronDown size={13} />
     </label>
   )
 }
@@ -687,7 +705,7 @@ function AttachButton() {
         title={error || l(TX.attach)}
         aria-expanded={open}
       >
-        {busy ? <LoaderCircle size={15} className="spin" /> : <ImagePlus size={16} />}
+        {busy ? <LoaderCircle size={15} className="spin" /> : <Plus size={18} />}
       </button>
       <MorphPanel open={open} from={btn} className="ai-attach-menu menu" role="menu">
         <button type="button" role="menuitem" className="menu-item" onClick={take3d}>
@@ -737,11 +755,10 @@ function Attachments() {
   )
 }
 
-const MODES: { id: TutorMode; name: L10n; hint: L10n; icon: typeof Sparkles }[] = [
+const MODES: { id: StudyMode; name: L10n; hint: L10n; icon: typeof Sparkles }[] = [
   { id: 'tutor', name: TX.modeTutor, hint: TX.modeTutorHint, icon: GraduationCap },
   { id: 'socratic', name: TX.modeSocratic, hint: TX.modeSocraticHint, icon: MessageCircleQuestion },
   { id: 'case', name: TX.modeCase, hint: TX.modeCaseHint, icon: Stethoscope },
-  { id: 'research', name: TX.modeResearch, hint: TX.modeResearchHint, icon: BookOpen },
 ]
 
 const SUGGEST: Record<TutorMode, L10n[]> = {
@@ -751,16 +768,33 @@ const SUGGEST: Record<TutorMode, L10n[]> = {
   research: [TX.r1, TX.r2, TX.r3],
 }
 
-/** How the tutor teaches: explain, question, run a case, or research with checked sources. */
+const ROOMS: { id: Env; name: L10n; icon: typeof Sparkles }[] = [
+  { id: 'study', name: TX.title, icon: MessageCircleQuestion },
+  { id: 'lab', name: TX.lab, icon: FlaskConical },
+]
+
+/** Study or research: two rooms with their own look, conversation and model. */
+function RoomSwitch() {
+  const l = useL()
+  const { env, setEnv, busy } = useAI()
+  return (
+    <span className={`ai-rooms ${env}`} role="radiogroup" aria-label={l(TX.room)}>
+      {ROOMS.map((r) => (
+        <button key={r.id} role="radio" aria-checked={env === r.id} aria-label={l(r.name)} title={l(r.name)} onClick={() => setEnv(r.id)} disabled={busy}>
+          <r.icon size={16} />
+        </button>
+      ))}
+    </span>
+  )
+}
+
+/** How the tutor teaches: explain, question or run a case. */
 function ModeBar() {
   const l = useL()
-  const { provider, setMode } = useAI()
-  const mode = useAI(teachingMode)
-  // On Neuro Atlas AI "Research" is one of the strengths above, so it is not offered twice.
-  const modes = provider === 'atlas' ? MODES.filter((m) => m.id !== 'research') : MODES
+  const { mode, setMode } = useAI()
   return (
-    <div className={`ai-modes ${provider === 'atlas' ? 'quiet' : ''}`} role="radiogroup" aria-label="Mode">
-      {modes.map((m) => (
+    <div className="ai-modes" role="radiogroup" aria-label="Mode">
+      {MODES.map((m) => (
         <button key={m.id} role="radio" aria-checked={mode === m.id} className={mode === m.id ? 'on' : ''} onClick={() => setMode(m.id)} title={l(m.hint)}>
           <m.icon size={13} /> {l(m.name)}
         </button>

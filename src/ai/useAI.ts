@@ -7,7 +7,7 @@ import type { ImagePart } from './types'
 import { finishOpenRouterLogin, startOpenRouterLogin } from './openrouterAuth'
 import { brief, briefSection } from './context'
 import { ATLAS_AI, server } from './atlas/provider'
-import { LEVEL, type Level } from './atlas/levels'
+import { modelOf } from './atlas/levels'
 import type { Account, Quota } from './atlas/server'
 
 /**
@@ -71,11 +71,15 @@ interface AIState {
   /** Send what is on screen (AI-2) with each message. */
   withContext: boolean
   /** How the tutor teaches (AI-5). */
-  mode: TutorMode
-  /** Neuro Atlas AI: who is signed in, what is left of today's limit, and the chosen strength. */
+  mode: StudyMode
+  /** Which room the panel is: study, or the research lab. Each keeps its own conversation. */
+  env: Env
+  /** The conversation of the room the reader is not in. */
+  aside: Pick<AIState, 'messages' | 'turns' | 'attachments'>
+  /** Neuro Atlas AI: who is signed in, what is left of today's limit, and the model chosen in each room. */
   account: Account | null
   quota: Quota | null
-  level: Level
+  atlasModel: Record<Env, string>
   googleLogin: 'idle' | 'working' | 'failed'
 
   setOpen: (v: boolean) => void
@@ -85,8 +89,9 @@ interface AIState {
   signOut: (p: ProviderId) => void
   setRemember: (v: boolean) => void
   setWithContext: (v: boolean) => void
-  setMode: (m: TutorMode) => void
-  setLevel: (l: Level) => void
+  setMode: (m: StudyMode) => void
+  setEnv: (e: Env) => void
+  setAtlasModel: (id: string) => void
   signInGoogle: () => Promise<void>
   /** Read the account and the limit again. */
   refreshAccount: () => Promise<void>
@@ -110,7 +115,8 @@ interface Saved {
   remember?: boolean
   withContext?: boolean
   mode?: TutorMode
-  level?: Level
+  env?: Env
+  atlasModel?: Partial<Record<Env, string>>
   provider?: ProviderId | null
   model?: AIState['model']
 }
@@ -126,9 +132,12 @@ function load(): { prefs: Saved; creds: Creds } {
   return { prefs, creds }
 }
 
-function save(s: Pick<AIState, 'remember' | 'provider' | 'model' | 'creds' | 'withContext' | 'mode' | 'level'>) {
+function save(s: Pick<AIState, 'remember' | 'provider' | 'model' | 'creds' | 'withContext' | 'mode' | 'env' | 'atlasModel'>) {
   try {
-    localStorage.setItem(PREFS, JSON.stringify({ remember: s.remember, provider: s.provider, model: s.model, withContext: s.withContext, mode: s.mode, level: s.level }))
+    localStorage.setItem(
+      PREFS,
+      JSON.stringify({ remember: s.remember, provider: s.provider, model: s.model, withContext: s.withContext, mode: s.mode, env: s.env, atlasModel: s.atlasModel }),
+    )
     const keep = s.remember ? localStorage : sessionStorage
     const drop = s.remember ? sessionStorage : localStorage
     keep.setItem(CREDS, JSON.stringify(s.creds))
@@ -141,7 +150,9 @@ export const connected = (p: ProviderId, creds: Creds) =>
   p === 'atlas' && !ATLAS_AI ? false : p === 'mock' ? !!creds.mock : p === 'local' ? !!creds.local?.baseUrl : !!creds[p]?.key
 
 /** AI-1 system prompt: an educational neuroanatomy tutor in the app's language. Context of what is on screen arrives in AI-2. */
-export type TutorMode = 'tutor' | 'socratic' | 'case' | 'research'
+export type StudyMode = 'tutor' | 'socratic' | 'case'
+export type TutorMode = StudyMode | 'research'
+export type Env = 'study' | 'lab'
 
 /** AI-5: how each mode teaches, appended to the base prompt. */
 const MODE_PROMPT: Record<TutorMode, string> = {
@@ -179,9 +190,8 @@ function systemPrompt() {
   ].join('\n')
 }
 
-/** The strength "Research" brings the research way of teaching with it; the other strengths keep the reader's choice. */
-export const teachingMode = (s: Pick<AIState, 'provider' | 'level' | 'mode'>): TutorMode =>
-  s.provider !== 'atlas' ? s.mode : s.level === 'research' ? 'research' : s.mode === 'research' ? 'tutor' : s.mode
+/** The lab always works with checked sources; in the study room the reader picks how to be taught. */
+export const teachingMode = (s: Pick<AIState, 'env' | 'mode'>): TutorMode => (s.env === 'lab' ? 'research' : s.mode)
 
 let controller: AbortController | null = null
 
@@ -199,12 +209,18 @@ export const useAI = create<AIState>((set, get) => ({
   creds,
   remember: prefs.remember !== false,
   withContext: prefs.withContext !== false,
-  mode: prefs.mode && prefs.mode in MODE_PROMPT ? prefs.mode : 'tutor',
+  mode: prefs.mode && prefs.mode !== 'research' && prefs.mode in MODE_PROMPT ? prefs.mode : 'tutor',
+  // Research was once a fourth way of teaching.
+  env: prefs.env ?? (prefs.mode === 'research' ? 'lab' : 'study'),
+  aside: { messages: [], turns: [], attachments: [] },
   provider: prefs.provider && connected(prefs.provider, creds) ? prefs.provider : null,
   model: prefs.model ?? {},
   account: null,
   quota: null,
-  level: prefs.level && prefs.level in LEVEL ? prefs.level : 'fast',
+  atlasModel: {
+    study: modelOf(prefs.atlasModel?.study)?.id ?? 'anthropic/claude-haiku-5.5',
+    lab: modelOf(prefs.atlasModel?.lab)?.id ?? 'anthropic/claude-opus-5.6',
+  },
   googleLogin: 'idle',
   models: {},
   messages: [],
@@ -240,8 +256,15 @@ export const useAI = create<AIState>((set, get) => ({
     set({ mode })
     save(get())
   },
-  setLevel: (level) => {
-    set({ level })
+  setEnv: (env) => {
+    const s = get()
+    // An answer still running writes into the conversation it was asked in.
+    if (env === s.env || s.busy) return
+    set({ env, ...s.aside, aside: { messages: s.messages, turns: s.turns, attachments: s.attachments } })
+    save(get())
+  },
+  setAtlasModel: (id) => {
+    set({ atlasModel: { ...get().atlasModel, [get().env]: id } })
     save(get())
   },
   signInGoogle: async () => {
@@ -312,7 +335,7 @@ export const useAI = create<AIState>((set, get) => ({
       set({ view: 'accounts' })
       return
     }
-    let model = provider === 'atlas' ? LEVEL[get().level].model : get().model[provider]
+    let model = provider === 'atlas' ? get().atlasModel[get().env] : get().model[provider]
     if (!model) {
       try {
         await get().loadModels(provider)
@@ -393,7 +416,7 @@ export const useAI = create<AIState>((set, get) => ({
             continue
           }
           // Still busy after the waits: move to the next-best model of the same account (up to two), say so in the answer.
-          // Not on Neuro Atlas AI: another strength costs a different part of the limit, so the reader decides.
+          // Not on Neuro Atlas AI: another model costs a different part of the limit, so the reader decides.
           if (provider !== 'atlas' && !said && e instanceof AIError && (e.kind === 'server' || e.kind === 'rate') && tried.size < 3) {
             const alt = pickModel(
               provider,

@@ -932,7 +932,7 @@ export class BrainScene {
         const systems = root.querySelector('.sidebar.open')
         const search = root.querySelector('.search-panel.open')
         const lesson = root.querySelector('.lesson-panel.open')
-        for (const el of [inspector, systems, lesson, root.querySelector('.planes-panel.beside.open')]) {
+        for (const el of [inspector, systems, lesson, root.querySelector('.planes-panel.beside.open'), root.querySelector('.ai-panel.open')]) {
           if (!el) continue
           const r = restRect(el)
           if (r.width > 0 && overlapsH(r)) grow('bottom', hostRect.bottom - r.top + gap)
@@ -947,7 +947,7 @@ export class BrainScene {
           const r = restRect(systems)
           if (r.width > 0 && overlapsV(r)) grow('left', r.right - hostRect.left + gap)
         }
-        for (const el of [root.querySelector('.inspector.open'), root.querySelector('.lesson-panel.open'), root.querySelector('.planes-panel.beside.open')]) {
+        for (const el of [root.querySelector('.inspector.open'), root.querySelector('.lesson-panel.open'), root.querySelector('.planes-panel.beside.open'), root.querySelector('.ai-panel.open')]) {
           if (!el) continue
           const r = restRect(el)
           if (r.width > 0 && overlapsV(r)) grow('right', hostRect.right - r.left + gap)
@@ -1041,6 +1041,19 @@ export class BrainScene {
     const w = this.host.clientWidth,
       h = this.host.clientHeight
     this.camera.setViewOffset(w, h, x, y, w, h)
+  }
+
+  /** The AI panel came or went: slide the picture into the width that is left. Direction and distance stay the reader's own. */
+  makeRoom() {
+    // The operating room keeps its own frame; on a phone the panel covers the lower part and the view stays put.
+    if (this.orActive || this.isMobile() || !this.framedOnce) return
+    const { left, right } = this.insets()
+    const x = (right - left) / 2
+    const goal = this.glide && !this.glide.released ? this.glide.goal : this.pose()
+    if (Math.abs((this.glide?.goal ?? goal).offset[0] - x) < 2) return
+    this.glide = new Glide(this.pose(), { ...goal, offset: [x, goal.offset[1]] }, this.glide)
+    this.fly = null
+    this.dirty = true
   }
 
   /** The user has taken the camera: it stops where it is, only the frame finishes settling. */
@@ -2694,6 +2707,8 @@ export class BrainScene {
     out.width = Math.round(src.width * k)
     out.height = Math.round(src.height * k)
     out.getContext('2d')!.drawImage(src, 0, 0, out.width, out.height)
+    // The bare frame is still on the canvas: draw again, or a resting scene keeps every panel see-through.
+    this.dirty = true
     return out.toDataURL('image/jpeg', 0.88)
   }
 }

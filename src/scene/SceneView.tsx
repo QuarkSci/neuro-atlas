@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { LEAF_PARTS, PART_BY_ID } from '@/data'
 import type { LayerId } from '@/data/types'
+import { useAI } from '@/ai/useAI'
 import { useMri } from '@/store/useMri'
 import { faceIn, useAtlas, type AtlasState, type Lang } from '@/store/useAtlas'
 import { useT } from '@/i18n'
@@ -168,11 +169,19 @@ export function SceneView() {
         setError(tRef.current.webgl)
       })
 
+    // The card beside the AI panel takes 0.28 s to step aside (index.css, CL-2): measure once it stands.
+    let room = 0
+    const makeRoom = () => {
+      clearTimeout(room)
+      room = window.setTimeout(() => scene?.makeRoom(), 320)
+    }
+    const unsubscribeAI = useAI.subscribe((a, was) => a.open !== was.open && makeRoom())
     const unsubscribeMri = useMri.subscribe((m, was) => {
       if (scene && m.open && (m.parts !== was.parts || !was.open)) for (const l of neededLayers(store.getState())) void loadLayer(l)
     })
-    const unsubscribe = store.subscribe((s) => {
+    const unsubscribe = store.subscribe((s, was) => {
       if (!scene) return
+      if (useAI.getState().open && (s.inspectorOpen !== was.inspectorOpen || s.sidebar !== was.sidebar)) makeRoom()
       scene.setState(snapshot(s))
       if (s.lang !== lang) {
         lang = s.lang
@@ -185,6 +194,8 @@ export function SceneView() {
       cancelled = true
       unsubscribe()
       unsubscribeMri()
+      unsubscribeAI()
+      clearTimeout(room)
       registerSnapshot(null)
       setActiveScene(null)
       unlink()
