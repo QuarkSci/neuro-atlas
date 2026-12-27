@@ -53,6 +53,7 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - Himoya: `scripts/check-site.mjs` deploydan oldin ishlaydi; biror fayl yetishmasa, eski sayt joyida qoladi.
 - Chiqarishdan oldin: toza klonda `npm ci`, arxivni ochish, `VITE_BASE=/ VITE_SIMULATOR=off npm run build`, `check-site.mjs`, `vite preview`, so'ng `node scripts/shot-site.mjs <url> <papka> [--phone] [--light]`. Oxirgisi jonli sayt uchun ham.
 - **Orqaga qaytarish:** `master` da chiqarish commitlarini `git revert` qilib push (`--force` siz). Eski holat: `0b10dba`, uning arxivi `meshes-v1` saqlanadi.
+- **Sekin:** bu yerdan GitHub serveri 0,2–0,3 MB/s, sayt 50–70 soniyada ochiladi. Tavsiya: CDN (masalan Cloudflare) yoki modellarni bitta faylga yig'ish.
 - Keyingi qadam: `release/site` ni `int/rl` ga qaytarish (rozilik kerak), aks holda ikki yo'l ajralib ketadi.
 
 ## Oldinda

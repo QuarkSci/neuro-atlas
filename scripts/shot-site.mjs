@@ -7,6 +7,8 @@ const phone = process.argv.includes('--phone')
 const theme = process.argv.includes('--light') ? 'light' : 'dark'
 fs.mkdirSync(dir, { recursive: true })
 let bad = 0
+// GitHub's servers can be slow from here (0.2 MB/s measured): wait for the files, do not fail on them.
+const PATIENCE = 200000
 const check = (ok, text) => (ok || bad++, console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`))
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-angle=metal', '--no-sandbox'] })
@@ -79,7 +81,7 @@ try {
     const t0 = Date.now()
     await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 })
     await p.waitForSelector('.loading', { timeout: 20000 }).catch(() => {})
-    await p.waitForFunction(() => !document.querySelector('.loading') && !document.querySelector('.bar-icon[data-opens="cutaway"]')?.disabled, { timeout: 120000 })
+    await p.waitForFunction(() => !document.querySelector('.loading') && !document.querySelector('.bar-icon[data-opens="cutaway"]')?.disabled, { timeout: PATIENCE })
     const ms = Date.now() - t0
     await wait(2500)
     const n = await drawn()
@@ -121,11 +123,11 @@ try {
   await step('stroke and its MRI over time', async () => {
     await dockOpen()
     await click('.bottom-dock [data-opens="stroke"]')
-    await p.waitForFunction(() => document.querySelector('.st-mri') && !document.querySelector('.st-mri').disabled, { timeout: 40000 })
+    await p.waitForFunction(() => document.querySelector('.st-mri') && !document.querySelector('.st-mri').disabled, { timeout: PATIENCE })
     await wait(2500)
     await shot('6-stroke')
     await click('.st-mri')
-    await p.waitForFunction(() => document.querySelectorAll('.mv-plane canvas').length >= 1, { timeout: 40000 })
+    await p.waitForFunction(() => document.querySelectorAll('.mv-plane canvas').length >= 1, { timeout: PATIENCE })
     await wait(2500)
     const n = await p.evaluate(() => {
       const c = document.querySelector('.mv-plane canvas')
@@ -167,7 +169,11 @@ try {
     await shot('9-section')
     for (const v of ['Real', 'MRI']) {
       await press('.section-viewer .sv-views', v)
-      await wait(1500)
+      await wait(500)
+      await p.waitForFunction(() => !/kesilmoqda|yuklan/.test(document.querySelector('.section-viewer').innerText), { timeout: PATIENCE })
+      await wait(1000)
+      const numbers = await p.evaluate(() => document.querySelectorAll('.section-viewer image, .section-viewer img').length)
+      if (!numbers) throw new Error(`${v}: no picture`)
       await shot(`10-section-${v}`)
     }
     await press('.section-viewer', 'Shikastlanish')

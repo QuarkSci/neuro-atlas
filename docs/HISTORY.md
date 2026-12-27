@@ -1824,4 +1824,6 @@ Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o
 - **3D fayllar:** `draco_meshes.py --site` katalogdagi 1682 model va to'qima hajmini oladi: 201 → 22 MB, arxiv 25 MB (`meshes-v2`). Har model asli bilan solishtirildi: eng katta siljish 0,024 mm, o'rtacha 0,0015 mm.
 - **Topildi:** yuklash ko'rsatkichi 95 % da qolardi. Faqat ishlab chiqish serverida: StrictMode bekor qilgan birinchi yuklash ko'rsatkichni 100 dan qaytarardi (`SceneView.tsx`). Tuzatilgach 6/6.
 - **Tekshiruv:** atlasning 18 sinovi siqilgan modellar bilan; `or-verify` 27/27 mahalliy (simulyatorli) nusxada; `shot-site.mjs` tayyor nusxada kompyuter va telefon o'lchami, qora va yorug'; WebKit. Haqiqiy telefon va Firefox sinalmagan.
+- **Jonli saytda** (`45fafba`): 1855 faylning hammasi 200 va hajmi to'g'ri; `or/`, `models/` 404; `shot-site` va WebKit'da atlas, kesim, yo'lak, insult, MRI, plastinkalar ochildi.
+- **Tezlik:** shu yerdan GitHub Pages 0,2–0,3 MB/s (boshqa serverlar 3–4 MB/s), birinchi ochilish 50–70 s, to'qima hajmi (4,8 MB) 15–25 s. Eski sayt ham shu serverda edi (birinchi ochilish 5,4 MB, endi 6,0 MB). Yechim: CDN yoki fayllarni birlashtirish.
 - Erkin o'choqlar MRI'da (bitta o'choqli namuna) ham saytga chiqdi: foydalanuvchi "qolgan hammasini chiqar" dedi.
