@@ -8,7 +8,7 @@ Bu hujjatning eng yangi nusxasi `atlas/focal-mri` branchida (`.claude/worktrees/
 
 | Nima | Qayerda | Holat |
 |---|---|---|
-| Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`2701cb9`), GitHub bilan bir xil (`b48a6aa`, 2026-12-27) |
+| Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | sayt nusxasi (`release/site`) birlashtirilgan (`b39e2ed`), testlardan o'tgan, GitHub'da (2026-12-27) |
 | Asosiy OR | `sx/main` (`a6046ae`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
 | `master` | GitHub'da = `release/site`; Mac'dagi `/Users/apple/Documents/Loyihalar/neuro-atlas` papkasi hali eski (`60d6655`), `git pull` kerak | yangi atlas, saytga shu chiqadi |
 | Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/focal-mri` | erkin o'choqlar MRI'da: **namuna tayyor, foydalanuvchi hali ma'qullamagan**; GitHub'da ham bor |
@@ -30,7 +30,7 @@ Bu hujjatning eng yangi nusxasi `atlas/focal-mri` branchida (`.claude/worktrees/
 | 3D modelning o'z kesimida MRI: T1, T2, butun bosh, to'qima bilan aralashtirish, yorqinlik va kontrast | KESIMDA MRI 3D |
 | Insult MRI'da va modelning o'z kesimida, 1 soatdan 6 oygacha: DWI, ADC, FLAIR, T2, T1 | INSULT MRI'DA |
 
-Oxirgi tekshiruv (2026-12-27, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 14 ta sinovi, tsc va build xatosiz.
+Oxirgi tekshiruv (2026-12-27, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 16 ta sinovi, tsc va build xatosiz (`release/site` birlashtirilgandan keyin).
 
 ## Hozir qilinayotgan ish
 
@@ -54,14 +54,13 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - Chiqarishdan oldin: toza klonda `npm ci`, arxivni ochish, `VITE_BASE=/ VITE_SIMULATOR=off npm run build`, `check-site.mjs`, `vite preview`, so'ng `node scripts/shot-site.mjs <url> <papka> [--phone] [--light]`. Oxirgisi jonli sayt uchun ham.
 - **Orqaga qaytarish:** `master` da chiqarish commitlarini `git revert` qilib push (`--force` siz). Eski holat: `0b10dba`, uning arxivi `meshes-v1` saqlanadi.
 - **Sekin:** bu yerdan GitHub serveri 0,2–0,3 MB/s, sayt 50–70 soniyada ochiladi. Tavsiya: CDN (masalan Cloudflare) yoki modellarni bitta faylga yig'ish.
-- Keyingi qadam: `release/site` ni `int/rl` ga qaytarish (rozilik kerak), aks holda ikki yo'l ajralib ketadi.
+- `release/site` `int/rl` ga qaytarildi (`b39e2ed`, 2026-12-27): yangi ishlar yana `int/rl` dan boshlanadi.
 
 ## Oldinda
 
 **Birinchi navbatda (foydalanuvchi ishtirokida):**
 1. Foydalanuvchi ko'rigi: Safari'da http://localhost:3025 (erkin o'choq namunasi) va http://localhost:3021 (MRI, yo'lak). Hali fikr bildirmagan.
 2. Haqiqiy telefonda sinash. Hozirgacha faqat telefon o'lchami taqlid qilingan. Firefox ham sinalmagan.
-3. `release/site` ni `int/rl` ga qaytarish (rozilik kerak).
 
 **Yangi imkoniyatlar (foydalanuvchi tanlaydi):**
 4. MRI'da o'choqlar: "Hozir qilinayotgan ish" ning 2-5-bandlari.

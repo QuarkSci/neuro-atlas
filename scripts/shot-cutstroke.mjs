@@ -39,7 +39,14 @@ const picture = async (n) => {
   if (n) writeFileSync(`${dir}/${n}.png`, Buffer.from(shot, 'base64'))
   return shot
 }
-const press = (t) => p.evaluate((t) => [...document.querySelectorAll('.planes-panel .cut-face button')].find((x) => x.textContent.trim() === t).click(), t)
+// The first T1 is a file of its own: until it arrives the app rightly shows tissue and says so.
+const press = async (t) => {
+  await p.evaluate((t) => [...document.querySelectorAll('.planes-panel .cut-face button')].find((x) => x.textContent.trim() === t).click(), t)
+  await p.evaluate(async () => {
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
+  })
+  await p.waitForFunction(() => __mri.getState().cut === 'ready', { timeout: 30000 })
+}
 await p.evaluate(() => {
   __atlas.setState({ sidebar: false })
   __atlas.getState().setMode('stroke')
