@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import shutil
 import struct
 import sys
 import tarfile
@@ -127,6 +128,28 @@ def fmt_mb(n_bytes: int) -> str:
     return f'{n_bytes / (1024 * 1024):.2f} MB'
 
 
+def catalogue_meshes() -> set[str]:
+    """Every mesh path named anywhere in src/data/parts.json."""
+    found: set[str] = set()
+
+    def walk(o) -> None:
+        if isinstance(o, dict):
+            if isinstance(o.get('mesh'), str):
+                found.add(o['mesh'])
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(json.loads((ROOT / 'src/data/parts.json').read_text(encoding='utf-8')))
+    return found
+
+
+# Loaded as they are, not GLB.
+VOLUMES = ['volume/tissue.bin.gz']
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description='Compress GLB meshes with Draco (KHR_draco_mesh_compression).')
     ap.add_argument('--src', type=pathlib.Path, default=ROOT / 'public/meshes', help='Source meshes directory')
@@ -135,6 +158,7 @@ def main() -> None:
     ap.add_argument('--nqb', type=int, default=10, help='Normal quantization bits (default: 10)')
     ap.add_argument('--cl', type=int, default=7, help='Compression level 0-10 (default: 7)')
     ap.add_argument('--tar', type=pathlib.Path, default=None, help='Optional output .tar.gz path for GitHub Release asset (e.g. /tmp/meshes-draco.tar.gz)')
+    ap.add_argument('--site', action='store_true', help='Only what the public site loads: the meshes named in src/data/parts.json plus volume/tissue.bin.gz')
     args = ap.parse_args()
 
     src_dir = args.src.resolve()
@@ -143,6 +167,14 @@ def main() -> None:
         sys.exit(f'Source directory not found: {src_dir}')
 
     files = sorted(src_dir.rglob('*.glb'))
+    if args.site:
+        wanted = catalogue_meshes()
+        files = [f for f in files if str(f.relative_to(src_dir)) in wanted]
+        gone = wanted - {str(f.relative_to(src_dir)) for f in files}
+        if gone:
+            sys.exit(f'{len(gone)} catalogue meshes are not on disk: {sorted(gone)[:5]}')
+        if out_dir.exists() and any(out_dir.iterdir()):
+            sys.exit(f'{out_dir} is not empty: old files would end up in the archive')
     if not files:
         sys.exit(f'No .glb files found under {src_dir}')
 
@@ -163,6 +195,11 @@ def main() -> None:
         s[2] += len(comp)
         if i % 250 == 0 or i == len(files):
             print(f'[{i:4d}/{len(files)}] {rel} ({len(raw) // 1024} KB -> {len(comp) // 1024} KB)', flush=True)
+
+    if args.site:
+        for v in VOLUMES:
+            (out_dir / v).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src_dir / v, out_dir / v)
 
     dt = time.monotonic() - t0
     tot_count = sum(v[0] for v in stats.values())
@@ -185,7 +222,7 @@ def main() -> None:
         tar_path = args.tar.resolve()
         tar_path.parent.mkdir(parents=True, exist_ok=True)
         with tarfile.open(tar_path, 'w:gz') as tf:
-            for f in sorted(out_dir.rglob('*.glb')):
+            for f in sorted(p for p in out_dir.rglob('*') if p.is_file() and (args.site or p.suffix == '.glb')):
                 tf.add(f, arcname=str(f.relative_to(out_dir)))
         print(f'\nPacked release archive: {tar_path} ({fmt_mb(tar_path.stat().st_size)})')
 

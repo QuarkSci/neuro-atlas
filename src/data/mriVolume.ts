@@ -201,6 +201,12 @@ export const MRI_TEXT = {
   left: { en: 'to the target', uz: 'nishongacha' },
   lostMl: { en: 'Territory on this scan', uz: 'Shu MRI dagi hudud' },
   movedLost: { en: 'Territory: carried over from the 3D model structure by structure.', uz: "Insult hududi 3D modeldan sohama-soha ko'chirilgan." },
+  movedFocus: {
+    en: 'Lesion: carried over from the schematic plate; its place is approximate.',
+    uz: "O'choq sxematik plastinkadan ko'chirilgan, joyi taxminiy.",
+  },
+  lesion: { en: 'Lesion', uz: "O'choq" },
+  lesionMl: { en: 'Lesion volume', uz: "O'choq hajmi" },
   movedWay: { en: 'Corridor: carried over from the 3D model.', uz: "Yo'lak 3D modeldan ko'chirilgan." },
   moved: {
     en: 'The model is another head: expect about 6 mm of error. Not for planning an operation.',

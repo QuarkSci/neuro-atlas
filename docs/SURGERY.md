@@ -6,7 +6,8 @@
 
 ## 0. Qat'iy qarorlar
 
-1. **Master'ga BIRLASHTIRILMAYDI.** Simulyator kodi **`sx/main`** integratsiya branchida yashaydi. Umumiy loyihaga qaysi qism
+1. **Saytda ko'rinmaydi (foydalanuvchi qarori, 2026-12-27).** Kod `master` da bor, lekin quarkneuro.com `VITE_SIMULATOR=off` bilan quriladi: operatsiya xonasi va kamera
+   funksiyalari saytga kirmaydi (`src/ui/simulator.tsx`, `scripts/check-site.mjs`). Atlasdan ularga yagona eshik: `src/ui/simulator.tsx`. Avvalgi qoida: Master'ga BIRLASHTIRILMAYDI, simulyator kodi **`sx/main`** integratsiya branchida yashaydi. Umumiy loyihaga qaysi qism
    kirishi (veb / faqat Mac / faqat iPad) keyin foydalanuvchi tomonidan hal qilinadi (AG-8 tadqiqoti shu qaror uchun).
    Master'ga faqat **hujjatlar** yoziladi: shu fayl, `AI.md` taxtasi, `PLAN.md`, AGY tadqiqotlari.
 2. Master → `sx/main` yo'nalishida birlashtirish mumkin va kerak (har SX boshida, master'dagi tuzatishlar kelishi uchun).
