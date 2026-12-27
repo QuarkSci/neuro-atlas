@@ -181,7 +181,10 @@ export function SceneView() {
     })
     const unsubscribe = store.subscribe((s, was) => {
       if (!scene) return
-      if (useAI.getState().open && (s.inspectorOpen !== was.inspectorOpen || s.sidebar !== was.sidebar)) makeRoom()
+      const ai = useAI.getState().open
+      if (ai && (s.inspectorOpen !== was.inspectorOpen || s.sidebar !== was.sidebar)) makeRoom()
+      // The cut's panel stands on the left when the right side is taken.
+      else if (s.cutaway !== was.cutaway && (ai || s.inspectorOpen || s.lesson || s.mode === 'corridor')) makeRoom()
       scene.setState(snapshot(s))
       if (s.lang !== lang) {
         lang = s.lang

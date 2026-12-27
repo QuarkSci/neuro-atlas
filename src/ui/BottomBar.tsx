@@ -33,6 +33,7 @@ import { useTissueName } from './CorridorPanel'
 import { useStroke } from '@/store/useStroke'
 import { ARTERIES, STROKE_TEXT, bandsOf, place, routeLength } from '@/data/stroke'
 import { MorphPanel } from './MorphPanel'
+import { useEscape } from '@/ui/useEscape'
 
 /** Half the knob's width — the travel of a range input is inset by this much at both ends. */
 const KNOB = 19
@@ -332,16 +333,7 @@ function ShellList({ shells }: { shells: ShownShell[] }) {
 function DockTool({ open, setOpen, name, pill, strip, shape }: { open: boolean; setOpen: (v: boolean) => void; name: string; pill: ReactNode; strip: ReactNode; shape: string }) {
   const t = useT()
   const btn = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    if (!open) return
-    // Whatever lies above the strip (its list, a card, a menu) closes first.
-    const key = (e: KeyboardEvent) =>
-      e.key === 'Escape' &&
-      !document.querySelector('.co-ask, .menu.open, .section-viewer, .about-backdrop, .inspector.open:not(.corridor-panel), .search-panel.open, .ai-panel.open') &&
-      setOpen(false)
-    window.addEventListener('keydown', key, true)
-    return () => window.removeEventListener('keydown', key, true)
-  }, [open, setOpen])
+  useEscape(open, () => setOpen(false))
   return (
     <>
       <button ref={btn} className="dock-pill glass lens" onClick={() => setOpen(true)} aria-expanded={open} aria-label={name} title={name}>
@@ -383,14 +375,10 @@ function AtlasDock() {
   useEffect(() => {
     if (!listOpen) return
     const away = (e: PointerEvent) => !menu.current?.contains(e.target as Node) && !listBtn.current?.contains(e.target as Node) && setList(false)
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setList(false)
     window.addEventListener('pointerdown', away)
-    window.addEventListener('keydown', key)
-    return () => {
-      window.removeEventListener('pointerdown', away)
-      window.removeEventListener('keydown', key)
-    }
+    return () => window.removeEventListener('pointerdown', away)
   }, [listOpen])
+  useEscape(listOpen, () => setList(false))
 
   return (
     <>

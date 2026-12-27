@@ -16,6 +16,7 @@ import { useMri } from '@/store/useMri'
 import { useColorLook } from './ColourKey'
 import { drawEye, EYE_PX } from './corridorEye'
 import { MorphPanel } from './MorphPanel'
+import { useEscape } from '@/ui/useEscape'
 
 const SPACE = '#27303d'
 const AUTO = {
@@ -94,16 +95,7 @@ export function CorridorPanel() {
     requestAnimationFrame(() => useAtlas.setState((s) => ({ resetTick: s.resetTick + 1 })))
   }
 
-  useEffect(() => {
-    if (!pick) return
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      co.setPick(null)
-    }
-    window.addEventListener('keydown', key, true)
-    return () => window.removeEventListener('keydown', key, true)
-  }, [pick, co])
+  useEscape(!!pick, () => co.setPick(null))
 
   const angles = useMemo(() => {
     const ac = PART_BY_ID.get('g-anterior-commissure')?.centroid,

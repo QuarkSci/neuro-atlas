@@ -280,7 +280,7 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .panel-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; min-height: 46px; border-top: 1px solid var(--fa-line); color: var(--fa-muted); margin-top: auto; }
 .panel-foot button { font-size: 11px; color: var(--fa-muted); padding: 10px 0; }
 .panel-foot button:hover { color: var(--foreground); }
-.search-panel { position: absolute; top: 64px; right: var(--gap-edge); width: var(--side-panel-w); max-height: min(560px, calc(100dvh - 300px)); border-radius: 26px; display: flex; flex-direction: column; z-index: 4; }
+.search-panel { position: absolute; top: 64px; right: var(--gap-edge); width: var(--side-panel-w); max-height: min(560px, calc(100dvh - 300px)); border-radius: 26px; display: flex; flex-direction: column; z-index: 25; }
 .search-panel > .morph-body { padding: 14px 16px 12px; }
 .search-input { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 0 12px; border: 1px solid var(--fa-line); border-radius: 999px; background: var(--fa-fill); }
 .search-input input { flex: 1; background: none; border: 0; outline: 0; font-size: 14px; padding: 10px 0; color: var(--foreground); }
@@ -1506,7 +1506,7 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .inspector, .lesson-panel, .search-panel { transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.22s, right 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
 @media (min-width: 768px) {
   .studio:has(.ai-panel.open) { --free-r: calc((var(--ai-w) + var(--edge)) / 2); }
-  .studio:has(.ai-panel.open) .inspector.open, .studio:has(.ai-panel.open) .lesson-panel, .studio:has(.ai-panel.open) .search-panel { opacity: 0; pointer-events: none; transform: translateX(24px); }
+  .studio:has(.ai-panel.open) .inspector.open, .studio:has(.ai-panel.open) .lesson-panel { opacity: 0; pointer-events: none; transform: translateX(24px); }
 }
 @media (min-width: 1100px) {
   .studio:has(.ai-panel.open):not(:has(.sidebar.open)) .inspector.open,
@@ -1520,7 +1520,7 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 }
 @media (max-width: 767px) {
   .ai-panel { top: auto; left: var(--edge); right: var(--edge); bottom: var(--edge); width: auto; }
-  .studio:has(.ai-panel.open) .inspector.open, .studio:has(.ai-panel.open) .lesson-panel, .studio:has(.ai-panel.open) .search-panel { opacity: 0; pointer-events: none; }
+  .studio:has(.ai-panel.open) .inspector.open, .studio:has(.ai-panel.open) .lesson-panel { opacity: 0; pointer-events: none; }
 }
 
 /* CL-2b: the cut strip under the model (code · title · two buttons) — labels stay on one line, the title yields with an ellipsis. */
@@ -2079,3 +2079,45 @@ button.co-row:hover { background: var(--fa-line); }
 }
 .stroke-panel .co-chips:not(.st-arteries) { flex-wrap: wrap; }
 .stroke-panel .co-chips:not(.st-arteries) .co-chip { flex: 1 0 auto; padding: 0 12px; }
+
+/*
+ * Panels in each other's way (scripts/audit-overlap.mjs opens every pair). What drops down from the bars, menus and
+ * search, lies over every panel; panels that stay stand side by side; where two share one place the newer one shows
+ * and the other waits. Too narrow for that: ui/room.ts folds the older one.
+ */
+.view-wrap:has(.menu) { z-index: 26; }
+/* Another panel's words must not show through them. */
+html.lg-gl .menu.glass.lg-over, html.lg-gl .search-panel.glass.lg-over { background: var(--popover); }
+/* The cut's panel goes to the free side. `right`, so that it slides there. */
+.planes-panel { transition: right 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.22s; }
+.planes-panel.left { right: calc(100% - 268px - var(--edge)); }
+.studio:has(.sidebar.open) .planes-panel.left { right: calc(100% - 268px - 2 * var(--edge) - var(--side-w)); }
+/* A structure looked up during a lesson: its card takes the lesson's place until it is closed. */
+.studio .inspector.open:not(.corridor-panel) ~ .lesson-panel.open { opacity: 0 !important; pointer-events: none !important; }
+/* The full-page viewers stop the scene, and with it the glass: over them the AI panel is a solid sheet. */
+.studio:has(.section-viewer) .ai-panel { background: var(--popover) !important; }
+@media (min-width: 1200px) {
+  .studio:has(.ai-panel.open) .section-viewer { right: calc(var(--ai-w) + var(--edge)); padding-right: 12px; }
+  /* The plate has less width then: its views take a second row instead of running under the list. */
+  .studio:has(.ai-panel.open) .sv-views { max-width: 100%; flex-wrap: wrap; border-radius: 17px; }
+}
+@media (min-width: 768px) {
+  .studio:has(.ai-panel.open) .hands-hud { right: calc(var(--ai-w) + 2 * var(--edge)); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .studio:has(.sidebar.open) .planes-panel.left { opacity: 0; pointer-events: none; }
+}
+@media (max-width: 767px) {
+  /* Cards rise from the bottom, so the cut's panel hangs from the top. */
+  .planes-panel, .planes-panel.left, .planes-panel.beside { right: var(--edge); top: calc(var(--edge) * 2 + var(--bar-h)); transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)); max-height: 34dvh; }
+  .studio:has(.planes-panel.open) .lesson-panel { max-height: calc(66dvh - 144px); }
+  /* With a structure's card up as well, no brain would be left to see: the sliders wait, the cut stays. */
+  .studio:has(.ai-panel.open) .planes-panel, .studio:has(.sidebar.open) .planes-panel, .studio:has(.inspector.open:not(.corridor-panel)) .planes-panel { opacity: 0; pointer-events: none; }
+  .studio:has(.ai-panel.open) .hands-hud { bottom: auto; top: calc(var(--edge) * 2 + var(--bar-h)); }
+}
+/* Beside the sidebar on an upright tablet the tab bar no longer fits in the middle: it starts at the sidebar's edge. */
+@media (min-width: 768px) and (max-width: 940px) {
+  .studio:has(.sidebar.open) .tab-bar { left: calc(var(--side-w) + 2 * var(--edge)); translate: none; }
+  .studio:has(.sidebar.open) .tab { padding: 0 9px; }
+  .studio:has(.sidebar.open) .tab-bar .bar-icon { width: 38px; }
+}

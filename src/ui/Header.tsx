@@ -13,6 +13,7 @@ import { slideCutAway } from './cutSlide'
 import type { ColorBasis } from '@/data/colours'
 import { useAI } from '@/ai/useAI'
 import { HandsMenuItem, OrButton } from '@/ui/simulator'
+import { useEscape } from '@/ui/useEscape'
 
 const BASES: ColorBasis[] = ['structure', 'system', 'lobe', 'supply']
 
@@ -130,14 +131,10 @@ export function ViewGroup() {
     const away = (e: PointerEvent) => {
       if (!wrap.current?.contains(e.target as Node)) setOpen(null)
     }
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null)
     window.addEventListener('pointerdown', away)
-    window.addEventListener('keydown', key)
-    return () => {
-      window.removeEventListener('pointerdown', away)
-      window.removeEventListener('keydown', key)
-    }
+    return () => window.removeEventListener('pointerdown', away)
   }, [open])
+  useEscape(!!open, () => setOpen(null))
 
   return (
     <div className="view-wrap" ref={wrap}>

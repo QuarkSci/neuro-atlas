@@ -49,6 +49,7 @@ import { ZoomPane } from './ZoomPane'
 import { dorsalUp, targetsOn } from './slicePlane'
 import { MorphDialog, MorphPanel } from './MorphPanel'
 import { useScreen } from '@/ai/screen'
+import { useEscape } from '@/ui/useEscape'
 
 /** Layers whose meshes make the 3D cut face informative for each region. */
 export const CUT_LAYERS: Record<Section['region'], LayerId[]> = {
@@ -194,17 +195,15 @@ export function SectionViewer() {
     if (!section) return
     const key = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-      if (e.key === 'Escape' && measure) return setMeasure(false)
-      if (e.key === 'Escape' && full) return setFull(false)
       if (e.key === 'f' || e.key === 'F') return setFull((v) => !v)
-      if (e.key === 'Escape') openSection(null)
       const i = order.findIndex((s) => s.id === section.id)
       if (e.key === 'ArrowRight' && i < order.length - 1) openSection(order[i + 1].id)
       if (e.key === 'ArrowLeft' && i > 0) openSection(order[i - 1].id)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [section, openSection, order, full, measure])
+  }, [section, openSection, order])
+  useEscape(!!section, () => (measure ? setMeasure(false) : full ? setFull(false) : openSection(null)))
 
   const numbered: Numbered[] = useMemo(() => (section ? sectionEntries(section) : []), [section])
   const cats = useMemo(() => {

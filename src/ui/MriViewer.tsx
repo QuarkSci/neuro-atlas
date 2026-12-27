@@ -17,6 +17,7 @@ import { useCorridor } from '@/store/useCorridor'
 import { useMri } from '@/store/useMri'
 import { useStroke } from '@/store/useStroke'
 import { MorphDialog } from './MorphPanel'
+import { useEscape } from '@/ui/useEscape'
 
 type V3 = [number, number, number]
 const ORDER: PlaneId[] = ['axial', 'coronal', 'sagittal']
@@ -593,16 +594,7 @@ export function MriViewer() {
       : route
         ? l(CORRIDOR_BY_ID.get(route)!.name)
         : `${t.tabCorridor}${targetId ? `: ${l(PART_BY_ID.get(targetId)?.name)}` : ''}`)
-  useEffect(() => {
-    if (!open) return
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      close()
-    }
-    window.addEventListener('keydown', key, true)
-    return () => window.removeEventListener('keydown', key, true)
-  }, [open, close])
+  useEscape(open, close)
   return (
     <MorphDialog open={open} from="mri" backdrop="section-viewer" plain onDismiss={close} className="sv-card mv-card" aria-label={`${name}, MRI`}>
       <header className="mv-head">

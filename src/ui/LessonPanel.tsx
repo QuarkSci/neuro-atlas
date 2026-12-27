@@ -8,6 +8,7 @@ import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
 import { MorphPanel } from './MorphPanel'
 import { UseButtons } from './UseButtons'
+import { useEscape } from '@/ui/useEscape'
 
 /**
  * The lesson card beside the 3D stage: what you are looking at, an analogy
@@ -77,11 +78,11 @@ export function LessonPanel() {
       if (typing || sectionId) return
       if (e.key === 'ArrowRight' && lesson.step < ls.steps.length - 1) setLessonStep(lesson.step + 1)
       else if (e.key === 'ArrowLeft' && lesson.step > 0) setLessonStep(lesson.step - 1)
-      else if (e.key === 'Escape') setLesson(null)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [ls, lesson, sectionId, setLessonStep, setLesson])
+  }, [ls, lesson, sectionId, setLessonStep])
+  useEscape(!!ls && !!lesson, () => setLesson(null))
 
   // The same element open and closed, so the card can pour away after the lesson is gone from the store.
   const card = { from: 'lesson sidebar', follow: true, className: `lesson-panel ${folded ? 'folded' : ''}`, shape: folded ? 'folded' : 'full' }

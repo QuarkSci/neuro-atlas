@@ -12,12 +12,15 @@ export function useDraggable() {
   const panelRef = useRef<HTMLElement | null>(null)
   const drag = useRef<{ id: number; startX: number; startY: number; originX: number; originY: number } | null>(null)
 
-  const onPointerDown = useCallback((e: React.PointerEvent<HTMLElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return
-    e.preventDefault()
-    drag.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, originX: offset.x, originY: offset.y }
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }, [offset])
+  const onPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return
+      e.preventDefault()
+      drag.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, originX: offset.x, originY: offset.y }
+      e.currentTarget.setPointerCapture(e.pointerId)
+    },
+    [offset],
+  )
 
   const onPointerMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
     const d = drag.current
@@ -58,5 +61,7 @@ export function useDraggable() {
 
   const handleProps = { onPointerDown, onPointerMove, onPointerUp: endDrag, onPointerCancel: endDrag }
 
-  return { panelRef, style, handleProps, reset: () => setOffset({ x: 0, y: 0 }) }
+  const reset = useCallback(() => setOffset((o) => (o.x || o.y ? { x: 0, y: 0 } : o)), [])
+
+  return { panelRef, style, handleProps, reset }
 }

@@ -10,6 +10,7 @@ import { useAtlas } from '@/store/useAtlas'
 import { activeScene } from '@/scene/sceneRef'
 import { MorphPanel } from './MorphPanel'
 import { UseButtons } from './UseButtons'
+import { useEscape } from '@/ui/useEscape'
 
 export function Inspector() {
   const t = useT()
@@ -34,14 +35,11 @@ export function Inspector() {
     if (open) title.current?.focus({ preventScroll: true })
   }, [open, heading])
 
-  useEffect(() => {
-    if (!open) return
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setInspectorOpen(false)
-    }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [open, setInspectorOpen])
+  // Stepped aside for the AI panel, it is not what the reader wants to close.
+  useEscape(open, () => {
+    const card = title.current?.closest('.inspector')
+    return card && getComputedStyle(card).pointerEvents === 'none' ? false : setInspectorOpen(false)
+  })
 
   const look = useColorLook()
   const accent = part ? (part.layer === 'gross' ? grossColor(part.id, part.system, look).hex : LAYER_COLORS[part.layer]) : undefined

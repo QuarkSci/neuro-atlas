@@ -10,6 +10,7 @@ import { left, questionsLeft, type Quota } from '@/ai/atlas/server'
 import { useAI } from '@/ai/useAI'
 import { useAtlas } from '@/store/useAtlas'
 import { MorphPanel } from './MorphPanel'
+import { useEscape } from '@/ui/useEscape'
 
 const TX = {
   title: { en: 'Ask the atlas', uz: "Atlasdan so'rang" },
@@ -165,15 +166,10 @@ export function ModelButton() {
   useEffect(() => {
     if (!open) return
     const away = (e: PointerEvent) => !menu.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node) && setOpen(false)
-    // Escape closes the list, not the whole panel.
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && (e.stopImmediatePropagation(), setOpen(false), btn.current?.focus())
     window.addEventListener('pointerdown', away)
-    window.addEventListener('keydown', key, true)
-    return () => {
-      window.removeEventListener('pointerdown', away)
-      window.removeEventListener('keydown', key, true)
-    }
+    return () => window.removeEventListener('pointerdown', away)
   }, [open])
+  useEscape(open, () => (setOpen(false), btn.current?.focus()))
   return (
     <>
       <button ref={btn} type="button" className="ai-model-btn" onClick={() => (setTier(now.tier), setOpen(!open))} aria-expanded={open} title={l(TX.model)} disabled={busy}>

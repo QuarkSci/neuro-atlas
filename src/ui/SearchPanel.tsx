@@ -9,6 +9,7 @@ import { useL, useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
 import { MorphPanel } from './MorphPanel'
 import { UseButtons } from './UseButtons'
+import { useEscape } from '@/ui/useEscape'
 
 const FEATURED = ['precentral-gyrus', 'hippocampus-proper', 'thalamus', 'amygdala', 'cerebellum', 'corpus-callosum', 'j-area-4a-precg', 'j-area-hoc1-v1-17-calcs']
 
@@ -54,9 +55,12 @@ function SearchBody() {
     else selectParts(leafIds(r.id), { kind: 'part', id: r.id })
   }
 
+  useEscape(
+    useAtlas((s) => s.panel === 'search'),
+    () => setPanel(null),
+  )
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') setPanel(null)
-    else if (e.key === 'ArrowDown') {
+    if (e.key === 'ArrowDown') {
       e.preventDefault()
       setCursor((i) => Math.min(results.length - 1, i + 1))
     } else if (e.key === 'ArrowUp') {

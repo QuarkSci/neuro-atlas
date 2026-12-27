@@ -947,6 +947,8 @@ export class BrainScene {
           const r = restRect(systems)
           if (r.width > 0 && overlapsV(r)) grow('left', r.right - hostRect.left + gap)
         }
+        const planes = root.querySelector('.planes-panel.left.open')
+        if (planes) grow('left', restRect(planes).right - hostRect.left + gap)
         for (const el of [root.querySelector('.inspector.open'), root.querySelector('.lesson-panel.open'), root.querySelector('.planes-panel.beside.open'), root.querySelector('.ai-panel.open')]) {
           if (!el) continue
           const r = restRect(el)

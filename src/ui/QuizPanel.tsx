@@ -26,6 +26,7 @@ import {
 } from '@/quiz/engine'
 import { useAtlas } from '@/store/useAtlas'
 import { MorphDialog } from './MorphPanel'
+import { useEscape } from '@/ui/useEscape'
 
 const TX = {
   title: { en: 'Quiz', uz: 'Viktorina' },
@@ -161,11 +162,7 @@ function Quiz({ topicId, open, onGone }: { topicId: string; open: boolean; onGon
   useEffect(() => {
     if (peek) return
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        // A plate opened from a question sits on top and takes its own Escape.
-        if (useAtlas.getState().sectionId) return
-        openQuiz(null)
-      } else if (phase === 'ask' && /^[1-4]$/.test(e.key) && !e.metaKey && !e.ctrlKey) answer(+e.key - 1)
+      if (phase === 'ask' && /^[1-4]$/.test(e.key) && !e.metaKey && !e.ctrlKey) answer(+e.key - 1)
       else if (phase === 'ask' && (e.key === 'Enter' || e.key === ' ') && picked !== null && !(e.target instanceof HTMLButtonElement && e.key === 'Enter')) {
         e.preventDefault()
         next()
@@ -173,7 +170,8 @@ function Quiz({ topicId, open, onGone }: { topicId: string; open: boolean; onGon
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [phase, picked, answer, next, openQuiz, peek])
+  }, [phase, picked, answer, next, peek])
+  useEscape(!peek, () => openQuiz(null))
 
   const show3d = (refs: string[]) => {
     const concept = refs.map(conceptOf).find((c) => c && conceptLeafIds(c).length)

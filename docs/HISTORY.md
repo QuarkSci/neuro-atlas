@@ -1880,3 +1880,12 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Miya faqat brend rangida:** `brain-side.webp` (soyali) o'rniga ikki niqob: `brain-body.webp` va egatlar `brain-lines.webp` (30 px uchun `-small`), hammasi `scripts/render-brain-gauge.mjs` dan. Qolgan qismi teal, chiziq oq (yorug' rejimda qora); sarflangan qismi qora (yorug'da oq), chiziq teal. Sariq/qizil holat yo'q.
 - **Model paneli** 286×160 px (kompyuterda), har model bitta qatorda; limit yetmasa "0 savol" va xira nom.
 - Bo'sh oynadagi savol yozish paneli ustiga tushirildi.
+
+### AI-7e: oynalar bir-biriga halaqit qilmaydi (2026-12-28)
+
+- **Sabab:** AI paneli (z 24) menyu, kesim paneli va qidiruvdan yuqorida edi; ochilgan narsa uning ortida yoki ko'rinmas holda qolardi. `scripts/audit-overlap.mjs` 107 juftlikni ochib o'lchaydi: tuzatishdan oldin 1280 px da 20, telefonda 57 ta qayd (telefonda bir qismi pastki varaqlar uchun odatiy holat, keyin ruxsat etilganlar qatoriga yozildi).
+- **Qoida** (`index.css` oxiri, "Panels in each other's way"): menyu va qidiruv hammasidan ustun va shaffof emas; doimiy panellar yonma-yon (kesim paneli bo'sh chap tomonga o'tadi, kesim/MRI/viktorina oynasi AI yoniga torayadi, ≥ 1200 px); joy bo'lmasa `src/ui/room.ts` eskisini yopadi.
+- **Telefon:** kesim paneli tepada; tuzilma kartasi ochiq bo'lsa u kutadi, kesim saqlanadi.
+- **Esc** (`src/ui/useEscape.ts`): bitta navbat, faqat oxirgi ochilgani yopiladi (avval menyu bilan AI paneli ham yopilardi). Yangi panel o'zi `keydown` tinglamasin, `useEscape` ishlatsin. Tekshiruv: `scripts/audit-escape.mjs` (14 tartib).
+- Yon panel ochiq planshetda (768–940 px) yuqoridagi ikki tugmalar qatori ustma-ust tushardi: tuzatildi.
+- Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/audit-overlap.mjs [--w 390 --h 844] [--sidebar] [--only ai] [--shots papka]`.

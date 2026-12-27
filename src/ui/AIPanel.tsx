@@ -45,6 +45,7 @@ import { modelOf, questionCost, tierOf } from '@/ai/atlas/levels'
 import { questionsLeft } from '@/ai/atlas/server'
 import { AtlasAccountCard, AtlasSignIn, BrainLimit, LimitBar, ModelButton, useQuotaRefresh } from './AtlasAccount'
 import { useShallow } from 'zustand/react/shallow'
+import { useEscape } from '@/ui/useEscape'
 
 const TX = {
   title: { en: 'AI tutor', uz: 'AI yordamchi' },
@@ -185,13 +186,7 @@ export function AIPanel() {
   const lab = chatting && env === 'lab'
   const accountsName = l(ATLAS_AI ? TX.account : TX.accounts)
   useQuotaRefresh()
-  useEffect(() => {
-    if (!open) return
-    // The attachment menu inside the panel takes its own Escape first.
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.ai-attach-menu.open') && setOpen(false)
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [open, setOpen])
+  useEscape(open, () => setOpen(false))
 
   return (
     <MorphPanel open={open} from="ai" keep className={`ai-panel ${lab ? 'dark lab' : ''}`} role="complementary" aria-label={l(TX.title)}>
@@ -670,6 +665,7 @@ function AttachButton() {
     const a = useAtlas.getState()
     attach({ url, label: `3D view · ${a.view}${a.selected.length ? ' · selection highlighted' : ''}` })
   }
+  useEscape(open, () => (setOpen(false), btn.current?.focus()))
   const takePlate = async () => {
     setOpen(false)
     setBusy(true)

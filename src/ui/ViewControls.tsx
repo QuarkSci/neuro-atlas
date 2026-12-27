@@ -1,7 +1,9 @@
+import { useEffect } from 'react'
 import { FlipHorizontal2, Layers3, Slice } from 'lucide-react'
 import { CLIP_RANGE, LEVELS, type AxialLevel, partsAtAxialLevel } from '@/data/levels'
 import { Slider } from '@/components/ui/slider'
 import { useL, useT } from '@/i18n'
+import { useAI } from '@/ai/useAI'
 import { useAtlas, type ClipAxis } from '@/store/useAtlas'
 import { useDraggable } from './useDraggable'
 import { CutFaceControls } from './CutFaceControls'
@@ -33,14 +35,28 @@ export function PlanesPanel({ open }: { open: boolean }) {
   const t = useT()
   const l = useL()
   const { clip, setClipAxis, layers, visible, selectParts, jumpToLevel } = useAtlas()
-  // The stroke card stands where this panel would open.
-  const beside = useAtlas((s) => s.mode === 'stroke' && !s.inspectorOpen)
-  const { panelRef, style, handleProps } = useDraggable()
+  // The right side is taken by another panel: this one stands on the left.
+  const ai = useAI((s) => s.open)
+  const taken = useAtlas((s) => s.inspectorOpen || s.panel === 'search' || !!s.lesson || s.mode === 'corridor')
+  // The stroke card is read together with the cut: beside it while there is room.
+  const beside = useAtlas((s) => s.mode === 'stroke') && !ai && !taken
+  const left = ai || taken
+  const { panelRef, style, handleProps, reset } = useDraggable()
+  // A drag was measured from the side the panel stood on.
+  useEffect(reset, [left, beside, reset])
 
   const atLevel = open && clip.axial.enabled ? partsAtAxialLevel(clip.axial.mm, visible, layers) : []
 
   return (
-    <MorphPanel open={open} from="cutaway" panelRef={panelRef} style={style} className={`planes-panel ${beside ? 'beside' : ''}`} role="group" aria-label={t.cutaway}>
+    <MorphPanel
+      open={open}
+      from="cutaway"
+      panelRef={panelRef}
+      style={style}
+      className={`planes-panel ${left ? 'left' : beside ? 'beside' : ''}`}
+      role="group"
+      aria-label={t.cutaway}
+    >
       <div className="drag-handle drag-handle-h" {...handleProps} />
       <div className="planes-title">
         <Slice size={14} />

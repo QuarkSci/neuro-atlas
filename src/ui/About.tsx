@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 import { LAYERS } from '@/data'
 import { useT } from '@/i18n'
@@ -6,6 +6,7 @@ import { useAtlas } from '@/store/useAtlas'
 import { QuarkSciSeal } from './Brand'
 import { pressedSide } from './morph'
 import { MorphDialog } from './MorphPanel'
+import { useEscape } from '@/ui/useEscape'
 
 const MORE = [
   { title: 'siibra — EBRAINS atlas toolsuite', url: 'https://siibra-python.readthedocs.io/' },
@@ -19,12 +20,7 @@ export function About() {
   // It stands on the side it was opened from (the mark is on the left, the menu on the right).
   const side = useRef<{ open: boolean; at: 'left' | 'right' }>({ open: false, at: 'right' })
   if (aboutOpen !== side.current.open) side.current = { open: aboutOpen, at: aboutOpen ? pressedSide() : side.current.at }
-  useEffect(() => {
-    if (!aboutOpen) return
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setAboutOpen(false)
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [aboutOpen, setAboutOpen])
+  useEscape(aboutOpen, () => setAboutOpen(false))
   return (
     <MorphDialog open={aboutOpen} from="about" backdrop="about-backdrop" onDismiss={() => setAboutOpen(false)} className={`about-panel ${side.current.at}`} aria-label={t.about}>
       <button className="icon-button" style={{ position: 'absolute', top: 14, right: 14 }} onClick={() => setAboutOpen(false)} aria-label={t.close}>
