@@ -2,6 +2,9 @@ export const STRINGS = {
   en: {
     eyebrow: 'INTERACTIVE NEUROANATOMY',
     title: 'Neuro Atlas',
+    docTitle: 'Quark Neuro: NeuroAtlas, a free interactive 3D brain atlas',
+    textIntro: 'NeuroAtlas is a free, open 3D atlas of the human brain by Quark Neuro, for medical students, researchers and neurosurgeons.',
+    textPages: 'Brain structures as text: anatomy, function and clinical relevance',
     metaPieces: (n: number) => `${n} structures`,
     metaSpace: 'MNI152 space',
     findPart: 'Find a structure',
@@ -304,6 +307,9 @@ export const STRINGS = {
   uz: {
     eyebrow: 'INTERAKTIV NEYROANATOMIYA',
     title: 'Neuro Atlas',
+    docTitle: 'Quark Neuro: NeuroAtlas, bosh miyaning interaktiv 3D atlasi',
+    textIntro: "NeuroAtlas (Quark Neuro) inson bosh miyasining bepul va ochiq 3D atlasi: tibbiyot talabalari, tadqiqotchilar va neyroxirurglar uchun.",
+    textPages: "Bosh miya tuzilmalari matn ko'rinishida: anatomiyasi, vazifasi va klinik ahamiyati",
     metaPieces: (n: number) => `${n} ta tuzilma`,
     metaSpace: 'MNI152 fazosi',
     findPart: 'Tuzilma topish',
