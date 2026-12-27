@@ -306,6 +306,13 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .cut-row { display: grid; grid-template-columns: 70px 1fr 26px; align-items: center; gap: 10px; font-size: 12px; min-height: 26px; }
 .cut-row output { text-align: right; font-variant-numeric: tabular-nums; }
 .cut-note { font-size: 11px; line-height: 1.45; color: var(--fa-muted); }
+.cut-note.read { font-size: 12px; color: var(--foreground); }
+.cut-face .seg.kinds { display: grid; grid-template-columns: repeat(3, 1fr); height: auto; border-radius: 20px; }
+.cut-time { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.cut-line { display: inline-flex; align-items: center; gap: 6px; justify-self: start; height: 30px; padding: 0 12px; }
+@media (pointer: coarse) { .cut-face .seg.kinds button { min-height: 38px; } }
+/* A stroke is open: next to its card where both fit (StrokePanel.tsx), otherwise in the card's place. */
+@media (min-width: 1024px) { .planes-panel.beside { right: calc(var(--edge) * 2 + var(--side-panel-w)); } }
 .plane-toggle { text-align: left; font-size: 12px; color: var(--fa-muted); padding: 4px 0; }
 .plane-toggle.active { color: var(--fa-accent-ink); font-weight: 600; }
 .plane-row output { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--foreground); text-align: right; }
@@ -1829,6 +1836,7 @@ button.co-row:hover { background: var(--fa-line); }
   .corridor-panel .co-head { padding: 12px 6px 8px 14px; }
   .corridor-panel .co-now { padding: 0 14px 10px; }
   .corridor-panel .co-eye { width: 84px; height: 84px; }
+  .planes-panel.beside { left: var(--gap-edge); right: var(--gap-edge); width: auto; top: auto; bottom: calc(14px + var(--bar-h) + 10px + 72px); max-height: 42dvh; transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)); }
 }
 
 /* ── View cube (the cube button's menu) ─────────────────────────────── */
@@ -1949,6 +1957,25 @@ button.co-row:hover { background: var(--fa-line); }
 .st-aspects.back { grid-template-columns: repeat(4, 1fr); }
 .mv-chip i { width: 8px; height: 8px; border-radius: 50%; }
 .mv-lost { fill: #8f7cf0; fill-opacity: 0.34; stroke: #cbbcff; stroke-linejoin: round; }
+.mv-planes.aged .mv-lost { fill: none; stroke-opacity: 0.75; }
+.mv-planes.four { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 760px) {
+  .mv-planes.four { grid-template-columns: 1fr 1fr; }
+}
+.sa-slide { margin-bottom: 26px; }
+.sa-ticks { position: relative; height: 16px; margin: 0 19px; font-size: 11px; color: var(--fa-muted); }
+.sa-ticks span { position: absolute; translate: -50% 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sa-stage { margin: 12px 0 0; font-size: 13px; line-height: 1.5; }
+.sa-chart { display: block; width: 100%; max-width: 720px; height: auto; margin: 6px 0; }
+.sa-chart text { font-size: 11px; fill: var(--fa-muted); }
+.sa-chart .grid { stroke: color-mix(in oklab, var(--ink) 14%, transparent); }
+.sa-chart .now { stroke: var(--ink); stroke-dasharray: 3 3; opacity: 0.6; }
+.sa-chart .curve { fill: none; stroke-width: 2; }
+@media (max-width: 760px) {
+  .sa-chart text { font-size: 19px; }
+}
+.sa-values { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.sa-values i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
 .mv-way { fill: none; stroke: #38b6ff; stroke-linecap: round; stroke-opacity: 0.55; }
 .mv-way.ahead { stroke-opacity: 1; }
 .mv-target { fill: #38b6ff; stroke: #fff; stroke-width: 1; }

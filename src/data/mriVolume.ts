@@ -1,5 +1,6 @@
 import raw from './mri-volume.json'
 import fit from './mri-fit.json'
+import type { StrokeKind } from './strokeMri'
 import type { L10n } from './types'
 
 /**
@@ -23,9 +24,10 @@ export const MRI_VOLUME = {
 /** How a scan's brightness is spread over black to white, as on a scanner: the middle and the width of the range, 0–1. */
 export type CutTone = 'standard' | 'grey' | { level: number; width: number }
 /** `grey`: the range narrowed around cortex and white matter, so the border between them stands out. */
-export function toneOf(kind: 't1' | 't2', tone: CutTone): { level: number; width: number } {
+export function toneOf(kind: StrokeKind, tone: CutTone): { level: number; width: number } {
   if (typeof tone === 'object') return tone
-  if (tone === 'standard') return { level: 0.5, width: 1 }
+  // Cortex and white matter are nearly the same grey on DWI, ADC and FLAIR: a window around them would burn the infarct out.
+  if (tone === 'standard' || !(kind === 't1' || kind === 't2')) return { level: 0.5, width: 1 }
   const [grey, white] = MRI_VOLUME.means[kind]
   return { level: (grey + white) / 2, width: 2.2 * Math.abs(grey - white) }
 }

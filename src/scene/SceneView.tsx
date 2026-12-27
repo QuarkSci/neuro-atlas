@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { LEAF_PARTS, PART_BY_ID } from '@/data'
 import type { LayerId } from '@/data/types'
 import { useMri } from '@/store/useMri'
-import { useAtlas, type AtlasState, type Lang } from '@/store/useAtlas'
+import { faceIn, useAtlas, type AtlasState, type Lang } from '@/store/useAtlas'
 import { useT } from '@/i18n'
 import { registerSnapshot } from './capture'
 import { setActiveScene } from './sceneRef'
@@ -39,7 +39,7 @@ const snapshot = (s: AtlasState): SceneSnapshot => ({
   autoRotate: s.autoRotate,
   cutaway: s.cutaway,
   clip: s.clip,
-  cutFace: s.cutFace,
+  cutFace: faceIn(s.mode, s.cutFace),
   cutHead: s.cutHead,
   cutMix: s.cutMix,
   cutTone: s.cutTone,

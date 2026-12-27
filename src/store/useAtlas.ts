@@ -1,4 +1,5 @@
 import type { CutTone } from '@/data/mriVolume'
+import type { StrokeKind } from '@/data/strokeMri'
 import { TOPICS } from '@/data/topics'
 import { PATHWAY_BY_ID } from '@/data/pathways'
 import { create } from 'zustand'
@@ -20,7 +21,10 @@ export type Panel = 'search' | null
 export type Mode = 'explode' | 'peel' | 'corridor' | 'stroke' | 'learn'
 export type Focus = { kind: 'concept'; id: string } | { kind: 'part'; id: string }
 
-export type CutFace = 'tissue' | 't1' | 't2'
+/** DWI, ADC and FLAIR only exist with a stroke open; see `faceIn`. */
+export type CutFace = 'tissue' | StrokeKind
+/** What the cut shows in this mode: a sequence made for a stroke falls back to the scan it is worked out from. */
+export const faceIn = (mode: Mode, face: CutFace): CutFace => (mode === 'stroke' || face === 'tissue' || face === 't1' ? face : 't2')
 /** One of the three orthogonal cross-section planes. */
 export type ClipAxis = 'sagittal' | 'coronal' | 'axial'
 export interface ClipState {

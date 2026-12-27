@@ -1760,3 +1760,51 @@ Foydalanuvchi rasm bilan ko'rsatdi: MRI u aytgan joyda emas edi. Avval u O'rgani
   (T2 yuklanmasa, T1 ga qaytganda yozuv qolmaydi, qayta tanlansa qayta yuklanadi); undan so'ng `shot-cutmri`, `audit-pick`, `shot-or` qayta o'tdi. Haqiqiy telefonda sinalmagan.
 - **Birlashtirish (2026-12-25):** foydalanuvchi roziligi bilan `int/rl` da (`3732e92`), GitHub'ga yuborilmagan, `sx/main` va `master` da yo'q. `int/rl` ning o'zida qayta tekshirildi:
   `or-verify` 27/27, atlasning 10 ta sinovi, tsc va build xatosiz.
+
+## INSULT MRI'DA — birinchi soatdan 6 oygacha (2026-12-27, `atlas/stroke-mri`, namuna)
+
+Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o'rta miya arteriyasida qilindi.
+- **Ko'rinish** (`MriViewer.tsx`, `StrokeAge.tsx`): insult ochiq bo'lsa DWI | ADC | FLAIR | T2 | T1, "Hamma rejim" (to'rttasi bir kesimda), vaqt slayderi (logarifmik, 1 soat → 6 oy),
+  davr nomi va nima ko'rinishi. Hudud endi faqat kontur bilan chiziladi, bo'yoq signalni yopardi.
+- **Model** (`scene/mriStroke.ts`): DWI, ADC va FLAIR ning sog'lom ko'rinishi T2 hajmidan hisoblanadi (har nuqtada suyuqlik, kulrang va oq modda ulushi), yangi fayl yuklanmadi. Hudud ichida signal
+  `data/strokeMri.ts` egri chiziqlari bo'yicha o'zgaradi. DWI alohida egri chiziq emas: T2 × exp(−b·ADC), shuning uchun T2 shine-through o'zi chiqadi. 3 haftadan keyin markaz suyuqlikka aylanadi,
+  FLAIR'da chetida yorug' hoshiya qoladi.
+- **Manbalar:** davrlar Allen 2012; ADC Schlaug 1997 (96 soatgacha 58 %) va Lansberg 2001 (2-haftada normaga qaytadi); T2 fogging O'Brien 2004; DWI–FLAIR PRE-FLAIR 2011; WAKE-UP 2018.
+  Lansberg va Allen'ning to'liq matni o'qilmagan (birinchisi faqat annotatsiya, davr chegaralari Radiopaedia orqali tasdiqlangan). Manbasi yo'q nuqtalar kodda `rough` deb belgilangan.
+- **Mutaxassis uchun:** DWI–FLAIR nomuvofiqligi (≤4,5 soat: sezgirlik 62 %, o'ziga xoslik 78 %) va beshala signalning vaqt grafigi.
+- **Chegara:** butun hudud o'lgan deb olinadi; kollateral, shish, qon quyilishi yo'q. Ekranda yozilgan: bemor rasmi emas, insult vaqtini aniqlash uchun emas.
+- SABOQ (tezlik): tromb slayderi to'rt rasm bilan 149 ms edi (ikki kadr). Hudud butun hajmda hisoblanardi, ekranda esa bitta kesim ko'rinadi. Endi faqat kesim atrofidagi yupqa qatlam
+  hisoblanadi va to'rt rejim uchun bir marta: 33 ms, ya'ni to'liq tezlik, Chrome va WebKit'da, eski insultda ham. Oldingi usul bilan 24 rasm piksel darajasida bir xil.
+- Tekshiruv: `scripts/shot-strokemri.mjs <papka> [--phone] [--light]`: ekrandagi piksellar sog'lom tomon bilan solishtiriladi (5 vaqt × 4 rejim).
+  To'liq tekshiruv: `or-verify` 27/27; atlas sinovlari: `shot-use` ×3, `shot-stroke` ×2, `shot-corridor`, `shot-cutmri`, `shot-mri`, `shot-views` o'tdi; keyin faqat `mriStroke.ts` tezlashtirildi,
+  undan so'ng `shot-strokemri` (kompyuter, telefon o'lchami), `shot-use` ×3, WebKit, tsc va build qayta o'tdi. Haqiqiy telefonda va Firefox'da sinalmagan.
+- **Holat:** commit `atlas/stroke-mri` da, `int/rl` ga birlashtirilmagan, GitHub'ga yuborilmagan.
+
+### Kichik o'choqlar MRI'da (2026-12-27, `atlas/stroke-mri`)
+
+- **Topildi** (`scripts/audit-smallstroke.mjs` hududning o'z piksellarini sog'lom rasm bilan solishtiradi): 0,15 ml dan kichik o'choqda signal 0–72 % edi, yumshoq chegara (3 mm) uni yeb qo'yardi;
+  talamus va yon ko'prikda 6 oydan keyin bo'shliq chiqmasdi, chunki 5 mm chandiq butun o'choqni egallardi.
+- **Tuzatildi** (`scene/mriStroke.ts`, `cutOf`): 3 ml gacha yengil chegara va ~2 mm chandiq, 8 ml dan boshlab avvalgisi, orasida silliq o'tish; 0,4 ml dan kichigida hududning o'z nuqtalari ham sanaladi.
+  Chandiq qalinligi taxminiy. O'rta miya arteriyasining katta insulti piksel darajasida o'zgarmadi.
+- **Ko'rinish:** 4,2 ml gacha (20 mm li shar) MRI 2× da ochiladi; chuqur shoxlarda 3 haftadan keyin izoh: bo'shliq 52–94 % (Lee 2017, Loos 2012), talamus va miya ustunida FLAIR 18 dan 10 (Moreau 2012), T1 ga qarash kerak.
+  Uchala maqolaning faqat annotatsiyasi o'qilgan. Kichrayish chizilmagan, ekranda yozilgan.
+- Tekshiruv: `or-verify` 27/27, atlasning 13 ta sinovi, WebKit, tsc, build. SABOQ: `shot-cutmri.mjs` natija papkasini o'zi ochmaydi, oldin `mkdir -p`.
+
+### Qolgan arteriyalar MRI'da (2026-12-27, `atlas/stroke-mri`)
+
+- 10 arteriyaning hamma shoxi, ikki tomon, tromb to'rt joyda: 136 ta hudud `audit-smallstroke.mjs --all` da, 9 qator rasmda (`--sheet`). DWI, ADC, FLAIR, T2 hammasida to'g'ri.
+- **Topildi:** ikki bo'lakli hududda MRI bo'laklar orasidagi deyarli bo'sh kesimda ochilardi (oldingi xorioid: eng to'la kesimning 5-21 % i, yon ko'prik: 14-45 %). `lostOnScan().centre` (`scene/mriPlan.ts`)
+  endi uch tekislikdan biri 40 % dan bo'sh bo'lsa, tekisliklari eng to'la nuqtani tanlaydi; qolgan hududlarda avvalgidek.
+- SABOQ (o'lchov): AICA da "6 oylik bo'shliq ochilmayapti" degan natija xato edi. Chuqurlik faqat 6 yo'nalishda o'lchanib, chetdagi nuqta tanlangan; 26 yo'nalishda 0,25, rasmda ham bo'shliq bor.
+
+### Insult modelning o'z kesimida (2026-12-27, `atlas/stroke-mri`)
+
+- "Kesim ko'rinishi" paneli insult ochiqligida: To'qima | DWI | ADC | FLAIR | T2 | T1, vaqt slayderi (1 soat – 6 oy), davr matni, "Insult hududi" chegarasi. Tekisliklar o'choq markazidan o'tadi
+  (`lostOnScan().centre`), kamera pastdan (tomografdagidek: bemorning chapi o'ngda). To'qimada hudud binafsha (`strokeLink.ts`, `panes`).
+- `scene/mriCap.ts` `sequence()` = `scene/mriStroke.ts` `drawStroke()` ning shaderdagi nusxasi. **Ikkalasi birga o'zgartiriladi**; `shot-cutstroke.mjs` ularni nuqtama-nuqta solishtiradi.
+- 10 arteriya, 1 kun va 6 oy, 5 rejim: o'rtacha farq 255 dan 2,4 gacha. Slayderlar (vaqt, tekislik, tromb) ikki kadrga ~33 ms.
+- Tromb surilganda eski katta o'choqning bo'shlig'i oldingisidan olinadi (`infarctOf(..., before)`), 250 ms to'xtagach aniq hisoblanadi (91 → 33 ms).
+- **Topildi va tuzatildi:** (1) ACA, AChA, PCA ning yuza ko'rinishi miyaning yarmini kesadi, panel ochiqda bu MRI yuzini yo'qotardi; (2) hudud qutisining chetida ortiqcha chegara chiziqlari
+  (`edge` sakrashi → `fwidth` katta; qutidan tashqari qiymat uning bo'sh hoshiyasi bilan bir xil bo'lishi shart); (3) telefonda panel va karta modelni to'sardi.
+- Joylashuv: 1024 px dan keng oynada panel karta yonida; torroqda uning o'rnida (`StrokePanel.tsx`, `ROOM`), telefonda pastki varaq.
+- Ma'lum: miyachaning chap va o'ng yarmi orasidagi tirqishdan orqadagi rang 1 pikselda xira bilinadi (PICA).

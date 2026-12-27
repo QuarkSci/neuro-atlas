@@ -33,12 +33,14 @@ export function PlanesPanel({ open }: { open: boolean }) {
   const t = useT()
   const l = useL()
   const { clip, setClipAxis, layers, visible, selectParts, jumpToLevel } = useAtlas()
+  // The stroke card stands where this panel would open.
+  const beside = useAtlas((s) => s.mode === 'stroke' && !s.inspectorOpen)
   const { panelRef, style, handleProps } = useDraggable()
 
   const atLevel = open && clip.axial.enabled ? partsAtAxialLevel(clip.axial.mm, visible, layers) : []
 
   return (
-    <MorphPanel open={open} from="cutaway" panelRef={panelRef} style={style} className="planes-panel" role="group" aria-label={t.cutaway}>
+    <MorphPanel open={open} from="cutaway" panelRef={panelRef} style={style} className={`planes-panel ${beside ? 'beside' : ''}`} role="group" aria-label={t.cutaway}>
       <div className="drag-handle drag-handle-h" {...handleProps} />
       <div className="planes-title">
         <Slice size={14} />

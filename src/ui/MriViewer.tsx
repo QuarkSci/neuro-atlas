@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { LocateFixed, X, ZoomIn } from 'lucide-react'
+import { LayoutGrid, LocateFixed, X, ZoomIn } from 'lucide-react'
 import { PART_BY_ID } from '@/data'
 import { CORRIDOR_BY_ID } from '@/data/corridors'
 import { MRI_TEXT as M, MRI_VOLUME, labelName, partOfLabel } from '@/data/mriVolume'
@@ -8,6 +8,9 @@ import { CORRIDOR_TINT } from '@/data/colours'
 import { useL, useT } from '@/i18n'
 import { PLANES, clampMni, drawPlane, fromPicture, labelAt, loadLabels, loadScan, regionOf, toPicture, type MriRegion, type MriVolumeKind, type PlaneId } from '@/scene/mriVolume'
 import { alongScan, lineOnScan, loadFed, lostOnScan, type ScanLine } from '@/scene/mriPlan'
+import { drawStroke, lesionOf, loadMask } from '@/scene/mriStroke'
+import { STROKE_KINDS, STROKE_MRI_TEXT as SM, lookAt, type StrokeKind } from '@/data/strokeMri'
+import { StrokeAge } from './StrokeAge'
 import { useAtlas } from '@/store/useAtlas'
 import { useCorridor } from '@/store/useCorridor'
 import { useMri } from '@/store/useMri'
@@ -18,6 +21,9 @@ type V3 = [number, number, number]
 const ORDER: PlaneId[] = ['axial', 'coronal', 'sagittal']
 const LETTER = ['x', 'y', 'z']
 const ZOOMS = [1, 2, 4]
+/** Arteries and branches that feed only deep tissue: a small infarct there is a lacunar one. A ball 20 mm wide, the usual upper limit, holds 4.2 ml. */
+const PERFORATOR = /^(pons|acha\/|pca\/(thalamic|midbrain)|(mca|aca)\/deep)/
+const LACUNE_ML = 4.2
 
 /** A corridor in the viewer: the line, how far along it the tip is, and the tube's width. */
 interface Way {
@@ -30,10 +36,13 @@ const xy = (id: PlaneId, p: V3) =>
     .map((v) => v.toFixed(1))
     .join()
 
+type Paint = (cv: HTMLCanvasElement, id: PlaneId, p: V3) => void
+
 /** One plane: the scan, the border of the marked area, the stroke or corridor, and the cross. */
 function Plane({
   id,
-  scan,
+  paint,
+  title,
   outline,
   lost,
   way,
@@ -43,7 +52,9 @@ function Plane({
   go,
 }: {
   id: PlaneId
-  scan: Uint8Array
+  paint: Paint
+  /** Instead of the plane's name. */
+  title?: string
   outline: string
   lost: string
   way: Way | null
@@ -62,8 +73,8 @@ function Plane({
   const send = useRef(go)
   send.current = go
   useEffect(() => {
-    if (cv.current) drawPlane(cv.current, scan, id, now.current)
-  }, [scan, id, at[axis]]) // eslint-disable-line react-hooks/exhaustive-deps -- the picture depends on its own axis only
+    if (cv.current) paint(cv.current, id, now.current)
+  }, [paint, id, at[axis]]) // eslint-disable-line react-hooks/exhaustive-deps -- the picture depends on its own axis only
   const step = (by: number) => {
     const p = [...now.current] as V3
     p[axis] += by * MRI_VOLUME.step
@@ -96,7 +107,7 @@ function Plane({
   return (
     <figure className="mv-plane">
       <figcaption>
-        <b>{l(M[id])}</b>
+        <b>{title ?? l(M[id])}</b>
         <span>
           {LETTER[axis]} = {at[axis].toFixed(1)} mm
         </span>
@@ -106,7 +117,7 @@ function Plane({
         style={{ aspectRatio: `${w} / ${h}` }}
         tabIndex={0}
         role="slider"
-        aria-label={l(M[id])}
+        aria-label={title ? `${title}, ${l(M[id])}` : l(M[id])}
         aria-valuenow={Math.round(at[axis])}
         aria-valuetext={`${LETTER[axis]} ${at[axis].toFixed(1)} mm`}
         onPointerDown={(e) => {
@@ -163,8 +174,11 @@ function Viewer() {
   const path = planned && mode === 'corridor' ? co.path : null
   const [fed, setFed] = useState<Uint8Array | null>(null)
   const [plan, setPlan] = useState(true)
-  const [kind, setKind] = useState<MriVolumeKind>('t1')
-  const [scan, setScan] = useState<Uint8Array | null>(null)
+  const [kind, setKind] = useState<StrokeKind>(clot ? 'dwi' : 't1')
+  const [four, setFour] = useState(false)
+  const [mask, setMask] = useState<Uint8Array | null>(null)
+  const [t1, setT1] = useState<Uint8Array | null>(null)
+  const [scan, setScan] = useState<{ d: Uint8Array; base: MriVolumeKind } | null>(null)
   const [labels, setLabels] = useState<Uint8Array | null>(null)
   const [failed, setFailed] = useState(false)
   const [at, setAt] = useState<V3>([0, 0, 0])
@@ -173,8 +187,9 @@ function Viewer() {
   const [lines, setLines] = useState(true)
   useEffect(() => {
     let live = true
-    loadScan(kind).then(
-      (d) => live && setScan(d),
+    // DWI, ADC and FLAIR are worked out from T2.
+    loadScan(kind === 't1' ? 't1' : 't2').then(
+      (d) => live && setScan({ d, base: kind === 't1' ? 't1' : 't2' }),
       () => live && setFailed(true),
     )
     loadLabels().then(
@@ -189,8 +204,8 @@ function Viewer() {
   useEffect(() => {
     if (!wantsFed) return
     let live = true
-    loadFed().then(
-      (d) => live && setFed(d),
+    Promise.all([loadFed(), loadMask(), loadScan('t1')]).then(
+      ([d, m, one]) => live && (setFed(d), setMask(m), setT1(one)),
       () => live && setFailed(true),
     )
     return () => {
@@ -199,6 +214,16 @@ function Viewer() {
   }, [wantsFed])
   const region = useMemo(() => (labels ? regionOf(parts, labels) : null), [labels, parts, layers]) // eslint-disable-line react-hooks/exhaustive-deps
   const lost = useMemo(() => (fed && clot ? lostOnScan(fed, clot.first, clot.last) : null), [fed, clot?.first, clot?.last]) // eslint-disable-line react-hooks/exhaustive-deps
+  const lesion = useMemo(() => (fed && clot ? lesionOf(fed, clot.first, clot.last) : null), [fed, clot?.first, clot?.last]) // eslint-disable-line react-hooks/exhaustive-deps
+  const look = useMemo(() => lookAt(st.hours), [st.hours])
+  const paints = useMemo(() => {
+    const make = (k: StrokeKind): Paint | null => {
+      if (!wantsFed) return scan ? (cv, id, p) => drawPlane(cv, scan.d, id, p) : null
+      const base = k === 't1' ? t1 : scan?.base === 't2' ? scan.d : null
+      return base && mask ? (cv, id, p) => drawStroke(cv, base, mask, k, lesion, look, id, p) : null
+    }
+    return four && wantsFed ? STROKE_KINDS.slice(0, 4).map(make) : [make(kind)]
+  }, [wantsFed, scan, t1, mask, lesion, look, kind, four])
   const targetId = path ? co.targetId : null
   const line = useMemo(
     () => (labels && path ? lineOnScan(path, !targetId ? null : parts.length === 1 && parts[0] === targetId ? region : regionOf([targetId], labels), labels) : null),
@@ -222,6 +247,8 @@ function Viewer() {
     placed.current = true
     setAt(lost.centre)
     setCentre(lost.centre)
+    // A few millimetres in a whole head are easy to miss.
+    if (lost.ml != null && lost.ml <= LACUNE_ML) setZoom(2)
   }, [lost, parts])
   // The three planes follow the tip of the instrument.
   useEffect(() => {
@@ -238,15 +265,16 @@ function Viewer() {
   const cor = useMemo(() => outline('coronal', at), [region, lines, at[1]])
   const sa = useMemo(() => outline('sagittal', at), [region, lines, at[0]])
   const lax = useMemo(() => dead('axial', at), [lost, plan, at[2]])
-  const lco = useMemo(() => dead('coronal', at), [lost, plan, at[1]])
-  const lsa = useMemo(() => dead('sagittal', at), [lost, plan, at[0]])
+  const lco = useMemo(() => (four ? '' : dead('coronal', at)), [lost, plan, at[1], four])
+  const lsa = useMemo(() => (four ? '' : dead('sagittal', at)), [lost, plan, at[0], four])
   /* eslint-enable react-hooks/exhaustive-deps */
   const lostPaths = { axial: lax, coronal: lco, sagittal: lsa }
   const paths = { axial: ax, coronal: cor, sagittal: sa }
 
   const full = clot ? routeLength(st.artery, st.side, st.branch) || 1 : 1
   if (failed) return <p className="mv-wait">{l(M.failed)}</p>
-  if (!scan || !labels || (wantsFed && !fed)) return <p className="mv-wait">{l(M.loading)}</p>
+  if (!scan || !labels || (wantsFed && !fed) || paints.some((p) => !p)) return <p className="mv-wait">{l(M.loading)}</p>
+  const sheet = four && !!clot
   const label = labelAt(labels, at)
   const part = label
     ? partOfLabel(label, at[0])
@@ -258,12 +286,33 @@ function Viewer() {
     <>
       <div className="mv-tools">
         <div className="seg" role="radiogroup" aria-label="MRI">
-          {(['t1', 't2'] as const).map((k) => (
-            <button key={k} role="radio" aria-checked={kind === k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>
+          {(clot ? STROKE_KINDS : (['t1', 't2'] as const)).map((k) => (
+            <button
+              key={k}
+              role="radio"
+              aria-checked={!sheet && kind === k}
+              className={!sheet && kind === k ? 'active' : ''}
+              onClick={() => {
+                setKind(k)
+                setFour(false)
+              }}
+            >
               {k.toUpperCase()}
             </button>
           ))}
         </div>
+        {clot && (
+          <button
+            className={`sv-chip ${sheet ? 'active' : ''}`}
+            aria-pressed={sheet}
+            onClick={() => {
+              if (kind === 't1') setKind('t2')
+              setFour(!four)
+            }}
+          >
+            <LayoutGrid size={13} /> {l(SM.four)}
+          </button>
+        )}
         {region && (
           <button className={`sv-chip mv-chip ${lines ? 'active' : ''}`} aria-pressed={lines} onClick={() => setLines(!lines)}>
             <i style={{ background: '#ff8a55' }} />
@@ -298,10 +347,25 @@ function Viewer() {
           </button>
         )}
       </div>
-      <div className="mv-planes">
-        {ORDER.map((id) => (
-          <Plane key={id} id={id} scan={scan} outline={paths[id]} lost={lostPaths[id]} way={way} at={at} zoom={zoom} centre={centre} go={setAt} />
-        ))}
+      <div className={`mv-planes ${sheet ? 'four' : ''} ${clot ? 'aged' : ''}`}>
+        {sheet &&
+          STROKE_KINDS.slice(0, 4).map((k, i) => (
+            <Plane
+              key={k}
+              id="axial"
+              paint={paints[i]!}
+              title={k.toUpperCase()}
+              outline={paths.axial}
+              lost={lostPaths.axial}
+              way={null}
+              at={at}
+              zoom={zoom}
+              centre={centre}
+              go={setAt}
+            />
+          ))}
+        {!sheet &&
+          ORDER.map((id) => <Plane key={id} id={id} paint={paints[0]!} outline={paths[id]} lost={lostPaths[id]} way={way} at={at} zoom={zoom} centre={centre} go={setAt} />)}
       </div>
       {clot && (
         <label className="mv-slide">
@@ -324,6 +388,7 @@ function Viewer() {
           <b>{Math.round(clot.mm)} mm</b>
         </label>
       )}
+      {clot && <StrokeAge small={!!lost?.ml && lost.ml <= LACUNE_ML && PERFORATOR.test(`${st.artery}/${st.branch}`)} />}
       {line && (
         <label className="mv-slide">
           <span>
@@ -376,6 +441,7 @@ function Viewer() {
           )}
         </div>
         <p>
+          {clot && `${l(SM.made)} `}
           {(lost || line) && `${l(lost ? M.movedLost : M.movedWay)} ${l(M.moved)} `}
           {region && `${l(M[region.from])} `}
           {l(M.scan)}
