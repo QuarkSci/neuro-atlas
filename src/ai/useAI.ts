@@ -6,7 +6,8 @@ import { TOOLS, VERIFIED, runTool, type ActionNote } from './tools'
 import type { ImagePart } from './types'
 import { finishOpenRouterLogin, startOpenRouterLogin } from './openrouterAuth'
 import { brief, briefSection } from './context'
-import { ATLAS_AI, server } from './atlas/provider'
+import { ATLAS_AI, REAL, server } from './atlas/provider'
+import { finishGoogle } from './atlas/session'
 import { modelOf } from './atlas/levels'
 import type { Account, Quota } from './atlas/server'
 
@@ -80,7 +81,7 @@ interface AIState {
   account: Account | null
   quota: Quota | null
   atlasModel: Record<Env, string>
-  googleLogin: 'idle' | 'working' | 'failed'
+  googleLogin: 'idle' | 'working' | 'failed' | 'closed'
 
   setOpen: (v: boolean) => void
   toggle: () => void
@@ -147,7 +148,13 @@ function save(s: Pick<AIState, 'remember' | 'provider' | 'model' | 'creds' | 'wi
 
 /** A provider counts as connected when it has a key (or, for a local server, a URL). */
 export const connected = (p: ProviderId, creds: Creds) =>
-  p === 'atlas' && !ATLAS_AI ? false : p === 'mock' ? !!creds.mock : p === 'local' ? !!creds.local?.baseUrl : !!creds[p]?.key
+  p === 'atlas'
+    ? ATLAS_AI && !!creds.atlas?.key && (creds.atlas.key === 'session') === REAL
+    : p === 'mock'
+      ? !!creds.mock
+      : p === 'local'
+        ? !!creds.local?.baseUrl
+        : !!creds[p]?.key
 
 /** AI-1 system prompt: an educational neuroanatomy tutor in the app's language. Context of what is on screen arrives in AI-2. */
 export type StudyMode = 'tutor' | 'socratic' | 'case'
@@ -289,7 +296,13 @@ export const useAI = create<AIState>((set, get) => ({
       if (get().creds.atlas?.key !== token) return
       if (me) set(me)
       else get().signOut('atlas')
-    } catch {}
+    } catch (e) {
+      // Signed in with Google, but not among the invited.
+      if (e instanceof AIError && e.kind === 'closed') {
+        get().signOut('atlas')
+        set({ googleLogin: 'closed' })
+      }
+    }
   },
   setWithContext: (withContext) => {
     set({ withContext })
@@ -503,6 +516,20 @@ export const useAI = create<AIState>((set, get) => ({
     set({ messages: [], turns: [], attachments: [] })
   },
 }))
+
+/** Back from Google: open the panel on the chat, or on what went wrong. */
+export async function completeGoogleLogin() {
+  const ok = await finishGoogle()
+  if (ok === null) return
+  const s = useAI.getState()
+  useAI.setState({ open: true, view: 'chat', googleLogin: ok ? 'working' : 'failed' })
+  if (!ok) return
+  // The session itself is kept by atlas/session.ts; this only marks the account as connected.
+  s.setCred('atlas', { key: 'session' })
+  s.choose('atlas')
+  await s.refreshAccount()
+  if (useAI.getState().googleLogin === 'working') useAI.setState({ googleLogin: 'idle' })
+}
 
 /** Back from OpenRouter's consent page: store the key and open the panel on the chat. */
 export async function completeOpenRouterLogin() {

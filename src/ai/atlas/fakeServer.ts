@@ -1,6 +1,6 @@
 import { AIError } from '../types'
 import { modelOf, questionCost } from './levels'
-import { left, type AtlasServer, type Quota } from './server'
+import { left, type CountingServer, type Quota } from './server'
 
 /**
  * Stage 1 (sample): the server's rules, run in this browser. No Google
@@ -53,7 +53,7 @@ function open(token: string) {
   return db
 }
 
-export const fakeServer: AtlasServer = {
+export const fakeServer: CountingServer = {
   async signIn() {
     await sleep(700)
     const db = read()

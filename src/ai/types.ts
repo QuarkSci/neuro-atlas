@@ -82,7 +82,19 @@ export interface Provider {
 }
 
 /** Why a call failed, in terms the panel can explain to a student. */
-export type AIErrorKind = 'auth' | 'credit' | 'rate' | 'model' | 'network' | 'server' | 'bad' | 'abort'
+export type AIErrorKind =
+  | 'auth'
+  | 'credit'
+  | 'rate'
+  | 'model'
+  | 'network'
+  | 'server'
+  | 'bad'
+  | 'abort'
+  /** Neuro Atlas AI only: not invited yet; everyone's shared budget is used up; the answer took too long. */
+  | 'closed'
+  | 'full'
+  | 'time'
 
 export class AIError extends Error {
   kind: AIErrorKind

@@ -57,6 +57,7 @@ const TX = {
   account: { en: 'Account', uz: 'Hisob' },
   extra: { en: 'Advanced: your own key or model', uz: "Qo'shimcha: o'z kalitingiz yoki modelingiz" },
   signedOut: { en: 'Your session has ended. Sign in again.', uz: 'Sessiya tugagan. Qaytadan kiring.' },
+  offline: { en: 'No connection to the server. Check the internet and try again.', uz: "Serverga ulanib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring." },
   limitOut: { en: "Today's limit does not cover this question.", uz: 'Bugungi limit bu savolga yetmaydi.' },
   back: { en: 'Back to chat', uz: 'Suhbatga qaytish' },
   clear: { en: 'New chat', uz: 'Yangi suhbat' },
@@ -156,6 +157,9 @@ const TX = {
   sentContext: { en: 'Context sent with this message', uz: 'Shu xabar bilan yuborilgan kontekst' },
 } satisfies Record<string, L10n>
 
+/** The same trouble said for a reader who has no key and no provider of their own. */
+const ATLAS_ERR: Partial<Record<AIErrorKind, L10n>> = { credit: TX.limitOut, auth: TX.signedOut, network: TX.offline }
+
 const ERR: Record<AIErrorKind, L10n> = {
   auth: {
     en: 'The key was rejected (invalid, expired or without access). Check it in Accounts.',
@@ -169,6 +173,9 @@ const ERR: Record<AIErrorKind, L10n> = {
     uz: "Provayderga ulanib bo'lmadi (tarmoq yoki brauzer to'sig'i). Lokal server bo'lsa, CORS ruxsati bilan ishga tushiring (OLLAMA_ORIGINS=\"*\").",
   },
   server: { en: 'The provider had an error — try again in a little while.', uz: 'Provayder tomonida xato — birozdan keyin qayta urinib ko‘ring.' },
+  closed: { en: 'Neuro Atlas AI is open to invited readers for now.', uz: 'Neuro Atlas AI hozircha faqat taklif qilinganlar uchun ochiq.' },
+  full: { en: "Today's shared budget is used up. Come back tomorrow.", uz: 'Bugungi umumiy limit tugadi. Ertaga qaytib keling.' },
+  time: { en: 'The answer took too long and was cut off. Ask for a shorter one.', uz: "Javob juda cho'zilib, uzilib qoldi. Qisqaroq qilib so'rang." },
   bad: { en: 'The provider refused the request:', uz: "Provayder so'rovni qabul qilmadi:" },
   abort: { en: 'Stopped.', uz: "To'xtatildi." },
 }
@@ -367,7 +374,7 @@ function Message({ m, last }: { m: ChatMessage; last?: boolean }) {
       {m.refusal && <p className="ai-note">{l(TX.refused) + (typeof m.refusal === 'string' ? ` (${m.refusal})` : '')}</p>}
       {m.error && (
         <p className="ai-error">
-          {l(m.provider === 'atlas' && m.error.kind === 'credit' ? TX.limitOut : m.provider === 'atlas' && m.error.kind === 'auth' ? TX.signedOut : ERR[m.error.kind])}
+          {l((m.provider === 'atlas' && ATLAS_ERR[m.error.kind]) || ERR[m.error.kind])}
           {/* The provider's own words always show (status, model): "it does not work" must be diagnosable from the panel. */}
           {m.error.message ? (
             <small>
@@ -819,7 +826,7 @@ function RetryBar({ m }: { m: ChatMessage }) {
   const l = useL()
   const { retry, models, busy } = useAI()
   const kind = m.error?.kind
-  if (!kind || kind === 'auth' || kind === 'credit' || kind === 'abort') return null
+  if (!kind || ['auth', 'credit', 'abort', 'closed', 'full'].includes(kind)) return null
   const list = m.provider ? (models[m.provider] ?? []) : []
   const alt =
     m.provider && m.provider !== 'atlas' && (kind === 'server' || kind === 'rate' || kind === 'model' || kind === 'bad')

@@ -1,7 +1,7 @@
 /**
- * What the panel needs from the Neuro Atlas AI server. Stage 1 answers it
- * with `fakeServer.ts`, in this browser; stage 2 puts a real one behind the
- * same calls (Google sign-in, the limit in a database, the model key).
+ * What the panel needs from the Neuro Atlas AI server: `realServer.ts` when
+ * the build knows its address (VITE_ATLAS_URL), else `fakeServer.ts`, which
+ * plays the same rules in this browser for trying the screens.
  */
 export interface Account {
   name: string
@@ -28,6 +28,10 @@ export interface AtlasServer {
   signOut(token: string): Promise<void>
   /** Null: the session is over. */
   me(token: string): Promise<{ account: Account; quota: Quota } | null>
+}
+
+/** The fake server also counts; the real one does it behind its own chat address (supabase/migrations). */
+export interface CountingServer extends AtlasServer {
   /**
    * One request of a question (a question that uses tools takes several).
    * The first one holds the expected cost back, so ten questions sent at

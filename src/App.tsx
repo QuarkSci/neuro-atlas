@@ -21,7 +21,7 @@ import { SimulatorLayers } from '@/ui/simulator'
 import { keepRoom } from '@/ui/room'
 import { TextIndex } from '@/ui/TextIndex'
 import { CONCEPT_BY_ID, conceptLeafIds } from '@/data'
-import { completeOpenRouterLogin, useAI } from '@/ai/useAI'
+import { completeGoogleLogin, completeOpenRouterLogin, useAI } from '@/ai/useAI'
 
 export default function App() {
   const t = useT()
@@ -52,8 +52,9 @@ export default function App() {
 
   useEffect(keepRoom, [])
 
-  // Back from openrouter.ai with ?code=: finish the sign-in.
+  // Back from Google or from openrouter.ai with ?code=: finish the sign-in. Google's takes its own code off the address first.
   useEffect(() => {
+    completeGoogleLogin()
     completeOpenRouterLogin()
   }, [])
 

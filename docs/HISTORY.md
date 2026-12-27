@@ -1889,3 +1889,12 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Esc** (`src/ui/useEscape.ts`): bitta navbat, faqat oxirgi ochilgani yopiladi (avval menyu bilan AI paneli ham yopilardi). Yangi panel o'zi `keydown` tinglamasin, `useEscape` ishlatsin. Tekshiruv: `scripts/audit-escape.mjs` (14 tartib).
 - Yon panel ochiq planshetda (768–940 px) yuqoridagi ikki tugmalar qatori ustma-ust tushardi: tuzatildi.
 - Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/audit-overlap.mjs [--w 390 --h 844] [--sidebar] [--only ai] [--shots papka]`.
+
+### AI-8: haqiqiy server kodi (2026-12-28)
+
+- `supabase/`: baza qoidalari (SQL) va `atlas-ai` funksiyasi (bitta fayl, Supabase saytidagi muharrirga qo'yiladi). Ishga tushirish: `supabase/README.md`. Hisoblar hali ochilmagan, haqiqiy model bilan sinalmagan.
+- **Himoya:** faqat Google bilan kirgan va taklif qilingan (`ai_testers`) manzil; kishi boshiga va hammaga birga kunlik chegara; bitta savolga 8 so'rov; faqat ro'yxatdagi 10 model; OpenRouter'ning pullik qo'shimchalari o'tmaydi.
+- **Narx taxmin emas:** OpenRouter qaytargan `usage.cost`; to'xtatilgan javobda `/generation` dan olinadi. Server uzilib qolsa, ushlab turilgan qismi yechiladi.
+- **Ilova:** `VITE_ATLAS_URL` berilsa haqiqiy server (`realServer.ts`, `session.ts`), bo'lmasa soxtasi. Ommaviy saytda ikkalasi ham yo'q.
+- Modelning fikrlash qismi (`reasoning_details`) bitta savolning asbob qadamlari orasida o'zgarishsiz qaytariladi, keyingi savolga o'tmaydi.
+- Tekshiruv: `audit-server-db.mjs`, `audit-server.mjs`, `shot-server.mjs`.

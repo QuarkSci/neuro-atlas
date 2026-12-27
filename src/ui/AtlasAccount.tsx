@@ -7,6 +7,7 @@ import type { L10n } from '@/data/types'
 import { useL } from '@/i18n'
 import { MODELS, TIERS, modelOf, questionCost, tierOf, type Tier } from '@/ai/atlas/levels'
 import { left, questionsLeft, type Quota } from '@/ai/atlas/server'
+import { REAL } from '@/ai/atlas/provider'
 import { useAI } from '@/ai/useAI'
 import { useAtlas } from '@/store/useAtlas'
 import { MorphPanel } from './MorphPanel'
@@ -21,6 +22,10 @@ const TX = {
   google: { en: 'Sign in with Google', uz: 'Google bilan kirish' },
   working: { en: 'Signing in…', uz: 'Kirilmoqda…' },
   failed: { en: 'Could not sign in. Try again.', uz: "Kirib bo'lmadi. Qayta urinib ko'ring." },
+  closed: {
+    en: 'This address is not invited yet. Neuro Atlas AI is being tested with a small group.',
+    uz: 'Bu manzil hali taklif qilinmagan. Neuro Atlas AI kichik guruh bilan sinalmoqda.',
+  },
   privacy: {
     en: 'Your question and the screen context go through our server to the AI company. Do not write patient data.',
     uz: "Savolingiz va ekrandagi kontekst serverimiz orqali AI kompaniyasiga yuboriladi. Bemor ma'lumotini yozmang.",
@@ -65,9 +70,9 @@ function GoogleButton() {
         {working ? <LoaderCircle size={18} className="spin" /> : <GoogleMark />}
         {working ? l(TX.working) : l(TX.google)}
       </button>
-      {googleLogin === 'failed' && (
+      {(googleLogin === 'failed' || googleLogin === 'closed') && (
         <p className="ai-error" role="alert">
-          {l(TX.failed)}
+          {l(TX[googleLogin])}
         </p>
       )}
     </>
@@ -85,7 +90,7 @@ export function AtlasSignIn() {
       <p>{l(TX.text)}</p>
       <GoogleButton />
       <small className="ai-fine">{l(TX.privacy)}</small>
-      <small className="ai-sample">{l(TX.sample)}</small>
+      {!REAL && <small className="ai-sample">{l(TX.sample)}</small>}
       <button className="ai-quiet" onClick={() => setView('accounts')}>
         {l(TX.own)}
       </button>
@@ -239,7 +244,7 @@ export function AtlasAccountCard() {
         </div>
         <p>{l(TX.text)}</p>
         <GoogleButton />
-        <small className="ai-sample">{l(TX.sample)}</small>
+        {!REAL && <small className="ai-sample">{l(TX.sample)}</small>}
       </section>
     )
   return (
@@ -280,7 +285,7 @@ export function AtlasAccountCard() {
           {l(TX.use)} <ChevronRight size={14} />
         </button>
       )}
-      <small className="ai-sample">{l(TX.sample)}</small>
+      {!REAL && <small className="ai-sample">{l(TX.sample)}</small>}
     </section>
   )
 }

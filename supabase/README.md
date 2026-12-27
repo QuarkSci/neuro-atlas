@@ -1,0 +1,48 @@
+# Neuro Atlas AI serveri
+
+Panel → Supabase funksiyasi (`functions/atlas-ai/index.ts`) → OpenRouter → model. Limit bazada (`migrations/0001_atlas_ai.sql`).
+Savol va javob matni saqlanmaydi; har so'rovning faqat modeli, token soni va narxi yoziladi.
+
+## Ishga tushirish
+
+Maxfiy kalitlar faqat Supabase sahifasiga yoziladi: chatga ham, repoga ham emas.
+
+**1. Supabase** (supabase.com, bepul tarif)
+1. New project: nomi `neuro-atlas`, region Central EU (Frankfurt). Baza paroli o'zingizda qoladi.
+2. SQL Editor → `migrations/0001_atlas_ai.sql` matnini to'liq qo'ying → Run. Keyin o'z manzilingizni qo'shing:
+   `insert into public.ai_testers values ('manzil@gmail.com');` (kichik harflarda)
+3. Edge Functions → Deploy a new function → Via Editor. Nomi aniq `atlas-ai`, ichiga `functions/atlas-ai/index.ts` matni → Deploy.
+4. Edge Functions → Secrets: `ALLOWED_ORIGINS` = `http://localhost:3026`.
+5. Authentication → URL Configuration: Site URL `http://localhost:3026`, Redirect URLs ga `http://localhost:3026/**`.
+
+**2. Google** (console.cloud.google.com, bepul)
+1. Yangi loyiha → Google Auth Platform: nomi Neuro Atlas, Audience: External, Test users ga o'z manzilingiz.
+2. Clients → Create client → Web application. Authorized redirect URI: Supabase → Authentication → Providers → Google sahifasidagi Callback URL.
+3. Client ID va Client Secret ni o'sha Supabase sahifasiga yozing va Google'ni yoqing.
+
+**3. Ilova:** repo ildizida `.env.ai.local` (gitignore). Bu ikki qiymat ochiq, brauzerga baribir boradi:
+```
+VITE_ATLAS_URL=https://<loyiha>.supabase.co
+VITE_ATLAS_KEY=sb_publishable_…
+```
+`npm run dev:ai` → http://localhost:3026. Oddiy `npm run dev` soxta server bilan qoladi.
+Shu joyda Google bilan kirish va limit ko'rinishi kerak (hali $0).
+
+**4. OpenRouter** (openrouter.ai, pul faqat shu yerda)
+1. Hisob oching, Credits → $5 (komissiya bilan $5.80). Avto-to'ldirish (auto top-up) o'chiq tursin.
+2. Keys → Create Key: nomi `neuro-atlas`, **Credit limit: 1**. Kalitni (`sk-or-…`) to'g'ridan-to'g'ri Supabase → Edge Functions → Secrets ga `OPENROUTER_KEY` nomi bilan qo'ying.
+
+## Boshqarish (SQL Editor)
+
+- Haqiqiy narx, model bo'yicha: `select * from public.ai_costs;`
+- Darhol to'xtatish: `update public.ai_settings set enabled = false;`
+- Limitlar (dollarning milliondan biri): `update public.ai_settings set daily_free = 120000, daily_total = 500000;`
+  (odamga kuniga $0.12, hammaga birga $0.50)
+
+## Tekshirish (hisobsiz, $0)
+
+- `node scripts/audit-server-db.mjs`: limit qoidalari, vaqtinchalik Postgres'da.
+- `node scripts/audit-server.mjs`: funksiya, soxta Google va OpenRouter bilan.
+- `scripts/or-lock.sh node scripts/shot-server.mjs <papka>`: brauzerda to'liq yo'l.
+
+Model yoki narx o'zgarsa: `src/ai/atlas/levels.ts` va `index.ts` dagi `PRICES` birga (audit solishtiradi).

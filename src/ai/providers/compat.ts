@@ -14,9 +14,11 @@ interface Opts {
   keep: (m: ModelInfo) => boolean
   /** Model list without credentials (OpenRouter's is public). */
   publicModels?: boolean
+  /** Send the question's id, and the model's reasoning back unchanged between its tool rounds (Neuro Atlas AI, OpenRouter's format). */
+  reasoning?: boolean
 }
 
-function compat(o: Opts): Provider {
+export function compat(o: Opts): Provider {
   return {
     id: o.id,
     async listModels(cred, signal) {
@@ -33,13 +35,15 @@ function compat(o: Opts): Provider {
           model: req.model,
           stream: true,
           stream_options: { include_usage: true },
-          messages: [{ role: 'system', content: req.system }, ...toMessages(req.messages)],
+          messages: [{ role: 'system', content: req.system }, ...toMessages(req.messages, o.reasoning ? req.question : undefined)],
+          ...(o.reasoning ? { question: req.question } : {}),
           ...(req.tools?.length ? { tools: req.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })) } : {}),
         }),
         signal: req.signal,
       })
       // Tool calls stream in pieces by index: id and name first, arguments as JSON fragments.
       const calls: { id: string; name: string; args: string }[] = []
+      const reasoning: Record<string, unknown>[] = []
       let text = ''
       let finish = ''
       try {
@@ -58,6 +62,7 @@ function compat(o: Opts): Provider {
             text += t
             yield { type: 'text', text: t }
           }
+          if (o.reasoning) for (const r of ch?.delta?.reasoning_details ?? []) join(reasoning, r)
           for (const tc of ch?.delta?.tool_calls ?? []) {
             const i = tc.index ?? calls.length
             calls[i] ??= { id: '', name: '', args: '' }
@@ -86,14 +91,23 @@ function compat(o: Opts): Provider {
           }
           return { id: c.id || `call_${i}`, name: c.name, args }
         }),
-        raw: { text },
+        raw: o.reasoning && reasoning.length ? { text, question: req.question, reasoning } : { text },
       }
     },
   }
 }
 
+const own = (v: unknown) => v as { question?: string; reasoning?: unknown[] } | undefined
+
+/** Reasoning streams in pieces: those of one block (same index and type) are put together again. */
+function join(list: Record<string, unknown>[], piece: Record<string, unknown>) {
+  const last = list.at(-1)
+  if (!last || last.type !== piece.type || last.index !== piece.index || (piece.id && last.id && piece.id !== last.id)) return void list.push({ ...piece })
+  for (const [k, v] of Object.entries(piece)) last[k] = (k === 'text' || k === 'summary' || k === 'data') && typeof v === 'string' ? `${last[k] ?? ''}${v}` : (v ?? last[k])
+}
+
 /** Neutral turns → Chat Completions messages (assistant tool_calls, then one `tool` message per result). */
-function toMessages(turns: ChatTurn[]) {
+function toMessages(turns: ChatTurn[], question?: string) {
   const out: Record<string, unknown>[] = []
   for (const t of turns) {
     if (t.role === 'user')
@@ -108,6 +122,8 @@ function toMessages(turns: ChatTurn[]) {
       out.push({
         role: 'assistant',
         content: t.text || null,
+        // Only within the question it belongs to: later ones no longer carry the same text before it.
+        ...(question && own(t.raw?.content)?.question === question ? { reasoning_details: own(t.raw?.content)!.reasoning } : {}),
         ...(t.calls?.length ? { tool_calls: t.calls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.args) } })) } : {}),
       })
   }
