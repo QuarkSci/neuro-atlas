@@ -1,6 +1,6 @@
 import { MorphPanel } from './MorphPanel'
 import { useEffect, useRef, useState } from 'react'
-import { Box, Check, Ellipsis, Eye, Hand, Info, ScanFace, Languages, Palette, SunMoon, Sun, PanelLeft, RotateCw, Search, Slice, Sparkles, Stethoscope } from 'lucide-react'
+import { Box, Check, Ellipsis, Eye, Info, Languages, Palette, SunMoon, Sun, PanelLeft, RotateCw, Search, Slice, Sparkles } from 'lucide-react'
 import { LEAF_PARTS } from '@/data'
 import { useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
@@ -12,11 +12,7 @@ import { ViewCube } from './ViewCube'
 import { slideCutAway } from './cutSlide'
 import type { ColorBasis } from '@/data/colours'
 import { useAI } from '@/ai/useAI'
-import { useHands } from '@/hands/useHands'
-import { HAND_STRINGS } from '@/hands/strings'
-import { OR_STRINGS } from '@/or/strings'
-import { useOR } from '@/or/useOR'
-import { toggleOR } from '@/or/orMode'
+import { HandsMenuItem, OrButton } from '@/ui/simulator'
 
 const BASES: ColorBasis[] = ['structure', 'system', 'lobe', 'supply']
 
@@ -300,64 +296,5 @@ export function ViewGroup() {
         </button>
       </MorphPanel>
     </div>
-  )
-}
-
-/** "More" menu: the camera features (hand control, head-tracked view), each on its own switch. */
-function HandsMenuItem({ onDone }: { onDone: () => void }) {
-  const lang = useAtlas((s) => s.lang)
-  const hands = useHands((s) => s.hands)
-  const head = useHands((s) => s.head)
-  const t = HAND_STRINGS[lang]
-  const item = (f: 'hands' | 'head', on: boolean, label: string, icon: React.ReactNode) => (
-    <button
-      role="menuitemcheckbox"
-      aria-checked={on}
-      className="menu-item"
-      onClick={() => {
-        useHands.getState().toggle(f)
-        onDone()
-      }}
-    >
-      <span className="menu-check">{on && <Check size={15} />}</span>
-      {label}
-      {icon}
-    </button>
-  )
-  return (
-    <>
-      {item('hands', hands, t.menu, <Hand size={16} className="menu-trail" />)}
-      {item('head', head, t.headMenu, <ScanFace size={16} className="menu-trail" />)}
-    </>
-  )
-}
-
-/** The virtual operating room, one tap from anywhere: the study tab steps aside for it. */
-function OrButton({ onOpen }: { onOpen: () => void }) {
-  const lang = useAtlas((s) => s.lang)
-  const on = useOR((s) => s.on)
-  const loaded = useAtlas((s) => s.progress >= 100)
-  const t = OR_STRINGS[lang]
-  return (
-    <button
-      data-opens="or"
-      className={`bar-icon or-button ${on ? 'active' : ''}`}
-      disabled={!loaded}
-      onClick={() => {
-        onOpen()
-        const a = useAtlas.getState()
-        if (!on && (a.mode === 'learn' || a.mode === 'corridor' || a.mode === 'stroke')) {
-          a.setMode('explode')
-          // The scene drops the lesson (or the corridor's cut) on its next frame; the room opens on the one after.
-          requestAnimationFrame(() => requestAnimationFrame(() => void toggleOR()))
-        } else toggleOR()
-      }}
-      aria-pressed={on}
-      aria-label={t.menu}
-      title={t.menu}
-    >
-      <Stethoscope size={18} />
-      <span>{t.menu}</span>
-    </button>
   )
 }

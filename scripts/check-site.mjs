@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+// Gate for the public site: run on the built folder before it is deployed.
+//   node scripts/check-site.mjs [dist]
+// Fails when a 3D model or volume the atlas loads is missing or empty, or when
+// any part of the operating room or the camera features is in the bundle.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import path from 'node:path'
+
+const dist = process.argv[2] ?? 'dist'
+const bad = []
+const need = (f, min = 1) => {
+  const p = path.join(dist, f)
+  if (!existsSync(p)) bad.push(`missing: ${f}`)
+  else if (statSync(p).size < min) bad.push(`too small: ${f}`)
+}
+
+const meshes = new Set()
+const walk = (o) => {
+  if (!o || typeof o !== 'object') return
+  if (typeof o.mesh === 'string') meshes.add(o.mesh)
+  Object.values(o).forEach(walk)
+}
+walk(JSON.parse(readFileSync('src/data/parts.json', 'utf8')))
+if (meshes.size < 1000) bad.push(`only ${meshes.size} meshes in the catalogue`)
+for (const m of meshes) {
+  need(`meshes/${m}`, 100)
+  const p = path.join(dist, 'meshes', m)
+  if (existsSync(p) && readFileSync(p).subarray(0, 4).toString() !== 'glTF') bad.push(`not a model: ${m}`)
+}
+need('meshes/volume/tissue.bin.gz', 100_000)
+
+// Everything tracked in public/ except what is left out on purpose.
+const LEFT_OUT = ['or', 'models', 'meshes']
+const files = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : [path.join(d, e.name)]))
+for (const top of readdirSync('public')) {
+  if (LEFT_OUT.includes(top) || top.startsWith('.')) continue
+  const p = path.join('public', top)
+  for (const f of statSync(p).isDirectory() ? files(p) : [p]) need(path.relative('public', f))
+}
+
+for (const d of ['or', 'models']) if (existsSync(path.join(dist, d))) bad.push(`simulator files in the site: ${d}/`)
+const MARKS = ['Operatsiya xonasi', 'Operating room', 'getUserMedia', 'hand_landmarker', 'or/hands/', 'or/head/', 'vision_wasm', 'pial-unified']
+for (const f of files(path.join(dist, 'assets'))) {
+  if (/vision_wasm|mediapipe/i.test(f)) bad.push(`camera code in the site: ${f}`)
+  if (!/\.(js|html)$/.test(f)) continue
+  const t = readFileSync(f, 'utf8')
+  for (const m of MARKS) if (t.includes(m)) bad.push(`"${m}" found in ${path.basename(f)}`)
+}
+
+const total = files(dist).reduce((s, f) => s + statSync(f).size, 0) / 1e6
+console.log(`${meshes.size} meshes, ${total.toFixed(1)} MB in all`)
+if (total > 900) bad.push('over the 1 GB limit of GitHub Pages')
+for (const b of bad.slice(0, 40)) console.log(`✗ ${b}`)
+if (bad.length) {
+  console.log(`${bad.length} problems: not deployed`)
+  process.exit(1)
+}
+console.log('✓ the site is complete, without the operating room')

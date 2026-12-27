@@ -24,10 +24,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Fetch Draco meshes from GitHub Release (if available)
+      - name: Fetch Draco meshes from GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          MESH_RELEASE_TAG: ${{ vars.MESH_RELEASE_TAG || 'meshes-v1' }}
+          MESH_RELEASE_TAG: ${{ vars.MESH_RELEASE_TAG || 'meshes-v2' }}
         run: |
           if [ -z "${{ vars.VITE_MESH_BASE }}" ]; then
             if gh release view "$MESH_RELEASE_TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
@@ -36,14 +36,19 @@ jobs:
               mkdir -p public/meshes
               tar -xzf /tmp/meshes-draco.tar.gz -C public/meshes
             else
-              echo "::warning::Release '$MESH_RELEASE_TAG' topilmadi va VITE_MESH_BASE belgilanmagan. 3D modellar yuklanishi uchun 'meshes-draco.tar.gz' assetini '$MESH_RELEASE_TAG' reliziga joylang yoki VITE_MESH_BASE o'zgaruvchisini sozlang."
+              echo "::error::Release '$MESH_RELEASE_TAG' topilmadi va VITE_MESH_BASE belgilanmagan. 3D modellar yuklanishi uchun 'meshes-draco.tar.gz' assetini '$MESH_RELEASE_TAG' reliziga joylang yoki VITE_MESH_BASE o'zgaruvchisini sozlang."
+              exit 1
             fi
           fi
       - run: npm run build
         env:
           # Served from the root of the custom domain (quarkneuro.com), not /<repo>/.
           VITE_BASE: /
+          # The operating room and the camera features stay off the public site.
+          VITE_SIMULATOR: 'off'
           VITE_MESH_BASE: ${{ vars.VITE_MESH_BASE }}
+      # Nothing is deployed when a model is missing or the operating room got in; the live site stays as it is.
+      - run: node scripts/check-site.mjs dist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
