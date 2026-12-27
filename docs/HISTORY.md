@@ -1796,3 +1796,15 @@ Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o
 - **Topildi:** ikki bo'lakli hududda MRI bo'laklar orasidagi deyarli bo'sh kesimda ochilardi (oldingi xorioid: eng to'la kesimning 5-21 % i, yon ko'prik: 14-45 %). `lostOnScan().centre` (`scene/mriPlan.ts`)
   endi uch tekislikdan biri 40 % dan bo'sh bo'lsa, tekisliklari eng to'la nuqtani tanlaydi; qolgan hududlarda avvalgidek.
 - SABOQ (o'lchov): AICA da "6 oylik bo'shliq ochilmayapti" degan natija xato edi. Chuqurlik faqat 6 yo'nalishda o'lchanib, chetdagi nuqta tanlangan; 26 yo'nalishda 0,25, rasmda ham bo'shliq bor.
+
+### Insult modelning o'z kesimida (2026-12-27, `atlas/stroke-mri`)
+
+- "Kesim ko'rinishi" paneli insult ochiqligida: To'qima | DWI | ADC | FLAIR | T2 | T1, vaqt slayderi (1 soat – 6 oy), davr matni, "Insult hududi" chegarasi. Tekisliklar o'choq markazidan o'tadi
+  (`lostOnScan().centre`), kamera pastdan (tomografdagidek: bemorning chapi o'ngda). To'qimada hudud binafsha (`strokeLink.ts`, `panes`).
+- `scene/mriCap.ts` `sequence()` = `scene/mriStroke.ts` `drawStroke()` ning shaderdagi nusxasi. **Ikkalasi birga o'zgartiriladi**; `shot-cutstroke.mjs` ularni nuqtama-nuqta solishtiradi.
+- 10 arteriya, 1 kun va 6 oy, 5 rejim: o'rtacha farq 255 dan 2,4 gacha. Slayderlar (vaqt, tekislik, tromb) ikki kadrga ~33 ms.
+- Tromb surilganda eski katta o'choqning bo'shlig'i oldingisidan olinadi (`infarctOf(..., before)`), 250 ms to'xtagach aniq hisoblanadi (91 → 33 ms).
+- **Topildi va tuzatildi:** (1) ACA, AChA, PCA ning yuza ko'rinishi miyaning yarmini kesadi, panel ochiqda bu MRI yuzini yo'qotardi; (2) hudud qutisining chetida ortiqcha chegara chiziqlari
+  (`edge` sakrashi → `fwidth` katta; qutidan tashqari qiymat uning bo'sh hoshiyasi bilan bir xil bo'lishi shart); (3) telefonda panel va karta modelni to'sardi.
+- Joylashuv: 1024 px dan keng oynada panel karta yonida; torroqda uning o'rnida (`StrokePanel.tsx`, `ROOM`), telefonda pastki varaq.
+- Ma'lum: miyachaning chap va o'ng yarmi orasidagi tirqishdan orqadagi rang 1 pikselda xira bilinadi (PICA).

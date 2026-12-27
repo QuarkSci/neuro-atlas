@@ -11,7 +11,7 @@ Bu hujjatning eng yangi nusxasi `atlas/stroke-mri` branchida (`.claude/worktrees
 | Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`3732e92`), **GitHub'ga yuborilmagan** |
 | Asosiy OR | `sx/main` (`a6046ae`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
 | `master` | `/Users/apple/Documents/Loyihalar/neuro-atlas` (`60d6655`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
-| Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/stroke-mri` | insult MRI'da, 10 arteriyada tekshirilgan: commit qilingan, **`int/rl` ga birlashtirilmagan**, yuborilmagan |
+| Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/stroke-mri` | insult MRI'da va 3D modelning o'z kesimida, 10 arteriyada tekshirilgan: commit qilingan, **`int/rl` ga birlashtirilmagan**, yuborilmagan |
 
 **Xavf:** `int/rl` va `atlas/stroke-mri` dagi commitlar faqat shu Mac'da (`git log --oneline atlas/stroke-mri --not --remotes`). Disk buzilsa, yo'qoladi. Yuborish uchun foydalanuvchi roziligi kerak.
 
@@ -27,15 +27,16 @@ Bu hujjatning eng yangi nusxasi `atlas/stroke-mri` branchida (`.claude/worktrees
 | Kesimlarda MRI: T1, T2, PD, 7T, slayder, klinik ko'rinish, o'lchash, DBS nishonlari | KESIMDA MRI |
 | Butun bosh MRI'si uch tekislikda; insult 10 arteriya, 45 shox; MRI, Yo'lak, Insult tugmalari hamma joyda | HAMMA JOYDA |
 | 3D modelning o'z kesimida MRI: T1, T2, butun bosh, to'qima bilan aralashtirish, yorqinlik va kontrast | KESIMDA MRI 3D |
-| **Namuna:** insult MRI'da 1 soatdan 6 oygacha: DWI, ADC, FLAIR, T2, T1 (`atlas/stroke-mri`) | INSULT MRI'DA |
+| Insult MRI'da va modelning o'z kesimida, 1 soatdan 6 oygacha: DWI, ADC, FLAIR, T2, T1 (`atlas/stroke-mri`) | INSULT MRI'DA |
 
 Oxirgi tekshiruv (2026-12-25, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 10 ta sinovi, tsc va build xatosiz.
 
 ## Hozir qilinayotgan ish
 
-**Insult MRI'da: namuna va kichik o'choqlar ma'qullangan, 10 arteriyaning hammasida tekshirilgan (1-band ✅).** Ko'rish: http://localhost:3025, pastda Insult → O'rta miya arteriyasi → MRI → "Hamma rejim", vaqt slayderi.
+**Insult MRI'da: namuna va kichik o'choqlar ma'qullangan, 10 arteriyaning hammasida tekshirilgan (1-band ✅). 3D modelning o'z kesimida ham tayyor (2-bandning birinchi yarmi ✅).** Ko'rish: http://localhost:3025, pastda Insult → O'rta miya arteriyasi → MRI → "Hamma rejim", vaqt slayderi.
 Tekshirish: `scripts/or-lock.sh node scripts/audit-smallstroke.mjs --all --sheet <rasm.png>` (136 hudud, ~26 s). To'liq qilish uchun qoladi:
-2. Shu ko'rinish 3D modelning o'z kesimida ("Kesim ko'rinishi" paneli) va Shikastlanish bo'limidagi erkin o'choqlarda.
+   3D kesim: Insult → kesim tugmasi → DWI. Tekshirish: `scripts/or-lock.sh node scripts/shot-cutstroke.mjs <papka> [--phone] [--only aca,pons]`.
+2. Shu ko'rinish Shikastlanish bo'limidagi erkin o'choqlarda.
 3. Modelda yo'q narsalar: shish va o'rta chiziq siljishi, qon quyilishi (SWI), penumbra va kollaterallar (PWI–DWI nomuvofiqligi), po'stloqdagi laminar nekroz.
 4. "Taxminiy" deb belgilangan egri chiziq nuqtalariga manba topish (`src/data/strokeMri.ts`, `rough`).
 
@@ -47,7 +48,7 @@ Tekshirish: `scripts/or-lock.sh node scripts/audit-smallstroke.mjs --all --sheet
 3. GitHub'ga yuborish va `sx/main` ga birlashtirish. **Rozilik berilmagan.**
 
 **Yangi imkoniyatlar (foydalanuvchi tanlaydi):**
-4. Insult MRI'da: yuqoridagi 2-4-bandlar (tavsiya: 2-band, 3D modelning o'z kesimi).
+4. Insult MRI'da: yuqoridagi 2-4-bandlar (tavsiya: 2-band, erkin o'choqlar).
 5. "Tarqatish" o'rniga "Insult". Hozircha "Tarqatish" joyida qoladi, bu foydalanuvchi qarori; o'zi aytmaguncha tegilmaydi.
 6. 7T MRI ning 0,1 mm asli (4,7 GB). Yuklash uchun rozilik kerak.
 7. Yo'lak: Frazier va Keen yo'llari (inion va eshituv yo'lini modelda ishonchli topish kerak).
@@ -70,7 +71,7 @@ Tekshirish: `scripts/or-lock.sh node scripts/audit-smallstroke.mjs --all --sheet
 - **Tartib:** avval kichik namuna rasm bilan → foydalanuvchi ma'qullaydi → to'liq qilinadi → testlar → branch'ga commit → birlashtirish alohida rozilik bilan.
 - **Testlar** (bir vaqtda bitta brauzer; test paytida o'sha papkada hech narsa tahrirlanmaydi, `.md` ham: Tailwind sahifani qayta yuklaydi):
   `NA_URL=http://localhost:3025/ scripts/or-verify.sh <papka>` (to'liq, 27 skript); atlas uchun `scripts/or-lock.sh node scripts/<x>.mjs <papka>`:
-  `shot-use.mjs [mri|plan|places]`, `shot-stroke.mjs [numbers|pictures]`, `shot-corridor.mjs`, `shot-mri.mjs`, `shot-views.mjs`, `shot-cutmri.mjs`, `shot-strokemri.mjs [--phone] [--light]`, `audit-smallstroke.mjs [--all]` (papkasiz). `<x>` ning tartibi: avval papka, keyin qism.
+  `shot-use.mjs [mri|plan|places]`, `shot-stroke.mjs [numbers|pictures]`, `shot-corridor.mjs`, `shot-mri.mjs`, `shot-views.mjs`, `shot-cutmri.mjs`, `shot-strokemri.mjs [--phone] [--light]`, `shot-cutstroke.mjs [--phone]`, `audit-smallstroke.mjs [--all]` (papkasiz). `<x>` ning tartibi: avval papka, keyin qism.
 - **Safari:** foydalanuvchi Safari'da ishlaydi, shuning uchun har ko'rinish WebKit'da ham tekshiriladi: `swiftc -O scripts/wkshot.swift -o <vaqtinchalik>/wkshot`, keyin
   `scripts/or-lock.sh <vaqtinchalik>/wkshot http://localhost:3025/ 1280 800 steps.json` (qadamlar formati fayl boshida; 85 s da o'zi to'xtaydi).
 - **Commit oldidan:** `npx tsc -p tsconfig.app.json --noEmit && npm run build && rm -rf dist`. Xabar o'zbekcha: nima va NEGA. Fayllar nomi bilan qo'shiladi, `git add -A` yo'q.

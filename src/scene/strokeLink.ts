@@ -3,6 +3,10 @@ import { ARTERIES, fedParts, loadTree, place, strokeTree, type ArteryId, type Cl
 import { mniToScene } from '@/or/types'
 import { useAtlas } from '@/store/useAtlas'
 import { useStroke } from '@/store/useStroke'
+import { useMri } from '@/store/useMri'
+import { lookAt } from '@/data/strokeMri'
+import { loadFed, lostOnScan } from './mriPlan'
+import { lesionOf } from './mriStroke'
 import type { SystemId } from '@/data/types'
 import type { BrainScene } from './BrainScene'
 
@@ -76,11 +80,14 @@ const vesselFragment = /* glsl */ `
 uniform vec2 range;
 uniform float strength;
 uniform vec4 front;
+uniform vec4 cuts[3];
 varying float vSlice;
 varying vec3 vN, vWorld;
 void main() {
   // In front of the cut only the nearest vessels stay.
   if (dot(vWorld, front.xyz) + front.w < -11.0) discard;
+  // The planes of the cutaway panel take the vessels with them.
+  for (int k = 0; k < 3; k++) if (dot(vWorld, cuts[k].xyz) + cuts[k].w < 0.0) discard;
   float off = step(range.x, vSlice) * step(vSlice, range.y);
   float light = 0.55 + 0.45 * max(0.0, normalize(vN).z);
   gl_FragColor = vec4(mix(vec3(0.72, 0.045, 0.035), vec3(0.035, 0.03, 0.075), off) * light, strength);
@@ -118,6 +125,10 @@ class StrokeDrawing {
   readonly group = new T.Group()
   private range = { value: new T.Vector2() }
   private front = { value: new T.Vector4(0, 0, 0, 1) }
+  private cuts = { value: [0, 1, 2].map(() => new T.Vector4(0, 0, 0, 1)) }
+  private ghosts: T.Mesh[] = []
+  private panes: { m: T.Mesh; plane: T.Plane }[]
+  private bare = false
   private own: { dispose(): void }[] = []
   private face: T.Mesh
   private clot = new T.Group()
@@ -167,12 +178,25 @@ class StrokeDrawing {
     this.face.renderOrder = -10
     this.face.frustumCulled = false
     this.group.add(this.face)
+    // The same on the planes of the cutaway panel, each clipped by the other two.
+    this.panes = [0, 1, 2].map((k) => {
+      const plane = scene.sectionPlanes[k]
+      const others = scene.sectionPlanes.filter((_, j) => j < 3 && j !== k)
+      const m = new T.Mesh(
+        quad,
+        tissue(0.7, 1, { side: T.DoubleSide, clipping: true, clippingPlanes: others, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -400 }),
+      )
+      m.renderOrder = -10
+      m.frustumCulled = false
+      this.group.add(m)
+      return { m, plane }
+    })
 
     const vessel = (strength: number, depthTest: boolean) => {
       const m = new T.ShaderMaterial({
         vertexShader: vesselVertex,
         fragmentShader: vesselFragment,
-        uniforms: { range: this.range, front: this.front, strength: { value: strength } },
+        uniforms: { range: this.range, front: this.front, cuts: this.cuts, strength: { value: strength } },
         transparent: true,
         depthTest,
         depthWrite: depthTest,
@@ -220,10 +244,14 @@ class StrokeDrawing {
       this.own.push(g)
       const a = new T.Mesh(g, ghost),
         b = new T.Mesh(g, solid)
+      // The scene moves its planes a frame after the store, so they are read as the vessel is drawn.
+      a.onBeforeRender = b.onBeforeRender = () => this.cuts.value.forEach((c, k) => c.set(...scene.sectionPlanes[k].normal.toArray(), scene.sectionPlanes[k].constant))
       a.renderOrder = 30
       b.renderOrder = 31
-      if (own.has(k) && near.some((x) => x.n >= whole.first && x.n <= whole.last)) this.group.add(a)
-      else this.context.push(b)
+      if (own.has(k) && near.some((x) => x.n >= whole.first && x.n <= whole.last)) {
+        this.ghosts.push(a)
+        this.group.add(a)
+      } else this.context.push(b)
       this.group.add(b)
     }
     const ball = new T.SphereGeometry(1, 32, 20)
@@ -240,9 +268,12 @@ class StrokeDrawing {
     this.group.add(this.clot)
   }
 
-  update(at: Clot, plane: T.Plane | null, hidden: SystemId[]) {
+  /** `scanned`: the cutaway shows the MRI, which has the infarct and its border in it; nothing is laid over that picture. */
+  update(at: Clot, plane: T.Plane | null, hidden: SystemId[], scanned: boolean) {
     this.range.value.set(at.first, at.last)
     this.face.visible = !!plane
+    for (const g of this.ghosts) g.visible = !scanned
+    this.bare = scanned
     if (plane) {
       this.front.value.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant)
       this.face.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), plane.normal)
@@ -251,13 +282,27 @@ class StrokeDrawing {
     for (const o of this.overlays) o.mesh.visible = !hidden.includes(o.system as SystemId)
     for (const m of this.context) m.visible = hidden.includes('arteries')
     this.clot.position.set(...mniToScene(at.mni))
+    this.clot.visible = !scanned
     this.clot.scale.setScalar(Math.max(2.3, at.r * 1.7))
+  }
+
+  /** The scene moves its planes after the store has changed; scene.onPlanes calls this. */
+  follow() {
+    for (const { m, plane } of this.panes) {
+      m.visible = !this.bare && plane.constant < 1e4
+      if (!m.visible) continue
+      m.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), plane.normal)
+      m.position.copy(plane.normal).multiplyScalar(-plane.constant - 0.34)
+    }
   }
 
   dispose() {
     for (const o of this.own) o.dispose()
   }
 }
+
+/** The whole section from below with the face up, as a scanner shows it: the patient's left on the right. */
+const BELOW: Pick<StrokeView, 'dir' | 'centre' | 'size'> = { dir: [0, 0.21, -1], centre: [0, -18, 8], size: [142, 178, 10] }
 
 const dirToScene = (d: readonly [number, number, number]) => new T.Vector3(...mniToScene(d)).normalize()
 
@@ -275,6 +320,27 @@ export function linkStroke(scene: BrainScene): () => void {
   let before: SystemId[] | null = null
   let mine: SystemId[] | null = null
 
+  /** The territories on the MRI, once the cutaway panel is open. */
+  let fed: Uint8Array | null = null
+  let panel = false
+  let aimed = ''
+  let artery = useStroke.getState().artery
+  let lesion: { key: string; is: ReturnType<typeof lesionOf> } | null = null
+
+  /** The cutaway panel over a stroke: its planes pass through the middle of the infarct, seen from below as on a scanner. */
+  const openPanel = () => {
+    useStroke.getState().setView('surface')
+    const a = useAtlas.getState()
+    for (const k of ['sagittal', 'coronal', 'axial'] as const) a.setClipAxis(k, { enabled: k === 'axial', flip: k === 'coronal' })
+    if (!fed)
+      loadFed().then(
+        (d) => {
+          fed = d
+          if (!gone) sync()
+        },
+        () => {}, // the scan itself is asked for from the same place and says so
+      )
+  }
   const viewOf = (artery: ArteryId, side: StrokeSide, view: 'surface' | 'cut', part: string | null): StrokeView => {
     const v = ARTERIES[artery][view](side === 'left' ? -1 : 1)
     if (view === 'surface' || !part || !v.cut) return v
@@ -294,6 +360,7 @@ export function linkStroke(scene: BrainScene): () => void {
     before = mine = null
   }
   const clear = () => {
+    scene.onPlanes = null
     if (drawing) scene.scene.remove(drawing.group)
     drawing?.dispose()
     drawing = null
@@ -303,6 +370,9 @@ export function linkStroke(scene: BrainScene): () => void {
     clearTimeout(settle)
     restore()
     clear()
+    scene.setInfarct(null)
+    panel = false
+    aimed = ''
     shown = ''
     plane = null
   }
@@ -335,14 +405,25 @@ export function linkStroke(scene: BrainScene): () => void {
       void load()
     }
     if (!on) return
+    const { cutaway, cutFace } = useAtlas.getState()
+    if (cutaway !== panel) {
+      panel = cutaway
+      aimed = ''
+      if (panel) openPanel()
+    }
     const s = useStroke.getState()
+    // One cut at a time: the card's own takes the panel's place when asked for. An artery that merely opens with it does not.
+    const other = s.artery !== artery
+    artery = s.artery
+    if (panel && s.view === 'cut') return other ? s.setView('surface') : useAtlas.getState().setCutaway(false)
     const v = viewOf(s.artery, s.side, s.view, s.part)
     const hidden = v.low ? [...HIDDEN, ...LOW] : HIDDEN
-    const key = [s.artery, s.side, s.view, v.cut?.at].join()
+    const key = [s.artery, s.side, s.view, v.cut?.at, panel].join()
     if (shown !== key) {
       shown = key
       plane = null
-      if (v.cut) {
+      // Some arteries are looked at with the other half taken away; the panel has its own planes for that.
+      if (v.cut && !panel) {
         const n = [0, 0, 0] as [number, number, number]
         n[v.cut.axis] = v.cut.keep
         const p = [0, 0, 0] as [number, number, number]
@@ -354,15 +435,35 @@ export function linkStroke(scene: BrainScene): () => void {
         mine = before.filter((x) => !hidden.includes(x))
         useAtlas.setState({ visible: mine })
       }
-      const size = new T.Vector3(...mniToScene(v.size))
+      const look = panel ? BELOW : v
+      const size = new T.Vector3(...mniToScene(look.size))
       size.x = Math.abs(size.x)
-      const box = new T.Box3().setFromCenterAndSize(new T.Vector3(...mniToScene(v.centre)), size)
+      const box = new T.Box3().setFromCenterAndSize(new T.Vector3(...mniToScene(look.centre)), size)
       clearTimeout(settle)
       // Once the card is in place: the model is centred in the room it leaves.
-      settle = window.setTimeout(() => scene.setCorridor(true, { plane: plane ?? new T.Plane(new T.Vector3(0, 0, -1), 1e5), box, dir: dirToScene(v.dir) }), 60)
+      settle = window.setTimeout(() => scene.setCorridor(true, { plane: plane ?? new T.Plane(new T.Vector3(0, 0, -1), 1e5), box, dir: dirToScene(look.dir) }), 60)
     }
     const at = place(s.artery, s.side, s.branch, s.mm)
     const tree = strokeTree()
+    if (panel && fed && at) {
+      const key = `${at.first}-${at.last}`
+      if (lesion?.key !== key) lesion = { key, is: lesionOf(fed, at.first, at.last) }
+      scene.setInfarct({ lesion: lesion.is, look: lookAt(s.hours), border: s.border })
+      // Another artery or branch: the planes move to it. Moving the clot leaves them where the reader put them.
+      const branch = [s.artery, s.side, s.branch].join()
+      const centre = aimed !== branch && lostOnScan(fed, at.first, at.last)?.centre
+      if (centre) {
+        aimed = branch
+        const a = useAtlas.getState()
+        for (const [k, i] of [
+          ['sagittal', 0],
+          ['coronal', 1],
+          ['axial', 2],
+        ] as const)
+          a.setClipAxis(k, { mm: Math.round(centre[i]) })
+      }
+    }
+    const scanned = panel && cutFace !== 'tissue' && useMri.getState().cut === 'ready'
     if (tex && tree && at) {
       const whole = place(s.artery, s.side, s.branch, 0)!
       const want = `${s.artery}:${whole.first}`
@@ -371,12 +472,17 @@ export function linkStroke(scene: BrainScene): () => void {
         drawn = want
         drawing = new StrokeDrawing(scene, tex, tree, { ...whole, low: !!ARTERIES[s.artery].surface(1).low })
         scene.scene.add(drawing.group)
+        scene.onPlanes = () => drawing?.follow()
       }
-      drawing!.update(at, plane, hidden)
+      drawing!.update(at, plane, hidden, scanned)
     }
     scene.redraw()
   }
-  const offs = [useAtlas.subscribe((s, p) => s.mode !== p.mode && sync()), useStroke.subscribe(sync)]
+  const offs = [
+    useAtlas.subscribe((s, p) => (s.mode !== p.mode || s.cutaway !== p.cutaway || s.cutFace !== p.cutFace) && sync()),
+    useStroke.subscribe(sync),
+    useMri.subscribe((s, p) => s.cut !== p.cut && sync()),
+  ]
   sync()
   return () => {
     gone = true

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { ArrowUpRight, ChevronDown, Scan, X } from 'lucide-react'
 import { ARTERIES, ARTERY_IDS, STROKE_REFS, STROKE_TEXT as S, effect, lossOf, place } from '@/data/stroke'
 import { PART_BY_ID } from '@/data'
@@ -10,11 +10,19 @@ import { MorphPanel } from './MorphPanel'
 
 const pct = (v: number) => (v > 0 && v < 0.01 ? '<1%' : `${Math.round(v * 100)}%`)
 
+/** Room for the card and the cutaway panel side by side; without it the cutaway takes the card's place while it is open. */
+const ROOM = typeof window === 'undefined' ? null : matchMedia('(min-width: 1024px)')
+const onRoom = (f: () => void) => {
+  ROOM?.addEventListener('change', f)
+  return () => ROOM?.removeEventListener('change', f)
+}
+
 /** The card of the stroke section: where the clot is, how much tissue it costs, which signs to expect. */
 export function StrokePanel() {
   const t = useT()
   const l = useL()
-  const open = useAtlas((s) => s.mode === 'stroke' && !s.inspectorOpen)
+  const room = useSyncExternalStore(onRoom, () => ROOM?.matches ?? true)
+  const open = useAtlas((s) => s.mode === 'stroke' && !s.inspectorOpen && (room || !s.cutaway))
   const setMode = useAtlas((s) => s.setMode)
   const { artery, side, branch, mm, view, part, status, setArtery, setSide, setBranch, setView } = useStroke()
   const [expert, setExpert] = useState(false)

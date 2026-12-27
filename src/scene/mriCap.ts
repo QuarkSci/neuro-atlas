@@ -2,19 +2,26 @@ import * as T from 'three'
 import { MRI_VOLUME, labelsOf, partOfLabel } from '@/data/mriVolume'
 import { useMri } from '@/store/useMri'
 import type { TissueCap } from './tissueCap'
+import type { Look, StrokeKind } from '@/data/strokeMri'
 import { loadLabels, loadPacked, loadScan, type MriVolumeKind } from './mriVolume'
+import { infarctOf, outsideOf, tableOf, type Infarct, type Lesion } from './mriStroke'
 
 /**
  * The cut face of the 3D model shown as an MRI: the whole-head scan on the very plane that cuts the model.
  * The scan is not bent to fit the model (another head, a few mm apart): what is painted is the scan as it is, and
- * names and the chosen area come from the atlas drawn on it.
+ * names and the chosen area come from the atlas drawn on it. With a stroke open the infarct is in the picture, in the same
+ * way as in the three-plane viewer (mriStroke.ts, drawStroke): the two must be changed together.
  */
 const [NX, NY, NZ] = MRI_VOLUME.size
 const { origin: O, step: H } = MRI_VOLUME
 /** The mask's grid: head and brain, signed distance at every second voxel. */
 const [MX, MY, MZ] = MRI_VOLUME.size.map((n) => Math.ceil(n / 2))
+/** DWI, ADC and FLAIR are worked out from T2. */
+export const baseOf = (kind: StrokeKind): MriVolumeKind => (kind === 't1' ? 't1' : 't2')
 /** A phone gets the scan at 1 mm: an eighth of the memory. */
 const SMALL = Math.min(innerWidth, innerHeight) < 600
+/** How long a clot must stand still before the hollow of an old infarct is worked out anew, ms. */
+const REST = 250
 /** As the tissue faces: in front of the walls that start at the plane. */
 const LIFT = 0.3
 
@@ -49,7 +56,43 @@ uniform sampler3D field;
 uniform vec3 fieldOrigin;
 uniform vec3 fieldSize;
 uniform float fieldStep;
+// The stroke: sequence tables (tissue signal, share of fluid) and the blurred infarct on its own small grid.
+uniform bool aged;
+uniform bool plain;
+uniform sampler2D table;
+uniform float wet;
+uniform float outside;
+uniform float change;
+uniform float cavity;
+uniform sampler3D infarct;
+uniform vec3 infarctAt;
+uniform vec3 infarctSize;
+uniform vec2 little;
+uniform float border;
 varying vec3 vWorld;
+
+/** Signal at this point; edge: 0 on the infarct's border, positive inside. */
+float sequence(float v, float brain, vec3 mni, out float edge) {
+  float at = clamp(v, 0.0, 1.0) * 255.0;
+  float k = floor(at);
+  vec2 t = mix(texelFetch(table, ivec2(k, 0), 0).rg, texelFetch(table, ivec2(min(k + 1.0, 255.0), 0), 0).rg, at - k);
+  float s = t.x, f = t.y;
+  // Outside the box the same value as in its empty rim: a jump there would be drawn as a border.
+  edge = little.x > 0.0 ? -89.0 : -127.5;
+  vec3 q = (mni - infarctAt + 0.5) / infarctSize;
+  if (all(greaterThan(q, vec3(0.0))) && all(lessThan(q, vec3(1.0)))) {
+    vec4 b = texture(infarct, q) * 255.0;
+    float share = smoothstep(64.0, 191.0, b.r);
+    share = max(share, max(little.x * smoothstep(38.0, 140.0, b.g), little.y * b.a / 255.0));
+    edge = max(b.r - 127.5, max(little.x > 0.0 ? little.x * b.g - 89.0 : -1000.0, little.y > 0.0 ? little.y * b.a - 127.5 : -1000.0));
+    s *= 1.0 + change * share * (plain ? 1.0 - f : 1.0);
+    float c = cavity * share * (little.x * smoothstep(199.0, 255.0, b.b) + (1.0 - little.x) * smoothstep(199.0, 255.0, b.a));
+    if (plain) s += (wet - s) * c;
+    else f += (1.0 - f) * c;
+  }
+  if (plain) return s;
+  return (s * (1.0 - f) + wet * f) * (outside + (1.0 - outside) * clamp((brain - 99.0) / 7.0, 0.0, 1.0));
+}
 
 void main() {
   #include <clipping_planes_fragment>
@@ -60,7 +103,8 @@ void main() {
   vec3 g = (mni - origin) / voxel;
   if (any(lessThan(mni, origin - 0.25)) || any(greaterThan(mni, origin + extent))) discard;
   // Signed distance to the rim, mm: the head, or the brain together with the model's own outline. Where the two brains differ the scan's fluid shows, not a hole.
-  vec2 m = (texture(mask, ((mni - origin) / 1.0 + 0.5) / vec3(textureSize(mask, 0))).rg * 255.0 - 128.0) / 10.0;
+  vec2 raw = texture(mask, ((mni - origin) / 1.0 + 0.5) / vec3(textureSize(mask, 0))).rg * 255.0;
+  vec2 m = (raw - 128.0) / 10.0;
   float rim = m.r;
   if (!head) {
     rim = m.g;
@@ -82,10 +126,13 @@ void main() {
     if (l > 0) mine += b.x * b.y * b.z * texelFetch(chosen, ivec2(l, mni.x < 0.0 ? 0 : 1), 0).r;
   }
   float v = texture(scan, ((mni - scanOrigin) / voxel + 0.5) / size).r;
+  float edge = -1000.0;
+  if (aged) v = sequence(v, raw.g, mni, edge);
   vec3 col = vec3(clamp((v - tone.x) / tone.y + 0.5, 0.0, 1.0));
   float line = max(fwidth(mine), 1e-4);
   col = mix(col, vec3(0.10, 0.52, 1.0), 0.28 * smoothstep(0.4, 0.6, mine));
   col = mix(col, vec3(0.25, 0.66, 1.0), (1.0 - smoothstep(1.0, 2.0, abs(mine - 0.5) / line)) * step(0.001, mine) * step(mine, 0.999));
+  if (aged) col = mix(col, vec3(0.66, 0.58, 1.0), border * (1.0 - smoothstep(0.7, 1.5, abs(edge) / max(fwidth(edge), 1e-3))));
   if (!head) {
     // The half-covered pixels of the rim turn dark: blended, the light backdrop would shine through as a halo.
     col *= mix(0.3, 1.0, cover);
@@ -138,6 +185,20 @@ export class MriCap {
   private last: MriVolumeKind | null = null
   private chosen = new T.DataTexture(new Uint8Array(256 * 2 * 4), 256, 2, T.RGBAFormat)
   private onReady: () => void
+  /** The stroke as the shader has it; also shared, so the time slider only changes numbers. */
+  private stroke = {
+    change: { value: 0 },
+    cavity: { value: 0 },
+    infarct: { value: volume(new Uint8Array(4), [1, 1, 1], true, T.RGBAFormat) },
+    infarctAt: { value: new T.Vector3(1e4, 1e4, 1e4) },
+    infarctSize: { value: new T.Vector3(1, 1, 1) },
+    little: { value: new T.Vector2() },
+    border: { value: 1 },
+  }
+  private moved = -Infinity
+  private settle = 0
+  private drawn: { lesion: Lesion; made: Infarct } | null = null
+  private tables = new Map<StrokeKind, T.DataTexture>()
 
   constructor(tissue: TissueCap, onReady: () => void) {
     this.tissue = tissue
@@ -146,7 +207,8 @@ export class MriCap {
   }
 
   /** True once this scan can be painted; the first call starts the download. */
-  ready(kind: MriVolumeKind) {
+  ready(shown: StrokeKind) {
+    const kind = baseOf(shown)
     // Choosing a scan again retries a failed download; the frames in between do not.
     if (kind !== this.last && this.failed.delete(kind)) this.asked.delete(kind)
     this.last = kind
@@ -210,12 +272,66 @@ export class MriCap {
     return true
   }
 
-  face(kind: MriVolumeKind, head: boolean, plane: T.Plane, others: T.Plane[]) {
+  /** The infarct in the picture, how old it is, and whether its border is drawn; true when something changed. */
+  age(kind: StrokeKind, lesion: Lesion | null, look: Look, border: boolean) {
+    const u = this.stroke
+    let changed = false
+    const set = (to: { value: number }, v: number) => {
+      if (to.value === v) return
+      to.value = v
+      changed = true
+    }
+    set(u.change, look[kind] - 1)
+    set(u.cavity, look.cavity)
+    set(u.border, border ? 0.8 : 0)
+    const cored = look.cavity > 0
+    const now = performance.now()
+    const same = this.drawn?.lesion === lesion
+    if (same && (!lesion || !cored || (this.drawn!.made.cored && !(this.drawn!.made.stale && now - this.moved > REST)))) return changed
+    if (!lesion && !this.drawn) return changed
+    // Moved again so soon: the clot is being dragged. Once it rests the cores are worked out properly.
+    const dragged = !same && now - this.moved < REST
+    if (!same) this.moved = now
+    this.drawn = lesion && { lesion, made: infarctOf(lesion, cored, dragged ? this.drawn?.made : null) }
+    clearTimeout(this.settle)
+    if (this.drawn?.made.stale) this.settle = window.setTimeout(this.onReady, REST + 20)
+    if (this.drawn) {
+      const { lo, n, rgba, small, speck } = this.drawn.made
+      u.infarct.value.dispose()
+      u.infarct.value = volume(rgba, n, true, T.RGBAFormat)
+      u.infarctAt.value.set(...O).add(new T.Vector3(...lo).multiplyScalar(H * 2))
+      u.infarctSize.value.set(...n)
+      u.little.value.set(small, speck)
+    } else u.infarctAt.value.setScalar(1e4)
+    return true
+  }
+
+  private tableFor(kind: StrokeKind) {
+    let t = this.tables.get(kind)
+    if (!t) {
+      const { solid, fluid } = tableOf(kind)
+      const d = new Float32Array(512)
+      for (let i = 0; i < 256; i++) d.set([solid[i], fluid[i]], i * 2)
+      t = new T.DataTexture(d, 256, 1, T.RGFormat, T.FloatType)
+      t.needsUpdate = true
+      this.tables.set(kind, t)
+    }
+    return t
+  }
+
+  /** `aged`: a stroke is open, so the sequence is worked out with the infarct in it. */
+  face(kind: StrokeKind, aged: boolean, head: boolean, plane: T.Plane, others: T.Plane[]) {
     const material = new T.ShaderMaterial({
       vertexShader,
       fragmentShader,
       uniforms: {
-        scan: { value: this.scans.get(kind) },
+        scan: { value: this.scans.get(baseOf(kind)) },
+        aged: { value: aged },
+        plain: { value: kind === 't1' || kind === 't2' },
+        table: { value: this.tableFor(kind) },
+        wet: { value: tableOf(kind).wet },
+        outside: { value: outsideOf(kind) },
+        ...this.stroke,
         labels: { value: this.labels },
         chosen: { value: this.chosen },
         mask: { value: this.mask },
@@ -268,9 +384,12 @@ export class MriCap {
   }
 
   dispose() {
+    clearTimeout(this.settle)
     for (const t of this.scans.values()) t.dispose()
     this.labels?.dispose()
     this.mask?.dispose()
     this.chosen.dispose()
+    this.stroke.infarct.value.dispose()
+    for (const t of this.tables.values()) t.dispose()
   }
 }

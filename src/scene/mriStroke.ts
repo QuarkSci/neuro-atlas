@@ -29,35 +29,51 @@ export interface Lesion {
   to: number
 }
 
-/** Running mean over 2r + 1 voxels along each axis. */
+/** Running mean over 2r + 1 voxels along each axis; up and back whole rows are summed at once, in the order they lie in memory. */
 function blur(from: Uint8Array, [w, h, d]: V3, r: number) {
+  const k = 1 / (2 * r + 1)
+  const size = from.length
   let a: Uint8Array = from,
-    b: Uint8Array = new Uint8Array(from.length)
-  const strides = [1, w, w * h],
-    sizes = [w, h, d]
-  for (let ax = 0; ax < 3; ax++) {
-    const s = strides[ax],
-      n = sizes[ax],
-      u = strides[(ax + 1) % 3],
-      v = strides[(ax + 2) % 3]
-    const k = 1 / (2 * r + 1)
-    for (let j = 0; j < sizes[(ax + 2) % 3]; j++)
-      for (let i = 0; i < sizes[(ax + 1) % 3]; i++) {
-        const at = i * u + j * v
-        let sum = 0
-        for (let q = 0; q < r; q++) sum += a[at + q * s]
+    b = new Uint8Array(size)
+  for (let row = 0; row < size; row += w) {
+    let sum = 0
+    for (let q = 0; q < r; q++) sum += a[row + q]
+    for (let q = 0; q < w; q++) {
+      if (q + r < w) sum += a[row + q + r]
+      if (q - r - 1 >= 0) sum -= a[row + q - r - 1]
+      b[row + q] = sum * k + 0.5
+    }
+  }
+  // Rows of w: along y a block is one layer, along z the whole box.
+  for (const [s, n] of [
+    [w, h],
+    [w * h, d],
+  ]) {
+    a = b
+    b = new Uint8Array(size)
+    const sum = new Int32Array(w)
+    for (let block = 0; block < size; block += s * n)
+      for (let row = block; row < block + s; row += w) {
+        for (let i = 0; i < w; i++) {
+          let v = 0
+          for (let q = 0; q < r; q++) v += a[row + q * s + i]
+          sum[i] = v
+        }
         for (let q = 0; q < n; q++) {
-          if (q + r < n) sum += a[at + (q + r) * s]
-          if (q - r - 1 >= 0) sum -= a[at + (q - r - 1) * s]
-          b[at + q * s] = sum * k + 0.5
+          const at = row + q * s
+          const into = q + r < n ? at + r * s : -1,
+            out = q - r - 1 >= 0 ? at - (r + 1) * s : -1
+          if (into >= 0 && out >= 0) for (let i = 0; i < w; i++) b[at + i] = (sum[i] += a[into + i] - a[out + i]) * k + 0.5
+          else
+            for (let i = 0; i < w; i++) {
+              if (into >= 0) sum[i] += a[into + i]
+              if (out >= 0) sum[i] -= a[out + i]
+              b[at + i] = sum[i] * k + 0.5
+            }
         }
       }
-    if (ax === 0) {
-      a = b
-      b = new Uint8Array(from.length)
-    } else [a, b] = [b, a]
   }
-  return a
+  return b
 }
 
 /** The same over three voxels, run straight through memory: this one has to keep up with a slider. `light`: the middle one counts twice. The box's empty margin takes care of the ends. */
@@ -140,6 +156,84 @@ const coreAt = (l: Lesion, axis: number, at: number, narrow: boolean) => {
   return b && { ...b, v: narrow ? blur(blur(b.v, b.n, 1), b.n, 1) : blur(blur(b.v, b.n, 3), b.n, 2) }
 }
 
+/** How much an infarct counts as a small one (1 up to 3 ml, 0 from 8 ml; a voxel is 1 mm³) and as a mere speck. */
+const sizeOf = (l: Lesion) => {
+  const n = l.to - l.from
+  return { small: 1 - step(3000, 8000, n), speck: 1 - step(150, 400, n) }
+}
+
+/**
+ * The whole infarct for the cut faces of the 3D model, where any plane may cross it: the blurred volumes `cutOf` reads slice by
+ * slice, four to a voxel. Fourth: the wide core, or the bare voxels of a speck; an infarct never needs both.
+ */
+export interface Infarct {
+  lo: V3
+  n: V3
+  rgba: Uint8Array
+  small: number
+  speck: number
+  /** The cores are only worked out once there is a hollow to draw. */
+  cored: boolean
+  /** The cores are still those of the infarct before it. */
+  stale: boolean
+}
+/**
+ * `before`: take the cores over from this one, for a clot on the move. They take most of the time, change little from step to
+ * step and only count inside the new border. Only between large infarcts; a small one is quick anyway.
+ */
+export function infarctOf(lesion: Lesion, cored: boolean, before: Infarct | null = null): Infarct {
+  const lo: V3 = [MX, MY, MZ],
+    hi: V3 = [-1, -1, -1]
+  const { list, from, to } = lesion
+  for (let q = from; q < to; q++) {
+    const i = list[q]
+    const r = (i / MX) | 0
+    const z = (r / MY) | 0
+    const at = [i - r * MX, r - z * MY, z]
+    for (let k = 0; k < 3; k++) {
+      if (at[k] < lo[k]) lo[k] = at[k]
+      if (at[k] > hi[k]) hi[k] = at[k]
+    }
+  }
+  const n = lo.map((v, k) => hi[k] - v + 7) as V3
+  for (let k = 0; k < 3; k++) lo[k] -= 3
+  const raw = new Uint8Array(n[0] * n[1] * n[2])
+  for (let q = from; q < to; q++) {
+    const i = list[q]
+    const r = (i / MX) | 0
+    const z = (r / MY) | 0
+    raw[((z - lo[2]) * n[1] + r - z * MY - lo[1]) * n[0] + i - r * MX - lo[0]] = 255
+  }
+  const { small, speck } = sizeOf(lesion)
+  const soft = soften(raw, n)
+  const light = small > 0 ? soften(raw, n, true) : null
+  const stale = cored && !!before?.cored && small < 1 && before.small < 1
+  const thin = cored && !stale && small > 0 ? blur(blur(raw, n, 1), n, 1) : null
+  const last = speck > 0 ? raw : cored && !stale && small < 1 ? blur(blur(raw, n, 3), n, 2) : null
+  const rgba = new Uint8Array(raw.length * 4)
+  for (let i = 0, o = 0; i < raw.length; i++, o += 4) {
+    rgba[o] = soft[i]
+    if (light) rgba[o + 1] = light[i]
+    if (thin) rgba[o + 2] = thin[i]
+    if (last) rgba[o + 3] = last[i]
+  }
+  if (stale) {
+    const { lo: l0, n: n0, rgba: old } = before!
+    const x0 = Math.max(lo[0], l0[0]),
+      x1 = Math.min(lo[0] + n[0], l0[0] + n0[0])
+    for (let z = Math.max(lo[2], l0[2]); z < Math.min(lo[2] + n[2], l0[2] + n0[2]); z++)
+      for (let y = Math.max(lo[1], l0[1]); y < Math.min(lo[1] + n[1], l0[1] + n0[1]); y++) {
+        let o = (((z - lo[2]) * n[1] + y - lo[1]) * n[0] + x0 - lo[0]) * 4,
+          i = (((z - l0[2]) * n0[1] + y - l0[1]) * n0[0] + x0 - l0[0]) * 4
+        for (let x = x0; x < x1; x++, o += 4, i += 4) {
+          rgba[o + 2] = old[i + 2]
+          rgba[o + 3] = old[i + 3]
+        }
+      }
+  }
+  return { lo, n, rgba, small, speck, cored, stale }
+}
+
 const step = (a: number, b: number, v: number) => {
   const t = Math.max(0, Math.min(1, (v - a) / (b - a)))
   return t * t * (3 - 2 * t)
@@ -149,7 +243,7 @@ const TISSUE: Record<'dwi' | 'adc' | 'flair', [white: number, grey: number, flui
 
 /** For each brightness of the base scan: the tissue part of the picture, and the share of fluid. */
 const tables = new Map<StrokeKind, { solid: Float32Array; fluid: Float32Array; wet: number }>()
-function tableOf(kind: StrokeKind) {
+export function tableOf(kind: StrokeKind) {
   let t = tables.get(kind)
   if (t) return t
   const base = kind === 't1' ? 't1' : 't2'
@@ -168,6 +262,9 @@ function tableOf(kind: StrokeKind) {
   tables.set(kind, t)
   return t
 }
+
+/** Outside the brain a diffusion scan is almost empty and an ADC map is blank. */
+export const outsideOf = (kind: StrokeKind) => (kind === 'adc' ? 0 : kind === 'dwi' ? 0.3 : 0.85)
 
 /** Which voxel each pixel of a plane shows: first one, and the steps right and down. */
 function walk(id: PlaneId, p: V3) {
@@ -196,11 +293,9 @@ function cutOf(mask: Uint8Array, lesion: Lesion | null, old: boolean, id: PlaneI
     brain = new Float32Array(w * h)
   const axis = id === 'axial' ? 2 : id === 'coronal' ? 1 : 0
   const layer = (id === 'axial' ? w0.z : id === 'coronal' ? w0.y : w0.x) >> 1
-  // 1 up to 3 ml, 0 from 8 ml (a voxel is 1 mm³). The soft border wipes out an infarct only one or two mm wide, so a small one
+  // The soft border wipes out an infarct only one or two mm wide, so a small one
   // gets a lighter border, and a mere speck counts by its bare voxels. Its scar is thin, for within the wide one it could never hollow out.
-  const count = lesion ? lesion.to - lesion.from : 0
-  const small = lesion ? 1 - step(3000, 8000, count) : 0
-  const speck = lesion ? 1 - step(150, 400, count) : 0
+  const { small, speck } = lesion ? sizeOf(lesion) : { small: 0, speck: 0 }
   const edge = lesion && edgeAt(lesion, axis, layer, small > 0)
   const wideCore = lesion && old && small < 1 ? coreAt(lesion, axis, layer, false) : null
   const thinCore = lesion && old && small > 0 ? coreAt(lesion, axis, layer, true) : null
@@ -247,8 +342,7 @@ export function drawStroke(cv: HTMLCanvasElement, base: Uint8Array, mask: Uint8A
   const { solid, fluid, wet } = tableOf(kind)
   const plain = kind === 't1' || kind === 't2'
   const change = look[kind] - 1
-  // Outside the brain a diffusion scan is almost empty and an ADC map is blank.
-  const outside = kind === 'adc' ? 0 : kind === 'dwi' ? 0.3 : 0.85
+  const outside = outsideOf(kind)
   const { share, hollow, brain } = cutOf(mask, lesion, look.cavity > 0, id, p)
   const s0 = walk(id, p)
   const stride = [1, NX, NX * NY]

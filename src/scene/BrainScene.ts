@@ -20,7 +20,9 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { SECTIONS, scenePlane, type Section } from '@/data/sections'
 import { buildCap } from './caps'
 import { toneOf, type CutTone } from '@/data/mriVolume'
+import type { Look } from '@/data/strokeMri'
 import { MriCap } from './mriCap'
+import type { Lesion } from './mriStroke'
 import { TissueCap } from './tissueCap'
 import { GlassPass } from './glassPass'
 import { chainLoops, decimate, planeBasis, sliceSegments, smoothLoop, unionOutline } from './slice'
@@ -666,15 +668,24 @@ export class BrainScene {
     this.dirty = true
   }
 
+  /** The open stroke as the MRI on the cut shows it (scene/strokeLink). */
+  private infarct: { lesion: Lesion | null; look: Look; border: boolean } | null = null
+  setInfarct(to: { lesion: Lesion | null; look: Look; border: boolean } | null) {
+    this.infarct = to
+    this.dirty = true
+  }
+
   /** Lays the MRI over the cut faces of the cutaway panel's planes; until it has loaded they stay tissue. */
   private updateMri(s: SceneSnapshot, active: number[], key: string) {
+    const ill = s.mode === 'stroke'
     const kind = s.cutaway && s.cutFace !== 'tissue' && key !== '' && !active.includes(3) ? s.cutFace : null
     if (kind) this.mri ??= new MriCap(this.tissue, () => (this.dirty = true))
     else if (s.cutFace === 'tissue') this.mri?.rest()
     if (!kind || !this.mri!.ready(kind) || !(this.tissue.ready || this.tissue.broken)) return this.clearMri()
     if (this.mri!.tune(s.cutMix / 100, toneOf(kind, s.cutTone))) this.dirty = true
+    if (ill && this.infarct && this.mri!.age(kind, this.infarct.lesion, this.infarct.look, this.infarct.border)) this.dirty = true
     this.mriMixed = s.cutMix < 100
-    const want = `${key}@${kind}:${s.cutHead}:${s.selected.join()}`
+    const want = `${key}@${kind}:${ill}:${s.cutHead}:${s.selected.join()}`
     if (want === this.mriKey) return
     this.clearMri()
     this.mriKey = want
@@ -686,6 +697,7 @@ export class BrainScene {
       this.mriGroup.add(
         this.mri!.face(
           kind,
+          ill,
           s.cutHead,
           this.clipPlanes[k],
           this.clipPlanes.filter((_, j) => j !== k),
@@ -729,7 +741,11 @@ export class BrainScene {
     return on
   }
 
+  /** Called each frame once the section planes are in place, for what is drawn on them from outside (scene/strokeLink). */
+  onPlanes: (() => void) | null = null
+
   private updateCaps(s: SceneSnapshot, visibilityChanged: boolean) {
+    this.onPlanes?.()
     const active = [0, 1, 2, 3].filter((i) => this.clipPlanes[i].constant < 1e4)
     const want = active.length > 0 && !s.lesson && this.amount < 0.02 && this.peel < 0.005
     if (visibilityChanged) this.capsVis++
@@ -916,7 +932,7 @@ export class BrainScene {
         const systems = root.querySelector('.sidebar.open')
         const search = root.querySelector('.search-panel.open')
         const lesson = root.querySelector('.lesson-panel.open')
-        for (const el of [inspector, systems, lesson]) {
+        for (const el of [inspector, systems, lesson, root.querySelector('.planes-panel.beside.open')]) {
           if (!el) continue
           const r = restRect(el)
           if (r.width > 0 && overlapsH(r)) grow('bottom', hostRect.bottom - r.top + gap)
@@ -931,7 +947,7 @@ export class BrainScene {
           const r = restRect(systems)
           if (r.width > 0 && overlapsV(r)) grow('left', r.right - hostRect.left + gap)
         }
-        for (const el of [root.querySelector('.inspector.open'), root.querySelector('.lesson-panel.open')]) {
+        for (const el of [root.querySelector('.inspector.open'), root.querySelector('.lesson-panel.open'), root.querySelector('.planes-panel.beside.open')]) {
           if (!el) continue
           const r = restRect(el)
           if (r.width > 0 && overlapsV(r)) grow('right', hostRect.right - r.left + gap)
