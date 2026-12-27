@@ -8,13 +8,13 @@ Bu hujjatning eng yangi nusxasi `atlas/focal-mri` branchida (`.claude/worktrees/
 
 | Nima | Qayerda | Holat |
 |---|---|---|
-| Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`2701cb9`), **GitHub'ga yuborilmagan** |
+| Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`2701cb9`), GitHub bilan bir xil (`b48a6aa`, 2026-12-27) |
 | Asosiy OR | `sx/main` (`a6046ae`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
 | `master` | `/Users/apple/Documents/Loyihalar/neuro-atlas` (`60d6655`) | GitHub'dan **1 commit orqada** (`0b10dba`: sayt domeni, 2026-12-26); atlasning yangi ishlari **yo'q** |
-| Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/focal-mri` | erkin o'choqlar MRI'da: **namuna tayyor, commit qilingan, foydalanuvchi hali ma'qullamagan** |
+| Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/focal-mri` | erkin o'choqlar MRI'da: **namuna tayyor, foydalanuvchi hali ma'qullamagan**; GitHub'da ham bor |
 | Jonli sayt | https://quarkneuro.com, GitHub `master` dan o'zi yangilanadi | ishlayapti, lekin eski atlas; pastda "Saytga chiqarish" |
 
-**Xavf:** `int/rl` dagi commitlar faqat shu Mac'da (`git log --oneline int/rl --not --remotes`). Disk buzilsa, yo'qoladi. Yuborish uchun foydalanuvchi roziligi kerak.
+**Zaxira:** ikkala branch 2026-12-27 da foydalanuvchi roziligi bilan GitHub'ga yuborildi. Keyingi yuborishlar uchun yana rozilik kerak. **Xavf:** `public/meshes` dagi 89 ta yangi 3D fayl (91 MB) va `data/raw` git'da yo'q, faqat shu Mac'da.
 
 ## Qilindi (hammasi `int/rl` da)
 
@@ -48,7 +48,7 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 
 **Sana belgilanmagan.** `master` ga har push saytni ~1 daqiqada yangilaydi (`.github/workflows/deploy.yml`). Yangi atlas saytda yo'q, chunki u `int/rl` da. 2026-12-27 da tekshirildi:
 
-- `int/rl` ni GitHub'ga yuborishning o'zi saytni **o'zgartirmaydi**, faqat zaxira nusxa. Yuborilmagan commitlarda kalit yoki taqiqlangan fayl topilmadi.
+- `int/rl` ni GitHub'ga yuborishning o'zi saytni **o'zgartirmaydi**, faqat zaxira nusxa. Yuborildi: 2026-12-27.
 - `origin/master` + `int/rl` sinov birlashtirishida to'qnashuv yo'q (`git merge-tree`). Haqiqiy birlashtirish va build qilinmagan.
 - **To'siq 1, fayllar:** 22-noyabrdan keyin paydo bo'lgan 89 ta 3D fayl (qaysi biri faqat simulyatorga kerakligi ajratilmagan; 91 MB: `gross/sides`, `gross/sulci`, pardalar, pial tomirlar, `volume/tissue.bin.gz`) saytda yo'q, hammasi 404. Ular `meshes-v1` arxivida bo'lishi kerak.
   `pipeline/tools/draco_meshes.py` faqat `.glb` ni oladi, `tissue.bin.gz` ni qo'shmaydi: vosita tuzatilishi kerak. Yangi arxiv alohida `meshes-v2` relizga qo'yiladi va `MESH_RELEASE_TAG` o'zgaruvchisi bilan ulanadi,
@@ -62,7 +62,7 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 **Birinchi navbatda (foydalanuvchi ishtirokida):**
 1. Foydalanuvchi ko'rigi: Safari'da http://localhost:3025 (erkin o'choq namunasi) va http://localhost:3021 (MRI, yo'lak). Hali fikr bildirmagan.
 2. Haqiqiy telefonda sinash. Hozirgacha faqat telefon o'lchami taqlid qilingan. Firefox ham sinalmagan.
-3. `int/rl` ni GitHub'ga yuborish (zaxira) va saytga chiqarish. **Rozilik berilmagan**, E va G promptlar.
+3. Saytga chiqarish. **Rozilik berilmagan**, G prompt.
 
 **Yangi imkoniyatlar (foydalanuvchi tanlaydi):**
 4. MRI'da o'choqlar: "Hozir qilinayotgan ish" ning 2-5-bandlari.
@@ -146,12 +146,7 @@ Telefondan shu Mac'dagi saytga bir xil Wi-Fi orqali qanday kirishni oddiy qadaml
 
 ### D. (bajarildi) Insult int/rl ga birlashtirildi: 2026-12-27, `2701cb9`
 
-### E. GitHub'ga zaxira (bu promptni yuborish = rozilik; sayt o'zgarmaydi)
-
-```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Roziman: int/rl va atlas/focal-mri branchlarini GitHub'ga yuboring.
-Oldin tekshiring: git fetch, commitlarda kalit yoki taqiqlangan fayl yo'qligi. --force ishlatmang, sx/main va master ga tegmang. Keyin CONTINUE.md dagi holatni yangilang.
-```
+### E. (bajarildi) GitHub'ga zaxira: 2026-12-27, `int/rl` va `atlas/focal-mri`
 
 ### G. quarkneuro.com ga chiqarishga tayyorlash (push alohida rozilik bilan)
 
