@@ -1,20 +1,21 @@
-# Davom ettirish: yangi chat uchun (2026-12-25)
+# Davom ettirish: yangi chat uchun (2026-12-27)
 
 **Atlas ishining yagona boshlanish hujjati.** Yangi chatga pastdagi "1. Asosiy prompt" ni nusxalang; aniq ish tanlagan bo'lsangiz, 2-bo'limdagi promptni.
 Tafsilot: `docs/HISTORY.md` (kerakli bo'limni `grep` qiling). Jarrohlik simulyatori: `docs/handoff/NEW-CHAT.md`.
+Bu hujjatning eng yangi nusxasi `atlas/stroke-mri` branchida (`.claude/worktrees/atlas-pro`). `neuro-atlas-sx` dagi nusxa birlashtirilguncha eski.
 
 ## Holat
 
 | Nima | Qayerda | Holat |
 |---|---|---|
-| Eng yangi kod | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`3732e92`), **GitHub'ga yuborilmagan** |
+| Asosiy ish branchi | `int/rl`, papka `/Users/apple/Documents/Loyihalar/neuro-atlas-sx` | testlardan o'tgan (`3732e92`), **GitHub'ga yuborilmagan** |
 | Asosiy OR | `sx/main` (`a6046ae`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
 | `master` | `/Users/apple/Documents/Loyihalar/neuro-atlas` (`60d6655`) | GitHub bilan bir xil; atlasning yangi ishlari **yo'q** |
-| Ish papkasi | `.claude/worktrees/atlas-pro`, branch `atlas/cut-mri` | hammasi `int/rl` da, commit qilinmagan ish yo'q |
+| Eng yangi kod | `.claude/worktrees/atlas-pro`, branch `atlas/stroke-mri` | insult MRI'da, namuna: commit qilingan, **`int/rl` ga birlashtirilmagan**, yuborilmagan |
 
-**Xavf:** `int/rl` dagi atlas commitlari faqat shu Mac'da (`git log --oneline int/rl --not --remotes`). Disk buzilsa, yo'qoladi. Yuborish uchun foydalanuvchi roziligi kerak.
+**Xavf:** `int/rl` va `atlas/stroke-mri` dagi commitlar faqat shu Mac'da (`git log --oneline atlas/stroke-mri --not --remotes`). Disk buzilsa, yo'qoladi. Yuborish uchun foydalanuvchi roziligi kerak.
 
-## Qilindi (hammasi `int/rl` da)
+## Qilindi (oxirgi qatordan boshqa hammasi `int/rl` da)
 
 | Ish | HISTORY bo'limi |
 |---|---|
@@ -26,22 +27,28 @@ Tafsilot: `docs/HISTORY.md` (kerakli bo'limni `grep` qiling). Jarrohlik simulyat
 | Kesimlarda MRI: T1, T2, PD, 7T, slayder, klinik ko'rinish, o'lchash, DBS nishonlari | KESIMDA MRI |
 | Butun bosh MRI'si uch tekislikda; insult 10 arteriya, 45 shox; MRI, Yo'lak, Insult tugmalari hamma joyda | HAMMA JOYDA |
 | 3D modelning o'z kesimida MRI: T1, T2, butun bosh, to'qima bilan aralashtirish, yorqinlik va kontrast | KESIMDA MRI 3D |
+| **Namuna:** insult MRI'da 1 soatdan 6 oygacha: DWI, ADC, FLAIR, T2, T1 (`atlas/stroke-mri`) | INSULT MRI'DA |
 
 Oxirgi tekshiruv (2026-12-25, `int/rl` ning o'zida): `or-verify` 27/27, atlasning 10 ta sinovi, tsc va build xatosiz.
 
 ## Hozir qilinayotgan ish
 
-Yo'q. Yarim qolgan kod yoki ochiq so'rov yo'q, keyingi ishni foydalanuvchi tanlaydi.
+**Insult MRI'da, namuna tayyor, foydalanuvchi ko'rigini kutmoqda.** Ko'rish: http://localhost:3025, pastda Insult → O'rta miya arteriyasi → MRI → "Hamma rejim", vaqt slayderi.
+Kod har arteriyada ishlaydi, lekin rasmi va sonlari faqat o'rta miya arteriyasida (chap, M1) tekshirilgan. Ma'qullansa, to'liq qilish uchun qoladi:
+1. Qolgan 9 arteriyada rasm va o'lchov, ayniqsa kichik o'choqlar (ko'prik, talamus): xira chegara kichik o'choqda signalni susaytirishi mumkin.
+2. Shu ko'rinish 3D modelning o'z kesimida ("Kesim ko'rinishi" paneli) va Shikastlanish bo'limidagi erkin o'choqlarda.
+3. Modelda yo'q narsalar: shish va o'rta chiziq siljishi, qon quyilishi (SWI), penumbra va kollaterallar (PWI–DWI nomuvofiqligi), po'stloqdagi laminar nekroz.
+4. "Taxminiy" deb belgilangan egri chiziq nuqtalariga manba topish (`src/data/strokeMri.ts`, `rough`).
 
 ## Oldinda
 
 **Birinchi navbatda (foydalanuvchi ishtirokida):**
-1. Foydalanuvchi ko'rigi: Safari'da http://localhost:3021, MRI, yo'lak va insult. Birlashtirilgandan keyin hali fikr bildirmagan.
+1. Foydalanuvchi ko'rigi: Safari'da http://localhost:3025 (insult MRI'da, yangi namuna) va http://localhost:3021 (MRI, yo'lak). Hali fikr bildirmagan.
 2. Haqiqiy telefonda sinash. Hozirgacha faqat telefon o'lchami taqlid qilingan. Firefox ham sinalmagan.
 3. GitHub'ga yuborish va `sx/main` ga birlashtirish. **Rozilik berilmagan.**
 
 **Yangi imkoniyatlar (foydalanuvchi tanlaydi):**
-4. O'choq va insultning MRI'dagi haqiqiy ko'rinishi: DWI, FLAIR, T2 vaqt bo'yicha (birinchi soatlar → oylar). Insult hududi va MRI tayyor, shuning uchun eng mantiqiy davomi (tavsiya).
+4. Insult MRI'da: namunani to'liq qilish (yuqoridagi 4 band, tavsiya).
 5. "Tarqatish" o'rniga "Insult". Hozircha "Tarqatish" joyida qoladi, bu foydalanuvchi qarori; o'zi aytmaguncha tegilmaydi.
 6. 7T MRI ning 0,1 mm asli (4,7 GB). Yuklash uchun rozilik kerak.
 7. Yo'lak: Frazier va Keen yo'llari (inion va eshituv yo'lini modelda ishonchli topish kerak).
@@ -64,7 +71,7 @@ Yo'q. Yarim qolgan kod yoki ochiq so'rov yo'q, keyingi ishni foydalanuvchi tanla
 - **Tartib:** avval kichik namuna rasm bilan → foydalanuvchi ma'qullaydi → to'liq qilinadi → testlar → branch'ga commit → birlashtirish alohida rozilik bilan.
 - **Testlar** (bir vaqtda bitta brauzer; test paytida o'sha papkada hech narsa tahrirlanmaydi, `.md` ham: Tailwind sahifani qayta yuklaydi):
   `NA_URL=http://localhost:3025/ scripts/or-verify.sh <papka>` (to'liq, 27 skript); atlas uchun `scripts/or-lock.sh node scripts/<x>.mjs <papka>`:
-  `shot-use.mjs [mri|plan|places]`, `shot-stroke.mjs [numbers|pictures]`, `shot-corridor.mjs`, `shot-mri.mjs`, `shot-views.mjs`, `shot-cutmri.mjs`. `<x>` ning tartibi: avval papka, keyin qism.
+  `shot-use.mjs [mri|plan|places]`, `shot-stroke.mjs [numbers|pictures]`, `shot-corridor.mjs`, `shot-mri.mjs`, `shot-views.mjs`, `shot-cutmri.mjs`, `shot-strokemri.mjs [--phone] [--light]`. `<x>` ning tartibi: avval papka, keyin qism.
 - **Safari:** foydalanuvchi Safari'da ishlaydi, shuning uchun har ko'rinish WebKit'da ham tekshiriladi: `swiftc -O scripts/wkshot.swift -o <vaqtinchalik>/wkshot`, keyin
   `scripts/or-lock.sh <vaqtinchalik>/wkshot http://localhost:3025/ 1280 800 steps.json` (qadamlar formati fayl boshida; 85 s da o'zi to'xtaydi).
 - **Commit oldidan:** `npx tsc -p tsconfig.app.json --noEmit && npm run build && rm -rf dist`. Xabar o'zbekcha: nima va NEGA. Fayllar nomi bilan qo'shiladi, `git add -A` yo'q.
@@ -83,8 +90,8 @@ Yo'q. Yarim qolgan kod yoki ochiq so'rov yo'q, keyingi ishni foydalanuvchi tanla
 
 ```text
 Neuro Atlas ishini davom ettiramiz. Avval shu hujjatni to'liq o'qing:
-/Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md
-Keyin haqiqiy holatni tekshiring (git status, oxirgi commitlar, http://localhost:3021 ishlayaptimi; ishlamasa, yoqing) va menga qisqa ayting:
+/Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md
+Keyin haqiqiy holatni tekshiring (git status, oxirgi commitlar, http://localhost:3025 va 3021 ishlayaptimi; ishlamasa, yoqing) va menga qisqa ayting:
 qayerdamiz va "Oldinda" ro'yxatidan qaysi birini tavsiya qilasiz. Ishni men tanlagandan keyin boshlang.
 Har ishda avval kichik namunani rasm bilan ko'rsating, ma'qullasam to'liq qiling, tekshiring va yangi branchga commit qiling.
 Hammasi professional darajada bo'lsin, qancha vaqt ketishidan qat'iy nazar. Javoblar oddiy o'zbekcha.
@@ -96,43 +103,49 @@ Birlashtirish va GitHub'ga yuborish faqat mening rozligim bilan.
 ### A. Ko'rikdan keyingi tuzatishlar
 
 ```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md ni o'qing. Men http://localhost:3021 ni ko'rdim, kamchiliklar:
+Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Men http://localhost:3025 ni ko'rdim, kamchiliklar:
 1) ...
 2) ...
-(rasmlar ilovada). int/rl dan yangi branch oching, har birining sababini toping, tuzating, Safari dvigatelida ham tekshiring.
+(rasmlar ilovada). atlas/stroke-mri branchida davom eting, har birining sababini toping, tuzating, Safari dvigatelida ham tekshiring.
 Oldin/keyin rasmini ko'rsating va branchga commit qiling. Birlashtirmang.
 ```
 
-### B. Insult va o'choqning MRI'dagi ko'rinishi (tavsiya)
+### B. Insult MRI'da: namunani to'liq qilish (tavsiya; bu promptni yuborish = namuna ma'qul)
 
 ```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md ni o'qing. Vazifa: insult MRI'da haqiqiy tomografdagidek ko'rinsin.
-MRI ko'ruvchida DWI, ADC, FLAIR va T2 tanlansin, vaqt slayderi bo'lsin (birinchi soatlar, kunlar, haftalar, oylar), zararlangan hudud har birida
-adabiyotdagidek yorishsin yoki qoraysin. Har vaqt chegarasi manbali bo'lsin (DOI Crossref'da tekshirilsin), topilmasa "taxminiy" deb yozilsin.
-Tasvir modellashtirilgani, haqiqiy bemor rasmi emasligi ekranda yozilsin. Mutaxassislar uchun: DWI va FLAIR nomuvofiqligi nimani bildirishi.
-Avval bitta arteriyada (o'rta miya arteriyasi) namunani rasmda ko'rsating, ma'qullasam to'liq qiling. Yangi fayl yuklash kerak bo'lsa, avval so'rang.
+Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Insult MRI'da namunasi menga ma'qul, to'liq qiling.
+"Hozir qilinayotgan ish" dagi 1-band: qolgan 9 arteriyada ham DWI, ADC, FLAIR, T2 ni rasmda va sonda tekshiring, kichik o'choqlar yo'qolib ketmasin.
+2-band: shu ko'rinish 3D modelning "Kesim ko'rinishi" panelida ham bo'lsin; avval bitta kesimda namunani rasmda ko'rsating.
+atlas/stroke-mri branchida davom eting. Klinik raqamlar manbali bo'lsin, topilmasa "taxminiy" deb yozing. Testlardan keyin commit qiling, birlashtirmang.
 ```
 
 ### C. Telefon va Firefox tekshiruvi
 
 ```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md ni o'qing. Saytni haqiqiy telefonimda va Firefox'da sinaymiz.
+Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Saytni haqiqiy telefonimda va Firefox'da sinaymiz.
 Telefondan shu Mac'dagi saytga bir xil Wi-Fi orqali qanday kirishni oddiy qadamlar bilan ayting va nimalarni bosib ko'rishim kerakligini ro'yxat qiling
 (MRI, yo'lak, insult, kub, kesim, panellar). Men topganlarimni yozaman, siz sababini topib tuzatasiz. Yangi branchda ishlang, birlashtirmang.
 ```
 
-### D. GitHub'ga yuborish va sx/main (bu promptni yuborish = rozilik)
+### D. Insultni int/rl ga birlashtirish (bu promptni yuborish = rozilik)
 
 ```text
-Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md ni o'qing. Roziman: int/rl ni GitHub'ga yuboring va sx/main ga
+Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Roziman: atlas/stroke-mri ni int/rl ga --no-ff bilan birlashtiring,
+int/rl ning o'zida testlarni qayta o'tkazing, CONTINUE.md dagi holat va yo'llarni yangilang. GitHub'ga yubormang.
+```
+
+### E. GitHub'ga yuborish va sx/main (bu promptni yuborish = rozilik)
+
+```text
+Neuro Atlas. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md ni o'qing. Roziman: int/rl ni GitHub'ga yuboring va sx/main ga
 --no-ff bilan birlashtirib, uni ham yuboring. Oldin tekshiring: git fetch, to'qnashuv yo'qligi, commitlarda kalit yoki taqiqlangan fayl yo'qligi, tsc va build.
 --force ishlatmang, master ga tegmang. Keyin CONTINUE.md va docs/handoff/NEW-CHAT.md dagi holatni yangilang.
 ```
 
-### E. Jarrohlik simulyatori
+### F. Jarrohlik simulyatori
 
 ```text
-Neuro Atlas jarrohlik simulyatori. /Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md va shu papkadagi NEW-CHAT.md ni o'qing.
+Neuro Atlas jarrohlik simulyatori. /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/CONTINUE.md va shu papkadagi NEW-CHAT.md ni o'qing.
 Vazifa: pterional operatsiyada ham bosh yonga burilsin (namuna: RL-F1.md), keyin miya tomirlari pulsatsiyasi (_pulse_dist atributi tayyor).
 int/rl dan yangi branch oching. Har birida avval namunani rasmda ko'rsating, ma'qullasam to'liq qiling, or-verify to'liq o'tsin. Birlashtirmang.
 ```

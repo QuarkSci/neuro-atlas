@@ -13,6 +13,8 @@ interface StrokeState {
   /** From where the route starts to the clot. */
   mm: number
   view: 'surface' | 'cut'
+  /** On MRI: how long ago it happened. */
+  hours: number
   status: 'loading' | 'ready' | 'failed'
   /** The structure the reader came from: its own loss is read out. */
   part: string | null
@@ -21,6 +23,7 @@ interface StrokeState {
   setSide: (s: StrokeSide) => void
   setBranch: (b: string) => void
   setMm: (mm: number) => void
+  setHours: (h: number) => void
   setView: (v: 'surface' | 'cut') => void
 }
 
@@ -30,6 +33,7 @@ export const useStroke = create<StrokeState>((set) => ({
   branch: 'central',
   mm: 0,
   view: 'surface',
+  hours: 24,
   status: 'loading',
   part: null,
   aim: (part) => {
@@ -48,6 +52,7 @@ export const useStroke = create<StrokeState>((set) => ({
   // The clot stays where it is: the same distance from the start of the artery.
   setBranch: (branch) => set((s) => ({ branch, mm: Math.min(s.mm, routeLength(s.artery, s.side, branch)) })),
   setMm: (mm) => set((s) => ({ mm: Math.max(0, Math.min(routeLength(s.artery, s.side, s.branch), mm)) })),
+  setHours: (hours) => set({ hours }),
   setView: (view) => set({ view }),
 }))
 

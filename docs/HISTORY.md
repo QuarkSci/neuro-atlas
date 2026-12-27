@@ -1760,3 +1760,22 @@ Foydalanuvchi rasm bilan ko'rsatdi: MRI u aytgan joyda emas edi. Avval u O'rgani
   (T2 yuklanmasa, T1 ga qaytganda yozuv qolmaydi, qayta tanlansa qayta yuklanadi); undan so'ng `shot-cutmri`, `audit-pick`, `shot-or` qayta o'tdi. Haqiqiy telefonda sinalmagan.
 - **Birlashtirish (2026-12-25):** foydalanuvchi roziligi bilan `int/rl` da (`3732e92`), GitHub'ga yuborilmagan, `sx/main` va `master` da yo'q. `int/rl` ning o'zida qayta tekshirildi:
   `or-verify` 27/27, atlasning 10 ta sinovi, tsc va build xatosiz.
+
+## INSULT MRI'DA — birinchi soatdan 6 oygacha (2026-12-27, `atlas/stroke-mri`, namuna)
+
+Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o'rta miya arteriyasida qilindi.
+- **Ko'rinish** (`MriViewer.tsx`, `StrokeAge.tsx`): insult ochiq bo'lsa DWI | ADC | FLAIR | T2 | T1, "Hamma rejim" (to'rttasi bir kesimda), vaqt slayderi (logarifmik, 1 soat → 6 oy),
+  davr nomi va nima ko'rinishi. Hudud endi faqat kontur bilan chiziladi, bo'yoq signalni yopardi.
+- **Model** (`scene/mriStroke.ts`): DWI, ADC va FLAIR ning sog'lom ko'rinishi T2 hajmidan hisoblanadi (har nuqtada suyuqlik, kulrang va oq modda ulushi), yangi fayl yuklanmadi. Hudud ichida signal
+  `data/strokeMri.ts` egri chiziqlari bo'yicha o'zgaradi. DWI alohida egri chiziq emas: T2 × exp(−b·ADC), shuning uchun T2 shine-through o'zi chiqadi. 3 haftadan keyin markaz suyuqlikka aylanadi,
+  FLAIR'da chetida yorug' hoshiya qoladi.
+- **Manbalar:** davrlar Allen 2012; ADC Schlaug 1997 (96 soatgacha 58 %) va Lansberg 2001 (2-haftada normaga qaytadi); T2 fogging O'Brien 2004; DWI–FLAIR PRE-FLAIR 2011; WAKE-UP 2018.
+  Lansberg va Allen'ning to'liq matni o'qilmagan (birinchisi faqat annotatsiya, davr chegaralari Radiopaedia orqali tasdiqlangan). Manbasi yo'q nuqtalar kodda `rough` deb belgilangan.
+- **Mutaxassis uchun:** DWI–FLAIR nomuvofiqligi (≤4,5 soat: sezgirlik 62 %, o'ziga xoslik 78 %) va beshala signalning vaqt grafigi.
+- **Chegara:** butun hudud o'lgan deb olinadi; kollateral, shish, qon quyilishi yo'q. Ekranda yozilgan: bemor rasmi emas, insult vaqtini aniqlash uchun emas.
+- SABOQ (tezlik): tromb slayderi to'rt rasm bilan 149 ms edi (ikki kadr). Hudud butun hajmda hisoblanardi, ekranda esa bitta kesim ko'rinadi. Endi faqat kesim atrofidagi yupqa qatlam
+  hisoblanadi va to'rt rejim uchun bir marta: 33 ms, ya'ni to'liq tezlik, Chrome va WebKit'da, eski insultda ham. Oldingi usul bilan 24 rasm piksel darajasida bir xil.
+- Tekshiruv: `scripts/shot-strokemri.mjs <papka> [--phone] [--light]`: ekrandagi piksellar sog'lom tomon bilan solishtiriladi (5 vaqt × 4 rejim).
+  To'liq tekshiruv: `or-verify` 27/27; atlas sinovlari: `shot-use` ×3, `shot-stroke` ×2, `shot-corridor`, `shot-cutmri`, `shot-mri`, `shot-views` o'tdi; keyin faqat `mriStroke.ts` tezlashtirildi,
+  undan so'ng `shot-strokemri` (kompyuter, telefon o'lchami), `shot-use` ×3, WebKit, tsc va build qayta o'tdi. Haqiqiy telefonda va Firefox'da sinalmagan.
+- **Holat:** commit `atlas/stroke-mri` da, `int/rl` ga birlashtirilmagan, GitHub'ga yuborilmagan.

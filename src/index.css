@@ -1949,6 +1949,25 @@ button.co-row:hover { background: var(--fa-line); }
 .st-aspects.back { grid-template-columns: repeat(4, 1fr); }
 .mv-chip i { width: 8px; height: 8px; border-radius: 50%; }
 .mv-lost { fill: #8f7cf0; fill-opacity: 0.34; stroke: #cbbcff; stroke-linejoin: round; }
+.mv-planes.aged .mv-lost { fill: none; stroke-opacity: 0.75; }
+.mv-planes.four { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 760px) {
+  .mv-planes.four { grid-template-columns: 1fr 1fr; }
+}
+.sa-slide { margin-bottom: 26px; }
+.sa-ticks { position: relative; height: 16px; margin: 0 19px; font-size: 11px; color: var(--fa-muted); }
+.sa-ticks span { position: absolute; translate: -50% 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sa-stage { margin: 12px 0 0; font-size: 13px; line-height: 1.5; }
+.sa-chart { display: block; width: 100%; max-width: 720px; height: auto; margin: 6px 0; }
+.sa-chart text { font-size: 11px; fill: var(--fa-muted); }
+.sa-chart .grid { stroke: color-mix(in oklab, var(--ink) 14%, transparent); }
+.sa-chart .now { stroke: var(--ink); stroke-dasharray: 3 3; opacity: 0.6; }
+.sa-chart .curve { fill: none; stroke-width: 2; }
+@media (max-width: 760px) {
+  .sa-chart text { font-size: 19px; }
+}
+.sa-values { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.sa-values i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
 .mv-way { fill: none; stroke: #38b6ff; stroke-linecap: round; stroke-opacity: 0.55; }
 .mv-way.ahead { stroke-opacity: 1; }
 .mv-target { fill: #38b6ff; stroke: #fff; stroke-width: 1; }
