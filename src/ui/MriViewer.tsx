@@ -8,6 +8,7 @@ import { CORRIDOR_TINT } from '@/data/colours'
 import { useL, useT } from '@/i18n'
 import { PLANES, clampMni, drawPlane, fromPicture, labelAt, loadLabels, loadScan, regionOf, toPicture, type MriRegion, type MriVolumeKind, type PlaneId } from '@/scene/mriVolume'
 import { alongScan, lineOnScan, loadFed, lostOnScan, type ScanLine } from '@/scene/mriPlan'
+import { ballOnScan } from '@/scene/mriBall'
 import { drawStroke, lesionOf, loadMask } from '@/scene/mriStroke'
 import { STROKE_KINDS, STROKE_MRI_TEXT as SM, lookAt, type StrokeKind } from '@/data/strokeMri'
 import { StrokeAge } from './StrokeAge'
@@ -165,16 +166,18 @@ function Plane({
 
 function Viewer() {
   const l = useL()
-  const { parts, show, layers, plan: planned } = useMri()
+  const { parts, show, layers, plan: planned, focus } = useMri()
   // Whatever plan is open in 3D comes along.
   const mode = useAtlas((s) => s.mode)
   const st = useStroke()
   const co = useCorridor()
   const clot = planned && mode === 'stroke' ? place(st.artery, st.side, st.branch, st.mm) : null
   const path = planned && mode === 'corridor' ? co.path : null
+  /** A dead area is on the scan: its age and the stroke sequences apply. */
+  const ill = !!clot || !!focus
   const [fed, setFed] = useState<Uint8Array | null>(null)
   const [plan, setPlan] = useState(true)
-  const [kind, setKind] = useState<StrokeKind>(clot ? 'dwi' : 't1')
+  const [kind, setKind] = useState<StrokeKind>(ill ? 'dwi' : 't1')
   const [four, setFour] = useState(false)
   const [mask, setMask] = useState<Uint8Array | null>(null)
   const [t1, setT1] = useState<Uint8Array | null>(null)
@@ -202,28 +205,29 @@ function Viewer() {
   }, [kind])
   const wantsFed = !!clot
   useEffect(() => {
-    if (!wantsFed) return
+    if (!ill) return
     let live = true
-    Promise.all([loadFed(), loadMask(), loadScan('t1')]).then(
+    Promise.all([wantsFed ? loadFed() : null, loadMask(), loadScan('t1')]).then(
       ([d, m, one]) => live && (setFed(d), setMask(m), setT1(one)),
       () => live && setFailed(true),
     )
     return () => {
       live = false
     }
-  }, [wantsFed])
+  }, [ill, wantsFed])
   const region = useMemo(() => (labels ? regionOf(parts, labels) : null), [labels, parts, layers]) // eslint-disable-line react-hooks/exhaustive-deps
-  const lost = useMemo(() => (fed && clot ? lostOnScan(fed, clot.first, clot.last) : null), [fed, clot?.first, clot?.last]) // eslint-disable-line react-hooks/exhaustive-deps
-  const lesion = useMemo(() => (fed && clot ? lesionOf(fed, clot.first, clot.last) : null), [fed, clot?.first, clot?.last]) // eslint-disable-line react-hooks/exhaustive-deps
+  const ball = useMemo(() => (focus && mask ? ballOnScan(focus.at, focus.r, mask) : null), [focus, mask])
+  const lost = useMemo(() => (fed && clot ? lostOnScan(fed, clot.first, clot.last) : (ball?.region ?? null)), [fed, clot?.first, clot?.last, ball]) // eslint-disable-line react-hooks/exhaustive-deps
+  const lesion = useMemo(() => (fed && clot ? lesionOf(fed, clot.first, clot.last) : (ball?.lesion ?? null)), [fed, clot?.first, clot?.last, ball]) // eslint-disable-line react-hooks/exhaustive-deps
   const look = useMemo(() => lookAt(st.hours), [st.hours])
   const paints = useMemo(() => {
     const make = (k: StrokeKind): Paint | null => {
-      if (!wantsFed) return scan ? (cv, id, p) => drawPlane(cv, scan.d, id, p) : null
+      if (!ill) return scan ? (cv, id, p) => drawPlane(cv, scan.d, id, p) : null
       const base = k === 't1' ? t1 : scan?.base === 't2' ? scan.d : null
       return base && mask ? (cv, id, p) => drawStroke(cv, base, mask, k, lesion, look, id, p) : null
     }
-    return four && wantsFed ? STROKE_KINDS.slice(0, 4).map(make) : [make(kind)]
-  }, [wantsFed, scan, t1, mask, lesion, look, kind, four])
+    return four && ill ? STROKE_KINDS.slice(0, 4).map(make) : [make(kind)]
+  }, [ill, scan, t1, mask, lesion, look, kind, four])
   const targetId = path ? co.targetId : null
   const line = useMemo(
     () => (labels && path ? lineOnScan(path, !targetId ? null : parts.length === 1 && parts[0] === targetId ? region : regionOf([targetId], labels), labels) : null),
@@ -274,7 +278,7 @@ function Viewer() {
   const full = clot ? routeLength(st.artery, st.side, st.branch) || 1 : 1
   if (failed) return <p className="mv-wait">{l(M.failed)}</p>
   if (!scan || !labels || (wantsFed && !fed) || paints.some((p) => !p)) return <p className="mv-wait">{l(M.loading)}</p>
-  const sheet = four && !!clot
+  const sheet = four && ill
   const label = labelAt(labels, at)
   const part = label
     ? partOfLabel(label, at[0])
@@ -286,7 +290,7 @@ function Viewer() {
     <>
       <div className="mv-tools">
         <div className="seg" role="radiogroup" aria-label="MRI">
-          {(clot ? STROKE_KINDS : (['t1', 't2'] as const)).map((k) => (
+          {(ill ? STROKE_KINDS : (['t1', 't2'] as const)).map((k) => (
             <button
               key={k}
               role="radio"
@@ -301,7 +305,7 @@ function Viewer() {
             </button>
           ))}
         </div>
-        {clot && (
+        {ill && (
           <button
             className={`sv-chip ${sheet ? 'active' : ''}`}
             aria-pressed={sheet}
@@ -322,7 +326,7 @@ function Viewer() {
         {(lost || line) && (
           <button className={`sv-chip mv-chip ${plan ? 'active' : ''}`} aria-pressed={plan} onClick={() => setPlan(!plan)}>
             <i style={{ background: lost ? '#a895ff' : CORRIDOR_TINT }} />
-            {l(lost ? M.lost : M.way)}
+            {l(focus ? M.lesion : lost ? M.lost : M.way)}
           </button>
         )}
         <button
@@ -347,7 +351,7 @@ function Viewer() {
           </button>
         )}
       </div>
-      <div className={`mv-planes ${sheet ? 'four' : ''} ${clot ? 'aged' : ''}`}>
+      <div className={`mv-planes ${sheet ? 'four' : ''} ${ill ? 'aged' : ''}`}>
         {sheet &&
           STROKE_KINDS.slice(0, 4).map((k, i) => (
             <Plane
@@ -388,7 +392,7 @@ function Viewer() {
           <b>{Math.round(clot.mm)} mm</b>
         </label>
       )}
-      {clot && <StrokeAge small={!!lost?.ml && lost.ml <= LACUNE_ML && PERFORATOR.test(`${st.artery}/${st.branch}`)} />}
+      {ill && <StrokeAge small={!!lost?.ml && lost.ml <= LACUNE_ML && (!!focus || PERFORATOR.test(`${st.artery}/${st.branch}`))} />}
       {line && (
         <label className="mv-slide">
           <span>
@@ -425,7 +429,7 @@ function Viewer() {
           )}
           {lost?.ml != null && (
             <span>
-              {l(M.lostMl)}: <b>{lost.ml < 10 ? lost.ml.toFixed(1) : Math.round(lost.ml)} ml</b>
+              {l(focus ? M.lesionMl : M.lostMl)}: <b>{lost.ml < 10 ? lost.ml.toFixed(focus ? 2 : 1) : Math.round(lost.ml)} ml</b>
             </span>
           )}
           {part && !parts.includes(part.id) && (
@@ -441,8 +445,8 @@ function Viewer() {
           )}
         </div>
         <p>
-          {clot && `${l(SM.made)} `}
-          {(lost || line) && `${l(lost ? M.movedLost : M.movedWay)} ${l(M.moved)} `}
+          {ill && `${l(SM.made)} `}
+          {(lost || line) && `${l(focus ? M.movedFocus : lost ? M.movedLost : M.movedWay)} ${l(M.moved)} `}
           {region && `${l(M[region.from])} `}
           {l(M.scan)}
         </p>

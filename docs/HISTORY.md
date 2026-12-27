@@ -1809,3 +1809,11 @@ Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o
 - Joylashuv: 1024 px dan keng oynada panel karta yonida; torroqda uning o'rnida (`StrokePanel.tsx`, `ROOM`), telefonda pastki varaq.
 - Ma'lum: miyachaning chap va o'ng yarmi orasidagi tirqishdan orqadagi rang 1 pikselda xira bilinadi (PICA).
 - `int/rl` ga birlashtirildi: 2026-12-27, `2701cb9`; u yerda `or-verify` 27/27 va atlasning 14 ta sinovi qayta o'tdi.
+
+### Erkin o'choqlar MRI'da (2026-12-27, `atlas/focal-mri`, namuna, hali ma'qullanmagan)
+
+- Shikastlanish → Nuqta da qo'yilgan tanlangan o'choq MRI'da infarkt sifatida ko'rinadi ("MRI da, infarkt sifatida"): DWI, ADC, FLAIR, T2, T1, 1 soat – 6 oy. Signal modeli insultniki (`scene/mriStroke.ts`).
+- `scene/mriBall.ts` `ballOnScan()`: plastinkadagi disk shar deb olinadi, miya niqobi bilan kesiladi; joyi `focalMni` → `toScan`. `useMri.focus`, `showFocus()`.
+- Aniqlik: diensefalon, bazal yadrolar va o'rta miya plastinkalaridagi 124 ta tuzilma markazi MRI'dagi o'z tuzilmasidan o'rtacha 1,9 mm chetda (`toScan` siz 2,8 mm). Ko'prik va uzunchoq miyada o'lchanmagan, mos yorliq yo'q.
+- Tekshirildi: `shot-focalmri` (kapsula va ko'prik; kompyuter, telefon o'lchami), `shot-strokemri`, `shot-use mri|plan`, WebKit, tsc, build. Qilinmagan: `or-verify`, qolgan atlas sinovlari, ikki rang rejimi, haqiqiy telefon, Firefox.
+- Chegara: faqat bitta (tanlangan) o'choq; skleroz o'choqlari kirmagan.

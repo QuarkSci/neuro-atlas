@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowUpRight, Box, Crosshair, GraduationCap, MousePointerClick, Plus, Search, Shapes, Trash2, X } from 'lucide-react'
+import { ArrowUpRight, Box, Crosshair, GraduationCap, MousePointerClick, Plus, Scan, Search, Shapes, Trash2, X } from 'lucide-react'
 import { PATHWAYS, type BodySide, type LesionLevel } from '@/data/pathways'
 import { CRANIAL_SIGNS, LEVELS, LEVEL_BY_ID, signature, type Findings, type Lesion } from '@/data/lesions'
 import { SECTION_BY_ID, STRUCTURE_BY_ID, type Section } from '@/data/sections'
@@ -7,11 +7,12 @@ import { lesionLessonId } from '@/data/lessons/lesion'
 import type { L10n } from '@/data/types'
 import { useL } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
+import { useMri } from '@/store/useMri'
 import { plateLevel } from './pathTrace'
 import { CATEGORY } from './sectionStyle'
 import type { TerritoryOnPlate } from './lesionTerritory'
 import { cranialSigns, localiseWithSigns, type CranialFindings, type SignHit } from './lesionSigns'
-import { focalPlate, type FocalLesion, type FocalSet } from './lesionFocal'
+import { focalMni, focalPlate, type FocalLesion, type FocalSet } from './lesionFocal'
 import { FocusTime, McDonaldPanel } from './McDonaldPanel'
 import { msCase } from './mcdonald'
 import { focalLesson } from './focalLesson'
@@ -83,6 +84,7 @@ const TX = {
   together: { en: 'All lesions together', uz: "Barcha o'choqlar birgalikda" },
   msCase: { en: 'MS case', uz: 'TS keysi' },
   all3d: { en: 'All lesions in 3D', uz: "Barcha o'choqlar 3D da" },
+  focalMri: { en: 'On MRI, as an infarct', uz: 'MRI da, infarkt sifatida' },
   focal3d: { en: 'This lesion in 3D', uz: "Shu o'choq 3D da" },
   zone3d: { en: 'Nearest territory in 3D', uz: 'Eng yaqin hudud 3D da' },
   msCaseHint: {
@@ -394,6 +396,19 @@ export function LesionPanel({
               })}
             </div>
             <div className="lz-actions">
+              {f && focalMni(f) && (
+                <button
+                  className="sv-3d"
+                  data-opens="mri"
+                  onClick={() =>
+                    useMri
+                      .getState()
+                      .showFocus(focalMni(f)!, `${l(LEVEL_BY_ID.get(r.level)!.name)}${r.side === 'B' ? '' : `, ${l(TX[r.side]).toLowerCase()}`}, ≈ ${(rMm * 2).toFixed(0)} mm`)
+                  }
+                >
+                  <Scan size={13} /> {l(TX.focalMri)}
+                </button>
+              )}
               {!many && (
                 <button className="sv-3d" onClick={() => open3d()}>
                   <Box size={13} /> {l(TX.focal3d)}
