@@ -1835,3 +1835,25 @@ Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o
 - **`int/rl` ga qaytarildi** (`b39e2ed`): `or-verify` 27/27, atlas sinovlari 16/16. `shot-cutstroke` avval bir marta yiqildi: birinchi T1 yuklanib ulgurmagan, ilova "MRI yuklanyapti…" deb to'qimani ko'rsatib turgan. Sinov endi yuklanishni kutadi (T1 4 s kechiktirilganda eskisi yiqiladi, yangisi o'tadi).
 - **Sayt ikonkasi:** Safari Falcon'dan qolgan raketani ko'rsatardi: fayl almashgan, nomi (`/favicon.svg`) esa eski edi, brauzer ikonkani nomi bo'yicha keshda saqlaydi. Yangi nomlar: `public/icons/quark-neuro.svg` (brand kit, brauzer yorug' bo'lsa kit'ning yorug' ranglari), `favicon.ico`, `apple-touch-icon.png`. Ikonka yana o'zgarsa, faylga YANGI nom bering.
 - Erkin o'choqlar MRI'da (bitta o'choqli namuna) ham saytga chiqdi: foydalanuvchi "qolgan hammasini chiqar" dedi.
+
+## AI-7: Neuro Atlas AI, 1-bosqich namunasi (2026-12-28, `atlas/ai-account`)
+
+Foydalanuvchi: "AI openrouter bilan kiriladi, bu juda noqulay". Endi foydalanuvchi Google bilan kiradi va yozadi; kalit va limit serverda bo'ladi.
+
+**Qarorlar (foydalanuvchi, 2026-12-28):** bepul kunlik limit + keyinroq oylik obuna; O'zbekiston va chet el, bittasidan boshlab; YTT hali yo'q; oylik narx keyin;
+tugmalar Tez / Kuchli / Tadqiqot (yana gaplashiladi); OpenRouter va o'z kaliti "Qo'shimcha" ga yashiriladi. Server ortida bitta OpenRouter (Gemini maslahati), to'lov eng oxirida.
+
+**Bosqichlar:** 1) namuna, $0; 2) Supabase + OpenRouter, $5 kredit ($5.80), $1 sinov balansi, haqiqiy narxni o'lchash; 3) 5–10 kishi; 4) ruxsatlar; 5) to'lov.
+Pul olishdan oldin: notijorat manbalar egalaridan (Julich, SUIT, JHU, BigBrain) va OpenRouter'dan (shartlari "reselling API access" ni taqiqlaydi) yozma javob.
+
+**Kod:** `src/ai/atlas/`: `levels.ts` (uch daraja, model, narx), `server.ts` (server shartnomasi), `fakeServer.ts` (qoidalar brauzerda, `na:ai:fake-server`), `provider.ts` (`ATLAS_AI` faqat dev).
+`src/ui/AtlasAccount.tsx`: kirish, daraja tugmalari, limit, hisob kartasi. Sayt nusxasida (build) eski kirish qoladi, tekshirilgan.
+- Limit pulda (dollarning milliondan biri), ekranda savol sonida. Kuniga $0.12 — vaqtinchalik raqam. Kun Toshkent yarim tunida almashadi.
+- Savol boshida taxminiy narx **band qilinadi**, oxirida aniq summa yechiladi: 10 ta kuchli savol birdan yuborilsa, 2 tasi o'tadi. Asbob ishlatgan savol yarmida uzilmaydi (≤ 6 so'rov).
+- Javob kelmasa pul yechilmaydi; to'xtatilsa ishlatilgani yechiladi. Model band bo'lsa boshqa darajaga o'zi o'tmaydi: u limitdan boshqacha oladi.
+- "Tadqiqot" darajasi tadqiqot rejimini (PubMed/Crossref) o'zi yoqadi, shuning uchun pastki qatorda takrorlanmaydi.
+
+**Haqiqiy serverda yana kerak:** savol raqamini server berishi (hozir brauzer beradi, unga ishonib bo'lmaydi), model nomi va narxini server tanlashi, so'rov hajmi va tezligi chegarasi,
+umumiy kunlik chegara, Supabase bepul tarifida 150 s javob chegarasi.
+
+Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-account.mjs <papka> [--phone] [--dark] [--en]` (23 tekshiruv), `audit-glass` 0, WebKit ko'rilgan.

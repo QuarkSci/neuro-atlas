@@ -2,9 +2,10 @@
  * The AI panel's provider layer (PLAN 5.6): one small interface over
  * Anthropic, OpenAI, Google, OpenRouter and local OpenAI-compatible servers.
  * Calls go straight from the browser to the provider with the user's own
- * credentials — there is no Neuro Atlas server in between.
+ * credentials. The one exception is `atlas` (src/ai/atlas/): Neuro Atlas AI,
+ * where the reader signs in and our server holds the key and the limit.
  */
-export type ProviderId = 'openrouter' | 'anthropic' | 'openai' | 'google' | 'local' | 'mock'
+export type ProviderId = 'atlas' | 'openrouter' | 'anthropic' | 'openai' | 'google' | 'local' | 'mock'
 
 export interface Credential {
   /** API key (absent for a local server without auth). */
@@ -59,6 +60,8 @@ export interface ChatRequest {
   system: string
   messages: ChatTurn[]
   tools?: ToolSpec[]
+  /** One id for all requests of a question (its tool rounds), so `atlas` counts them as one. */
+  question?: string
   signal: AbortSignal
 }
 
@@ -74,6 +77,8 @@ export interface Provider {
   id: ProviderId
   listModels(cred: Credential, signal?: AbortSignal): Promise<ModelInfo[]>
   stream(cred: Credential, req: ChatRequest): AsyncGenerator<StreamEvent>
+  /** The question is over, however it ended. */
+  end?(cred: Credential, question: string): Promise<void>
 }
 
 /** Why a call failed, in terms the panel can explain to a student. */

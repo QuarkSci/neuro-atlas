@@ -3,6 +3,8 @@ import {
   ArrowUp,
   Box,
   Check,
+  ChevronRight,
+  CircleUserRound,
   Eye,
   EyeOff,
   ExternalLink,
@@ -24,7 +26,7 @@ import { useL } from '@/i18n'
 import { downloadAnki } from '@/quiz/anki'
 import { PROVIDER_META, PROVIDER_ORDER, pickModel } from '@/ai/providers'
 import { DEFAULT_LOCAL_URL } from '@/ai/providers/compat'
-import { connected, useAI, type ChatMessage, type TutorMode } from '@/ai/useAI'
+import { connected, teachingMode, useAI, type ChatMessage, type TutorMode } from '@/ai/useAI'
 import { BookOpen, Download, GraduationCap, MessageCircleQuestion, Stethoscope } from 'lucide-react'
 import type { AIErrorKind, ProviderId } from '@/ai/types'
 import { Markdown } from './aiMarkdown'
@@ -35,11 +37,19 @@ import { brief } from '@/ai/context'
 import { useScreen } from '@/ai/screen'
 import { useAtlas } from '@/store/useAtlas'
 import { MorphPanel } from './MorphPanel'
+import { ATLAS_AI } from '@/ai/atlas/provider'
+import { LEVEL, levelOfModel } from '@/ai/atlas/levels'
+import { questionsLeft } from '@/ai/atlas/server'
+import { AtlasAccountCard, AtlasSignIn, LevelBar, LimitNotice, useQuotaRefresh } from './AtlasAccount'
 import { useShallow } from 'zustand/react/shallow'
 
 const TX = {
   title: { en: 'AI tutor', uz: 'AI yordamchi' },
   accounts: { en: 'Accounts', uz: 'Hisoblar' },
+  account: { en: 'Account', uz: 'Hisob' },
+  extra: { en: 'Advanced: your own key or model', uz: "Qo'shimcha: o'z kalitingiz yoki modelingiz" },
+  signedOut: { en: 'Your session has ended. Sign in again.', uz: 'Sessiya tugagan. Qaytadan kiring.' },
+  limitOut: { en: "Today's limit does not cover this question.", uz: 'Bugungi limit bu savolga yetmaydi.' },
   back: { en: 'Back to chat', uz: 'Suhbatga qaytish' },
   clear: { en: 'New chat', uz: 'Yangi suhbat' },
   close: { en: 'Close', uz: 'Yopish' },
@@ -177,7 +187,9 @@ const ERR: Record<AIErrorKind, L10n> = {
  */
 export function AIPanel() {
   const l = useL()
-  const { open, view, setOpen, setView, clear, messages, provider } = useAI()
+  const { open, view, setOpen, setView, clear, messages, provider, account } = useAI()
+  const accountsName = l(ATLAS_AI ? TX.account : TX.accounts)
+  useQuotaRefresh()
   useEffect(() => {
     if (!open) return
     // The attachment menu inside the panel takes its own Escape first.
@@ -190,7 +202,7 @@ export function AIPanel() {
     <MorphPanel open={open} from="ai" keep className="ai-panel" role="complementary" aria-label={l(TX.title)}>
       <header className="ai-head">
         <span className="ai-title">
-          <Sparkles size={16} /> {view === 'accounts' ? l(TX.accounts) : l(TX.title)}
+          <Sparkles size={16} /> {view === 'accounts' ? accountsName : l(TX.title)}
         </span>
         <span className="ai-head-actions">
           {view === 'chat' && messages.length > 0 && (
@@ -201,17 +213,17 @@ export function AIPanel() {
           <button
             className={`icon-button ${view === 'accounts' ? 'active' : ''}`}
             onClick={() => setView(view === 'accounts' ? 'chat' : 'accounts')}
-            aria-label={view === 'accounts' ? l(TX.back) : l(TX.accounts)}
-            title={view === 'accounts' ? l(TX.back) : l(TX.accounts)}
+            aria-label={view === 'accounts' ? l(TX.back) : accountsName}
+            title={view === 'accounts' ? l(TX.back) : accountsName}
           >
-            <KeyRound size={15} />
+            {!ATLAS_AI ? <KeyRound size={15} /> : account ? <span className="ai-avatar small">{account.name.charAt(0).toUpperCase()}</span> : <CircleUserRound size={17} />}
           </button>
           <button className="icon-button" onClick={() => setOpen(false)} aria-label={l(TX.close)} title={l(TX.close)}>
             <X size={16} />
           </button>
         </span>
       </header>
-      {view === 'accounts' ? <Accounts /> : provider ? <Chat /> : <Connect />}
+      {view === 'accounts' ? <Accounts /> : provider ? <Chat /> : ATLAS_AI ? <AtlasSignIn /> : <Connect />}
     </MorphPanel>
   )
 }
@@ -238,7 +250,11 @@ function Connect() {
 
 function Chat() {
   const l = useL()
-  const { messages, busy, send, stop, attachments, mode } = useAI()
+  const { messages, busy, send, stop, attachments, provider, level, quota } = useAI()
+  const mode = useAI(teachingMode)
+  const own = provider === 'atlas'
+  // Nothing is sent that the limit would refuse: the draft stays in the box.
+  const out = own && !!quota && questionsLeft(quota, LEVEL[level].question) < 1
   const [draft, setDraft] = useState('')
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -249,27 +265,27 @@ function Chat() {
   useEffect(() => {
     const el = list.current
     if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 120) el.scrollTop = el.scrollHeight
-  }, [messages.length, last])
+  }, [messages.length, last, busy])
   useEffect(() => {
     if (open) input.current?.focus()
   }, [open])
 
   const submit = (text = draft) => {
-    if ((!text.trim() && !attachments.length) || busy) return
+    if ((!text.trim() && !attachments.length) || busy || out) return
     setDraft('')
     send(text.trim())
   }
 
   return (
     <>
-      <ModelPicker />
-      <ModeBar />
+      {own ? <LevelBar /> : <ModelPicker />}
+      {!(own && level === 'research') && <ModeBar />}
       <div className="ai-body ai-messages" ref={list}>
         {messages.length === 0 && (
           <div className="ai-suggest">
             <span>{l(TX.suggest)}</span>
             {SUGGEST[mode].map((s) => (
-              <button key={s.en} onClick={() => submit(l(s))}>
+              <button key={s.en} onClick={() => submit(l(s))} disabled={out}>
                 {l(s)}
               </button>
             ))}
@@ -279,6 +295,7 @@ function Chat() {
           <Message key={i} m={m} last={i === messages.length - 1} />
         ))}
       </div>
+      {own && <LimitNotice />}
       <ContextBar />
       <Attachments />
       <form
@@ -314,7 +331,7 @@ function Chat() {
             <Square size={12} fill="currentColor" />
           </button>
         ) : (
-          <button type="submit" className="ai-send" disabled={!draft.trim() && !attachments.length} aria-label={l(TX.send)} title={l(TX.send)}>
+          <button type="submit" className="ai-send" disabled={out || (!draft.trim() && !attachments.length)} aria-label={l(TX.send)} title={l(TX.send)}>
             <ArrowUp size={16} />
           </button>
         )}
@@ -355,7 +372,7 @@ function Message({ m, last }: { m: ChatMessage; last?: boolean }) {
       {m.refusal && <p className="ai-note">{l(TX.refused) + (typeof m.refusal === 'string' ? ` (${m.refusal})` : '')}</p>}
       {m.error && (
         <p className="ai-error">
-          {l(ERR[m.error.kind])}
+          {l(m.provider === 'atlas' && m.error.kind === 'credit' ? TX.limitOut : m.provider === 'atlas' && m.error.kind === 'auth' ? TX.signedOut : ERR[m.error.kind])}
           {/* The provider's own words always show (status, model): "it does not work" must be diagnosable from the panel. */}
           {m.error.message ? (
             <small>
@@ -369,8 +386,8 @@ function Message({ m, last }: { m: ChatMessage; last?: boolean }) {
       {m.error && last && <RetryBar m={m} />}
       {!m.live && (m.usage || m.model) && (
         <span className="ai-meta">
-          {m.model}
-          {m.usage ? ` · ${(m.usage.input ?? 0) + (m.usage.output ?? 0)} ${l(TX.tokens)}` : ''}
+          {m.provider === 'atlas' ? `${l(LEVEL[levelOfModel(m.model)!.id].name)} · ${levelOfModel(m.model)!.modelName}` : m.model}
+          {m.usage && m.provider !== 'atlas' ? ` · ${(m.usage.input ?? 0) + (m.usage.output ?? 0)} ${l(TX.tokens)}` : ''}
         </span>
       )}
     </div>
@@ -412,7 +429,7 @@ function ModelPicker() {
   )
 }
 
-const ROW_TEXT: Record<ProviderId, L10n> = {
+const ROW_TEXT: Record<Exclude<ProviderId, 'atlas'>, L10n> = {
   openrouter: TX.orText,
   anthropic: TX.anthropicText,
   openai: TX.openaiText,
@@ -423,10 +440,34 @@ const ROW_TEXT: Record<ProviderId, L10n> = {
 
 function Accounts() {
   const l = useL()
-  const { remember, setRemember, login } = useAI()
+  const { login, provider } = useAI()
   return (
     <div className="ai-body ai-accounts">
       {typeof login === 'object' && <p className="ai-error">{l(TX.loginFailed) + login.error}</p>}
+      {ATLAS_AI ? (
+        <>
+          <AtlasAccountCard />
+          {/* Open when a key of the reader's own is the one in use. */}
+          <details className="ai-extra" open={!!provider && provider !== 'atlas'}>
+            <summary>
+              <ChevronRight size={14} /> {l(TX.extra)}
+            </summary>
+            <OwnAccounts />
+          </details>
+        </>
+      ) : (
+        <OwnAccounts />
+      )}
+    </div>
+  )
+}
+
+/** The reader's own accounts: OpenRouter, an API key, a local model. They pay the provider themselves. */
+function OwnAccounts() {
+  const l = useL()
+  const { remember, setRemember } = useAI()
+  return (
+    <>
       {PROVIDER_ORDER.map((p) => (
         <AccountRow key={p} p={p} />
       ))}
@@ -438,7 +479,7 @@ function Accounts() {
         </span>
       </label>
       <p className="ai-foot">{l(TX.privacy)}</p>
-    </div>
+    </>
   )
 }
 
@@ -477,7 +518,7 @@ function AccountRow({ p }: { p: ProviderId }) {
           </span>
         )}
       </div>
-      <p>{l(ROW_TEXT[p])}</p>
+      {p !== 'atlas' && <p>{l(ROW_TEXT[p])}</p>}
       {on ? (
         <div className="ai-account-actions">
           {provider !== p && (
@@ -713,10 +754,13 @@ const SUGGEST: Record<TutorMode, L10n[]> = {
 /** How the tutor teaches: explain, question, run a case, or research with checked sources. */
 function ModeBar() {
   const l = useL()
-  const { mode, setMode } = useAI()
+  const { provider, setMode } = useAI()
+  const mode = useAI(teachingMode)
+  // On Neuro Atlas AI "Research" is one of the strengths above, so it is not offered twice.
+  const modes = provider === 'atlas' ? MODES.filter((m) => m.id !== 'research') : MODES
   return (
-    <div className="ai-modes" role="radiogroup" aria-label="Mode">
-      {MODES.map((m) => (
+    <div className={`ai-modes ${provider === 'atlas' ? 'quiet' : ''}`} role="radiogroup" aria-label="Mode">
+      {modes.map((m) => (
         <button key={m.id} role="radio" aria-checked={mode === m.id} className={mode === m.id ? 'on' : ''} onClick={() => setMode(m.id)} title={l(m.hint)}>
           <m.icon size={13} /> {l(m.name)}
         </button>
@@ -758,7 +802,7 @@ function RetryBar({ m }: { m: ChatMessage }) {
   if (!kind || kind === 'auth' || kind === 'credit' || kind === 'abort') return null
   const list = m.provider ? (models[m.provider] ?? []) : []
   const alt =
-    m.provider && (kind === 'server' || kind === 'rate' || kind === 'model' || kind === 'bad')
+    m.provider && m.provider !== 'atlas' && (kind === 'server' || kind === 'rate' || kind === 'model' || kind === 'bad')
       ? pickModel(
           m.provider,
           list.filter((x) => x.id !== m.model),

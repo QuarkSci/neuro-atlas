@@ -35,7 +35,7 @@ Oxirgi tekshiruv (2026-12-28, `int/rl` ning o'zida, `c072ed4`): `or-verify` 27/2
 
 ## Hozirgi yo'nalish: AI
 
-**Keyingi mavzu AI.** Rejalarni foydalanuvchi o'zi aytadi; aytmaguncha ish boshlanmaydi. Mavjud kod: `src/ai/`, `src/ui/AIPanel.tsx`; tarix: HISTORY "AI-1"…"AI-5", reja: `PLAN.md` 5.6.
+**AI: Neuro Atlas AI (AI-7), 1-bosqich namunasi tayyor** (`atlas/ai-account`, birlashtirilmagan): Google bilan kirish, uch tugma, kunlik limit; server va model soxta, faqat mahalliy serverda ko'rinadi. Foydalanuvchi ko'rigini kutyapti. Keyingisi 2-bosqich (Supabase + OpenRouter, $5.80; hisoblarni foydalanuvchi ochadi). Qarorlar: HISTORY "AI-7". Mavjud kod: `src/ai/`, `src/ui/AIPanel.tsx`; tarix: HISTORY "AI-1"…"AI-5", reja: `PLAN.md` 5.6.
 
 **Erkin o'choqlar MRI'da: tayyor va `int/rl` ga birlashtirilgan** (2026-12-28). Saytda hali faqat bitta o'choqli namuna; to'liq variantni chiqarish uchun rozilik kerak.
 Ko'rish: http://localhost:3021 → B5 (ichki kapsula) → Shikastlanish → Nuqta → plastinkani bosing → "Yana o'choq" → "Barcha o'choqlar MRI da, infarkt sifatida".
@@ -109,7 +109,7 @@ Tekshirish: `NA_URL=http://localhost:3021/ scripts/or-lock.sh node scripts/shot-
 Neuro Atlas ishini davom ettiramiz. Avval shu hujjatni to'liq o'qing:
 /Users/apple/Documents/Loyihalar/neuro-atlas-sx/docs/handoff/CONTINUE.md
 Keyin haqiqiy holatni tekshiring (git status, oxirgi commitlar, http://localhost:3021 ishlayaptimi; ishlamasa, yoqing).
-Erkin o'choqlar MRI'da tayyor va int/rl ga birlashtirilgan. Keyingi mavzu AI: rejalarni men aytaman, aytmagunimcha boshlamang.
+Erkin o'choqlar MRI'da tayyor va int/rl ga birlashtirilgan. AI: 1-bosqich namunasi atlas/ai-account branchida, HISTORY "AI-7" ni o'qing; keyingi bosqichni mendan so'rang.
 Menga qisqa ayting: qayerdamiz, quarkneuro.com ishlayaptimi va "Oldinda" ro'yxatidan qaysi birini tavsiya qilasiz.
 Har ishda avval kichik namunani rasm bilan ko'rsating, ma'qullasam to'liq qiling, tekshiring va branchga commit qiling.
 Hammasi professional darajada bo'lsin, qancha vaqt ketishidan qat'iy nazar. Javoblar oddiy o'zbekcha.

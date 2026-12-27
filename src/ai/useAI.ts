@@ -6,6 +6,9 @@ import { TOOLS, VERIFIED, runTool, type ActionNote } from './tools'
 import type { ImagePart } from './types'
 import { finishOpenRouterLogin, startOpenRouterLogin } from './openrouterAuth'
 import { brief, briefSection } from './context'
+import { ATLAS_AI, server } from './atlas/provider'
+import { LEVEL, type Level } from './atlas/levels'
+import type { Account, Quota } from './atlas/server'
 
 /**
  * The AI panel's state: accounts (credentials per provider), the chosen
@@ -69,6 +72,11 @@ interface AIState {
   withContext: boolean
   /** How the tutor teaches (AI-5). */
   mode: TutorMode
+  /** Neuro Atlas AI: who is signed in, what is left of today's limit, and the chosen strength. */
+  account: Account | null
+  quota: Quota | null
+  level: Level
+  googleLogin: 'idle' | 'working' | 'failed'
 
   setOpen: (v: boolean) => void
   toggle: () => void
@@ -78,6 +86,10 @@ interface AIState {
   setRemember: (v: boolean) => void
   setWithContext: (v: boolean) => void
   setMode: (m: TutorMode) => void
+  setLevel: (l: Level) => void
+  signInGoogle: () => Promise<void>
+  /** Read the account and the limit again. */
+  refreshAccount: () => Promise<void>
   choose: (p: ProviderId, model?: string) => void
   loadModels: (p: ProviderId) => Promise<ModelInfo[]>
   signInOpenRouter: () => Promise<void>
@@ -98,6 +110,7 @@ interface Saved {
   remember?: boolean
   withContext?: boolean
   mode?: TutorMode
+  level?: Level
   provider?: ProviderId | null
   model?: AIState['model']
 }
@@ -113,9 +126,9 @@ function load(): { prefs: Saved; creds: Creds } {
   return { prefs, creds }
 }
 
-function save(s: Pick<AIState, 'remember' | 'provider' | 'model' | 'creds' | 'withContext' | 'mode'>) {
+function save(s: Pick<AIState, 'remember' | 'provider' | 'model' | 'creds' | 'withContext' | 'mode' | 'level'>) {
   try {
-    localStorage.setItem(PREFS, JSON.stringify({ remember: s.remember, provider: s.provider, model: s.model, withContext: s.withContext, mode: s.mode }))
+    localStorage.setItem(PREFS, JSON.stringify({ remember: s.remember, provider: s.provider, model: s.model, withContext: s.withContext, mode: s.mode, level: s.level }))
     const keep = s.remember ? localStorage : sessionStorage
     const drop = s.remember ? sessionStorage : localStorage
     keep.setItem(CREDS, JSON.stringify(s.creds))
@@ -124,7 +137,8 @@ function save(s: Pick<AIState, 'remember' | 'provider' | 'model' | 'creds' | 'wi
 }
 
 /** A provider counts as connected when it has a key (or, for a local server, a URL). */
-export const connected = (p: ProviderId, creds: Creds) => (p === 'mock' ? !!creds.mock : p === 'local' ? !!creds.local?.baseUrl : !!creds[p]?.key)
+export const connected = (p: ProviderId, creds: Creds) =>
+  p === 'atlas' && !ATLAS_AI ? false : p === 'mock' ? !!creds.mock : p === 'local' ? !!creds.local?.baseUrl : !!creds[p]?.key
 
 /** AI-1 system prompt: an educational neuroanatomy tutor in the app's language. Context of what is on screen arrives in AI-2. */
 export type TutorMode = 'tutor' | 'socratic' | 'case' | 'research'
@@ -165,6 +179,10 @@ function systemPrompt() {
   ].join('\n')
 }
 
+/** The strength "Research" brings the research way of teaching with it; the other strengths keep the reader's choice. */
+export const teachingMode = (s: Pick<AIState, 'provider' | 'level' | 'mode'>): TutorMode =>
+  s.provider !== 'atlas' ? s.mode : s.level === 'research' ? 'research' : s.mode === 'research' ? 'tutor' : s.mode
+
 let controller: AbortController | null = null
 
 const wait = (ms: number, signal: AbortSignal) =>
@@ -184,6 +202,10 @@ export const useAI = create<AIState>((set, get) => ({
   mode: prefs.mode && prefs.mode in MODE_PROMPT ? prefs.mode : 'tutor',
   provider: prefs.provider && connected(prefs.provider, creds) ? prefs.provider : null,
   model: prefs.model ?? {},
+  account: null,
+  quota: null,
+  level: prefs.level && prefs.level in LEVEL ? prefs.level : 'fast',
+  googleLogin: 'idle',
   models: {},
   messages: [],
   turns: [],
@@ -203,6 +225,12 @@ export const useAI = create<AIState>((set, get) => ({
   },
   signOut: (p) => {
     const creds = { ...get().creds }
+    if (p === 'atlas') {
+      if (creds.atlas?.key) server.signOut(creds.atlas.key).catch(() => {})
+      // An answer still running belongs to the account that is leaving.
+      if (get().provider === 'atlas') controller?.abort()
+      set({ account: null, quota: null })
+    }
     delete creds[p]
     const provider = get().provider === p ? ((Object.keys(creds) as ProviderId[]).find((x) => connected(x, creds)) ?? null) : get().provider
     set({ creds, provider, models: { ...get().models, [p]: undefined } })
@@ -211,6 +239,34 @@ export const useAI = create<AIState>((set, get) => ({
   setMode: (mode) => {
     set({ mode })
     save(get())
+  },
+  setLevel: (level) => {
+    set({ level })
+    save(get())
+  },
+  signInGoogle: async () => {
+    if (get().googleLogin === 'working') return
+    set({ googleLogin: 'working' })
+    try {
+      const { token } = await server.signIn()
+      get().setCred('atlas', { key: token })
+      get().choose('atlas')
+      await get().refreshAccount()
+      set({ googleLogin: 'idle', view: 'chat' })
+    } catch {
+      set({ googleLogin: 'failed' })
+    }
+  },
+  refreshAccount: async () => {
+    const token = get().creds.atlas?.key
+    if (!token || !ATLAS_AI) return
+    try {
+      const me = await server.me(token)
+      // Signed out, or in as someone else, while the answer was on its way.
+      if (get().creds.atlas?.key !== token) return
+      if (me) set(me)
+      else get().signOut('atlas')
+    } catch {}
   },
   setWithContext: (withContext) => {
     set({ withContext })
@@ -256,7 +312,7 @@ export const useAI = create<AIState>((set, get) => ({
       set({ view: 'accounts' })
       return
     }
-    let model = get().model[provider]
+    let model = provider === 'atlas' ? LEVEL[get().level].model : get().model[provider]
     if (!model) {
       try {
         await get().loadModels(provider)
@@ -290,6 +346,8 @@ export const useAI = create<AIState>((set, get) => ({
     let acc = ''
     let tools = true
     let busyTries = 0
+    const question = crypto.randomUUID()
+    const mode = teachingMode(get())
     const tried = new Set<string>(model ? [model] : [])
     try {
       if (!model) throw new AIError('model', 'no model')
@@ -302,9 +360,10 @@ export const useAI = create<AIState>((set, get) => ({
         try {
           for await (const ev of PROVIDERS[provider].stream(creds[provider] ?? {}, {
             model,
-            system: systemPrompt() + '\n' + MODE_PROMPT[get().mode] + (b ? briefSection(b) : ''),
+            system: systemPrompt() + '\n' + MODE_PROMPT[mode] + (b ? briefSection(b) : ''),
             messages: turns,
             tools: tools ? TOOLS : undefined,
+            question,
             signal: controller.signal,
           })) {
             if (ev.type === 'text') {
@@ -334,7 +393,8 @@ export const useAI = create<AIState>((set, get) => ({
             continue
           }
           // Still busy after the waits: move to the next-best model of the same account (up to two), say so in the answer.
-          if (!said && e instanceof AIError && (e.kind === 'server' || e.kind === 'rate') && tried.size < 3) {
+          // Not on Neuro Atlas AI: another strength costs a different part of the limit, so the reader decides.
+          if (provider !== 'atlas' && !said && e instanceof AIError && (e.kind === 'server' || e.kind === 'rate') && tried.size < 3) {
             const alt = pickModel(
               provider,
               (get().models[provider] ?? []).filter((x) => !tried.has(x.id)),
@@ -391,8 +451,12 @@ export const useAI = create<AIState>((set, get) => ({
         const t = turns[i]
         if (t.role === 'user' && t.images) turns[i] = { role: 'user', text: `${t.text} (sent earlier; not shown again)` }
       }
-      set({ turns, busy: false })
       controller = null
+      try {
+        await PROVIDERS[provider].end?.(creds[provider] ?? {}, question)
+      } catch {}
+      if (provider === 'atlas') await get().refreshAccount()
+      set({ turns, busy: false })
     }
   },
   /** Re-run an action from its chip (the same call, against the app as it is now). */

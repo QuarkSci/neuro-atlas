@@ -1,15 +1,17 @@
 import type { ModelInfo, Provider, ProviderId } from '../types'
+import { atlas } from '../atlas/provider'
 import { anthropic } from './anthropic'
 import { local, openai, openrouter } from './compat'
 import { gemini } from './gemini'
 import { mock } from './mock'
 
-export const PROVIDERS: Record<ProviderId, Provider> = { openrouter, anthropic, openai, google: gemini, local, mock }
+export const PROVIDERS: Record<ProviderId, Provider> = { atlas, openrouter, anthropic, openai, google: gemini, local, mock }
 
-/** Shown in the accounts sheet, in this order (mock only in development). */
+/** The reader's own accounts and keys, in the accounts sheet's order (mock only in development). Neuro Atlas AI is not in this list: it has its own card. */
 export const PROVIDER_ORDER: ProviderId[] = ['openrouter', 'anthropic', 'openai', 'google', 'local', ...(import.meta.env.DEV ? (['mock'] as const) : [])]
 
 export const PROVIDER_META: Record<ProviderId, { name: string; keyUrl?: string; keyHint?: string }> = {
+  atlas: { name: 'Neuro Atlas AI' },
   openrouter: { name: 'OpenRouter', keyUrl: 'https://openrouter.ai/settings/keys', keyHint: 'sk-or-…' },
   anthropic: { name: 'Anthropic · Claude', keyUrl: 'https://console.anthropic.com/settings/keys', keyHint: 'sk-ant-…' },
   openai: { name: 'OpenAI · ChatGPT', keyUrl: 'https://platform.openai.com/api-keys', keyHint: 'sk-…' },
