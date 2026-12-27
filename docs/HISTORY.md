@@ -1789,3 +1789,10 @@ Foydalanuvchi "davom et" dedi: insult MRI'da tomografdagidek ko'rinsin. Namuna o
 - **Ko'rinish:** 4,2 ml gacha (20 mm li shar) MRI 2× da ochiladi; chuqur shoxlarda 3 haftadan keyin izoh: bo'shliq 52–94 % (Lee 2017, Loos 2012), talamus va miya ustunida FLAIR 18 dan 10 (Moreau 2012), T1 ga qarash kerak.
   Uchala maqolaning faqat annotatsiyasi o'qilgan. Kichrayish chizilmagan, ekranda yozilgan.
 - Tekshiruv: `or-verify` 27/27, atlasning 13 ta sinovi, WebKit, tsc, build. SABOQ: `shot-cutmri.mjs` natija papkasini o'zi ochmaydi, oldin `mkdir -p`.
+
+### Qolgan arteriyalar MRI'da (2026-12-27, `atlas/stroke-mri`)
+
+- 10 arteriyaning hamma shoxi, ikki tomon, tromb to'rt joyda: 136 ta hudud `audit-smallstroke.mjs --all` da, 9 qator rasmda (`--sheet`). DWI, ADC, FLAIR, T2 hammasida to'g'ri.
+- **Topildi:** ikki bo'lakli hududda MRI bo'laklar orasidagi deyarli bo'sh kesimda ochilardi (oldingi xorioid: eng to'la kesimning 5-21 % i, yon ko'prik: 14-45 %). `lostOnScan().centre` (`scene/mriPlan.ts`)
+  endi uch tekislikdan biri 40 % dan bo'sh bo'lsa, tekisliklari eng to'la nuqtani tanlaydi; qolgan hududlarda avvalgidek.
+- SABOQ (o'lchov): AICA da "6 oylik bo'shliq ochilmayapti" degan natija xato edi. Chuqurlik faqat 6 yo'nalishda o'lchanib, chetdagi nuqta tanlangan; 26 yo'nalishda 0,25, rasmda ham bo'shliq bor.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Are small infarcts still there on the modelled MRI? node scripts/audit-smallstroke.mjs [--all] [--sheet <file.png>]
+ * Are small infarcts still there on the modelled MRI? node scripts/audit-smallstroke.mjs [--all] [--sheet <file.png>] (with --all the sheet shows the other arteries)
  * For each clot: the territory's volume, how much of the full signal change its own pixels get (DWI at 24 h, every layer that
  * holds a piece of it), the same at its deepest point, and how far that point has turned into fluid after 6 months.
  */
@@ -19,7 +19,7 @@ try {
     const S = await import('/src/data/stroke.ts')
     const { MRI_VOLUME } = await import('/src/data/mriVolume.ts')
     const { PLANES, loadScan } = await import('/src/scene/mriVolume.ts')
-    const { loadFed } = await import('/src/scene/mriPlan.ts')
+    const { loadFed, lostOnScan } = await import('/src/scene/mriPlan.ts')
     const { drawStroke, lesionOf, loadMask } = await import('/src/scene/mriStroke.ts')
     const { lookAt } = await import('/src/data/strokeMri.ts')
     await S.loadTree()
@@ -65,9 +65,11 @@ try {
             seen.add(les.from + ':' + les.to)
             const vox = les.list.subarray(les.from, les.to)
             const own = new Set(vox)
-            // Depth of a voxel: how many steps until the territory ends.
+            // Depth of a voxel: how many steps in any of the 26 directions until the territory ends.
+            const ways = []
+            for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) ways.push([x + MX * (y + MY * z), Math.hypot(x, y, z)])
             const deep = (i) => {
-              for (let r = 1; r < 12; r++) for (const s of [1, MX, MX * MY]) if (!own.has(i + r * s) || !own.has(i - r * s)) return r
+              for (let r = 1; r < 12; r++) for (const [s, len] of ways) if (r % len < 1 && !own.has(i + Math.floor(r / len) * s)) return r
               return 12
             }
             const layers = new Map()
@@ -101,6 +103,20 @@ try {
                 if (e < 0.5) dim++
               }
             }
+            // How much of the territory the opening planes show, against its fullest layers.
+            const at = lostOnScan(fed, c.first, c.last).centre
+            const fill = [
+              [1, MX],
+              [MX, MY],
+              [MX * MY, Infinity],
+            ].map(([by, n], k) => {
+              const count = new Map()
+              for (const i of vox) {
+                const v = Math.floor(i / by) % n
+                count.set(v, (count.get(v) ?? 0) + 1)
+              }
+              return (count.get(Math.round((at[k] - O[k]) / H / 2)) ?? 0) / Math.max(...count.values())
+            })
             const z = Math.floor(best[1] / (MX * MY)),
               o = px(best[1])
             const mid = (k, look) => pic(k, les, look, z * 2)[o] / Math.max(1, plain(k, z * 2)[o / 4])
@@ -115,6 +131,7 @@ try {
               adc: mid('adc', day),
               adcWant: day.adc,
               flair: mid('flair', late),
+              open: Math.min(...fill),
               z: O[2] + z * 2 * H,
             })
           }
@@ -122,22 +139,22 @@ try {
       }
     return out
   }, all)
-  console.log('clot'.padEnd(32), '   ml deep | signal  lost | DWI 24h (want)  ADC 24h (want) | FLAIR 6 mo |   z')
+  console.log('clot'.padEnd(32), '   ml deep | signal  lost | DWI 24h (want)  ADC 24h (want) | FLAIR 6 mo | opens at |   z')
   for (const r of rows) {
-    // Nothing may be lost, however small; the centre carries the full change; whatever is wide enough hollows out.
-    const ok = r.mean > 0.84 && r.dim < 0.12 && Math.abs(r.dwi / r.want - 1) < 0.05 && (r.deep < 5 || r.flair < 1.2)
+    // Nothing may be lost, however small; the centre carries the full change; whatever is wide enough hollows out; the viewer opens where there is something to see.
+    const ok = r.mean > 0.84 && r.dim < 0.12 && Math.abs(r.dwi / r.want - 1) < 0.05 && (r.deep < 5 || r.flair < 1.2) && (r.ml < 0.2 || r.open >= 0.4)
     if (!ok) bad++
     console.log(
       r.name.padEnd(32),
       r.ml.toFixed(2).padStart(6),
       String(r.deep).padStart(3),
-      ` | ${(r.mean * 100).toFixed(0).padStart(4)}% ${(r.dim * 100).toFixed(0).padStart(4)}% | ${r.dwi.toFixed(2)} (${r.want.toFixed(2)})     ${r.adc.toFixed(2)} (${r.adcWant.toFixed(2)})    | ${r.flair.toFixed(2)}       | ${r.z.toFixed(0)}${ok ? '' : '  FAIL'}`,
+      ` | ${(r.mean * 100).toFixed(0).padStart(4)}% ${(r.dim * 100).toFixed(0).padStart(4)}% | ${r.dwi.toFixed(2)} (${r.want.toFixed(2)})     ${r.adc.toFixed(2)} (${r.adcWant.toFixed(2)})    | ${r.flair.toFixed(2)}       | ${(r.open * 100).toFixed(0).padStart(4)}%    | ${r.z.toFixed(0)}${ok ? '' : '  FAIL'}`,
     )
   }
   console.log(bad ? `${bad} failed` : `all ok (${rows.length} territories)`)
   if (sheet) {
     // The same places side by side, cut out around the infarct: a day old and half a year old.
-    const url = await p.evaluate(async () => {
+    const url = await p.evaluate(async (all) => {
       const S = await import('/src/data/stroke.ts')
       const { MRI_VOLUME } = await import('/src/data/mriVolume.ts')
       const { PLANES, loadScan, toPicture } = await import('/src/scene/mriVolume.ts')
@@ -147,13 +164,25 @@ try {
       const [fed, mask, t2] = await Promise.all([loadFed(), loadMask(), loadScan('t2')])
       const { w, h } = PLANES.axial
       const pic = Object.assign(document.createElement('canvas'), { width: w, height: h })
-      const cases = [
-        ['pons', 'medial', 0, "Ko'prik, ichki"],
-        ['pons', 'lateral', 0, "Ko'prik, yon"],
-        ['pca', 'thalamic', 0.5, 'Talamus'],
-        ['pca', 'thalamic', 1, 'Talamus, shox oxiri'],
-        ['acha', 'choroid', 0.6, 'Oldingi xorioid, mayda'],
-      ]
+      const cases = all
+        ? [
+            ['ica', 'top', 0, 'Ichki uyqu', 'left'],
+            ['aca', 'paracentral', 0.3, 'Oldingi miya', 'left'],
+            ['acha', 'capsule', 0, 'Oldingi xorioid', 'left'],
+            ['pca', 'calcarine', 0.5, 'Orqa miya', 'left'],
+            ['ba', 'top', 0, 'Bazilyar', 'left'],
+            ['sca', 'lateral', 0, 'Yuqori miyacha', 'left'],
+            ['aica', 'main', 0, 'Oldingi pastki miyacha', 'left'],
+            ['aica', 'main', 0, 'Oldingi pastki miyacha', 'right'],
+            ['pica', 'main', 0, 'Umurtqa va orqa pastki miyacha', 'left'],
+          ]
+        : [
+            ['pons', 'medial', 0, "Ko'prik, ichki", 'left'],
+            ['pons', 'lateral', 0, "Ko'prik, yon", 'left'],
+            ['pca', 'thalamic', 0.5, 'Talamus', 'left'],
+            ['pca', 'thalamic', 1, 'Talamus, shox oxiri', 'left'],
+            ['acha', 'choroid', 0.6, 'Oldingi xorioid, mayda', 'left'],
+          ]
       const cols = [
         ['dwi', 24],
         ['adc', 24],
@@ -165,21 +194,21 @@ try {
         ['t2', 4320],
       ]
       const C = 190,
-        R = 95, // pixels of the scan shown across
+        R = all ? 300 : 95, // pixels of the scan shown across
         cv = Object.assign(document.createElement('canvas'), { width: cols.length * C, height: cases.length * (C + 20) + 22 })
       const g = cv.getContext('2d')
       g.fillStyle = '#000'
       g.fillRect(0, 0, cv.width, cv.height)
       g.font = '13px sans-serif'
       cols.forEach(([k, t], i) => ((g.fillStyle = '#9cf'), g.fillText(`${k.toUpperCase()}  ${t === 24 ? '1 kun' : '6 oy'}`, i * C + 6, 15)))
-      cases.forEach(([a, br, part, name], j) => {
-        const c = S.place(a, 'left', br, S.routeLength(a, 'left', br) * part)
+      cases.forEach(([a, br, part, name, side], j) => {
+        const c = S.place(a, side, br, S.routeLength(a, side, br) * part)
         const lost = lostOnScan(fed, c.first, c.last)
         const les = lesionOf(fed, c.first, c.last)
         const [u, v] = toPicture('axial', lost.centre)
         const y0 = 22 + j * (C + 20)
         g.fillStyle = '#fff'
-        g.fillText(`${name}, chap: ${lost.ml.toFixed(2)} ml, z ${lost.centre[2].toFixed(0)}`, 6, y0 + 14)
+        g.fillText(`${name}, ${side === 'left' ? 'chap' : "o'ng"}: ${lost.ml.toFixed(2)} ml, z ${lost.centre[2].toFixed(0)}`, 6, y0 + 14)
         cols.forEach(([k, t], i) => {
           drawStroke(pic, t2, mask, k, les, lookAt(t), 'axial', lost.centre)
           g.imageSmoothingQuality = 'high'
@@ -205,7 +234,7 @@ try {
         })
       })
       return cv.toDataURL()
-    })
+    }, all)
     fs.writeFileSync(sheet, Buffer.from(url.split(',')[1], 'base64'))
   }
 } finally {

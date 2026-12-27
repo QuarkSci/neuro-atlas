@@ -69,21 +69,40 @@ export function lostOnScan(fed: Uint8Array, first: number, last: number): MriReg
   const upTo = (k: number, n: number) => sum[Math.min(n, SLICES) * 4 + k] - sum[(first - 1) * 4 + k]
   const count = upTo(0, last)
   if (!count) return null
-  /** The mean of a curved area can lie outside it: its voxel nearest to the mean. */
+  /**
+   * Where the planes open: the voxel nearest to the mean, as the mean of a curved area can lie outside it. A territory in two
+   * parts has its mean in the gap between them, where the planes would show next to nothing; then the voxel with the fullest planes.
+   */
   const middle = () => {
     const c = [1, 2, 3].map((k) => upTo(k, last) / count)
+    const layers = [new Uint32Array(FX), new Uint32Array(FY), new Uint32Array(FZ)]
     let best = Infinity,
       q = [0, 0, 0]
     for (let z = 0, i = 0; z < FZ; z++)
       for (let y = 0; y < FY; y++)
         for (let x = 0; x < FX; x++, i++)
           if (dead(i)) {
+            layers[0][x]++
+            layers[1][y]++
+            layers[2][z]++
             const d = (x - c[0]) ** 2 + (y - c[1]) ** 2 + (z - c[2]) ** 2
             if (d < best) {
               best = d
               q = [x, y, z]
             }
           }
+    // Of the three planes the emptiest one, against the fullest layer the territory has in that direction.
+    const top = layers.map((l) => l.reduce((a, b) => Math.max(a, b), 1))
+    const full = (x: number, y: number, z: number) => Math.min(layers[0][x] / top[0], layers[1][y] / top[1], layers[2][z] / top[2])
+    let most = full(q[0], q[1], q[2])
+    if (most < 0.4)
+      for (let z = 0, i = 0; z < FZ; z++)
+        for (let y = 0; y < FY; y++)
+          for (let x = 0; x < FX; x++, i++)
+            if (dead(i) && full(x, y, z) > most) {
+              most = full(x, y, z)
+              q = [x, y, z]
+            }
     return q.map((v, i) => O[i] + v * H * 2) as V3
   }
   let centre: V3 | null = null
