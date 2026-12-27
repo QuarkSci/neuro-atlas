@@ -41,7 +41,8 @@ jobs:
           fi
       - run: npm run build
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+          # Served from the root of the custom domain (quarkneuro.com), not /<repo>/.
+          VITE_BASE: /
           VITE_MESH_BASE: ${{ vars.VITE_MESH_BASE }}
       - uses: actions/upload-pages-artifact@v3
         with:
