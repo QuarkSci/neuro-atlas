@@ -8,6 +8,7 @@ import { DEPTH_LEVELS, SHELL_SYSTEM, coveredIds, depthOf } from '@/data'
 import { systemColors, type ColorBasis, type ColorMode } from '@/data/colours'
 import type { ClipAxis, CutFace, ClipState, View } from '@/store/useAtlas'
 import { ShellGhost } from './outline'
+import { loadSurroundings } from '@/data/neighbours'
 import { restRect } from '@/ui/morph'
 import { inventoryLayout, separationVector } from './explode'
 import { createGround } from './ground'
@@ -36,11 +37,17 @@ T.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree
 T.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree
 T.Mesh.prototype.raycast = acceleratedRaycast
 
-/** Solid brain tissue, as opposed to nerves, vessels and coverings. */
 /** Index of the cerebral cortex among the depth shells. */
 const CORTEX_SHELL = DEPTH_LEVELS.findIndex((d) => d.rank === 2)
 /** How bright each shell's hologram is, by rank: the cortex carries the shape, thin vessels and buried nuclei only hint. */
 const GHOST_STRENGTH: Record<number, number> = { 0: 0.45, 1: 0.4, 2: 1, 3: 0.6, 4: 0.75, 5: 0.75, 6: 0.75, 7: 0.75 }
+/** The brain round a deep structure while it is seen through: tissue-coloured, by theme. */
+const SEE_COLOR = { dark: ['#d9a096', '#f0c9c0'], light: ['#c4857b', '#7a3f38'] } as const
+/** Landmarks kept as thin lines inside the see-through cortex. */
+const SEE_LANDMARK = /^g-(left-|right-)?(thalamus|pons|medulla|cerebell|cerebral-crus|(superior|inferior)-colliculus|vermis)/
+/** Tissue at least this far below the brain surface counts as deep, mm; the cortical atlases reach the surface. */
+const SEE_DEPTH = 4
+/** Solid brain tissue, as opposed to nerves, vessels and coverings. */
 const TISSUE_SYSTEMS = new Set<SystemId>(['telencephalon', 'sulci', 'white-matter', 'basal-ganglia', 'ventricles', 'diencephalon', 'brainstem', 'cerebellum'])
 
 export interface SceneSnapshot {
@@ -286,6 +293,17 @@ export class BrainScene {
   private modelBox = new T.Box3()
   /** Built the first time it is asked for. */
   private ghosts = new Map<number, { key: string; view: ShellGhost }>()
+  /** A buried structure is selected and the brain round it is see-through (0–1, fades). */
+  private see = 0
+  private seeing = false
+  private seeKey = ''
+  private seeView: { key: string; outer: ShellGhost; inner: ShellGhost } | null = null
+  /** Shortest depth below the brain surface by structure, mm; null until loaded. */
+  private buriedAt: Record<string, { d: number }> | null = null
+  private depthsAsked = false
+  /** The selection is in an atlas still being fetched: the camera turns to it once it is here. */
+  private pivotLater = false
+  private fitLater = false
   private modelCentre = new T.Vector3()
   private modelRadius = 100
   private seeds = new Map<string, number>()
@@ -555,6 +573,7 @@ export class BrainScene {
     this.mri?.dispose()
     this.glass.dispose()
     for (const shell of [...this.ghosts.keys()]) this.dropGhost(shell)
+    this.dropSeeView()
     cancelAnimationFrame(this.frame)
     window.clearTimeout(this.aoTimer)
     if (this.aoPipe) {
@@ -949,7 +968,12 @@ export class BrainScene {
         }
         const planes = root.querySelector('.planes-panel.left.open')
         if (planes) grow('left', restRect(planes).right - hostRect.left + gap)
-        for (const el of [root.querySelector('.inspector.open'), root.querySelector('.lesson-panel.open'), root.querySelector('.planes-panel.beside.open'), root.querySelector('.ai-panel.open')]) {
+        for (const el of [
+          root.querySelector('.inspector.open'),
+          root.querySelector('.lesson-panel.open'),
+          root.querySelector('.planes-panel.beside.open'),
+          root.querySelector('.ai-panel.open'),
+        ]) {
           if (!el) continue
           const r = restRect(el)
           if (r.width > 0 && overlapsV(r)) grow('right', hostRect.right - r.left + gap)
@@ -978,12 +1002,16 @@ export class BrainScene {
   /**
    * Move the orbit pivot onto `centre` and carry the camera the same way, so
    * the view neither swings nor changes distance — the point simply settles
-   * where the camera was already looking. Orbiting then turns around it.
+   * in the middle of the space the panels leave. Orbiting then turns around it.
    */
   private pivotTo(centre: T.Vector3, animate: boolean) {
     const delta = centre.clone().sub(this.controls.target)
-    if (delta.lengthSq() < 1e-6) return
-    this.goTo(this.camera.position.clone().add(delta), centre, animate)
+    const { left, right } = this.insets()
+    const y = this.glide?.goal.offset[1] ?? this.camera.view?.offsetY ?? 0
+    // On a phone the card is a sheet across the whole width: nothing to step aside for.
+    const offset: [number, number] | undefined = this.isMobile() ? undefined : [(right - left) / 2, y]
+    if (delta.lengthSq() < 1e-6 && (!offset || Math.abs(offset[0] - (this.camera.view?.offsetX ?? 0)) < 2)) return
+    this.goTo(this.camera.position.clone().add(delta), centre, animate, offset)
   }
 
   /**
@@ -1125,6 +1153,105 @@ export class BrainScene {
     this.ghosts.delete(shell)
   }
 
+  // ── Seeing through the brain to a deep structure ────────────────────
+
+  /** Where the atlas is whole and nothing else decides what is shown. */
+  private canSeeThrough(s: SceneSnapshot) {
+    return (
+      s.selected.length > 0 &&
+      !s.isolate &&
+      !s.cutaway &&
+      !s.lesson &&
+      !this.orActive &&
+      !this.cutKey &&
+      !this.corridorOn &&
+      s.mode !== 'corridor' &&
+      s.mode !== 'stroke' &&
+      s.explode < 0.02 &&
+      this.amount < 0.02 &&
+      s.peel < 0.005
+    )
+  }
+
+  /** Deep tissue that cannot be made out from where the camera is about to stand. */
+  private isBuried(s: SceneSnapshot, shown: PartEntry[]) {
+    const ids = new Set(s.selected)
+    const chosen = this.parts.filter((p) => ids.has(p.id))
+    if (!chosen.length) return false
+    // A gyrus on the far side is not deep: there the camera has to go round, not through.
+    const cortical = (p: PartEntry) => p.system === 'telencephalon' && (p.part.depth?.[0] ?? this.buriedAt?.[p.id]?.d ?? 0) < SEE_DEPTH
+    if (chosen.some((p) => !TISSUE_SYSTEMS.has(p.system) || p.system === 'sulci' || cortical(p))) return false
+    const box = new T.Box3()
+    for (const p of chosen) box.union(p.bounds)
+    const centre = box.getCenter(new T.Vector3())
+    const pose = this.glide && !this.glide.released ? this.glide.goal : this.pose()
+    const eye = new T.Vector3().setFromSphericalCoords(pose.distance, pose.polar, pose.azimuth).add(centre)
+    const others = shown.filter((p) => !ids.has(p.id)).map((p) => p.mesh)
+    const at = new T.Vector3(),
+      n = new T.Vector3()
+    let facing = 0,
+      clear = 0
+    this.raycaster.firstHitOnly = true
+    const { near, far } = this.raycaster
+    for (const p of chosen) {
+      const pos = p.mesh.geometry.getAttribute('position'),
+        nor = p.mesh.geometry.getAttribute('normal')
+      const step = Math.max(1, Math.floor(pos.count / Math.max(12, 80 / chosen.length)))
+      for (let i = 0; i < pos.count; i += step) {
+        at.fromBufferAttribute(pos, i)
+        n.fromBufferAttribute(nor, i)
+        const ray = at.clone().sub(eye)
+        if (n.dot(ray) >= 0) continue
+        facing++
+        const length = ray.length()
+        this.raycaster.set(eye, ray.divideScalar(length))
+        this.raycaster.near = 0
+        this.raycaster.far = length - 0.3
+        if (!this.raycaster.intersectObjects(others, false).length) clear++
+      }
+    }
+    this.raycaster.near = near
+    this.raycaster.far = far
+    return facing > 0 && clear / facing < 0.15
+  }
+
+  /** The see-through brain: the cortex as tinted glass, a few landmarks inside it as lines. */
+  private updateSeeView(s: SceneSnapshot) {
+    if (this.see > 0) {
+      const visible = new Set(s.visible),
+        ids = new Set(s.selected)
+      const cortex = visible.has('telencephalon')
+      const key = `${cortex}|${s.selected.join()}|${s.visible.join()}|${cortex ? '' : s.layers.join()}`
+      // Fading out after the selection has gone, it stays the glass it was.
+      if (!this.seeView || (this.seeing && this.seeView.key !== key)) {
+        this.dropSeeView()
+        const gross = this.parts.filter((p) => p.layer === 'gross' && !ids.has(p.id))
+        const layers = new Set(s.layers)
+        const outer = cortex ? gross.filter((p) => p.system === 'telencephalon' && p.depth === CORTEX_SHELL) : []
+        const inner = cortex
+          ? gross.filter((p) => visible.has(p.system) && SEE_LANDMARK.test(p.id))
+          : // The reader has taken the cortex off: whatever is left stands round the structure.
+            this.parts.filter((p) => !ids.has(p.id) && visible.has(p.system) && layers.has(p.layer) && TISSUE_SYSTEMS.has(p.system))
+        const shapes = (list: PartEntry[]) => list.map((p) => p.mesh.geometry)
+        this.seeView = { key, outer: new ShellGhost(shapes(outer), 930, true), inner: new ShellGhost(shapes(inner), 925) }
+        this.scene.add(this.seeView.outer.group, this.seeView.inner.group)
+      }
+    }
+    if (!this.seeView) return
+    const [glass, line] = SEE_COLOR[s.theme]
+    this.seeView.outer.set(this.see * (s.theme === 'dark' ? 0.75 : 0.85), new T.Color(glass))
+    this.seeView.inner.set(this.see * 0.7, new T.Color(line))
+  }
+
+  private dropSeeView() {
+    if (!this.seeView) return
+    for (const v of [this.seeView.outer, this.seeView.inner]) {
+      this.scene.remove(v.group)
+      v.dispose()
+    }
+    this.seeView = null
+  }
+
   /** What peeling has left, without the long nerves and vessels that would shrink it to a dot in the frame. */
   private peelBox() {
     const box = new T.Box3()
@@ -1158,8 +1285,9 @@ export class BrainScene {
     }
     if (this.amount < 0.02) {
       if (s.mode === 'learn' && !s.lesson && !s.sectionCut) {
-        const box = this.visibleBox()
-        if (!box.isEmpty()) this.fitBox(box, s.view, this.insets(), animate, 0.78)
+        // While the brain is see-through its meshes are off, but it is still what is being looked at.
+        const box = this.see > 0.01 ? this.modelBox : this.visibleBox()
+        if (!box.isEmpty()) this.fitBox(box, dir ?? s.view, this.insets(), animate, 0.78)
         return
       }
       if (s.peel > 0.01) {
@@ -2446,8 +2574,42 @@ export class BrainScene {
       this.endLesson()
       lessonEnded = true
     }
+    const lookedThrough = this.see
+    const could = this.canSeeThrough(s)
+    if (could && !this.depthsAsked) {
+      this.depthsAsked = true
+      loadSurroundings().then(
+        (t) => ((this.buriedAt = t), (this.dirty = true)),
+        () => (this.depthsAsked = false),
+      )
+    }
+    const seeKey = could ? `${s.selected.join()}|${s.visible.join()}|${s.layers.join()}|${this.parts.length}|${!!this.buriedAt}` : ''
+    if (seeKey !== this.seeKey) {
+      this.seeKey = seeKey
+      const covered = coveredIds(s.layers)
+      const was = this.seeing
+      this.seeing =
+        could &&
+        this.isBuried(
+          s,
+          this.parts.filter((p) => visibleSet.has(p.system) && layerSet.has(p.layer) && !covered.has(p.id)),
+        )
+      // On a phone the card takes the lower half: the whole see-through brain goes above it.
+      if (this.seeing && !was && this.isMobile()) this.fitLater = true
+    }
+    if (this.see !== +this.seeing) {
+      this.see = matchMedia('(prefers-reduced-motion: reduce)').matches ? +this.seeing : T.MathUtils.damp(this.see, +this.seeing, 7, dt)
+      if (Math.abs(this.see - +this.seeing) < 0.004) this.see = +this.seeing
+    }
     const visibilityChanged =
-      first || peeling || lessonEnded || last.visible !== s.visible || last.layers !== s.layers || last.selected !== s.selected || last.isolate !== s.isolate
+      first ||
+      this.see !== lookedThrough ||
+      peeling ||
+      lessonEnded ||
+      last.visible !== s.visible ||
+      last.layers !== s.layers ||
+      last.selected !== s.selected ||
+      last.isolate !== s.isolate
     if (visibilityChanged && !s.lesson) {
       // A finer layer replaces the gross part it subdivides (parcellation →
       // cortex, brainstem layer → pons/medulla) rather than hiding inside it.
@@ -2455,7 +2617,7 @@ export class BrainScene {
       for (const p of this.parts) {
         const covered = coveredSet.has(p.id)
         const shown = s.isolate ? selection.has(p.id) : (visibleSet.has(p.system) && layerSet.has(p.layer) && !covered) || selection.has(p.id)
-        const peelAmount = selection.has(p.id) || s.isolate ? 1 : T.MathUtils.clamp(p.depth - this.peel * shells + 1, 0, 1)
+        const peelAmount = selection.has(p.id) || s.isolate ? 1 : T.MathUtils.clamp(p.depth - this.peel * shells + 1, 0, 1) * (1 - this.see)
         if (peelAmount !== p.peelAmount) {
           p.peelAmount = peelAmount
           const m = p.mesh.material
@@ -2469,6 +2631,7 @@ export class BrainScene {
     }
     this.ground.visible = !s.isolate && this.amount < 0.45 && !this.orActive
     this.updateGhosts(s, dt, first || last.theme !== s.theme || last.colorMode !== s.colorMode || last.colorBasis !== s.colorBasis || last.safeColors !== s.safeColors)
+    if (this.see > 0 || lookedThrough > 0) this.updateSeeView(s)
     this.updateCaps(s, visibilityChanged)
     if (lessonEnded) this.frameFor(s, true)
 
@@ -2500,8 +2663,15 @@ export class BrainScene {
       // Selecting a structure makes it the thing the camera turns around;
       // clearing the selection hands the pivot back to the whole brain.
       const centre = s.selected.length ? this.selectionCentre(s.selected) : null
+      this.pivotLater = s.selected.length > 0 && !centre
       if (centre) this.pivotTo(centre, true)
-      else this.frameFor(s, true)
+      else if (!s.selected.length) this.frameFor(s, true)
+    } else if (this.pivotLater && !s.isolate) {
+      const centre = this.selectionCentre(s.selected)
+      if (centre) {
+        this.pivotLater = false
+        this.pivotTo(centre, true)
+      }
     } else if (moving && !s.isolate && this.amount > 0.02) {
       // Follow the expanding assembly while the slider moves.
       this.frameFor(s, false)
@@ -2516,6 +2686,11 @@ export class BrainScene {
       this.reframePeeled(s)
     } else if (!first && last.outline !== s.outline && s.peel > 0.01) {
       this.reframePeeled(s)
+    }
+
+    if (this.fitLater) {
+      this.fitLater = false
+      this.frameFor(s, true, this.camera.position.clone().sub(this.controls.target).normalize())
     }
 
     // Lesson flow particles run continuously.
@@ -2626,6 +2801,8 @@ export class BrainScene {
       performance.now() > this.eyeMovingUntil &&
       this.amount < 0.02 &&
       this.peel < 0.005 &&
+      !this.see &&
+      !this.seeing &&
       // A hologram on its way out still writes depth, and its creases would be kept for the whole still frame.
       ![...this.ghosts.values()].some((g) => g.view.group.visible) &&
       !s.cutaway &&

@@ -64,7 +64,21 @@ export class ShellGhost {
       }`,
   })
 
-  constructor(geometries: T.BufferGeometry[], order: number) {
+  /** `glass`: tinted all over and softly lit, clearest where one looks straight through it. */
+  constructor(geometries: T.BufferGeometry[], order: number, glass = false) {
+    if (glass)
+      this.rim.fragmentShader = /* glsl */ `
+      uniform vec3 color;
+      uniform float strength;
+      varying vec3 vN;
+      varying vec3 vV;
+      void main() {
+        vec3 n = normalize(vN);
+        float f = pow(1.0 - abs(dot(n, normalize(vV))), 1.5);
+        float light = 0.62 + 0.38 * max(dot(n, normalize(vec3(0.3, 0.8, 0.55))), 0.0);
+        gl_FragColor = vec4(color * light, strength * (0.3 + 0.62 * f));
+        #include <colorspace_fragment>
+      }`
     this.geometry = merged(geometries)
     if (this.geometry)
       for (const [m, at] of [[this.depth, order] as const, [this.rim, order + 0.5] as const]) {

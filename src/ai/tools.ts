@@ -1,3 +1,4 @@
+import { loadSurroundings } from '@/data/neighbours'
 import { CONCEPT_BY_ID, LAYERS, PART_BY_ID, leafIds, conceptLeafIds } from '@/data'
 import { LESSONS, LESSON_BY_ID } from '@/data/lessons'
 import { lesionLessonId } from '@/data/lessons/lesion'
@@ -363,7 +364,7 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
     }
   },
 
-  select_structure: (a, uz) => {
+  select_structure: async (a, uz) => {
     const id = String(a.id ?? '')
     let leaves: string[] = []
     let focus: { kind: 'concept' | 'part'; id: string } | null = null
@@ -381,8 +382,21 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
     if (st.sectionId) st.openSection(null)
     st.selectParts(leaves, focus)
     const name = focus.kind === 'concept' ? CONCEPT_BY_ID.get(focus.id)!.name : part.name
+    const around = await loadSurroundings().then(
+      (t) => t[part.id],
+      () => undefined,
+    )
     return {
-      content: { selected: name.en, layer: part.layer, system: part.system, centroid_mni: part.centroid, description: part.description?.en?.slice(0, 400) ?? null },
+      content: {
+        selected: name.en,
+        layer: part.layer,
+        system: part.system,
+        centroid_mni: part.centroid,
+        // Measured on the model, so the answer need not guess them.
+        neighbours_of: around?.n.length ? part.name.en : undefined,
+        neighbours: around?.n.map(([n, share]) => `${PART_BY_ID.get(n)?.name.en}: ${share > 0 ? `touches about ${share}% of its surface` : `about ${-share} mm away`}`),
+        description: part.description?.en?.slice(0, 400) ?? null,
+      },
       note: `${uz ? 'Tanlandi' : 'Selected'}: ${uz ? (name.uz ?? name.en) : name.en}`,
     }
   },

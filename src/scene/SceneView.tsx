@@ -182,7 +182,10 @@ export function SceneView() {
     const unsubscribe = store.subscribe((s, was) => {
       if (!scene) return
       const ai = useAI.getState().open
-      if (ai && (s.inspectorOpen !== was.inspectorOpen || s.sidebar !== was.sidebar)) makeRoom()
+      const card = s.inspectorOpen !== was.inspectorOpen
+      if (ai && (card || s.sidebar !== was.sidebar)) makeRoom()
+      // The card was closed or opened over the same selection.
+      else if (card && s.selected === was.selected && s.selected.length && !s.lesson) makeRoom()
       // The cut's panel stands on the left when the right side is taken.
       else if (s.cutaway !== was.cutaway && (ai || s.inspectorOpen || s.lesson || s.mode === 'corridor')) makeRoom()
       scene.setState(snapshot(s))

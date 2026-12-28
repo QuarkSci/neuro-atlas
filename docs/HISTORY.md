@@ -1901,3 +1901,13 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **"Soya miya" xatosi:** AI paneli ochilganda rasm yonga suriladi (`setViewOffset`), egat soyalari esa eski joyida qolardi, chunki ularning kaliti faqat kamera va kattalashtirishni hisoblardi. Endi butun proyeksiya kalitga kiradi. Tekshiruv: `scripts/audit-shadow.mjs` (tuzatishdan oldin rasmning 6-13 % i farq qilgan, endi 0).
 - **Birinchi haqiqiy narxlar** (uchta savol, kam): Haiku 5.5 0.18 va 0.08 sent, Opus 5.6 qisqa javob 3.96 sent (asosan 5.9 ming tokenlik yo'riqnoma va asboblar matni). Kunlik $0.12 ≈ 3 ta Opus savoli.
 - **Bo'sh javob xatosi:** Haiku 6 ta so'rovning hammasini asboblarga sarflab, javob yozmay tugatdi. Sabablari: (1) `find_structure` hamma so'z mos kelishini talab qilardi, model esa uzun ibora yoki plastinka id'sini yozadi; (2) oxirgi raundda ham asbob chaqirish mumkin edi. Endi `lookUp()` siyrak so'zlarni ko'proq hisoblab yaqinini topadi, faqat plastinkada bori alohida aytiladi (MLF o'rniga SLF taklif qilinmaydi), oxirgi raund faqat javob uchun, baribir matn bo'lmasa xato ko'rsatiladi. Tekshiruv: `scripts/audit-tutor.mjs`.
+
+### SEE-1: chuqur tuzilma shaffof po'stloq ichida (2026-12-28)
+
+- **Muammo:** chuqur yadro tanlansa (AI yoki qidiruv orqali), u po'stloq ichida ko'rinmay qolardi.
+- **Yechim:** `BrainScene` `see` (0–1, silliq). `isBuried()` tanlangan tuzilmaning kameraga qaragan nuqtalaridan nur yuboradi; 15 % dan kami ochiq bo'lsa, miya shishaga aylanadi: tashqarida `ShellGhost(…, glass)`, ichida talamus, miya ustuni va miyacha chiziqlari (`SEE_LANDMARK`). Qaror tanlov, tizim yoki qatlam o'zgarganda olinadi, miyani aylantirganda almashmaydi.
+- **Qachon yo'q:** pushta (yuzadan < 4 mm), tomir va nerv, ajratish, kesim, dars, Chuqurlik, Tarqatish, jarrohlik va insult rejimlari. Foydalanuvchi po'stloqni o'chirgan va tuzilma ko'rinib turgan bo'lsa ham yo'q.
+- **Kamera:** `pivotTo` tanlovni panellar orasidagi bo'sh joy markaziga qo'yadi (avval qizil yadroda miya karta ostiga kirardi); hali yuklanmagan atlasdagi tuzilma kelgach unga buriladi (`pivotLater`); telefonda butun miya karta ustiga sig'diriladi.
+- **PhD darajasi, "Eng yaqin qo'shnilar":** `pipeline/neighbours.py` → `src/data/neighbours.json` (675 tuzilma, 18 KB gzip, kerak bo'lganda yuklanadi). Foiz = tuzilma yuzasining qo'shniga 1 mm dan yaqin qismi; tegmasa oraliq mm da. AI `select_structure` javobida ham bor.
+- **Cheklov:** Julich atlasida VPM bor-yo'g'i ~1 mm bo'lak, shuning uchun VPL qo'shnilari orasida yo'q; 20 mm² dan kichik bo'laklarga ro'yxat berilmaydi.
+- Tekshiruv: `audit-see.mjs`. `audit-escape.mjs` faqat soxta serverda (3025) ishlaydi: haqiqiysida Google sahifasiga o'tib ketadi.

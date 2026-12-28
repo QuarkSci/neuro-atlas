@@ -174,6 +174,7 @@ pipeline/.venv/bin/python pipeline/tissue_volume.py    # continuous tissue volum
 pipeline/.venv/bin/python pipeline/sulci.py            # 20 named sulci per side → meshes/gross/sulci/, data/gross_sulci.json
 pipeline/.venv/bin/python pipeline/depth.py            # depth of each structure below the brain surface, mm → data/gross_depth.json
 python3 pipeline/build_catalogue.py
+pipeline/.venv/bin/python pipeline/neighbours.py       # what lies against each structure, % of its surface → src/data/neighbours.json (after build_catalogue.py)
 ```
 
 `meshes/volume` must be rebuilt when the ids or meshes of the solid parts change (its label channel indexes `tissue.json`).

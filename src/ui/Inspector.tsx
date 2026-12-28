@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronRight, CornerLeftUp, Focus, X } from 'lucide-react'
 import { CONCEPT_BY_ID, LAYER_BY_ID, PART_BY_ID, SYSTEM_BY_ID, childrenOf, conceptLeafIds, leafIds, parentOf, sulciOf } from '@/data'
 import { grossColor, supplyOf } from '@/data/colours'
+import { loadSurroundings, type Surroundings } from '@/data/neighbours'
 import { LAYER_COLORS } from '@/scene/materials'
 import { useColorLook } from './ColourKey'
 import type { Part } from '@/data/types'
@@ -11,6 +12,23 @@ import { activeScene } from '@/scene/sceneRef'
 import { MorphPanel } from './MorphPanel'
 import { UseButtons } from './UseButtons'
 import { useEscape } from '@/ui/useEscape'
+
+/** The structures that lie against this one, closest contact first. */
+function useNeighbours(id: string | undefined) {
+  const [table, setTable] = useState<Record<string, Surroundings> | null>(null)
+  useEffect(() => {
+    if (!id || table) return
+    let gone = false
+    loadSurroundings().then(
+      (t) => !gone && setTable(t),
+      () => {},
+    )
+    return () => {
+      gone = true
+    }
+  }, [id, table])
+  return ((id && table?.[id]?.n) || []).map(([other, share]) => ({ part: PART_BY_ID.get(other), share })).filter((n): n is { part: Part; share: number } => !!n.part)
+}
 
 export function Inspector() {
   const t = useT()
@@ -24,6 +42,7 @@ export function Inspector() {
   const system = part ? SYSTEM_BY_ID.get(part.system) : undefined
   const layer = part ? LAYER_BY_ID.get(part.layer) : undefined
   const open = inspectorOpen && !!part
+  const neighbours = useNeighbours(open ? part?.id : undefined)
   const heading = concept ? l(concept.name) : part ? l(part.name) : ''
   const parent = part ? parentOf(part.id) : undefined
   const children = part ? childrenOf(part.id) : []
@@ -177,6 +196,18 @@ export function Inspector() {
                 <strong>{selected.length}</strong>
               </span>
             </div>
+            {neighbours.length > 0 && (
+              <div className="detail-section member-list neighbours">
+                <h3>{t.neighbours}</h3>
+                {neighbours.map((n) => (
+                  <button key={n.part.id} onClick={() => goPart(n.part)}>
+                    <span>{l(n.part.name)}</span>
+                    <small>≈ {n.share > 0 ? `${n.share} %` : `${-n.share} mm`}</small>
+                  </button>
+                ))}
+                <p className="inherited-note">{t.neighboursNote}</p>
+              </div>
+            )}
             {children.length > 0 && !concept && (
               <div className="detail-section member-list">
                 <h3>{t.contains}</h3>
