@@ -50,6 +50,7 @@ import { dorsalUp, targetsOn } from './slicePlane'
 import { MorphDialog, MorphPanel } from './MorphPanel'
 import { useScreen } from '@/ai/screen'
 import { useEscape } from '@/ui/useEscape'
+import { isPhone } from '@/ui/phone'
 
 /** Layers whose meshes make the 3D cut face informative for each region. */
 export const CUT_LAYERS: Record<Section['region'], LayerId[]> = {
@@ -238,6 +239,17 @@ export function SectionViewer() {
   const canFlip = posteriorUp && !frontUp
   const scanner = view === 'mri' && clinical && canFlip
   const hasTargets = useMemo(() => !!atlas?.data && targetsOn(atlas.data).length > 0, [atlas?.data])
+  // On a phone the page scrolls as one: a structure picked far down the list brings its text, which stands above the list, into view.
+  const picked = atlasSel ?? selected
+  useEffect(() => {
+    const text = picked && isPhone() ? figure.current?.parentElement?.querySelector('.sv-detail') : null
+    if (!text) return
+    // What scrolls is the part under the bars, or on a phone lying on its side the whole card; both keep one bar at the top.
+    const part = text.closest('.sv-body')!
+    const page = getComputedStyle(part).overflowY === 'auto' ? part : text.closest('.sv-card')!
+    if (text.getBoundingClientRect().top < page.getBoundingClientRect().top + 40) text.scrollIntoView({ block: 'start' })
+  }, [picked])
+
   if (!section || !cutSec) return <MorphDialog open={false} from="section" backdrop="section-viewer" plain onDismiss={() => {}} />
   const real = REAL_SLICES[cutSec.id]
   // The picture under the atlas outlines: the histological slice or the chosen MRI contrast.

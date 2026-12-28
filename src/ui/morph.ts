@@ -10,6 +10,8 @@
  * button halfway turns the panel around from where it is, without a jump.
  */
 
+import { isPhone } from './phone'
+
 interface Box {
   x: number
   y: number
@@ -182,6 +184,8 @@ export function createMover(panel: HTMLElement, body: HTMLElement, o: MoverOptio
   /** Relative to the parent, which may itself be gliding. */
   let rest: Box & { r: number; bw: number; bh: number }
   let pace = 1
+  /** The content arrives through a blur; a phone would have to repaint it every frame, so there it only fades. */
+  let hazy = !o.plain
   let button: HTMLElement | null = null
   let source: HTMLElement | null = null
   let lastBox: Box = dropAt(innerWidth / 2, innerHeight)
@@ -199,6 +203,7 @@ export function createMover(panel: HTMLElement, body: HTMLElement, o: MoverOptio
   }
   const measure = () => {
     clear()
+    hazy = !o.plain && !isPhone()
     panel.style.transition = panel.style.animation = 'none'
     const b = panel.getBoundingClientRect()
     rest = { ...relative(boxOf(panel)), r: parseFloat(getComputedStyle(panel).borderTopLeftRadius) || 0, bw: body.offsetWidth, bh: body.offsetHeight }
@@ -296,7 +301,7 @@ export function createMover(panel: HTMLElement, body: HTMLElement, o: MoverOptio
       flex: 'none',
       transform: `translate(-50%, -50%) scale(${old ? 1 : lerp(0.55, 1, Math.max(0, p))})`,
       opacity: old ? '1' : String(goal ? ease(o.plain ? 0.55 : 0.3, o.plain ? 0.95 : 0.8, p) : ease(0.45, 0.95, p)),
-      filter: sharp < 1 && !o.plain ? `blur(${((1 - sharp) * 10).toFixed(2)}px)` : 'none',
+      filter: sharp < 1 && hazy ? `blur(${((1 - sharp) * 10).toFixed(2)}px)` : 'none',
       pointerEvents: goal ? 'auto' : 'none',
     })
     if (old) return void morphs.set(panel, { source: null, neck: 0 })

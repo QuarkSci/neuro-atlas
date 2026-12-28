@@ -1,4 +1,4 @@
-import { PAGES, isLowPhone } from '@/ui/phone'
+import { PAGES, isLowPhone, isPhone, useSheet } from '@/ui/phone'
 import { Glide, type Pose } from './glide'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -10,7 +10,7 @@ import { systemColors, type ColorBasis, type ColorMode } from '@/data/colours'
 import type { ClipAxis, CutFace, ClipState, View } from '@/store/useAtlas'
 import { ShellGhost } from './outline'
 import { loadSurroundings } from '@/data/neighbours'
-import { restRect } from '@/ui/morph'
+import { morphs, restRect } from '@/ui/morph'
 import { inventoryLayout, separationVector } from './explode'
 import { createGround } from './ground'
 import type { LoadedGeometry } from './loader'
@@ -199,6 +199,12 @@ const WHITE_TINT: Partial<Record<SystemId, number>> = { 'white-matter': 1, brain
 /** Slider fraction where separation ends and the inventory grid begins. */
 const SPLIT = 0.5
 
+/** A panel is on its way (the bump that rests on the phone's bar does not count). */
+const morphsMoving = () => [...morphs.values()].some((m) => !m.sink)
+
+/** Camera layer of the back-face copies that fill a cut (addGeometries). */
+const CAPS = 1
+
 /**
  * Owns the WebGL renderer, camera and every structure mesh. React drives it
  * through `setState`; the scene renders only when something changed.
@@ -319,6 +325,15 @@ export class BrainScene {
   private aoLoading = false
   private aoKey = ''
   private interacting = false
+  /** A phone: what cannot be seen is not drawn, and costly passes wait for a still camera. */
+  private lean = false
+  /** The next frame is drawn as if a plane were cutting, so that a phone compiles those programs while it loads and not at the first cut. */
+  private prime = true
+  /** A line nobody sees, drawn in that frame for the same reason: the outlines of Learn use its program. Kept, or the program would go with it. */
+  private primeLine: LineSegments2 | null = null
+  private still = { key: '', since: 0 }
+  /** The last frame showed the kept picture of the model under moving glass. */
+  private rested = false
   private aoTimer = 0
   /** Smoothed explode amount that chases the store value. */
   private amount = 0
@@ -383,6 +398,7 @@ export class BrainScene {
     this.modelRadius = this.modelBox.getSize(new T.Vector3()).length() / 2
 
     this.camera = new T.PerspectiveCamera(30, 1, 1, 6000)
+    this.camera.layers.enable(CAPS)
     this.controls = new OrbitControls(this.camera, r.domElement)
     const c = this.controls
     c.enableDamping = true
@@ -452,6 +468,7 @@ export class BrainScene {
 
     this.renderer.setClearColor(THEME.clear)
     this.warmUp()
+    if (isPhone()) this.traceAhead()
 
     document.addEventListener('visibilitychange', this.onVisible)
     this.observer = new ResizeObserver(() => this.resize())
@@ -515,6 +532,7 @@ export class BrainScene {
         }),
       )
       cap.raycast = () => {}
+      cap.layers.set(CAPS)
       mesh.add(cap)
       const bounds = geometry.boundingBox!.clone()
       const centre = bounds.getCenter(new T.Vector3())
@@ -544,6 +562,11 @@ export class BrainScene {
       this.parts.push(entry)
       this.byId.set(part.id, entry)
       this.scene.add(mesh)
+      // Parts move only in applyOffsets(): a phone need not work out thousands of matrices again in every frame.
+      if (isPhone()) {
+        mesh.matrixAutoUpdate = cap.matrixAutoUpdate = this.scene.matrixAutoUpdate = false
+        mesh.updateMatrix()
+      }
     }
     // Force the visibility / layout pass to run again for the new meshes,
     // and re-stage the running lesson so they get its colours.
@@ -551,6 +574,7 @@ export class BrainScene {
     this.lessonKey = ''
     this.layoutKey = ''
     this.dirty = true
+    this.prime = true
     this.warmUp()
   }
 
@@ -560,7 +584,10 @@ export class BrainScene {
   }
 
   setState(state: SceneSnapshot) {
+    const was = this.state
     this.state = state
+    // Opening a list changes the store but nothing in the picture: a phone keeps the frame it has.
+    if (this.lean && was && (Object.keys(state) as (keyof SceneSnapshot)[]).every((k) => state[k] === was[k])) return
     this.dirty = true
   }
 
@@ -575,6 +602,8 @@ export class BrainScene {
     this.tissue.dispose()
     this.mri?.dispose()
     this.glass.dispose()
+    this.primeLine?.geometry.dispose()
+    this.primeLine?.material.dispose()
     for (const shell of [...this.ghosts.keys()]) this.dropGhost(shell)
     this.dropSeeView()
     cancelAnimationFrame(this.frame)
@@ -876,6 +905,9 @@ export class BrainScene {
       h = this.host.clientHeight
     if (!w || !h) return
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, w < 768 || h < 600 ? 1.5 : 2))
+    this.lean = isPhone()
+    // Nearest first: a phone's GPU then skips the shading of whatever lies behind (by default the order is by material).
+    this.renderer.setOpaqueSort(this.lean ? (a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.z - b.z : null)
     this.camera.aspect = w / h
     this.camera.updateProjectionMatrix()
     this.renderer.setSize(w, h)
@@ -963,7 +995,7 @@ export class BrainScene {
           const css = getComputedStyle(el)
           const low = parseFloat(css.getPropertyValue('--sheet-low'))
           if (!low) grow('bottom', hostRect.bottom - r.top + gap)
-          else if (!el.matches(PAGES)) grow('bottom', hostRect.bottom - r.bottom + low + gap)
+          else if (!el.matches(PAGES) && !(el.matches('.ai-panel') && useSheet.getState().snap === 'full')) grow('bottom', hostRect.bottom - r.bottom + low + gap)
         }
       } else {
         const low = isLowPhone()
@@ -1392,6 +1424,7 @@ export class BrainScene {
         const t = smooth((a - SPLIT) / (1 - SPLIT))
         pos.copy(p.separation).lerp(p.inventory, t)
       }
+      if (!p.mesh.matrixAutoUpdate) p.mesh.updateMatrix()
     }
   }
 
@@ -1845,6 +1878,29 @@ export class BrainScene {
     )
   }
 
+  private traced = new Map<string, T.Vector3[][]>()
+  /** Where a level cuts the model, computed once. */
+  private traceLevel(section: (typeof SECTIONS)[number]): T.Vector3[][] {
+    let loops = this.traced.get(section.id)
+    if (loops) return loops
+    const sp = scenePlane(section)
+    loops = sp ? this.outline(new T.Plane().setFromNormalAndCoplanarPoint(new T.Vector3(...sp.normal).normalize(), new T.Vector3(...sp.point)), section.contour ?? /$^/) : []
+    this.traced.set(section.id, loops)
+    return loops
+  }
+
+  /** On a phone tracing all levels at once stops the picture for a moment: do them one by one while nothing moves. */
+  private traceAhead(rest = [...SECTIONS]) {
+    window.setTimeout(() => {
+      if (this.disposed || this.markersBuilt) return
+      if (this.interacting || this.settle > 0 || morphsMoving()) return this.traceAhead(rest)
+      const next = rest.shift()
+      if (!next) return
+      this.traceLevel(next)
+      this.traceAhead(rest)
+    }, 60)
+  }
+
   /** Bounds of every loaded part whose id matches. */
   private matchBox(match: RegExp) {
     const box = new T.Box3()
@@ -1877,9 +1933,8 @@ export class BrainScene {
       const ring: T.Vector3[] = []
       let segs: number[] = []
       if (sp) {
-        const plane = new T.Plane().setFromNormalAndCoplanarPoint(new T.Vector3(...sp.normal).normalize(), new T.Vector3(...sp.point))
         segs = []
-        for (const loop of this.outline(plane, match)) {
+        for (const loop of this.traceLevel(section)) {
           for (let i = 0; i < loop.length; i++) {
             const a = loop[i],
               b = loop[(i + 1) % loop.length]
@@ -2827,7 +2882,10 @@ export class BrainScene {
     this.last = s
     const glassMoved = this.glass.measure(now)
     if (this.dirty) this.settle = Math.max(this.settle, 3)
-    if (this.settle > 0) {
+    // While a panel pours, a phone draws the glass in every frame and the model behind it in every other one.
+    this.rested = this.lean && this.settle > 0 && !this.rested && this.glass.kept && morphsMoving()
+    if (this.rested) this.glass.draw(false)
+    else if (this.settle > 0) {
       this.settle--
       // Labels and markers are projected through the same (head-coupled) camera the frame is drawn with.
       this.withEye(() => {
@@ -2851,6 +2909,7 @@ export class BrainScene {
       !this.orActive &&
       !this.interacting &&
       performance.now() > this.eyeMovingUntil &&
+      (!this.lean || this.stands()) &&
       this.amount < 0.02 &&
       this.peel < 0.005 &&
       !this.see &&
@@ -2866,7 +2925,37 @@ export class BrainScene {
     )
   }
 
+  /** The camera has not moved for a moment: after the finger lifts the model still coasts. */
+  private stands() {
+    const now = performance.now()
+    const key = this.camera.matrixWorld.elements.join() + this.camera.projectionMatrix.elements.join()
+    if (key !== this.still.key) this.still = { key, since: now }
+    if (now - this.still.since > 150) return true
+    this.settle = Math.max(this.settle, 2)
+    return false
+  }
+
+  /**
+   * The back faces double every mesh and show only where a plane has cut one open, and the test against the planes costs
+   * every pixel: a phone pays for both only while something is cut.
+   */
+  private readyCut() {
+    const cut = !this.lean || this.orActive || this.prime || this.clipPlanes.some((p) => p.constant < 1e4)
+    if (cut) this.camera.layers.enable(CAPS)
+    else this.camera.layers.disable(CAPS)
+    this.renderer.localClippingEnabled = cut
+  }
+
   private draw(s: SceneSnapshot) {
+    this.readyCut()
+    if (this.prime && this.lean && !this.primeLine) {
+      const geo = new LineSegmentsGeometry()
+      geo.setPositions([0, 0, 0, 0, 0, 0])
+      this.primeLine = new LineSegments2(geo, new LineMaterial({ linewidth: 1, transparent: true, opacity: 0, depthWrite: false }))
+      this.primeLine.frustumCulled = false
+      this.scene.add(this.primeLine)
+    } else this.primeLine?.removeFromParent()
+    this.prime = false
     // The frame is drawn as ever (tone curve, MSAA, background untouched); the occlusion is computed
     // from depth and normals and multiplied over it.
     this.renderer.render(this.scene, this.camera)
@@ -2932,6 +3021,7 @@ export class BrainScene {
    * HTML overlays (labels, markers) are not part of the canvas.
    */
   snapshot(maxSide = 1280): string {
+    this.readyCut()
     this.renderer.render(this.scene, this.camera)
     const src = this.renderer.domElement
     const k = Math.min(1, maxSide / Math.max(src.width, src.height))

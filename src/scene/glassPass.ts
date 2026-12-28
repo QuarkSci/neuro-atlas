@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js'
 import { morphs, stepMorphs } from '@/ui/morph'
+import { isPhone } from '@/ui/phone'
 
 /**
  * Liquid Glass drawn by the scene itself.
@@ -70,6 +71,11 @@ vec3 frame(vec2 px) { return texture2D(tFrame, clamp(px, vec2(1.0), uRes - 1.0) 
 // A breath of frost: nine taps, so single-pixel vessels do not shimmer under text.
 vec3 soft(vec2 px) {
   float r = 1.1 * uDpr;
+#ifdef LEAN
+  // The same 1-2-1 kernel in four fetches: each lands between texels and lets the sampler do the averaging.
+  float q = 0.5 * r;
+  return 0.25 * (frame(px + vec2(q, q)) + frame(px - vec2(q, q)) + frame(px + vec2(q, -q)) + frame(px + vec2(-q, q)));
+#endif
   vec3 c = frame(px) * 4.0;
   c += (frame(px + vec2(r, 0.0)) + frame(px - vec2(r, 0.0)) + frame(px + vec2(0.0, r)) + frame(px - vec2(0.0, r))) * 2.0;
   c += frame(px + vec2(r, r)) + frame(px - vec2(r, r)) + frame(px + vec2(r, -r)) + frame(px + vec2(-r, r));
@@ -120,7 +126,17 @@ void main() {
   bent = min(bent, half_ * 1.5);
 
   // Blue bends more than red: the fringe of a thick edge.
-  vec3 c = vec3(soft(px - n * bent * 0.96).r, soft(px - n * bent).g, soft(px - n * bent * 1.04).b);
+  vec3 c;
+#ifdef LEAN
+  // A phone pays per fetch: nothing sharp shows through a frosted body, and where the bend is slight there is no fringe.
+  if (deep > 0.99 && t >= 0.6) c = vec3(0.0);
+  else {
+    c = soft(px - n * bent);
+    if (bent > 6.0) c = vec3(soft(px - n * bent * 0.96).r, c.g, soft(px - n * bent * 1.04).b);
+  }
+#else
+  c = vec3(soft(px - n * bent * 0.96).r, soft(px - n * bent).g, soft(px - n * bent * 1.04).b);
+#endif
 
   // Panels carry paragraphs: clear at the rim, where the bend shows, frosted under the text.
   if (deep > 0.0) c = mix(c, texture2D(tFrost, clamp(px - n * bent, vec2(1.0), uRes - 1.0) / uRes).rgb, deep * smoothstep(0.05, 0.6, t));
@@ -180,6 +196,8 @@ export class GlassPass {
   private key = ''
   private nodes: HTMLElement[] = []
   private stale = true
+  /** The frost and the copy were drawn once: a phone does it while it loads, or the first panel to open would wait for their programs. */
+  private primed = !isPhone()
   /** Whether the frost was already computed from the kept copy. */
   private frosted = false
   private watch: MutationObserver
@@ -215,6 +233,7 @@ export class GlassPass {
     })
     this.lens = new T.ShaderMaterial({
       ...flat,
+      defines: isPhone() ? { LEAN: '' } : {},
       fragmentShader: LENS,
       uniforms: {
         tFrame: { value: null },
@@ -326,6 +345,12 @@ export class GlassPass {
     for (const layer of this.host.querySelectorAll<HTMLElement>(LABELS)) layer.style.clipPath = clip
   }
 
+  /** Whether the kept copy still fits the canvas, so that the glass can be drawn without a new frame. */
+  get kept() {
+    this.renderer.getDrawingBufferSize(this.size)
+    return !!this.frame && this.frame.image.width === this.size.x && this.frame.image.height === this.size.y
+  }
+
   /** Lay the glass over the frame. `fresh`: the frame was just drawn; otherwise the kept copy is put back first. */
   draw(fresh: boolean) {
     const r = this.renderer
@@ -343,6 +368,12 @@ export class GlassPass {
     if (fresh) {
       r.copyFramebufferToTexture(this.frame)
       this.frosted = false
+      if (!this.primed) {
+        this.primed = true
+        this.quad.material = this.copy
+        this.quad.render(r)
+        this.makeFrost()
+      }
     } else {
       this.quad.material = this.copy
       this.quad.render(r)

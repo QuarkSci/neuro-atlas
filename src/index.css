@@ -2174,7 +2174,12 @@ html.kb .ai-panel, html.kb .search-panel { bottom: calc(var(--kb) + 8px); }
   /* The bump on the bar, and the strip that takes the bar's place. */
   .bottom-dock { left: var(--edge); right: var(--edge); width: auto; translate: none; bottom: calc(var(--safe-b) + var(--tabs-h) - 5px); }
   .dock-pill { position: relative; gap: 5px; height: 27px; padding: 0 9px 0 11px; font-size: 12px; transition: translate 0.36s var(--lg-glide); }
-  .dock-pill > * { transition: opacity 0.16s; }
+  /* Coming up, the label waits until it is clear of the sections' names; going down it leaves first. */
+  .dock-pill > * { transition: opacity 0.16s 0.14s; }
+  /* The scene draws the outline of the bump and the bar as one; until it does, the bump waits inside the bar. */
+  .dock-pill.glass { box-shadow: none; }
+  html:not(.lg-gl) .dock-pill { translate: 0 30px; visibility: hidden; }
+  html:not(.lg-gl) .dock-pill > * { opacity: 0; }
   .dock-pill::after { content: ''; position: absolute; inset: -14px -8px 0; }
   .dock-pill svg { width: 14px; height: 14px; }
   .dock-label { gap: 5px; }
@@ -2182,7 +2187,7 @@ html.kb .ai-panel, html.kb .search-panel { bottom: calc(var(--kb) + 8px); }
   .dock-label .sv-code { height: 18px; min-width: 0; font-size: 10.5px; margin-left: -6px; }
   /* Under an open sheet the bump sinks back into the bar. */
   .studio:has(.sheet.open) .bottom-dock:not(.keep) .dock-pill { translate: 0 30px; pointer-events: none; }
-  .studio:has(.sheet.open) .bottom-dock:not(.keep) .dock-pill > * { opacity: 0; }
+  .studio:has(.sheet.open) .bottom-dock:not(.keep) .dock-pill > * { opacity: 0; transition-delay: 0s; }
   .studio:has(.bottom-dock.keep) .sheet { --sheet-b: calc(var(--safe-b) + var(--tabs-h) + 28px); }
   .tool-strip { width: 100%; bottom: calc(5px - var(--tabs-h)); min-height: 50px; }
   .tool-strip .seg-item { padding: 0; width: 34px; height: 40px; }
@@ -2205,6 +2210,14 @@ html.kb .ai-panel, html.kb .search-panel { bottom: calc(var(--kb) + 8px); }
   .ai-panel.sheet .ai-connect { justify-content: safe center; }
   .sheet.dragging { transition: none; }
   .sheet.swapped > .morph-body { animation: sheet-page 0.24s ease; }
+  /* Section page: the plate and its text are one page that scrolls as a whole. Text beside a pinned plate had no room left. */
+  .sv-card:not(.full, .mv-card) .sv-body { display: block; overflow-y: auto; overscroll-behavior: contain; }
+  .sv-card:not(.full, .mv-card) .sv-figure { height: max(300px, 52dvh); }
+  .sv-card:not(.full, .mv-card) .sv-zoom:not(.zoomed) { touch-action: pan-y; }
+  .sv-card:not(.full, .mv-card) .sv-tabs { position: sticky; top: 0; z-index: 2; background: var(--background); }
+  .sv-card:not(.full, .mv-card) .sv-side > :not(.sv-tabs) { flex: none; overflow: visible; }
+  .sv-card:not(.full, .mv-card) .sv-detail { scroll-margin-top: 52px; }
+
   .sheet-grip { display: block; position: relative; flex: none; width: 100%; height: 15px; padding: 0; touch-action: none; }
   .sheet-grip::before { content: ''; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; border-radius: 2px; background: color-mix(in oklab, var(--ink) 30%, transparent); translate: -50% 0; }
   .sheet-grip::after { content: ''; position: absolute; inset: 0 25% -8px; }
@@ -2351,6 +2364,13 @@ html.kb .ai-panel, html.kb .search-panel { bottom: calc(var(--kb) + 8px); }
 
 /* A phone on its side: the sheet stands at the right edge, the bars beside it, clear of the camera's cut-out. */
 @media (max-height: 500px) and (min-width: 560px) and (pointer: coarse) {
+  /* Too low for bars that stay: only the title, with its way out, keeps its place. */
+  .sv-card:not(.full, .mv-card) > .morph-body { overflow-y: auto; }
+  .sv-card:not(.full, .mv-card) .sv-head { position: sticky; top: 0; z-index: 3; background: var(--background); }
+  .sv-card:not(.full, .mv-card) .sv-body { flex: none; overflow: visible; }
+  .sv-card:not(.full, .mv-card) .sv-tabs { position: static; }
+  .sv-card:not(.full, .mv-card) .morph-body > * { flex: none; }
+  .sv-card:not(.full, .mv-card) .sv-detail { scroll-margin-top: 60px; }
   :root { --low-l: max(8px, env(safe-area-inset-left)); --low-r: max(8px, env(safe-area-inset-right)); --low-w: min(320px, 44vw); --low-free: 0px; }
   .studio:has(.sheet.open) { --low-free: calc(var(--low-w) + 8px); }
   .identity { left: var(--low-l); }

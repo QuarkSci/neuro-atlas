@@ -129,6 +129,11 @@ export function ZoomPane({
     drag.current.pts.delete(e.pointerId)
     drag.current.last = undefined
   }
+  // The browser took the touch over to scroll the page: no click follows, so the next one must not be taken for its end.
+  const cancel = (e: React.PointerEvent) => {
+    up(e)
+    drag.current.moved = false
+  }
   // A drag or pinch is not a pick.
   const clickCapture = (e: React.MouseEvent) => {
     if (drag.current.moved) {
@@ -160,7 +165,7 @@ export function ZoomPane({
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
-      onPointerCancel={up}
+      onPointerCancel={cancel}
       onClickCapture={clickCapture}
       onClick={click}
       onDoubleClick={dbl}
