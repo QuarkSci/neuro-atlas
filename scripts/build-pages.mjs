@@ -14,6 +14,8 @@ import { privacyPage } from './privacy.mjs'
 const dist = process.argv[2] ?? 'dist'
 const json = (f) => JSON.parse(readFileSync(f, 'utf8'))
 const TOP = new Map(json('scripts/search-top.json').map((x) => [x.slug, x]))
+// Longer, sourced text for a top page (English): its sections, extra references and the pages it should lead to.
+const MORE = json('scripts/search-more.json')
 const cut = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[\s,;:(—–-]+$/, '') + '…')
 
 const SYSTEMS = {
@@ -35,7 +37,7 @@ const T = {
   en: {
     all: 'All structures', what: 'What it is', role: 'Function', clinical: 'Clinical relevance', expert: 'Surgical and research note', where: 'Position in MNI152 space',
     left: 'left', right: 'right', midline: 'midline', sources: 'Sources', related: 'In the same group', open: 'Open in the 3D atlas', latin: 'Latin',
-    most: 'Most searched', alt: (n) => `${n}, highlighted in a 3D model of the human brain`, caption: 'Highlighted in blue. A picture from the Quark Neuro 3D atlas.',
+    most: 'Most searched', next: 'Related structures', alt: (n) => `${n}, highlighted in a 3D model of the human brain`, caption: 'Highlighted in blue. A picture from the Quark Neuro 3D atlas.',
     title: (n) => `${n}: anatomy, function and 3D model | Quark Neuro`,
     indexTitle: 'Brain structures A–Z: anatomy, function, clinical relevance | Quark Neuro', indexH: 'Brain structures',
     indexLead: (n) => `${n} structures of the human brain, each with its anatomy, function, clinical relevance and references. Every one opens in the 3D atlas.`,
@@ -124,22 +126,28 @@ for (const [i, lang] of ['en', 'uz'].entries()) {
     // Neighbours in the list, wrapping round, so every page is linked from several others.
     const from = items.filter((k) => k.system === x.system).indexOf(x)
     const near = kin.length <= 8 ? kin : Array.from({ length: 8 }, (_, n) => kin[(from + n) % kin.length])
+    const more = top && MORE[x.slug]
+    const li = (l, tag) => `<${tag}>${l.map((s) => `<li>${esc(s)}</li>`).join('')}</${tag}>\n`
+    const extra = (more?.sections ?? []).map((s) => `<h2>${esc(s.h)}</h2>\n${s.p ? `<p>${esc(s.p)}</p>\n` : ''}${s.list ? li(s.list, 'ul') : ''}${s.steps ? li(s.steps, 'ol') : ''}${s.after ? `<p>${esc(s.after)}</p>\n` : ''}`).join('')
+    const sources = [...e.sources, ...(more?.sources ?? [])]
+    // Lead the reader (and the search engine) to other top pages, not to the closed neighbours in the alphabet.
+    const next = more?.related.map((s) => items.find((k) => k.slug === s && k.top) ?? (() => { throw new Error(`${x.slug}: no top page ${s}`) })())
     page({
       lang, url, alt: at(other, x.slug), title: top ? topTitle(x.name.en) : t.title(x.name[lang]), description: top?.lead ?? cut(text('description'), 155),
       index: !!top, twin: false, css: CSS, ...(pic ? { image: pic } : {}),
       data: {
         '@context': 'https://schema.org',
         '@graph': [
-          { '@type': 'WebPage', '@id': SITE + url, url: SITE + url, name: x.name[lang], inLanguage: lang, isPartOf: { '@id': `${SITE}/#website` }, publisher: { '@id': `${SITE}/#organization` }, about: { '@type': 'AnatomicalStructure', name: x.name[lang], alternateName: [x.la, x.name[other]].filter(Boolean) }, citation: e.sources.map((s) => s.url), ...(top ? { description: top.lead, primaryImageOfPage: { '@type': 'ImageObject', contentUrl: SITE + pic, width: 1200, height: 675, caption: t.alt(x.name[lang]), creditText: 'Quark Neuro, BodyParts3D (DBCLS)', copyrightNotice: 'BodyParts3D, © DBCLS', creator: { '@id': `${SITE}/#organization` }, license: 'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en', acquireLicensePage: SITE + url } } : {}) },
+          { '@type': 'WebPage', '@id': SITE + url, url: SITE + url, name: x.name[lang], inLanguage: lang, isPartOf: { '@id': `${SITE}/#website` }, publisher: { '@id': `${SITE}/#organization` }, about: { '@type': 'AnatomicalStructure', name: x.name[lang], alternateName: [x.la, x.name[other]].filter(Boolean) }, citation: sources.map((s) => s.url), ...(top ? { description: top.lead, primaryImageOfPage: { '@type': 'ImageObject', contentUrl: SITE + pic, width: 1200, height: 675, caption: t.alt(x.name[lang]), creditText: 'Quark Neuro, BodyParts3D (DBCLS)', copyrightNotice: 'BodyParts3D, © DBCLS', creator: { '@id': `${SITE}/#organization` }, license: 'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en', acquireLicensePage: SITE + url } } : {}) },
           crumbs(lang, x.name[lang], url),
         ],
       },
       body: `<h1>${esc(x.name[lang])}</h1>
 <p class="m">${t.latin}: <i lang="la">${esc(x.la)}</i> · ${esc(SYSTEMS[x.system][i])}</p>
 ${top ? `<p class="lead">${esc(top.lead)}</p>\n` : ''}${pic ? `<figure><img src="${pic}" width="1200" height="675" alt="${esc(t.alt(x.name[lang]))}"><figcaption>${t.caption}</figcaption></figure>\n` : ''}<p><a class="o" href="/?s=${encodeURIComponent(x.concept)}&amp;lang=${lang}" rel="nofollow">${t.open}</a></p>
-${sec(t.what, 'description')}${sec(t.role, 'role')}${sec(t.clinical, 'clinical')}${sec(t.expert, 'expert')}${pos.length ? `<h2>${t.where}</h2>\n<ul>${pos.join('')}</ul>\n` : ''}<h2>${t.sources}</h2>
-<ul>${e.sources.map((s) => `<li><a href="${esc(s.url)}">${esc(s.title)}</a></li>`).join('')}</ul>
-${near.length ? `<h2>${t.related}</h2>\n<ul class="g">${near.map(link).join('')}</ul>` : ''}`,
+${sec(t.what, 'description')}${sec(t.role, 'role')}${extra}${sec(t.clinical, 'clinical')}${sec(t.expert, 'expert')}${pos.length ? `<h2>${t.where}</h2>\n<ul>${pos.join('')}</ul>\n` : ''}<h2>${t.sources}</h2>
+<ul>${sources.map((s) => `<li><a href="${esc(s.url)}">${esc(s.title)}</a></li>`).join('')}</ul>
+${next ? `<h2>${t.next}</h2>\n<ul class="t">${next.map((k) => `<li><a href="${at(lang, k.slug)}"><img src="/pictures/${k.slug}.jpg" width="1200" height="675" loading="lazy" alt="">${esc(k.name[lang])}</a></li>`).join('')}</ul>` : near.length ? `<h2>${t.related}</h2>\n<ul class="g">${near.map(link).join('')}</ul>` : ''}`,
     })
   }
   const groups = Object.keys(SYSTEMS).map((s) => [SYSTEMS[s][i], items.filter((x) => x.system === s).sort((a, b) => a.name[lang].localeCompare(b.name[lang]))]).filter(([, l]) => l.length)

@@ -1943,3 +1943,6 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Sahifa:** sarlavha ≤ 60 belgi, tavsif 1–2 to'liq gap (`lead`, faqat atlasdagi manbali matndan), sahifa boshida ham shu javob; atlasning o'z rasmi 1200×675, `ImageObject` (CC BY-SA 2.1 JP), `max-image-preview:large`.
 - **Rasmlar:** `scripts/render-structures.mjs` → `public/pictures/*.jpg` (1.1 MB). Yangi tuzilma qo'shish: ro'yxatga yozing, `node scripts/render-structures.mjs public/pictures <slug>`.
 - `check-site.mjs` ro'yxatdagi har bir sahifa sitemap'da va `noindex` emasligini tekshiradi.
+- **Boy matn (2026-12-29):** 24 ta inglizcha sahifaga `scripts/search-more.json` dan qo'shimcha bo'limlar (qismlari, yo'li/ulanishlari, qon ta'minoti, tadqiqot yoki jarrohlik izohi), 2–4 ta ilmiy manba va 6 ta yaqin tuzilma (faqat shu 24 tadan). Sahifa ≈ 200 → 383–512 so'z; manzillar soni 29 ligicha.
+  Aniq raqamlar ochiq maqolalardan (Europe PMC) olingan, umumiy anatomiya — darslik bilimi. DOI, sarlavha, birinchi muallif va yil Crossref bilan solishtirilgan; Acta Biomedica (`10.23750/…`) mEDRA'da ro'yxatda, Crossref'da chiqmaydi.
+  Yangi yozuv: `sections` (`h`, `p`, `list` | `steps`, `after`), `sources`, `related`; `related` 24 tadan tashqarida bo'lsa yig'ish to'xtaydi.

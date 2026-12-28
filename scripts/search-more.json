@@ -1,0 +1,347 @@
+{
+  "vagus-nerve": {
+    "sections": [
+      {"h": "Course of the vagus nerve", "p": "The vagus is the longest of the cranial nerves. Its route from the brainstem to the abdomen has four steps.", "steps": ["It leaves the side of the medulla as a row of rootlets and exits the skull through the jugular foramen.", "It descends in the neck inside the carotid sheath, with the carotid artery and the internal jugular vein.", "In the chest it gives branches to the heart and lungs and forms a plexus around the oesophagus.", "It passes the diaphragm with the oesophagus as the anterior and posterior vagal trunks."]},
+      {"h": "Nuclei in the medulla", "list": ["Dorsal motor nucleus: parasympathetic fibres to the organs.", "Nucleus ambiguus: motor fibres to the pharynx and larynx, and fibres that slow the heart.", "Nucleus tractus solitarius: receives sensation from the organs.", "Spinal trigeminal nucleus: receives the small share of skin sensation from the ear."]},
+      {"h": "Main branches", "list": ["Auricular branch: skin of part of the outer ear.", "Pharyngeal and superior laryngeal nerves: swallowing, and sensation above the vocal folds.", "Recurrent laryngeal nerve: most muscles of the larynx.", "Cardiac and pulmonary branches: heart rate and airway tone.", "Abdominal branches: the anterior trunk to the stomach and liver, the posterior trunk through the coeliac plexus to the midgut."]},
+      {"h": "Right and left vagus, and the inner layout", "p": "The right vagus mainly slows the sinoatrial node, and the left mainly acts on the atrioventricular node. About 80% of vagal sensory neurons serve the digestive tract and only 5 to 6% carry signals from the heart. The human nerve holds many fascicles. In pigs, sensory and motor fascicles are separate near the nodose ganglion and mix lower down, which matters for selective nerve stimulation. A precise map of the human nerve is still missing."}
+    ],
+    "sources": [
+      {"title": "In et al. The vagus nerve as a neurovisceral interface: a comprehensive review. 2026", "url": "https://doi.org/10.3389/fnins.2026.1878765"},
+      {"title": "Jayaprakash et al. Organ- and function-specific anatomical organization of vagal fibers supports fascicular vagus nerve stimulation. 2023", "url": "https://doi.org/10.1016/j.brs.2023.02.003"}
+    ],
+    "related": ["medulla-oblongata", "facial-nerve", "trigeminal-nerve", "insula", "hypothalamus", "dura-mater"]
+  },
+  "amygdala": {
+    "sections": [
+      {"h": "Where is the amygdala?", "p": "There is one amygdala on each side, deep in the front of the temporal lobe, under the uncus. It lies just in front of the head of the hippocampus and the tip of the temporal horn of the lateral ventricle."},
+      {"h": "Nuclei of the amygdala", "list": ["Basolateral (deep) group: the lateral, basal and basomedial nuclei. It has two-way links with the cortex and the hippocampus.", "Corticomedial (superficial) group: the central, medial and cortical nuclei. The central nucleus is often described separately, as the main output to the hypothalamus and brainstem."]},
+      {"h": "Connections", "list": ["Input: sensory association cortex, the orbital and medial prefrontal cortex, the hippocampus and the thalamus.", "Stria terminalis: leaves the amygdala, arches between the caudate nucleus and the thalamus, and ends near the anterior commissure and in the hypothalamus.", "Ventral amygdalofugal pathway: a shorter route to the hypothalamus and basal forebrain.", "Uncinate fasciculus: joins the temporal pole and amygdala region to the orbitofrontal cortex."]},
+      {"h": "Blood supply", "p": "The anterior choroidal artery, a branch of the internal carotid, is a main source. The same artery also supplies the uncus, part of the internal capsule and the lateral geniculate body, so surgeons protect it when they remove the amygdala for epilepsy."},
+      {"h": "Research note", "p": "The basolateral complex shares cell types and connections with the cerebral cortex. A 2026 review argues that it works as an early form of the mammalian neocortex, while the central and medial nuclei are older in evolution. This is a proposal, not a settled view."}
+    ],
+    "sources": [
+      {"title": "James et al. The proto-cortical amygdala: a perspective on the functional and evolutionary relationship between the basolateral amygdala complex and neocortex in mammals. 2026", "url": "https://doi.org/10.1007/s00429-026-03194-6"},
+      {"title": "Li et al. Three-dimensional microsurgical anatomy of the cerebral hemisphere from medial to lateral: a fiber-dissection study. 2026", "url": "https://doi.org/10.1007/s00701-026-06829-z"},
+      {"title": "Morales-Roccuzzo et al. A primer to vascular anatomy of the brain: an overview on anterior compartment. 2024", "url": "https://doi.org/10.1007/s00276-024-03359-0"}
+    ],
+    "related": ["hippocampus", "hypothalamus", "insula", "cingulate-gyrus", "thalamus", "putamen"]
+  },
+  "pituitary-gland": {
+    "sections": [
+      {"h": "Where is the pituitary gland?", "p": "The gland sits in the sella turcica, a hollow in the sphenoid bone. The optic chiasm lies above it, the cavernous sinuses lie on each side, and the sphenoid air sinus lies below. A fold of dura, the diaphragma sellae, forms its roof, and the pituitary stalk passes through it."},
+      {"h": "Hormones of the two lobes", "list": ["Anterior lobe: growth hormone, prolactin, ACTH, TSH, FSH and LH.", "Posterior lobe: oxytocin and vasopressin. Both are made in the hypothalamus and only released here."]},
+      {"h": "How the hypothalamus controls it", "p": "The anterior lobe is controlled through blood. Hypothalamic hormones enter capillaries at the base of the hypothalamus and reach the lobe through the hypophyseal portal veins. The posterior lobe is controlled through nerve fibres, which run down the stalk from the supraoptic and paraventricular nuclei."},
+      {"h": "Blood supply", "list": ["Superior hypophyseal arteries: branches of the internal carotid just above the cavernous sinus, for the stalk and the anterior lobe.", "Inferior hypophyseal artery: a branch of the meningohypophyseal trunk of the cavernous carotid, for the posterior lobe."]},
+      {"h": "Surgical note", "p": "A cadaver study found small vessels crossing the floor of the sella to the gland in 13 of 20 specimens (65%). They lie in the path of surgery through the sphenoid sinus."}
+    ],
+    "sources": [
+      {"title": "Mazurek et al. Clinical and anatomical perspective of the meningohypophyseal trunk: a comprehensive review. 2025", "url": "https://doi.org/10.1007/s00276-025-03783-w"},
+      {"title": "Spinelli et al. Discovery of a trans-sellar vascular supply for the pituitary gland. 2022", "url": "https://doi.org/10.5115/acb.21.255"},
+      {"title": "Morales-Roccuzzo et al. A primer to vascular anatomy of the brain: an overview on anterior compartment. 2024", "url": "https://doi.org/10.1007/s00276-024-03359-0"}
+    ],
+    "related": ["hypothalamus", "cavernous-sinus", "internal-carotid-artery", "optic-nerve", "dura-mater", "pineal-body"]
+  },
+  "pineal-body": {
+    "sections": [
+      {"h": "Where is the pineal gland?", "p": "The gland lies in the midline, attached to the back of the third ventricle. It rests above the superior colliculi of the midbrain and below the splenium of the corpus callosum, close to the great cerebral vein. An average human gland weighs about 150 mg, the size of a soybean."},
+      {"h": "How darkness makes melatonin", "p": "The pineal gland does not see light itself. The signal takes a long way round.", "steps": ["The retina signals light to the suprachiasmatic nucleus of the hypothalamus.", "In light, the suprachiasmatic nucleus inhibits the paraventricular nucleus, and the pathway is quiet.", "In darkness, the paraventricular nucleus drives the sympathetic pathway through the spinal cord to the superior cervical ganglion.", "Its fibres release noradrenaline in the gland, and the pineal cells make melatonin."]},
+      {"h": "Blood supply", "p": "The pineal arteries come largely from the medial posterior choroidal arteries, branches of the posterior cerebral artery. Blood leaves through the lateral pineal veins into the great cerebral vein (of Galen)."},
+      {"h": "Calcification", "p": "Calcium deposits called corpora arenacea, or brain sand, become more common with age and show on CT. How often they are found differs widely between studies. Calcification is thought to go with lower melatonin production, but its meaning for health is still being studied."}
+    ],
+    "sources": [
+      {"title": "Short et al. Pineal gland senescence: an emerging ageing-related pathology? 2025", "url": "https://doi.org/10.1007/s42000-025-00720-9"},
+      {"title": "Tan et al. Pineal Calcification, Melatonin Production, Aging, Associated Health Consequences and Rejuvenation of the Pineal Gland. 2018", "url": "https://doi.org/10.3390/molecules23020301"}
+    ],
+    "related": ["hypothalamus", "thalamus", "pituitary-gland", "corpus-callosum", "cerebellum", "choroid-plexus-of-the-lateral-ventricle"]
+  },
+  "hippocampus": {
+    "sections": [
+      {"h": "Where is the hippocampus?", "p": "There is one hippocampus on each side, on the inner side of the temporal lobe. It lies along the floor of the inferior (temporal) horn of the lateral ventricle, above the parahippocampal gyrus. The amygdala sits just in front of its head, and choroid plexus covers most of its body."},
+      {"h": "Parts of the hippocampus", "list": ["Head: the wide front end, next to the uncus.", "Body: the middle part, on the floor of the temporal horn.", "Tail: the thin, curved back end.", "In cross-section: the CA fields (CA1 to CA3, and CA4 in some texts), the dentate gyrus and the subiculum."]},
+      {"h": "Connections: the trisynaptic circuit", "p": "Signals run mostly one way. The entorhinal cortex gathers input from many cortical areas and sends it on through the perforant path.", "steps": ["Entorhinal cortex to dentate gyrus, by the perforant path.", "Dentate gyrus to CA3, by the mossy fibres.", "CA3 to CA1, by the Schaffer collaterals.", "CA1 to the subiculum, and back to the entorhinal cortex."], "after": "Output also leaves through the alveus, fimbria and fornix. From there the memory circuit continues through the mammillothalamic tract to the anterior thalamus and the cingulate cortex."},
+      {"h": "Blood supply", "p": "The hippocampal arteries come mainly from the posterior cerebral artery and its temporal branches. The anterior choroidal artery adds a variable share, mostly to the head. In a 7 Tesla MR angiography study, half of the 62 hemispheres that could be classified had this mixed supply. In a microsurgical study the anterior choroidal artery gave direct hippocampal branches in 17 of 54 hemispheres. This variation matters in temporal lobe surgery."}
+    ],
+    "sources": [
+      {"title": "Dhikav V, Anand KS. Hippocampus in health and disease: an overview. 2012", "url": "https://doi.org/10.4103/0972-2327.104323"},
+      {"title": "Spallazzi M, et al. Hippocampal vascularization patterns: a high-resolution 7 Tesla time-of-flight MR angiography study. 2019", "url": "https://doi.org/10.1016/j.nicl.2018.11.019"},
+      {"title": "Isolan GR, et al. Hippocampal vascularization: proposal for a new classification. 2020", "url": "https://doi.org/10.25259/SNI_708_2020"}
+    ],
+    "related": ["amygdala", "thalamus", "cingulate-gyrus", "hypothalamus", "choroid-plexus-of-the-lateral-ventricle", "insula"]
+  },
+  "hypothalamus": {
+    "sections": [
+      {"h": "Regions and main nuclei", "list": ["Preoptic and anterior: the preoptic, supraoptic, paraventricular and suprachiasmatic nuclei.", "Tuberal (middle): the dorsomedial, ventromedial and arcuate nuclei.", "Mammillary (posterior): the mammillary bodies and the posterior nucleus.", "Lateral: the lateral hypothalamic area, which runs along the whole length."]},
+      {"h": "What each nucleus does", "list": ["Suprachiasmatic: the body clock.", "Supraoptic and paraventricular: vasopressin and oxytocin for the posterior pituitary. The paraventricular nucleus also makes CRH and TRH.", "Arcuate: reads signals of hunger and fullness.", "Lateral area: orexin neurons for appetite and wakefulness.", "Mammillary bodies: a relay of the memory circuit."]},
+      {"h": "How hunger is controlled", "p": "The arcuate nucleus holds two opposing groups of neurons. One group makes NPY and AgRP and increases appetite. The other makes POMC and CART and reduces it. Both pass their signal to other hypothalamic nuclei. In classic rat experiments, damage to the ventromedial hypothalamus caused overeating and damage to the lateral area reduced eating."},
+      {"h": "Connections and MRI landmarks", "p": "The fornix brings signals from the hippocampus to the mammillary body, and the mammillothalamic tract carries them on to the anterior thalamus. Standard clinical MRI does not show every nucleus. The anterior commissure, optic tract, infundibulum, fornix and mammillary bodies are used as landmarks to locate them."}
+    ],
+    "sources": [
+      {"title": "Lemaire et al. Maps of the adult human hypothalamus. 2013", "url": "https://doi.org/10.4103/2152-7806.110667"},
+      {"title": "Roger et al. The Role of the Human Hypothalamus in Food Intake Networks: An MRI Perspective. 2022", "url": "https://doi.org/10.3389/fnut.2021.760914"}
+    ],
+    "related": ["pituitary-gland", "thalamus", "amygdala", "pineal-body", "hippocampus", "optic-nerve"]
+  },
+  "cerebellum": {
+    "sections": [
+      {"h": "Lobes and functional parts", "p": "The cerebellum makes up only about 10% of the weight of the brain but holds up to 80% of its neurons.", "list": ["Anterior and posterior lobes, separated by the primary fissure.", "Flocculonodular lobe, separated by the posterolateral fissure and linked to balance and eye movements.", "Vermis in the midline: trunk and posture.", "Hemispheres at the sides: limbs and the planning of movement."]},
+      {"h": "The three peduncles", "list": ["Superior peduncle: mostly output, from the deep nuclei to the thalamus and red nucleus.", "Middle peduncle: input from the pontine nuclei of the opposite side.", "Inferior peduncle: input from the spinal cord and medulla, with some output."]},
+      {"h": "Layers of the cerebellar cortex", "list": ["Molecular layer, on the outside.", "Purkinje cell layer, in the middle. Purkinje cells are the only output of the cortex.", "Granular layer, on the inside."], "after": "Mossy fibres bring input from the pons and spinal cord, and climbing fibres bring input from the inferior olive."},
+      {"h": "Blood supply", "list": ["Superior cerebellar artery (SCA), from the top of the basilar artery: the upper surface and the deep nuclei.", "Anterior inferior cerebellar artery (AICA), usually from the basilar artery: the front surface and the middle peduncle.", "Posterior inferior cerebellar artery (PICA), from the vertebral artery: the lower surface."], "after": "Variants are common. An artery can be doubled or missing, and a neighbour then takes over its territory."}
+    ],
+    "sources": [
+      {"title": "Tamanini et al. A journey through the anatomy of the cerebellum. 2025", "url": "https://doi.org/10.1055/s-0045-1814379"},
+      {"title": "Błaszczyk et al. The Arterial Anatomy of the Cerebellum—A Comprehensive Review. 2024", "url": "https://doi.org/10.3390/brainsci14080763"},
+      {"title": "Ruigrok et al. Anatomy of Cerebro-cerebellar Circuits in Motor Control. 2026", "url": "https://doi.org/10.1007/s12311-026-02081-4"}
+    ],
+    "related": ["pons", "medulla-oblongata", "thalamus", "trigeminal-nerve", "dura-mater", "substantia-nigra"]
+  },
+  "medulla-oblongata": {
+    "sections": [
+      {"h": "What is inside the medulla", "list": ["Pyramids: the corticospinal tracts, most of whose fibres cross at the lower end.", "Medial lemniscus: touch and position sense from the opposite side of the body.", "Inferior olive: sends climbing fibres to the cerebellum.", "Nucleus ambiguus, dorsal motor nucleus of the vagus, solitary nucleus and hypoglossal nucleus.", "Spinal trigeminal nucleus: pain and temperature from the face."]},
+      {"h": "Blood supply", "list": ["Anterior spinal artery and vertebral branches: the medial part.", "Vertebral artery and PICA: the lateral part. PICA arises from the lateral medullary part of the vertebral artery in about 80% of cases."]},
+      {"h": "Medial and lateral medullary syndromes", "list": ["Lateral (Wallenberg): loss of pain and temperature on the same side of the face and the opposite side of the body, vertigo, ataxia, difficulty swallowing, hoarseness and Horner syndrome.", "Medial (Dejerine): weakness and loss of deep sensation on the opposite side of the body, with the tongue weak on the side of the lesion."]},
+      {"h": "Research note", "p": "Infarcts of the medulla are less common than those of other parts of the brainstem. In a multicentre study of 352 patients, the dorsolateral type was the most frequent (29.8%). The dorsomedial type had the worst course: 25% got worse early, and 65% did not have a favourable outcome at 90 days."}
+    ],
+    "sources": [
+      {"title": "Zhao et al. Association between anatomical subtypes of medullary infarction and clinical outcome: a multicenter cohort study. 2026", "url": "https://doi.org/10.3389/fneur.2026.1770888"},
+      {"title": "Giotta Lucifero et al. Microsurgical Neurovascular Anatomy of the Brain: The Posterior Circulation (Part II). 2021", "url": "https://doi.org/10.23750/abm.v92iS4.12119"},
+      {"title": "Morales-Roccuzzo et al. Posterior vascular anatomy of the encephalon: a comprehensive review. 2024", "url": "https://doi.org/10.1007/s00276-024-03358-1"}
+    ],
+    "related": ["pons", "cerebellum", "vagus-nerve", "trigeminal-nerve", "internal-capsule", "facial-nerve"]
+  },
+  "trigeminal-nerve": {
+    "sections": [
+      {"h": "The three divisions", "list": ["Ophthalmic (V1): sensory. Leaves through the superior orbital fissure to the forehead, eye and nose.", "Maxillary (V2): sensory. Leaves through the foramen rotundum to the cheek, upper lip and upper teeth.", "Mandibular (V3): sensory and motor. Leaves through the foramen ovale to the lower face, lower teeth, tongue and chewing muscles."]},
+      {"h": "Nuclei in the brainstem", "list": ["Principal sensory nucleus, in the pons: light touch.", "Spinal nucleus, from the pons to the upper cervical cord: pain and temperature.", "Mesencephalic nucleus: position sense of the jaw. It is the only place where the cell bodies of primary sensory neurons lie inside the brain.", "Motor nucleus, in the pons: the chewing muscles."]},
+      {"h": "Pathway to the cortex", "p": "Fibres from the trigeminal ganglion enter the pons and synapse in the sensory nuclei. Most second-order fibres cross and climb to the ventral posteromedial (VPM) nucleus of the thalamus. From there the signal goes to the face area of the somatosensory cortex."},
+      {"h": "Why a vessel can cause trigeminal neuralgia", "p": "Near the brainstem the nerve is covered by central myelin, which has been measured up to 8.66 mm along the lateral side. This part is vulnerable to pressure from a vessel, most often the superior cerebellar artery. Contact alone does not prove the cause, because MRI also shows it in people without pain. The typical attacks must be present too."},
+      {"h": "Links with the facial nerve", "p": "The branches of the trigeminal and facial nerves join at many points in the face. A 2026 review mapped twenty such connections. They matter in facial surgery and in the return of function after nerve injury."}
+    ],
+    "sources": [
+      {"title": "Vrapciu et al. Trigeminal–Facial Nerve Anatomical Connections and Their Clinical Value: A Narrative Review. 2026", "url": "https://doi.org/10.3390/diagnostics16121855"},
+      {"title": "Turnbull et al. Feeding, Emotion, and the Brain Stem: The Interesting Case of the Mesencephalic Trigeminal Nucleus. 2025", "url": "https://doi.org/10.3390/brainsci16010061"},
+      {"title": "Triantafyllou et al. Clinical anatomy of neurovascular conflict involving the cranial nerves: An illustrative narrative review. 2026", "url": "https://doi.org/10.4329/wjr.128764"}
+    ],
+    "related": ["facial-nerve", "pons", "cavernous-sinus", "dura-mater", "medulla-oblongata", "vagus-nerve"]
+  },
+  "corpus-callosum": {
+    "sections": [
+      {"h": "Parts and what they connect", "list": ["Rostrum: the thin lower front end, reaching towards the anterior commissure.", "Genu: the front bend. Its fibres form the forceps minor to the frontal lobes.", "Body: motor and touch areas.", "Isthmus: the narrow part in front of the splenium.", "Splenium: the thick back end. Its fibres form the forceps major to the occipital lobes."]},
+      {"h": "A map of functions", "p": "Functional MRI shows an orderly map from front to back. Taste stimuli activate the front, movement the centre, touch the centre and back, and sound and vision the splenium. Fibre tracking finds the matching bundles in the same places."},
+      {"h": "Relation to the ventricles", "p": "The corpus callosum forms the roof of the frontal horn and body of the lateral ventricle. Fibres from the back of the body and the splenium turn down as the tapetum, a thin sheet in the lateral wall of the atrium and temporal horn."},
+      {"h": "Blood supply", "p": "Most of it is supplied by the pericallosal artery, from the anterior cerebral artery. The splenium has several sources: the anterior pericallosal artery, the posterior pericallosal (splenial) artery from the posterior cerebral artery, and an accessory posterior branch."},
+      {"h": "Splenium lesions", "p": "Small lesions limited to the splenium can be reversible. A damaged splenium can disconnect the hemispheres and cause confusion or reduced awareness."}
+    ],
+    "sources": [
+      {"title": "Blaauw et al. The splenium of the corpus callosum: embryology, anatomy, function and imaging with pathophysiological hypothesis. 2020", "url": "https://doi.org/10.1007/s00234-019-02357-z"},
+      {"title": "Fabri et al. Functional Topography of Human Corpus Callosum: An fMRI Mapping Study. 2013", "url": "https://doi.org/10.1155/2013/251308"},
+      {"title": "Gangal et al. Anatomy of corpus callosum and lateral ventricle: a fiber dissection study. 2026", "url": "https://doi.org/10.1097/MS9.0000000000005528"}
+    ],
+    "related": ["cingulate-gyrus", "caudate-nucleus", "choroid-plexus-of-the-lateral-ventricle", "thalamus", "internal-capsule", "pineal-body"]
+  },
+  "thalamus": {
+    "sections": [
+      {"h": "Main nuclei and their targets", "list": ["Anterior group: the limbic and memory circuit, to the cingulate cortex.", "Mediodorsal (MD): the prefrontal cortex.", "Ventral anterior and ventral lateral (VA, VL): motor signals from the basal ganglia and cerebellum to the motor cortex.", "Ventral posterior (VPL, VPM): sensation from the body and face to the somatosensory cortex.", "Lateral and medial geniculate bodies (LGN, MGN): vision and hearing.", "Pulvinar: visual attention and association cortex."]},
+      {"h": "Where is the thalamus?", "p": "The two thalami lie on each side of the third ventricle, above the hypothalamus. The posterior limb of the internal capsule is on the outer side, and the caudate nucleus lies along the upper outer edge. In many people a small bridge, the interthalamic adhesion, joins the two sides."},
+      {"h": "Blood supply", "list": ["Tuberothalamic (polar) artery, from the posterior communicating artery: the front.", "Paramedian (thalamoperforating) arteries, from the first part of the posterior cerebral artery: the medial part.", "Thalamogeniculate arteries, from the second part: the lateral part, with VPL and VPM.", "Posterior choroidal arteries: the pulvinar and the geniculate bodies."]},
+      {"h": "Artery of Percheron", "p": "In a rare variant, one trunk supplies the paramedian thalamus on both sides and the upper midbrain. If it is blocked, both thalami are damaged at once, with sudden drowsiness or coma."},
+      {"h": "Research note", "p": "Many studies agree on about 14 major nuclei, but the count depends on how finely they are divided. One MRI atlas built from the histology of 12 thalami outlined 26 nuclei, so that they can be measured in living people."}
+    ],
+    "sources": [
+      {"title": "Iglesias et al. A probabilistic atlas of the human thalamic nuclei combining ex vivo MRI and histology. 2018", "url": "https://doi.org/10.1016/j.neuroimage.2018.08.012"},
+      {"title": "Grodd et al. The anterior and medial thalamic nuclei and the human limbic system: tracing the structural connectivity using diffusion-weighted imaging. 2020", "url": "https://doi.org/10.1038/s41598-020-67770-4"},
+      {"title": "Morales-Roccuzzo et al. Posterior vascular anatomy of the encephalon: a comprehensive review. 2024", "url": "https://doi.org/10.1007/s00276-024-03358-1"}
+    ],
+    "related": ["hypothalamus", "internal-capsule", "caudate-nucleus", "cerebellum", "hippocampus", "cingulate-gyrus"]
+  },
+  "dura-mater": {
+    "sections": [
+      {"h": "Layers of the dura", "p": "Textbooks describe two layers. Current work recognises a third. The whole dura is on average about 0.3 to 0.6 mm thick.", "list": ["Periosteal layer: the lining of the inner skull, firmly attached at the sutures.", "Meningeal layer: the dense inner sheet that forms the dural folds.", "Dural border cell layer: a thin, weak inner zone next to the arachnoid, less than 10 micrometres thick."]},
+      {"h": "Folds and sinuses", "list": ["Falx cerebri: between the hemispheres, with the superior and inferior sagittal sinuses in its edges.", "Tentorium cerebelli: between the cerebrum and cerebellum, with the transverse sinuses at its attached edge.", "Falx cerebelli: between the cerebellar hemispheres.", "Diaphragma sellae: the roof over the pituitary gland."]},
+      {"h": "Blood supply", "p": "The middle meningeal artery is the main artery. It enters the skull through the foramen spinosum and runs between the dura and the bone, so a fracture of the temporal bone can tear it."},
+      {"h": "Nerve supply and headache", "p": "The trigeminal nerve supplies most of the dura above the tentorium. The upper cervical nerves and the vagus supply the posterior fossa. In the middle fossa, the nervus spinosus comes from the maxillary or mandibular division. A staining study found that it runs along the middle meningeal vein rather than the artery."},
+      {"h": "Why subdural haematomas form", "p": "There is no real space under healthy dura. The border cell layer is weak and can split, and blood then collects inside it. This helps to explain chronic subdural haematoma, where bleeding and inflammation build new membranes."}
+    ],
+    "sources": [
+      {"title": "Ishikawa et al. Anatomical and developmental insights into the dura mater: Implications for neurosurgery and endovascular therapy. 2026", "url": "https://doi.org/10.25259/SNI_472_2026"},
+      {"title": "Lee et al. Macroscopic Innervation of the Dura Mater Covering the Middle Cranial Fossa in Humans Correlated to Neurovascular Headache. 2017", "url": "https://doi.org/10.3389/fnana.2017.00127"}
+    ],
+    "related": ["trigeminal-nerve", "cavernous-sinus", "cerebellum", "vagus-nerve", "pituitary-gland", "internal-carotid-artery"]
+  },
+  "insula": {
+    "sections": [
+      {"h": "Gyri of the insula", "p": "The number varies. Some authors count up to five short gyri and three long ones.", "list": ["Anterior part: usually three short gyri (anterior, middle and posterior).", "Posterior part: usually two long gyri (anterior and posterior).", "The central sulcus of the insula separates the two parts.", "The limen insulae is the lower front edge, where the middle cerebral artery turns."]},
+      {"h": "Where is the insula?", "p": "The insula is the floor of the lateral (Sylvian) fissure. The frontal, parietal and temporal opercula cover it, and the limiting (circular) sulcus runs around its edge. Under its cortex, from outside to inside, lie the extreme capsule, claustrum, external capsule and putamen."},
+      {"h": "Blood supply", "p": "The M2 segment of the middle cerebral artery crosses the surface of the insula. Its short perforating branches supply the insula. Long perforators go deeper, to the corona radiata."},
+      {"h": "Surgical note", "p": "The two main ways to an insular tumour are through the Sylvian fissure or through the operculum. The first keeps the opercular cortex but means working between branches of the middle cerebral artery. Injury to the long perforators or the lenticulostriate arteries can cause weakness of the opposite side. The second short gyrus lies at the level of the genu of the internal capsule and the foramen of Monro, which makes it a useful landmark."}
+    ],
+    "sources": [
+      {"title": "Dziedzic et al. Anatomical aspects of the insula, opercula and peri-insular white matter for a transcortical approach to insular glioma resection. 2021", "url": "https://doi.org/10.1007/s10143-021-01602-5"},
+      {"title": "Isolan et al. Avoiding vascular complications in insular glioma surgery – A microsurgical anatomy study and critical reflections regarding intraoperative findings. 2022", "url": "https://doi.org/10.3389/fsurg.2022.906466"}
+    ],
+    "related": ["putamen", "amygdala", "internal-capsule", "cingulate-gyrus", "internal-carotid-artery", "thalamus"]
+  },
+  "pons": {
+    "sections": [
+      {"h": "Two parts of the pons", "list": ["Basilar (front) part: corticospinal fibres, the pontine nuclei and transverse fibres to the cerebellum.", "Tegmentum (back part): cranial nerve nuclei, the medial lemniscus, the reticular formation and the locus coeruleus."]},
+      {"h": "Cranial nerves of the pons", "list": ["Trigeminal (V): leaves the side of the pons.", "Abducens (VI): leaves at the groove between the pons and medulla, near the midline.", "Facial (VII) and vestibulocochlear (VIII): leave at the same groove, further to the side."]},
+      {"h": "Link between cortex and cerebellum", "p": "The pons is the main bridge from the cerebral cortex to the cerebellum.", "steps": ["Cortical fibres descend in the cerebral peduncle to the pontine nuclei.", "Fibres from the pontine nuclei cross the midline.", "They enter the opposite cerebellar hemisphere through the middle cerebellar peduncle."], "after": "This route is far larger in humans than in other mammals that have been compared."},
+      {"h": "Blood supply", "p": "The basilar artery runs along a groove on the front of the pons. In a study of 100 brainstems there were on average seven pontine arteries on both sides together. The authors sorted them into five types, from paramedian branches near the midline to long circumflex branches that curve around the side. Blockage of the small paramedian branches is a common cause of lacunar infarcts in the pons."}
+    ],
+    "sources": [
+      {"title": "Kwiatkowska et al. Anatomy of the pontine arteries and perforators of the basilar artery in humans. 2023", "url": "https://doi.org/10.1111/joa.13927"},
+      {"title": "Ruigrok et al. Anatomy of Cerebro-cerebellar Circuits in Motor Control. 2026", "url": "https://doi.org/10.1007/s12311-026-02081-4"},
+      {"title": "Morales-Roccuzzo et al. Posterior vascular anatomy of the encephalon: a comprehensive review. 2024", "url": "https://doi.org/10.1007/s00276-024-03358-1"}
+    ],
+    "related": ["medulla-oblongata", "cerebellum", "trigeminal-nerve", "facial-nerve", "internal-capsule", "substantia-nigra"]
+  },
+  "substantia-nigra": {
+    "sections": [
+      {"h": "Two parts", "list": ["Pars compacta: dopamine neurons with dark neuromelanin.", "Pars reticulata: GABA neurons, an output of the basal ganglia to the thalamus, superior colliculus and brainstem."]},
+      {"h": "Where is the substantia nigra?", "p": "It lies in the midbrain, between the cerebral peduncle in front and the red nucleus behind, on both sides. The subthalamic nucleus lies just above it. The ventral tegmental area, another group of dopamine neurons, lies next to its medial side."},
+      {"h": "Connections", "list": ["Nigrostriatal pathway: from the pars compacta to the caudate nucleus and putamen.", "Input to the pars reticulata: from the striatum (direct pathway) and the subthalamic nucleus.", "Output of the pars reticulata: to the thalamus, and to the superior colliculus for eye movements."]},
+      {"h": "Direct and indirect pathways", "p": "Dopamine from the pars compacta has two effects in the striatum. It excites the direct pathway through D1 receptors, which helps movement. It inhibits the indirect pathway through D2 receptors, which would hold movement back. When dopamine is lost, both changes make movement harder to start."},
+      {"h": "Research note", "p": "The nigra and the ventral tegmental area have no sharp border in primates. Diffusion MRI in 30 healthy older adults found a gradient: the dorsomedial region connects mostly with the ventral striatum (reward), and the ventrolateral region with the dorsal striatum (movement)."}
+    ],
+    "sources": [
+      {"title": "Chowdhury et al. Parcellation of the human substantia nigra based on anatomical connectivity to the striatum. 2013", "url": "https://doi.org/10.1016/j.neuroimage.2013.05.043"},
+      {"title": "Plantinga et al. Ultra-High Field MRI Post Mortem Structural Connectivity of the Human Subthalamic Nucleus, Substantia Nigra, and Globus Pallidus. 2016", "url": "https://doi.org/10.3389/fnana.2016.00066"}
+    ],
+    "related": ["putamen", "caudate-nucleus", "thalamus", "internal-capsule", "pons", "cerebellum"]
+  },
+  "internal-carotid-artery": {
+    "sections": [
+      {"h": "Segments C1 to C7", "p": "The Bouthillier system (1996) is the most widely used. It numbers the segments in the direction of blood flow.", "list": ["C1, cervical: in the neck, with no branches.", "C2, petrous: in the carotid canal of the temporal bone.", "C3, lacerum: above the foramen lacerum.", "C4, cavernous: inside the cavernous sinus.", "C5, clinoid: between the two dural rings.", "C6, ophthalmic: gives the ophthalmic and superior hypophyseal arteries.", "C7, communicating: gives the posterior communicating and anterior choroidal arteries, then divides."]},
+      {"h": "Main branches inside the skull", "list": ["Meningohypophyseal and inferolateral trunks: dura, posterior pituitary and nearby cranial nerves.", "Ophthalmic artery: the eye and orbit.", "Posterior communicating artery: the link to the posterior cerebral artery.", "Anterior choroidal artery: optic tract, internal capsule, hippocampus and choroid plexus.", "Anterior and middle cerebral arteries: the two end branches."]},
+      {"h": "Where it starts and ends", "p": "The artery starts where the common carotid divides, usually at the level of the upper border of the thyroid cartilage. It ends below the anterior perforated substance, beside the optic chiasm."},
+      {"h": "Surgical note", "p": "Different fields name the segments differently. Endoscopic surgeons use paraclival, parasellar and paraclinoid segments, because they see the artery from the nose. Another system, based on dissection and CT angiography of 648 arteries, uses eight segments. The dural rings matter most in practice: an aneurysm above the distal ring can bleed into the subarachnoid space."}
+    ],
+    "sources": [
+      {"title": "Ovalle Torres et al. The trinity of the internal carotid artery: Unifying terminologies of the main classifications to improve its surgical understanding. 2025", "url": "https://doi.org/10.25259/SNI_27_2025"},
+      {"title": "Abdulrauf et al. Proposed clinical internal carotid artery classification system. 2016", "url": "https://doi.org/10.4103/0974-8237.188412"},
+      {"title": "Giotta Lucifero et al. Microsurgical Neurovascular Anatomy of the Brain: The Anterior Circulation (Part I). 2021", "url": "https://doi.org/10.23750/abm.v92iS4.12116"}
+    ],
+    "related": ["cavernous-sinus", "optic-nerve", "pituitary-gland", "internal-capsule", "insula", "dura-mater"]
+  },
+  "caudate-nucleus": {
+    "sections": [
+      {"h": "Head, body and tail", "list": ["Head: the large front part. It bulges into the frontal horn of the lateral ventricle.", "Body: runs back along the ventricle, on the outer side of the thalamus.", "Tail: curves down and forward in the roof of the temporal horn, towards the amygdala."], "after": "The anterior limb of the internal capsule separates the head from the putamen. Bridges of grey matter cross it, which gives the striatum its striped look and its name."},
+      {"h": "Connections", "list": ["Input: the prefrontal and other association cortex, the thalamus, and dopamine from the substantia nigra.", "Output: the globus pallidus and the substantia nigra pars reticulata.", "From there the loop returns to the cortex through the thalamus."]},
+      {"h": "Blood supply", "list": ["Recurrent artery of Heubner and other medial striate branches of the anterior cerebral artery: the lower front part of the head.", "Lenticulostriate arteries of the middle cerebral artery: much of the head and body.", "Anterior and posterior choroidal arteries: the tail and nearby parts."]},
+      {"h": "Recurrent artery of Heubner in numbers", "p": "A meta-analysis found this artery in 97.5% of hemispheres. It arose most often from the A2 segment (42.2%) or from the junction with the anterior communicating artery (41.6%). On average it was 22.8 mm long and 0.76 mm wide. Almost a quarter of people had more than one. Surgeons look for it when they clip an aneurysm of the anterior communicating artery."},
+      {"h": "Functional map", "p": "Resting-state MRI shows that the dorsal parts of the striatum work with areas for thinking, and the ventral parts with areas for emotion."}
+    ],
+    "sources": [
+      {"title": "Osiowski et al. The prevalence and anatomy of recurrent artery of Heubner: a meta analysis with neurosurgical considerations. 2024", "url": "https://doi.org/10.1007/s00701-024-06327-0"},
+      {"title": "Jung et al. Unravelling the Intrinsic Functional Organization of the Human Striatum: A Parcellation and Connectivity Study Based on Resting-State fMRI. 2014", "url": "https://doi.org/10.1371/journal.pone.0106768"}
+    ],
+    "related": ["putamen", "thalamus", "internal-capsule", "substantia-nigra", "corpus-callosum", "choroid-plexus-of-the-lateral-ventricle"]
+  },
+  "optic-nerve": {
+    "sections": [
+      {"h": "Four parts of the optic nerve", "list": ["Intraocular: the optic disc, where the fibres leave the eye.", "Intraorbital: the longest part, with a slight curve that lets the eye move.", "Intracanalicular: inside the optic canal of the sphenoid bone, with the ophthalmic artery.", "Intracranial: from the canal to the optic chiasm."]},
+      {"h": "The visual pathway", "p": "The optic nerve is the first part of the way from the eye to the cortex.", "steps": ["Optic nerve: all fibres from one eye.", "Optic chiasm: fibres from the nasal half of each retina cross.", "Optic tract: fibres for the opposite half of the visual field.", "Lateral geniculate body of the thalamus.", "Optic radiation to the primary visual cortex."]},
+      {"h": "Blood supply", "list": ["Optic nerve head: mostly the short posterior ciliary arteries.", "Behind the eye: small pial arteries from the ophthalmic artery and its branches.", "The central retinal artery enters the nerve and supplies the inner retina."], "after": "All of these come from the ophthalmic artery, a branch of the internal carotid. In the orbit it crosses over the nerve in about 83% of cases and under it in 17%."},
+      {"h": "Why the optic canal matters", "p": "Inside the canal the nerve is fixed to the dura by fibrous bands that carry small vessels. A fracture of the canal can tear these bands, and the nerve then loses its blood supply. Swelling in this narrow space can also press on the nerve."}
+    ],
+    "sources": [
+      {"title": "Karti et al. Vascular supply of the eye: clinical anatomy. 2024", "url": "https://doi.org/10.51329/mehdiophthal1509"},
+      {"title": "Engin et al. A systematic review of the surgical anatomy of the orbital apex. 2020", "url": "https://doi.org/10.1007/s00276-020-02573-w"}
+    ],
+    "related": ["internal-carotid-artery", "pituitary-gland", "thalamus", "cavernous-sinus", "hypothalamus", "dura-mater"]
+  },
+  "facial-nerve": {
+    "sections": [
+      {"h": "Segments of the facial nerve", "list": ["Cisternal: from the brainstem to the internal acoustic meatus.", "Meatal: inside the internal acoustic meatus, with the vestibulocochlear nerve.", "Labyrinthine: the shortest and narrowest part, to the geniculate ganglion.", "Tympanic: along the medial wall of the middle ear, above the oval window.", "Mastoid: down to the stylomastoid foramen.", "Extratemporal: in the parotid gland."], "after": "In a study of 50 temporal bones the labyrinthine segment was on average 4.1 mm long, the tympanic 9.3 mm and the mastoid 12.8 mm."},
+      {"h": "Branches inside the temporal bone", "list": ["Greater petrosal nerve: tear gland and glands of the nose and palate.", "Nerve to the stapedius: damps loud sound.", "Chorda tympani: taste from the front two-thirds of the tongue, and the submandibular and sublingual glands."]},
+      {"h": "Five branches in the face", "p": "In the parotid gland the nerve divides into the temporal, zygomatic, buccal, marginal mandibular and cervical branches. The pattern varies a lot from person to person, and the branches often join each other."},
+      {"h": "Why Bell's palsy hits a narrow point", "p": "The labyrinthine segment fills most of its bony canal. When the nerve swells there, it is pressed against the bone. This is one explanation for the weakness in Bell's palsy."},
+      {"h": "Surgical note", "p": "The bony canal was open in the tympanic segment in 3 of the 50 bones (6%), and this was the most common site of variation. An uncovered nerve is easier to injure in ear surgery. At the brainstem, pressure from a vessel, most often AICA, can cause hemifacial spasm."}
+    ],
+    "sources": [
+      {"title": "Kalaiarasi et al. Anatomical Features of Intratemporal Course of Facial Nerve and its Variations. 2018", "url": "https://doi.org/10.7759/cureus.3085"},
+      {"title": "Łabętowicz et al. The Facial Nerve in Contemporary Surgery: Anatomical Variability, Pathology-Induced Distortion, and Functional Preservation. 2026", "url": "https://doi.org/10.3390/jcm15145622"},
+      {"title": "Vrapciu et al. Trigeminal–Facial Nerve Anatomical Connections and Their Clinical Value: A Narrative Review. 2026", "url": "https://doi.org/10.3390/diagnostics16121855"},
+      {"title": "Aslan et al. Transmastoid exposure of the labyrinthine segment of the facial nerve: an anatomical study. 2023", "url": "https://doi.org/10.1016/j.bjorl.2021.07.002"}
+    ],
+    "related": ["trigeminal-nerve", "pons", "vagus-nerve", "medulla-oblongata", "cerebellum", "cavernous-sinus"]
+  },
+  "internal-capsule": {
+    "sections": [
+      {"h": "Parts and the fibres they carry", "list": ["Anterior limb: frontopontine fibres, and fibres between the thalamus and the frontal cortex.", "Genu: corticobulbar fibres to the cranial nerve nuclei.", "Posterior limb: corticospinal fibres, and sensory fibres from the thalamus to the cortex.", "Retrolenticular part: the optic radiation.", "Sublenticular part: the auditory radiation."]},
+      {"h": "Order of the motor fibres", "p": "Motor fibres in the posterior limb follow a body map: face in front, then arm, then leg behind. Because all of them pass through a few millimetres of tissue, a very small infarct can weaken the whole opposite side of the body."},
+      {"h": "Blood supply", "list": ["Lenticulostriate arteries of the middle cerebral artery: the upper part of the limbs.", "Recurrent artery of Heubner, from the anterior cerebral artery: the lower part of the anterior limb.", "Anterior choroidal artery, from the internal carotid: the lower half of the posterior limb and the retrolenticular part. It also reaches the genu."]},
+      {"h": "Anterior choroidal artery stroke", "p": "A block of this artery can give a classic triad on the opposite side of the body: weakness, loss of sensation and loss of half of the visual field. Many patients have only part of it."},
+      {"h": "Surgical note", "p": "The posterior limb runs beside the ventral intermediate (VIM) nucleus of the thalamus, a target of deep brain stimulation for tremor. Current that spreads into the capsule causes muscle contractions. A bright band seen on one type of MRI matches the motor fibres and may help surgeons keep a safe distance."}
+    ],
+    "sources": [
+      {"title": "Morales-Roccuzzo et al. A primer to vascular anatomy of the brain: an overview on anterior compartment. 2024", "url": "https://doi.org/10.1007/s00276-024-03359-0"},
+      {"title": "Giotta Lucifero et al. Microsurgical Neurovascular Anatomy of the Brain: The Anterior Circulation (Part I). 2021", "url": "https://doi.org/10.23750/abm.v92iS4.12116"},
+      {"title": "Patriat et al. “PICS”: a novel patient-specific landmark for thalamic surgical interventions in the posterior limb of the internal capsule signal. 2025", "url": "https://doi.org/10.3389/fnhum.2025.1707031"},
+      {"title": "Osiowski et al. The prevalence and anatomy of recurrent artery of Heubner: a meta analysis with neurosurgical considerations. 2024", "url": "https://doi.org/10.1007/s00701-024-06327-0"}
+    ],
+    "related": ["thalamus", "putamen", "caudate-nucleus", "pons", "medulla-oblongata", "corpus-callosum"]
+  },
+  "choroid-plexus-of-the-lateral-ventricle": {
+    "sections": [
+      {"h": "Where is the choroid plexus?", "p": "In the lateral ventricle it runs along the floor of the central part and continues into the temporal horn. It is absent from the frontal and occipital horns. It passes through the interventricular foramen to the roof of the third ventricle. The fourth ventricle has its own plexus."},
+      {"h": "Structure", "list": ["Core: loose connective tissue with fenestrated (leaky) capillaries.", "Surface: one layer of cuboidal epithelial cells with microvilli.", "Tight junctions between the epithelial cells form the blood-CSF barrier."]},
+      {"h": "How it makes cerebrospinal fluid", "p": "The epithelium moves ions from the blood side to the ventricle with pumps and transporters, and water follows. Measured human production is about 0.35 to 0.37 ml per minute, a little over 500 ml a day. An adult holds about 150 ml, so the fluid is renewed three to four times a day."},
+      {"h": "Blood supply", "list": ["Anterior choroidal artery, from the internal carotid: the temporal horn.", "Lateral posterior choroidal arteries, from the posterior cerebral artery: the body and atrium.", "Medial posterior choroidal arteries: the third ventricle.", "AICA and PICA: the fourth ventricle."]},
+      {"h": "Research note", "p": "The classic view that water simply follows an osmotic gradient is under debate. The plexus can secrete fluid even against a gradient, which suggests that transporters carry water together with ions. In monkeys, removal of both lateral plexuses lowered production by about 30%, so the plexuses of the other ventricles, and perhaps other tissue, also make fluid."}
+    ],
+    "sources": [
+      {"title": "MacAulay et al. Cerebrospinal fluid production by the choroid plexus: a century of barrier research revisited. 2022", "url": "https://doi.org/10.1186/s12987-022-00323-1"},
+      {"title": "Liu et al. Measurements of cerebrospinal fluid production: a review of the limitations and advantages of current methodologies. 2022", "url": "https://doi.org/10.1186/s12987-022-00382-4"},
+      {"title": "Hubert et al. Clinical Imaging of Choroid Plexus in Health and in Brain Disorders: A Mini-Review. 2019", "url": "https://doi.org/10.3389/fnmol.2019.00034"},
+      {"title": "Morales-Roccuzzo et al. Posterior vascular anatomy of the encephalon: a comprehensive review. 2024", "url": "https://doi.org/10.1007/s00276-024-03358-1"}
+    ],
+    "related": ["hippocampus", "thalamus", "corpus-callosum", "caudate-nucleus", "cerebellum", "pineal-body"]
+  },
+  "cingulate-gyrus": {
+    "sections": [
+      {"h": "Regions of the cingulate cortex", "p": "Brodmann divided the gyrus into a front and a back part. Current models use four regions.", "list": ["Anterior cingulate (ACC): emotion, motivation and autonomic control.", "Midcingulate (MCC): choice of action, response to pain, and motor areas.", "Posterior cingulate (PCC, areas 23 and 31): memory and self-related thought.", "Retrosplenial cortex (areas 29 and 30): memory and spatial orientation."]},
+      {"h": "Where is the cingulate gyrus?", "p": "It curves around the corpus callosum on the inner side of each hemisphere. The callosal sulcus separates it from the corpus callosum below, and the cingulate sulcus separates it from the frontal lobe above. Behind the splenium it narrows into the isthmus and continues into the parahippocampal gyrus."},
+      {"h": "The cingulum bundle", "p": "The cingulum is the white matter inside the gyrus. It links the orbitofrontal cortex with the parietal and temporal lobes, and short fibres join and leave it along the way. It is also part of the memory circuit between the anterior thalamus, the cingulate cortex and the hippocampal region."},
+      {"h": "Seizures from the anterior cingulate", "p": "A review of 93 patients describes a typical picture: strong emotion, autonomic signs and striking behaviour, while awareness is often kept. A turned-down mouth, called the chapeau de gendarme, and laughter can also point to this region."},
+      {"h": "Surgical note", "p": "The anterior cingulate is a target for pain that does not respond to other treatment, by cingulotomy or deep brain stimulation. The aim is to lower the suffering that goes with pain, more than the sensation itself."}
+    ],
+    "sources": [
+      {"title": "Kollenburg et al. The cingulum: anatomy, connectivity and what goes beyond. 2025", "url": "https://doi.org/10.1093/braincomms/fcaf048"},
+      {"title": "Chassoux et al. Ictal semiology in anterior cingulate epilepsy: A systematic review. 2025", "url": "https://doi.org/10.1002/epd2.70066"}
+    ],
+    "related": ["corpus-callosum", "hippocampus", "thalamus", "amygdala", "insula", "caudate-nucleus"]
+  },
+  "putamen": {
+    "sections": [
+      {"h": "Where is the putamen?", "p": "The putamen lies deep to the insula. From outside to inside the order is insula, extreme capsule, claustrum, external capsule, putamen, globus pallidus and internal capsule. In front and below it joins the head of the caudate nucleus at the nucleus accumbens."},
+      {"h": "Connections", "list": ["Input: motor, premotor and somatosensory cortex, and dopamine from the substantia nigra.", "Output: the globus pallidus and the substantia nigra pars reticulata.", "The loop returns to the motor areas through the thalamus (VA and VL)."]},
+      {"h": "Front and back of the putamen", "p": "The two ends do different work. In resting-state MRI the front part is linked with areas for thinking and the back part with motor areas. In Parkinson disease the back part usually loses dopamine first, which fits the early movement signs."},
+      {"h": "Blood supply", "p": "The lenticulostriate arteries, thin branches of the middle cerebral artery, supply most of the putamen. The recurrent artery of Heubner supplies its front part. These vessels leave a large artery directly and have few links with each other, so they suffer from high blood pressure and a blocked branch causes a lacunar infarct."},
+      {"h": "Research note", "p": "7 Tesla MRI can show these arteries in living people. In 137 adults aged 21 to 68, the number of visible branches fell and the vessels looked shorter with age. A smaller putamen went with fewer visible branches. This is a link, not proof of cause."}
+    ],
+    "sources": [
+      {"title": "Wei et al. Morphological characteristics of lenticulostriate arteries in a large age-span population: Results from 7T TOF-MRA. 2022", "url": "https://doi.org/10.3389/fneur.2022.944863"},
+      {"title": "Schnerr et al. Pulsatility of Lenticulostriate Arteries Assessed by 7 Tesla Flow MRI—Measurement, Reproducibility, and Applicability to Aging Effect. 2017", "url": "https://doi.org/10.3389/fphys.2017.00961"},
+      {"title": "Jung et al. Unravelling the Intrinsic Functional Organization of the Human Striatum: A Parcellation and Connectivity Study Based on Resting-State fMRI. 2014", "url": "https://doi.org/10.1371/journal.pone.0106768"},
+      {"title": "Osiowski et al. The prevalence and anatomy of recurrent artery of Heubner: a meta analysis with neurosurgical considerations. 2024", "url": "https://doi.org/10.1007/s00701-024-06327-0"}
+    ],
+    "related": ["caudate-nucleus", "substantia-nigra", "internal-capsule", "insula", "thalamus", "amygdala"]
+  },
+  "cavernous-sinus": {
+    "sections": [
+      {"h": "What passes through the cavernous sinus", "list": ["Inside the sinus: the internal carotid artery with its sympathetic plexus, and the abducens nerve (VI).", "In the lateral wall, from top to bottom: the oculomotor (III), trochlear (IV), ophthalmic (V1) and maxillary (V2) nerves."], "after": "The mandibular division (V3) does not pass through it."},
+      {"h": "Venous connections", "list": ["Inflow: the superior and inferior ophthalmic veins, the sphenoparietal sinus and the superficial middle cerebral vein.", "Outflow: the superior and inferior petrosal sinuses, then the internal jugular vein.", "Side to side: the intercavernous sinuses around the pituitary gland.", "To the face: through the ophthalmic veins and the pterygoid venous plexus, a route for infection."]},
+      {"h": "Blood supply of the nerves", "p": "Two branches of the cavernous carotid feed the nerves. In a cadaver study the meningohypophyseal trunk was present in every specimen and the inferolateral trunk in 85%. The first part of the oculomotor nerve was fed by the inferolateral trunk in 85% and by the tentorial artery in 15%. Surgeons and interventional radiologists protect these small vessels to avoid double vision."},
+      {"h": "Why the abducens nerve is often hit first", "p": "The abducens nerve runs inside the sinus beside the carotid artery, while the other nerves are held in the wall. An aneurysm of the cavernous carotid therefore often weakens outward movement of the eye first."},
+      {"h": "Surgical note", "p": "Different approaches show different parts of the sinus. The endoscopic route through the upper eyelid can expose the whole lateral wall without entering the sinus. The position of the nerves around a tumour guides the choice."}
+    ],
+    "sources": [
+      {"title": "Najera et al. Blood Supply of Cranial Nerves Passing Through the Cavernous Sinus: An Anatomical Study and Its Implications for Microsurgical and Endoscopic Cavernous Sinus Surgery. 2021", "url": "https://doi.org/10.3389/fonc.2021.702574"},
+      {"title": "Corvino et al. A New Perspective on the Cavernous Sinus as Seen through Multiple Surgical Corridors: Anatomical Study Comparing the Transorbital, Endonasal, and Transcranial Routes and the Relative Coterminous Spatial Regions. 2023", "url": "https://doi.org/10.3390/brainsci13081215"},
+      {"title": "Karti et al. Vascular supply of the eye: clinical anatomy. 2024", "url": "https://doi.org/10.51329/mehdiophthal1509"}
+    ],
+    "related": ["internal-carotid-artery", "pituitary-gland", "trigeminal-nerve", "optic-nerve", "dura-mater", "facial-nerve"]
+  }
+}
