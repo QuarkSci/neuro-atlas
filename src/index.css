@@ -2399,4 +2399,33 @@ html.kb .ai-panel, html.kb .search-panel { bottom: calc(var(--kb) + 8px); }
   .tool-strip { width: min(100%, 460px); }
   .planes-panel, .planes-panel.left, .planes-panel.beside { right: auto; left: var(--low-l); max-height: calc(100dvh - 130px); }
   html.kb .sheet.ai-panel, html.kb .sheet.search-panel { top: auto; }
+  /* About 150px stay above the keyboard: they go to what is typed and what comes of it. */
+  html.kb .search-panel .search-note { display: none; }
+  html.kb .ai-panel :is(.ai-head, .ai-modes, .ai-context:not(.ai-limit), .ai-lab-strip, .ai-model) { display: none; }
+  html.kb .ai-panel .ai-composer { flex-flow: row wrap; align-items: flex-end; margin-bottom: 8px; padding: 5px 6px; }
+  html.kb .ai-panel .ai-attachments { width: 100%; }
+  html.kb .ai-panel .ai-composer textarea { flex: 1; min-width: 0; max-height: 52px; padding: 5px 8px; }
+
+  /* The quiz takes the whole width, with its answers two by two; the title and the way on stay in sight. */
+  .qz .qz-card { width: 100%; }
+  .qz-head { position: sticky; top: 0; z-index: 3; padding: 8px 18px 6px; background: var(--background); }
+  .qz-body { flex: none; overflow: visible; padding-top: 4px; }
+  .qz-setup { gap: 10px; padding-top: 0; }
+  .qz-setup .qz-muted { margin: 0; }
+  .qz-setup .qz-group > span { width: 104px; }
+  .qz-options { display: grid; grid-template-columns: 1fr 1fr; }
+  .qz-keys { display: none; }
+  /* Against the card, not the scrolling page: in sight however long the question is. */
+  .qz-ask:has(.qz-actions) { padding-bottom: 48px; }
+  .qz-ask .qz-actions { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0; padding: 8px 20px; background: var(--background); }
+
+  /* The three scans stand whole on the page. A finger scrolls it over them too, a tap moves the cross. */
+  .mv-card > .morph-body { padding-top: 0; }
+  .mv-head { position: sticky; top: 0; z-index: 3; margin: 0 -20px; padding: 6px 20px 4px; background: var(--background); }
+  .mv-tools { margin: 4px 0 8px; }
+  .mv-planes.four { grid-template-columns: repeat(4, 1fr); }
+  .mv-planes:not(.four) { grid-template-columns: 376fr 376fr 444fr; width: min(100%, calc((100dvh - 146px) * 2.56 + 24px)); margin-inline: auto; }
+  .mv-view { touch-action: pan-y; }
+
+  .sv-trace-bar { padding-inline: 18px; }
 }

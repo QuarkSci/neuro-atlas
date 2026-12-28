@@ -2152,8 +2152,8 @@ export class BrainScene {
     const top = ins.top + 14,
       bottom = h - Math.min(ins.bottom, 78) - 14
     rows.sort((a, b) => a.y - b.y)
-    // More levels than one column has room for: they share two or three, so none runs under the dock or off the page.
-    const cols = Math.min(3, Math.ceil((rows.length * PH) / Math.max(PH, bottom - top)))
+    // More levels than one column has room for: they share two or three (four on a phone on its side), so none runs under the dock or off the page.
+    const cols = Math.min(isPhone() ? 4 : 3, Math.ceil((rows.length * PH) / Math.max(PH, bottom - top)))
     const place = () => {
       rows.forEach((r, i) => {
         r.y = Math.max(r.y, top, i >= cols ? rows[i - cols].y + PH : top)
@@ -2188,6 +2188,12 @@ export class BrainScene {
       const raw = rows.map((r) => r.x)
       const wide = raw.map((_, i) => (right ? Math.max : Math.min)(...near(raw, i)))
       rows.forEach((r, i) => (r.x = near(wide, i).reduce((a, b) => a + b, 0) / 3))
+    }
+    if (isPhone()) {
+      // A narrow page ends before the column does: what would be cut off steps in; shared columns move together.
+      const out = (r: { x: number }) => (right ? Math.max(0, r.x + PW - w) : Math.max(0, PW - r.x))
+      const most = cols > 1 ? Math.max(...rows.map(out)) : 0
+      for (const r of rows) r.x += (right ? -1 : 1) * (most || out(r))
     }
     for (const r of rows) {
       const [ax, ay] = r.at
