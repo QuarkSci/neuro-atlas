@@ -27,6 +27,8 @@ export interface Morph {
   source: HTMLElement | null
   /** How readily the two bodies flow together, CSS px; 0 once the drop has let go. */
   neck: number
+  /** A bump that stays on its source: how far its glass reaches down inside it, CSS px, so that only its top is an outline. */
+  sink?: number
 }
 
 /** Panels on the move, by element. */
@@ -152,8 +154,8 @@ export interface MoverOptions {
 }
 
 export interface Mover {
-  /** Head for open or closed, from wherever the panel is now. */
-  go(open: boolean): void
+  /** Head for open or closed, from wherever the panel is now. `atOnce`: be there without travelling. */
+  go(open: boolean, atOnce?: boolean): void
   /** The open panel was given other content: flow from the size it had to the new one. */
   reshape(): void
   stop(): void
@@ -356,9 +358,9 @@ export function createMover(panel: HTMLElement, body: HTMLElement, o: MoverOptio
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
   return {
-    go(open) {
+    go(open, atOnce) {
       const moving = steppers.has(step)
-      if (calm()) {
+      if (atOnce || calm()) {
         goal = open ? 1 : 0
         tall.at = wide.at = goal
         if (open) {

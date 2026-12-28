@@ -106,7 +106,16 @@ export function CorridorPanel() {
   const targetName = ready ? l(ready.to) : co.targetId ? name(co.targetId) : point(co.target)
 
   return (
-    <MorphPanel open={open} from="corridor" follow className={`inspector corridor-panel ${folded ? 'folded' : ''}`} role="complementary" aria-label={t.coTitle} shape={`${folded}`}>
+    <MorphPanel
+      open={open}
+      from="corridor"
+      follow
+      sheet={() => setMode('explode')}
+      className={`inspector corridor-panel ${folded ? 'folded' : ''}`}
+      role="complementary"
+      aria-label={t.coTitle}
+      shape={`${folded}`}
+    >
       <header className="co-head">
         <div>
           <h2>{ready ? l(ready.name) : co.auto && co.targetId ? l(AUTO.title(name(co.targetId))) : t.coOwn}</h2>
@@ -117,7 +126,7 @@ export function CorridorPanel() {
         <button className="icon-button co-fold" onClick={fold} aria-expanded={!folded} aria-label={folded ? t.lsUnfold : t.lsFold} title={folded ? t.lsUnfold : t.lsFold}>
           {folded ? <ChevronsUpDown size={16} /> : <ChevronsDownUp size={16} />}
         </button>
-        <button className="icon-button" onClick={() => setMode('explode')} aria-label={t.close} title={t.close}>
+        <button className="icon-button sheet-x" onClick={() => setMode('explode')} aria-label={t.close} title={t.close}>
           <X size={17} />
         </button>
       </header>

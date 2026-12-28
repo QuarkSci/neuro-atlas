@@ -46,6 +46,8 @@ import { questionsLeft } from '@/ai/atlas/server'
 import { AtlasAccountCard, AtlasSignIn, BrainLimit, LimitBar, ModelButton, PrivacyLink, useQuotaRefresh } from './AtlasAccount'
 import { useShallow } from 'zustand/react/shallow'
 import { useEscape } from '@/ui/useEscape'
+import { makeWay } from './room'
+import { isPhone, useSheet } from './phone'
 
 const TX = {
   title: { en: 'AI tutor', uz: 'AI yordamchi' },
@@ -196,7 +198,15 @@ export function AIPanel() {
   useEscape(open, () => setOpen(false))
 
   return (
-    <MorphPanel open={open} from="ai" keep className={`ai-panel ${lab ? 'dark lab' : ''}`} role="complementary" aria-label={l(TX.title)}>
+    <MorphPanel
+      open={open}
+      from="ai"
+      keep
+      sheet={() => useAI.setState({ open: false })}
+      className={`ai-panel ${lab ? 'dark lab' : ''}`}
+      role="complementary"
+      aria-label={l(TX.title)}
+    >
       <header className="ai-head">
         <span className="ai-title">
           {chatting ? <RoomSwitch /> : <Sparkles size={16} />}
@@ -217,7 +227,7 @@ export function AIPanel() {
           >
             {!ATLAS_AI ? <KeyRound size={15} /> : account ? <span className="ai-avatar small">{account.name.charAt(0).toUpperCase()}</span> : <CircleUserRound size={17} />}
           </button>
-          <button className="icon-button" onClick={() => setOpen(false)} aria-label={l(TX.close)} title={l(TX.close)}>
+          <button className="icon-button sheet-x" onClick={() => setOpen(false)} aria-label={l(TX.close)} title={l(TX.close)}>
             <X size={16} />
           </button>
         </span>
@@ -265,8 +275,16 @@ function Chat() {
     const el = list.current
     if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 120) el.scrollTop = el.scrollHeight
   }, [messages.length, last, busy, env])
+  // Folding to its low height the phone's sheet cuts off the end of the answer: go there once it stands.
+  const low = useSheet((s) => s.snap === 'low')
   useEffect(() => {
-    if (open) input.current?.focus()
+    if (!open || !low || !isPhone()) return
+    const id = window.setTimeout(() => list.current?.scrollTo({ top: list.current.scrollHeight }), 430)
+    return () => clearTimeout(id)
+  }, [open, low])
+  useEffect(() => {
+    // On a touch screen that would bring up the keyboard over half the page: it waits for a tap on the box.
+    if (open && !matchMedia('(pointer: coarse)').matches) input.current?.focus()
   }, [open])
 
   const submit = () => {
@@ -359,7 +377,7 @@ function Message({ m, last }: { m: ChatMessage; last?: boolean }) {
       {m.actions && m.actions.length > 0 && (
         <div className="ai-actions">
           {m.actions.map((x, i) => (
-            <button key={i} className={`ai-action ${x.ok ? '' : 'failed'}`} onClick={() => redo(x.call)} title={l(TX.redo)}>
+            <button key={i} className={`ai-action ${x.ok ? '' : 'failed'}`} onClick={() => (redo(x.call), makeWay(x.call.name))} title={l(TX.redo)}>
               {x.ok ? <Check size={11} /> : <TriangleAlert size={11} />} {x.text}
             </button>
           ))}

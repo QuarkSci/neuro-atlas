@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 import { createMover, named, type Mover, type MoverOptions } from './morph'
+import { SheetGrip, makeRoomSoon } from './SheetGrip'
+import { firstSnap, isPhone, useSheet } from './phone'
 
 interface Props extends HTMLAttributes<HTMLDivElement>, Pick<MoverOptions, 'follow' | 'at' | 'whole' | 'plain'> {
   open: boolean
@@ -14,14 +16,19 @@ interface Props extends HTMLAttributes<HTMLDivElement>, Pick<MoverOptions, 'foll
   /** Gives access to the element itself. */
   panelRef?: RefObject<HTMLElement | null>
   bodyClass?: string
+  /** On a phone this panel is a page of the one bottom sheet; called when the sheet is pulled shut (true: it cannot be). */
+  sheet?: (() => void) | true
   children?: ReactNode
 }
+
+/** The page the phone's sheet shows now. */
+let sheetNow: HTMLElement | null = null
 
 /** While closing, a name that exists on the page wins (a card folding into another button); otherwise the one it was opened with. */
 const closingFrom = (now: string, before: Props['from']) => (named(now) ? now : before)
 
 /** A glass panel that grows out of a button and, on close, pours back into it before it leaves the page. */
-export function MorphPanel({ open, from, follow, at, whole, plain, keep, shape, onGone, panelRef, children, className = '', bodyClass = '', style, ...rest }: Props) {
+export function MorphPanel({ open, from, follow, at, whole, plain, keep, shape, onGone, panelRef, sheet, children, className = '', bodyClass = '', style, ...rest }: Props) {
   const [mounted, setMounted] = useState(open || !!keep)
   const panel = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
@@ -71,9 +78,29 @@ export function MorphPanel({ open, from, follow, at, whole, plain, keep, shape, 
         button?.focus({ preventScroll: true })
       }
     } else el.inert = false
-    if (open || was.current) mover.current?.go(open)
+    // On a phone one page of the sheet gives way to another in place: no pouring in and out of buttons.
+    let instead = false
+    if (sheet && isPhone()) {
+      const other = [...document.querySelectorAll<HTMLElement>('.sheet.open')].filter((o) => o !== el).sort((a, b) => +b.matches('.ai-panel') - +a.matches('.ai-panel'))[0] ?? null
+      if (!el.matches('.ai-panel') && other?.matches('.ai-panel')) {
+        // Opened by the tutor behind its own page: nothing of it is seen until that page closes.
+        instead = true
+      } else if (open) {
+        instead = !!sheetNow && sheetNow !== el
+        useSheet.setState({ snap: firstSnap(el) })
+        sheetNow = el
+      } else if (sheetNow === el || !sheetNow) {
+        instead = !!other && was.current
+        sheetNow = other
+        if (other) useSheet.setState({ snap: firstSnap(other) })
+      } else instead = was.current
+      el.classList.toggle('swapped', instead && open)
+      makeRoomSoon()
+    }
+    if (open || was.current) mover.current?.go(open, instead)
     else el.style.visibility = 'hidden'
     was.current = open
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `sheet` only says that the panel is one
   }, [open, mounted])
 
   const lastShape = useRef(shape)
@@ -85,8 +112,9 @@ export function MorphPanel({ open, from, follow, at, whole, plain, keep, shape, 
   if (!mounted) return null
   const h = held.current
   return (
-    <div ref={panel} className={`${h.className} glass morph ${open ? 'open' : ''}`} aria-hidden={!open} style={h.style} {...rest}>
+    <div ref={panel} className={`${h.className} ${sheet ? 'sheet' : ''} glass morph ${open ? 'open' : ''}`} aria-hidden={!open} style={h.style} {...rest}>
       <div ref={body} className={`morph-body ${h.bodyClass}`}>
+        {sheet && <SheetGrip onDismiss={sheet === true ? undefined : sheet} />}
         {h.children}
       </div>
     </div>

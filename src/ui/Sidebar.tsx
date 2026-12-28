@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { ChevronRight, Eye, EyeOff, GraduationCap, ListChecks, ScanLine, X } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { ACTIVE_SYSTEMS, ALL_SYSTEM_IDS, LAYERS, LEAF_PARTS } from '@/data'
@@ -16,47 +16,9 @@ import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
 import { MorphPanel } from './MorphPanel'
 
-/** Distance the sheet must be pulled down before release dismisses it (phone). */
-const DISMISS_PX = 90
-
 const CORTEX: SystemId[] = ['telencephalon', 'sulci']
 const DEEP: SystemId[] = ['basal-ganglia', 'diencephalon', 'brainstem', 'cerebellum', 'ventricles', 'white-matter', 'cranial-nerves']
 const populated = (ids: SystemId[]) => ids.filter((id) => ALL_SYSTEM_IDS.includes(id))
-
-/**
- * iOS sheet behaviour for the phone layout: the grabber drags the sheet down
- * only, and a release past `DISMISS_PX` closes it instead of springing back.
- */
-function useSheetDrag(onDismiss: () => void) {
-  const [dy, setDy] = useState(0)
-  const start = useRef<number | null>(null)
-
-  const onPointerDown = useCallback((e: React.PointerEvent<HTMLElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return
-    e.preventDefault()
-    start.current = e.clientY
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }, [])
-
-  const onPointerMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
-    if (start.current === null) return
-    setDy(Math.max(0, e.clientY - start.current))
-  }, [])
-
-  const end = useCallback(() => {
-    if (start.current === null) return
-    start.current = null
-    setDy((d) => {
-      if (d <= DISMISS_PX) return 0
-      // It pours away from where the finger let go; `reset` once it is gone.
-      onDismiss()
-      return d
-    })
-  }, [onDismiss])
-
-  const reset = useCallback(() => setDy(0), [])
-  return { dy, reset, handleProps: { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: end } }
-}
 
 /** Atlas tab: what is shown — quick sets, atlas layers, and every system with its switch. */
 function AtlasList() {
@@ -136,6 +98,9 @@ function AtlasList() {
           </button>
           <button onClick={() => showOnly([])} aria-label={t.hideAll} title={t.hideAll}>
             <EyeOff size={15} />
+          </button>
+          <button className="foot-see" onClick={() => useAtlas.getState().setSidebar(false)}>
+            {t.seeOnBrain}
           </button>
         </span>
       </div>
@@ -220,26 +185,14 @@ function TopicList() {
 /**
  * The left sidebar (iPadOS pattern): the wordmark, then the contents of the
  * current tab — what the atlas shows, or the study topics. A floating glass
- * column on wide screens, a bottom sheet with a grabber on a phone.
+ * column on wide screens, a page of the bottom sheet on a phone.
  */
 export function Sidebar() {
   const t = useT()
   const { sidebar, setSidebar, mode, setAboutOpen } = useAtlas()
   const close = useCallback(() => setSidebar(false), [setSidebar])
-  const { dy, reset, handleProps } = useSheetDrag(close)
   return (
-    <MorphPanel
-      open={sidebar}
-      from="sidebar"
-      follow
-      keep
-      onGone={reset}
-      className="sidebar"
-      style={{ '--sheet-dy': `${dy}px` } as React.CSSProperties}
-      role="complementary"
-      aria-label={t.sidebar}
-    >
-      <div className="sheet-grabber" {...handleProps} />
+    <MorphPanel open={sidebar} from="sidebar" follow keep sheet={close} className="sidebar" role="complementary" aria-label={t.sidebar}>
       <header className="side-head">
         <button className="side-mark" data-opens="about" onClick={() => setAboutOpen(true)} aria-label={t.about} title={t.about}>
           <QuarkMark size={27} />
@@ -250,7 +203,7 @@ export function Sidebar() {
             {t.title} · {t.metaPieces(LEAF_PARTS.length)}
           </span>
         </div>
-        <button className="sheet-round" onClick={close} aria-label={t.close}>
+        <button className="sheet-round sheet-x" onClick={close} aria-label={t.close}>
           <X size={17} />
         </button>
       </header>

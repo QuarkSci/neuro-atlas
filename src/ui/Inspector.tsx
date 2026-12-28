@@ -73,6 +73,7 @@ export function Inspector() {
       follow
       // It comes out of the structure that was tapped, and goes back into that structure wherever it is by then.
       at={() => activeScene()?.screenPoint(selected) ?? null}
+      sheet={() => setInspectorOpen(false)}
       className="inspector"
       role="complementary"
       aria-label={heading}
@@ -93,7 +94,7 @@ export function Inspector() {
                 <CornerLeftUp size={13} /> {t.partOf} <strong>{l(parent.name)}</strong>
               </button>
             )}
-            <button className="icon-button" style={{ position: 'absolute', top: 10, right: 8 }} onClick={() => setInspectorOpen(false)} aria-label={t.close}>
+            <button className="icon-button sheet-x" style={{ position: 'absolute', top: 10, right: 8 }} onClick={() => setInspectorOpen(false)} aria-label={t.close}>
               <X size={17} />
             </button>
           </div>

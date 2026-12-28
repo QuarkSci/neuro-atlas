@@ -85,7 +85,7 @@ export function LessonPanel() {
   useEscape(!!ls && !!lesson, () => setLesson(null))
 
   // The same element open and closed, so the card can pour away after the lesson is gone from the store.
-  const card = { from: 'lesson sidebar', follow: true, className: `lesson-panel ${folded ? 'folded' : ''}`, shape: folded ? 'folded' : 'full' }
+  const card = { from: 'lesson sidebar', follow: true, sheet: () => setLesson(null), className: `lesson-panel ${folded ? 'folded' : ''}`, shape: folded ? 'folded' : 'full' }
   if (!ls || !lesson || !step) return <MorphPanel {...card} open={false} />
   const last = lesson.step === ls.steps.length - 1
   const next = LESSONS[LESSONS.indexOf(ls) + 1]
@@ -111,7 +111,7 @@ export function LessonPanel() {
           <button className="icon-button" onClick={fold} aria-label={folded ? t.lsUnfold : t.lsFold} title={folded ? t.lsUnfold : t.lsFold} aria-expanded={!folded}>
             {folded ? <ChevronsUpDown size={16} /> : <ChevronsDownUp size={16} />}
           </button>
-          <button className="icon-button" onClick={() => setLesson(null)} aria-label={t.lsAll} title={t.lsAll}>
+          <button className="icon-button sheet-x" onClick={() => setLesson(null)} aria-label={t.lsAll} title={t.lsAll}>
             <X size={16} />
           </button>
         </div>

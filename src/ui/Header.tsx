@@ -1,6 +1,6 @@
 import { MorphPanel } from './MorphPanel'
 import { useEffect, useRef, useState } from 'react'
-import { Box, Check, Ellipsis, Eye, Info, ShieldCheck, Languages, Palette, SunMoon, Sun, PanelLeft, RotateCw, Search, Slice, Sparkles } from 'lucide-react'
+import { Box, Brain, Check, Ellipsis, Eye, GraduationCap, Info, ShieldCheck, Languages, Palette, SunMoon, Sun, PanelLeft, RotateCw, Search, Slice, Sparkles } from 'lucide-react'
 import { LEAF_PARTS } from '@/data'
 import { useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
@@ -14,6 +14,8 @@ import type { ColorBasis } from '@/data/colours'
 import { useAI } from '@/ai/useAI'
 import { HandsMenuItem, OrButton } from '@/ui/simulator'
 import { useEscape } from '@/ui/useEscape'
+import { isLowPhone, isPhone, usePhone, useSheet } from './phone'
+import { setSnap } from './SheetGrip'
 
 const BASES: ColorBasis[] = ['structure', 'system', 'lobe', 'supply']
 
@@ -46,6 +48,66 @@ export function Identity() {
  * one of those.
  */
 export function TabBar() {
+  return usePhone() ? <PhoneTabs /> : <WideTabs />
+}
+
+/**
+ * The phone's four sections. Each one is a page of the bottom sheet; pressed again, it puts the sheet away.
+ * While a tool of the dock is unfolded they are out of sight below the edge.
+ */
+function PhoneTabs() {
+  const t = useT()
+  const { mode, setMode, sidebar, setSidebar, panel, setPanel, lesson } = useAtlas()
+  const ai = useAI((s) => s.open)
+  const tool = useSheet((s) => s.tool)
+  const tabsRef = useRef<HTMLDivElement>(null)
+  const blobRef = useRef<HTMLSpanElement>(null)
+  useLens(tabsRef, blobRef, '.tab')
+  const search = panel === 'search'
+  const at = ai ? 'ai' : search ? 'search' : mode === 'learn' ? 'learn' : 'atlas'
+  const leave = () => {
+    if (ai) useAI.setState({ open: false })
+    if (search) setPanel(null)
+  }
+  const atlas = () => {
+    if (at === 'atlas') return setSidebar(!sidebar)
+    leave()
+    if (mode === 'learn') {
+      setSidebar(false)
+      setMode('explode')
+    }
+  }
+  const learn = () => {
+    if (at === 'learn') return setSidebar(!sidebar)
+    leave()
+    if (mode !== 'learn') setMode('learn')
+    // A lesson under way is what the reader comes back to; otherwise the topics.
+    if (mode !== 'learn' || !lesson) setSidebar(true)
+  }
+  // Standing low beside what it has just shown, the tutor first comes back to its full height.
+  const tutor = () => (ai && !isLowPhone() && useSheet.getState().snap === 'low' ? setSnap('full') : useAI.getState().toggle())
+  const tabs = [
+    { id: 'atlas', label: t.tabAtlas, icon: <Brain size={19} />, run: atlas, opens: mode === 'learn' ? undefined : 'sidebar' },
+    { id: 'learn', label: t.tabLearn, icon: <GraduationCap size={19} />, run: learn, opens: mode === 'learn' ? 'topics sidebar' : undefined },
+    { id: 'search', label: t.tabSearch, icon: <Search size={19} />, run: () => setPanel('search'), opens: 'search' },
+    { id: 'ai', label: 'AI', icon: <Sparkles size={19} />, run: tutor, opens: 'ai' },
+  ]
+  return (
+    <nav className={`tab-bar phone-tabs glass lens ${tool ? 'away' : ''}`} aria-label={t.tools} inert={tool}>
+      <div className="tab-group" role="tablist" aria-label={t.modeTabs} ref={tabsRef}>
+        <span className="lens-blob" ref={blobRef} aria-hidden />
+        {tabs.map((x) => (
+          <button key={x.id} role="tab" data-opens={x.opens} className={`tab ${at === x.id ? 'active' : ''}`} aria-selected={at === x.id} onClick={x.run}>
+            {x.icon}
+            <span>{x.label}</span>
+          </button>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
+function WideTabs() {
   const t = useT()
   const { mode, setMode, sidebar, setSidebar, panel, setPanel } = useAtlas()
   const tabsRef = useRef<HTMLDivElement>(null)
@@ -164,7 +226,7 @@ export function ViewGroup() {
         </button>
         <button
           data-opens="ai"
-          className={`bar-icon ${aiOpen ? 'active' : ''}`}
+          className={`bar-icon ai-entry ${aiOpen ? 'active' : ''}`}
           onClick={() => {
             setOpen(null)
             toggleAI()
@@ -195,7 +257,7 @@ export function ViewGroup() {
             slideCutAway()
             setView(v)
             // On a phone the menu lies over the model it is turning.
-            if (matchMedia('(max-width: 767px)').matches) setOpen(null)
+            if (isPhone()) setOpen(null)
           }}
         />
       </MorphPanel>

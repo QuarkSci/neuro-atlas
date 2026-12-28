@@ -1,3 +1,4 @@
+import { PAGES, isLowPhone } from '@/ui/phone'
 import { Glide, type Pose } from './glide'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -95,6 +96,8 @@ export interface SceneSnapshot {
 }
 
 export interface SceneCallbacks {
+  /** Every tap, before it picks anything; true when it is used up. */
+  onTap?: () => boolean
   onSelect: (id: string | null) => void
   onHover: (id: string | null) => void
   onError: (message: string) => void
@@ -910,7 +913,7 @@ export class BrainScene {
   }
 
   private isMobile() {
-    return this.host.clientWidth < 768
+    return this.host.clientWidth < 768 && !isLowPhone()
   }
 
   /**
@@ -943,7 +946,8 @@ export class BrainScene {
       const dock = root.querySelector('.bottom-dock')
       if (dock) {
         const r = dock.getBoundingClientRect()
-        if (r.width > 0) grow('bottom', hostRect.bottom - r.top + 16)
+        // Unfolded on a phone, the tool stands where the sections were.
+        if (r.width > 0 && !root.querySelector('.tool-strip.open')) grow('bottom', hostRect.bottom - r.top + 16)
       }
       if (mobile) {
         // Panels are bottom sheets or a top strip on narrow screens.
@@ -951,17 +955,19 @@ export class BrainScene {
         const systems = root.querySelector('.sidebar.open')
         const search = root.querySelector('.search-panel.open')
         const lesson = root.querySelector('.lesson-panel.open')
-        for (const el of [inspector, systems, lesson, root.querySelector('.planes-panel.beside.open'), root.querySelector('.ai-panel.open')]) {
+        for (const el of [inspector, systems, search, lesson, root.querySelector('.planes-panel.beside.open'), root.querySelector('.ai-panel.open')]) {
           if (!el) continue
           const r = restRect(el)
-          if (r.width > 0 && overlapsH(r)) grow('bottom', hostRect.bottom - r.top + gap)
-        }
-        if (search) {
-          const r = restRect(search)
-          if (r.width > 0) grow('top', r.bottom - hostRect.top + gap)
+          if (r.width === 0 || !overlapsH(r)) continue
+          // A sheet at its full height is read instead of the model: the model waits where the low height leaves it.
+          const css = getComputedStyle(el)
+          const low = parseFloat(css.getPropertyValue('--sheet-low'))
+          if (!low) grow('bottom', hostRect.bottom - r.top + gap)
+          else if (!el.matches(PAGES)) grow('bottom', hostRect.bottom - r.bottom + low + gap)
         }
       } else {
-        const systems = root.querySelector('.sidebar.open')
+        const low = isLowPhone()
+        const systems = !low && root.querySelector('.sidebar.open')
         if (systems) {
           const r = restRect(systems)
           if (r.width > 0 && overlapsV(r)) grow('left', r.right - hostRect.left + gap)
@@ -973,6 +979,9 @@ export class BrainScene {
           root.querySelector('.lesson-panel.open'),
           root.querySelector('.planes-panel.beside.open'),
           root.querySelector('.ai-panel.open'),
+          // On a phone lying on its side every panel stands at the right edge.
+          low && root.querySelector('.sidebar.open'),
+          low && root.querySelector('.search-panel.open'),
         ]) {
           if (!el) continue
           const r = restRect(el)
@@ -999,6 +1008,29 @@ export class BrainScene {
     return { x: r.left + ((c.x + 1) * r.width) / 2, y: r.top + ((1 - c.y) * r.height) / 2 }
   }
 
+  /** Zoom of the free space the picture was last framed for (phones only). */
+  private roomZoom = 0
+
+  /** How far a unit sphere must stand to fill the space `insets` leave free. */
+  private zoomFor(insets: Insets) {
+    const w = this.host.clientWidth,
+      h = this.host.clientHeight
+    const half = T.MathUtils.degToRad(this.camera.fov / 2)
+    const v = half * (Math.max(80, h - insets.top - insets.bottom) / h)
+    const across = Math.atan(Math.tan(half) * this.camera.aspect) * (Math.max(150, w - insets.left - insets.right) / w)
+    // A brain seen from the side is wider than it is high: a little more is kept free across.
+    return Math.max(1 / Math.sin(v), 1.1 / Math.sin(across))
+  }
+
+  /** On a phone a panel leaves so little that the picture has to shrink with the space, and grow back with it; the reader's own zoom is kept. */
+  private roomScale(insets: Insets) {
+    if (!this.isMobile()) return 1
+    const zoom = this.zoomFor(insets)
+    const k = this.roomZoom ? zoom / this.roomZoom : 1
+    this.roomZoom = zoom
+    return k
+  }
+
   /**
    * Move the orbit pivot onto `centre` and carry the camera the same way, so
    * the view neither swings nor changes distance — the point simply settles
@@ -1006,12 +1038,23 @@ export class BrainScene {
    */
   private pivotTo(centre: T.Vector3, animate: boolean) {
     const delta = centre.clone().sub(this.controls.target)
-    const { left, right } = this.insets()
+    const insets = this.insets()
+    const { left, right, top, bottom } = insets
+    const scale = this.roomScale(insets)
     const y = this.glide?.goal.offset[1] ?? this.camera.view?.offsetY ?? 0
-    // On a phone the card is a sheet across the whole width: nothing to step aside for.
-    const offset: [number, number] | undefined = this.isMobile() ? undefined : [(right - left) / 2, y]
-    if (delta.lengthSq() < 1e-6 && (!offset || Math.abs(offset[0] - (this.camera.view?.offsetX ?? 0)) < 2)) return
-    this.goTo(this.camera.position.clone().add(delta), centre, animate, offset)
+    // On a phone the card is a sheet across the whole width: the structure rises into the space above it.
+    const offset: [number, number] = this.isMobile() ? [0, (bottom - top) / 2] : [(right - left) / 2, y]
+    if (
+      delta.lengthSq() < 1e-6 &&
+      Math.abs(scale - 1) < 0.01 &&
+      Math.abs(offset[0] - (this.camera.view?.offsetX ?? 0)) < 2 &&
+      Math.abs(offset[1] - (this.camera.view?.offsetY ?? 0)) < 2
+    )
+      return
+    // From where the camera is heading, if it is on its way: a second pick must not freeze half a zoom.
+    const reach = this.camera.position.clone().sub(this.controls.target)
+    if (scale !== 1) reach.setLength((this.glide && !this.glide.released ? this.glide.goal.distance : reach.length()) * scale)
+    this.goTo(centre.clone().add(reach), centre, animate, offset)
   }
 
   /**
@@ -1037,6 +1080,7 @@ export class BrainScene {
     this.controls.maxDistance = Math.max(3000, distance * 3)
     const dir = view instanceof T.Vector3 ? view : this.viewDirection(view)
     this.lastFit = { distance, target: centre.clone() }
+    this.roomZoom = this.zoomFor(insets)
     this.goTo(centre.clone().addScaledVector(dir, distance), centre, animate, offset)
   }
 
@@ -1073,15 +1117,22 @@ export class BrainScene {
     this.camera.setViewOffset(w, h, x, y, w, h)
   }
 
-  /** The AI panel came or went: slide the picture into the width that is left. Direction and distance stay the reader's own. */
+  /**
+   * A panel came, went or (on a phone) changed its height: slide the picture into the room that is left. Direction and
+   * distance stay the reader's own.
+   */
   makeRoom() {
-    // The operating room keeps its own frame; on a phone the panel covers the lower part and the view stays put.
-    if (this.orActive || this.isMobile() || !this.framedOnce) return
-    const { left, right } = this.insets()
-    const x = (right - left) / 2
+    // The operating room keeps its own frame.
+    if (this.orActive || !this.framedOnce) return
+    const mobile = this.isMobile()
+    const insets = this.insets()
+    const { left, right, top, bottom } = insets
+    const scale = this.roomScale(insets)
     const goal = this.glide && !this.glide.released ? this.glide.goal : this.pose()
-    if (Math.abs((this.glide?.goal ?? goal).offset[0] - x) < 2) return
-    this.glide = new Glide(this.pose(), { ...goal, offset: [x, goal.offset[1]] }, this.glide)
+    const offset: [number, number] = mobile ? [0, (bottom - top) / 2] : [(right - left) / 2, goal.offset[1]]
+    const now = (this.glide?.goal ?? goal).offset
+    if (Math.abs(scale - 1) < 0.01 && Math.abs(now[0] - offset[0]) < 2 && Math.abs(now[1] - offset[1]) < 2) return
+    this.glide = new Glide(this.pose(), { ...goal, distance: goal.distance * scale, offset }, this.glide)
     this.fly = null
     this.dirty = true
   }
@@ -1368,6 +1419,7 @@ export class BrainScene {
   private onCancel = (e: PointerEvent) => this.tap.cancel(e.pointerId)
   private onUp = (e: PointerEvent) => {
     if (!this.tap.up(e.pointerId, e.clientX, e.clientY)) return
+    if (this.cb.onTap?.()) return
     const rect = this.host.getBoundingClientRect()
     if (this.tapOverride?.(e.clientX - rect.left, e.clientY - rect.top)) return
     const level = this.pickLevel(e.clientX - rect.left, e.clientY - rect.top, e.pointerType === 'touch' ? 14 : 7)

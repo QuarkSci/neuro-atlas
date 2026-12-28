@@ -59,6 +59,7 @@ uniform float uRadius, uDpr, uOpacity, uDeep;
 // The body a panel is pouring out of: the two are one shape while uNeck > 0.
 uniform vec4 uRect2; uniform float uRadius2, uNeck; uniform vec4 uTone2;
 uniform vec4 uTone;    // pull, lift, chroma, rim light
+uniform vec4 uLine;    // hairline just outside the outline: colour and strength
 
 const float IOR = 1.5;
 const float BODY = 0.9;
@@ -103,7 +104,11 @@ void main() {
     deep *= h;
     tone = mix(uTone2, uTone, h);
   }
-  if (sd > 1.0) discard;
+  if (sd > 1.0) {
+    if (uLine.a <= 0.0 || sd > 1.0 + uDpr) discard;
+    gl_FragColor = vec4(mix(frame(px), uLine.rgb, uLine.a * uOpacity * clamp(0.5 + 0.75 * uDpr - sd, 0.0, 1.0)), 1.0);
+    return;
+  }
 
   // Round shoulder y = sqrt(1 - u^2), bent by Snell's law, then the ray crosses the body.
   float bezel = min(half_ * 0.95, 26.0 * uDpr);
@@ -132,7 +137,7 @@ void main() {
   c += tone.w * (edge * pow(facing, 3.0) + 0.22 * glow * facing);
 
   float cover = clamp(0.5 - sd, 0.0, 1.0) * uOpacity;
-  gl_FragColor = vec4(mix(frame(px), c, cover), 1.0);
+  gl_FragColor = vec4(mix(mix(frame(px), uLine.rgb, uLine.a * uOpacity), c, cover), 1.0);
 }`
 
 /**
@@ -146,6 +151,8 @@ const TONE = {
   'dark-deep': [0.74, 0.07, 0.62, 0.4],
   'light-deep': [0.64, 0.64, 0.8, 0.35],
 } as const
+const DARK_LINE = [0, 0, 0, 0.3] as const
+const LIGHT_LINE = [0.11, 0.16, 0.27, 0.2] as const
 /** Frost of the panels, CSS px, as `--lg-frost`. */
 const FROST = 14
 /** The frost is computed at a quarter of the frame. */
@@ -162,6 +169,8 @@ interface Pane {
   /** The glass this one is growing out of, drawn together with it. */
   source?: Pane
   neck?: number
+  /** Draw the hairline around the outline that a single element gets from CSS. */
+  line?: boolean
 }
 
 export class GlassPass {
@@ -221,6 +230,7 @@ export class GlassPass {
         uRadius2: { value: 0 },
         uNeck: { value: 0 },
         uTone2: { value: new T.Vector4() },
+        uLine: { value: new T.Vector4() },
       },
     })
     this.quad = new FullScreenQuad(this.lens)
@@ -268,14 +278,29 @@ export class GlassPass {
       if (node.classList.contains('lg-over') !== over.has(node)) node.classList.toggle('lg-over', over.has(node))
       if (!over.has(node)) this.panes.push(pane)
     }
-    for (const [node, { source, neck }] of morphs) {
+    const joined = new Set<HTMLElement>()
+    for (const [node, { source, neck, sink }] of morphs) {
       const pane = found.find((f) => f.node === node)?.pane
       const from = source && found.find((f) => f.node === source)?.pane
       if (!pane || !from || neck < 0.5 || over.has(node) || over.has(source) || !this.panes.includes(from)) continue
+      if (sink) {
+        // Slid down into its source there is nothing left of the bump; on its way there the flare shrinks with it.
+        const out = from.y - pane.y
+        joined.add(node)
+        if (out < 1) {
+          this.panes.splice(this.panes.indexOf(pane), 1)
+          continue
+        }
+        pane.h += sink
+        pane.neck = Math.min(neck, Math.max(0.5, out))
+        pane.line = true
+        joined.add(source)
+      } else pane.neck = neck
       pane.source = from
-      pane.neck = neck
       this.panes.splice(this.panes.indexOf(from), 1)
     }
+    // One body has one outline, and the glass draws it: the rims of the two elements would show as a seam.
+    for (const { node } of found) if (node.classList.contains('joined') !== joined.has(node)) node.classList.toggle('joined', joined.has(node))
     this.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
     const key = this.theme + this.panes.map((p) => [p.x, p.y, p.w, p.h, p.r, p.o, p.neck ?? 0].map((v) => v.toFixed(2)).join()).join('|')
     if (key === this.key) return false
@@ -336,6 +361,8 @@ export class GlassPass {
       u.uOpacity.value = p.o
       u.uDeep.value = p.deep ? 1 : 0
       u.uTone.value.fromArray(TONE[p.deep ? (`${this.theme}-deep` as const) : this.theme])
+      u.uLine.value.set(...(this.theme === 'dark' ? DARK_LINE : LIGHT_LINE))
+      if (!p.line) u.uLine.value.w = 0
       const s = p.source ?? p
       u.uNeck.value = (p.neck ?? 0) * k
       put(u.uRect2.value, s)

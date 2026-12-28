@@ -23,7 +23,7 @@ export function About() {
   useEscape(aboutOpen, () => setAboutOpen(false))
   return (
     <MorphDialog open={aboutOpen} from="about" backdrop="about-backdrop" onDismiss={() => setAboutOpen(false)} className={`about-panel ${side.current.at}`} aria-label={t.about}>
-      <button className="icon-button" style={{ position: 'absolute', top: 14, right: 14 }} onClick={() => setAboutOpen(false)} aria-label={t.close}>
+      <button className="icon-button sheet-x" style={{ position: 'absolute', top: 14, right: 14 }} onClick={() => setAboutOpen(false)} aria-label={t.close}>
         <X size={18} />
       </button>
       <div className="eyebrow">{t.aboutEyebrow}</div>

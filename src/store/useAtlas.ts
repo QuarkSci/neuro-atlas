@@ -1,3 +1,4 @@
+import { isPhone } from '@/ui/phone'
 import type { CutTone } from '@/data/mriVolume'
 import type { StrokeKind } from '@/data/strokeMri'
 import { TOPICS } from '@/data/topics'
@@ -212,9 +213,6 @@ const initialColorMode = (): ColorMode => {
   } catch {}
   return 'real'
 }
-
-/** On a phone the sidebar is a bottom sheet that covers the model, so it must step aside. */
-const isPhone = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
 
 const initialSidebar = (): boolean => {
   try {

@@ -1,3 +1,4 @@
+import { spentTap, tapNothing, tapOutside, touchModel } from '@/ui/phone'
 import { useEffect, useRef } from 'react'
 import { LEAF_PARTS, PART_BY_ID } from '@/data'
 import type { LayerId } from '@/data/types'
@@ -128,6 +129,7 @@ export function SceneView() {
       return need
     }
 
+    el.addEventListener('pointerdown', touchModel, true)
     const initial = store.getState()
     const firstLayers = [...neededLayers(initial)]
     const firstParts = LEAF_PARTS.filter((p) => firstLayers.includes(p.layer))
@@ -135,8 +137,16 @@ export function SceneView() {
       .then((geometries) => {
         if (cancelled) return
         scene = new BrainScene(el, geometries, {
+          onTap: tapOutside,
           onSelect: (id) => {
+            // This touch has just folded the dock's tool on a phone.
+            if (spentTap()) return
             const s = store.getState()
+            if (!id) {
+              // A miss must not throw away a quiz, and first puts away what the last tap named; a card also drops its selection below.
+              const busy = s.lesson && (s.lessonPick || LESSON_BY_ID.get(s.lesson.id)?.steps[s.lesson.step]?.quiz)
+              if (tapNothing(`${busy ? '.lesson-panel, ' : ''}${s.isolate ? '.none' : '.inspector:not(.corridor-panel)'}`)) return
+            }
             // In a lesson a tap answers the quiz / names the structure; it does not open the inspector.
             if (s.mode === 'learn' && s.lesson) {
               s.setLessonPick(id)
@@ -198,6 +208,7 @@ export function SceneView() {
     })
     return () => {
       cancelled = true
+      el.removeEventListener('pointerdown', touchModel, true)
       unsubscribe()
       unsubscribeMri()
       unsubscribeAI()

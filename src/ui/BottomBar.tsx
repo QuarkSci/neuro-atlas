@@ -33,6 +33,8 @@ import { useTissueName } from './CorridorPanel'
 import { useStroke } from '@/store/useStroke'
 import { ARTERIES, STROKE_TEXT, bandsOf, place, routeLength } from '@/data/stroke'
 import { MorphPanel } from './MorphPanel'
+import { morphs } from './morph'
+import { foldedByTouch, usePhone, useSheet } from './phone'
 import { useEscape } from '@/ui/useEscape'
 
 /** Half the knob's width — the travel of a range input is inset by this much at both ends. */
@@ -329,11 +331,43 @@ function ShellList({ shells }: { shells: ShownShell[] }) {
  * A tool of the dock: at rest a small pill that says what it is and where it
  * stands; pressed, the pill itself swells into the full strip. The strip stays
  * while the model is turned or tapped, and folds back with its arrow or Escape.
+ *
+ * On a phone the pill is a small bump on the bar of sections. The strip takes the bar's place, the bar slides out of
+ * sight, and the next touch on the model brings it back.
  */
 function DockTool({ open, setOpen, name, pill, strip, shape }: { open: boolean; setOpen: (v: boolean) => void; name: string; pill: ReactNode; strip: ReactNode; shape: string }) {
   const t = useT()
   const btn = useRef<HTMLButtonElement>(null)
+  const phone = usePhone()
   useEscape(open, () => setOpen(false))
+
+  useEffect(() => {
+    if (!phone || !open) return
+    useSheet.setState({ tool: true })
+    const touch = (e: PointerEvent) => {
+      if (!(e.target as Element).closest?.('.scene')) return
+      setOpen(false)
+      // Where a tap on the model means something to the tool itself, it still counts.
+      const { mode } = useAtlas.getState()
+      foldedByTouch(mode === 'explode' || mode === 'peel')
+    }
+    window.addEventListener('pointerdown', touch, true)
+    return () => {
+      window.removeEventListener('pointerdown', touch, true)
+      useSheet.setState({ tool: false })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setOpen is a state setter
+  }, [phone, open])
+
+  // The bump and the bar are drawn as one body of glass.
+  useEffect(() => {
+    const el = btn.current
+    const bar = document.querySelector<HTMLElement>('.phone-tabs')
+    if (!phone || open || !el || !bar) return
+    morphs.set(el, { source: bar, neck: 14, sink: 20 })
+    return () => void morphs.delete(el)
+  }, [phone, open])
+
   return (
     <>
       <button ref={btn} className="dock-pill glass lens" onClick={() => setOpen(true)} aria-expanded={open} aria-label={name} title={name}>
@@ -569,7 +603,10 @@ function CutDock({ id }: { id: string }) {
 function LearnDock() {
   const t = useT()
   const { sectionCut, lesson, sidebar, setSidebar } = useAtlas()
+  const phone = usePhone()
   if (sectionCut) return <CutDock id={sectionCut} />
+  // On a phone the lesson's sheet has its own way through the steps, and the section itself opens the topics.
+  if (phone) return null
   if (lesson) return <LessonDock />
   if (sidebar) return null
   return (
@@ -584,5 +621,7 @@ function LearnDock() {
 /** The one control under the model; what it holds follows the current tab. */
 export function BottomBar() {
   const mode = useAtlas((s) => s.mode)
-  return <div className="bottom-dock">{mode === 'learn' ? <LearnDock /> : <AtlasDock />}</div>
+  // These tools are used together with their card: the bump stays in reach under the phone's sheet.
+  const keep = useAtlas((s) => s.mode === 'corridor' || s.mode === 'stroke' || !!s.sectionCut)
+  return <div className={`bottom-dock ${keep ? 'keep' : ''}`}>{mode === 'learn' ? <LearnDock /> : <AtlasDock />}</div>
 }

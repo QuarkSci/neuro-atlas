@@ -17,8 +17,9 @@ type Result = SearchResult
 
 export function SearchPanel({ open }: { open: boolean }) {
   const t = useT()
+  const setPanel = useAtlas((s) => s.setPanel)
   return (
-    <MorphPanel open={open} from="search" className="search-panel" role="search" aria-label={t.findPart}>
+    <MorphPanel open={open} from="search" sheet={() => setPanel(null)} className="search-panel" role="search" aria-label={t.findPart}>
       <SearchBody />
     </MorphPanel>
   )
@@ -32,7 +33,8 @@ function SearchBody() {
   const [cursor, setCursor] = useState(0)
   const input = useRef<HTMLInputElement>(null)
 
-  useEffect(() => input.current?.focus({ preventScroll: true }), [])
+  // On a touch screen focus would bring up the keyboard over the list: it waits for a tap on the field.
+  useEffect(() => void (!matchMedia('(pointer: coarse)').matches && input.current?.focus({ preventScroll: true })), [])
 
   const results = useMemo<Result[]>(() => {
     const q = normalise(query)
@@ -73,7 +75,7 @@ function SearchBody() {
     <>
       <div className="panel-heading">
         <span>{t.findPart}</span>
-        <button className="icon-button" onClick={() => setPanel(null)} aria-label={t.close}>
+        <button className="icon-button sheet-x" onClick={() => setPanel(null)} aria-label={t.close}>
           <X size={18} />
         </button>
       </div>

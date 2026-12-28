@@ -19,6 +19,7 @@ import { Credit, Footer, HoverLabel, Loading } from '@/ui/Overlays'
 import { AIPanel } from '@/ui/AIPanel'
 import { SimulatorLayers } from '@/ui/simulator'
 import { keepRoom } from '@/ui/room'
+import { watchKeyboard } from '@/ui/phone'
 import { TextIndex } from '@/ui/TextIndex'
 import { CONCEPT_BY_ID, conceptLeafIds } from '@/data'
 import { completeGoogleLogin, completeOpenRouterLogin, useAI } from '@/ai/useAI'
@@ -51,6 +52,7 @@ export default function App() {
   }, [setPanel])
 
   useEffect(keepRoom, [])
+  useEffect(watchKeyboard, [])
 
   // Back from Google (#id_token=) or from openrouter.ai (?code=): finish the sign-in.
   useEffect(() => {

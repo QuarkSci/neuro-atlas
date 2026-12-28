@@ -33,7 +33,16 @@ export function StrokePanel() {
   const lost = part && here ? lossOf(part, here) : null
   const branches = Object.entries(a.branches)
   return (
-    <MorphPanel open={open} from="stroke" follow className="inspector corridor-panel stroke-panel" role="complementary" aria-label={l(S.title)} shape="stroke">
+    <MorphPanel
+      open={open}
+      from="stroke"
+      follow
+      sheet={() => setMode('explode')}
+      className="inspector corridor-panel stroke-panel"
+      role="complementary"
+      aria-label={l(S.title)}
+      shape="stroke"
+    >
       <header className="co-head">
         <div>
           <h2>{l(a.name)}</h2>
@@ -41,7 +50,7 @@ export function StrokePanel() {
             {l(S.tab)}, {l(artery === 'ba' ? S.both : side === 'left' && a.group === 'front' ? S.leftNote : side === 'left' ? { en: 'left side', uz: 'chap tomon' } : S.rightNote)}
           </p>
         </div>
-        <button className="icon-button" onClick={() => setMode('explode')} aria-label={t.close} title={t.close}>
+        <button className="icon-button sheet-x" onClick={() => setMode('explode')} aria-label={t.close} title={t.close}>
           <X size={17} />
         </button>
       </header>

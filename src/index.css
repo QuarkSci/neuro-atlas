@@ -249,14 +249,6 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
  */
 
 
-/*
- * The systems list is an iPhone-style sheet: a card that springs up from
- * below with a grabber at the top; dragging that grabber down dismisses it
- * (see useSheetDrag). `--sheet-dy` is the live drag distance.
- */
-.sheet-grabber { height: 14px; margin: 0 -13px; cursor: grab; touch-action: none; user-select: none; position: relative; }
-.sheet-grabber:active { cursor: grabbing; }
-.sheet-grabber::after { content: ''; position: absolute; top: 5px; left: 50%; width: 44px; height: 4px; border-radius: 2px; background: color-mix(in oklab, var(--ink) 28%, transparent); transform: translateX(-50%); }
 .sheet-head { display: flex; align-items: center; gap: 10px; height: 42px; }
 .sheet-title { flex: 1; text-align: center; font-size: 14.5px; font-weight: 600; letter-spacing: -0.2px; }
 .sheet-round { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--foreground); background: var(--fa-fill); flex-shrink: 0; }
@@ -905,7 +897,8 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .glass.morph { display: flex; flex-direction: column; padding: 0; overflow: hidden; animation: none; }
 .morph-body { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; }
 .morph.morphing { will-change: width, height, left, top; }
-.lg-gl .glass.pouring:not(.lg-over) { box-shadow: none; }
+.lg-gl .glass.pouring:not(.lg-over), .lg-gl .glass.dock-pill.joined { box-shadow: none; }
+.lg-gl .glass.phone-tabs.joined { box-shadow: var(--lg-drop); }
 /* A card over a dimmed page of its own colour needs an edge while it is on its way. */
 .sv-card.morphing { box-shadow: var(--lg-rim), 0 18px 60px rgba(0, 0, 0, 0.34); }
 /* A button that is turning into its panel: the glass is the panel's by now, only the label is left to fade. */
@@ -937,8 +930,7 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .seg > button:not(.seg-item).active { background: color-mix(in oklab, var(--ink) 20%, transparent); color: var(--foreground); }
 
 /* Sidebar: a floating glass column; its list scrolls, head and foot stay. */
-.sidebar { position: absolute; left: var(--edge); top: var(--edge); bottom: var(--edge); width: var(--side-w); border-radius: 26px; display: flex; flex-direction: column; z-index: 4; translate: 0 var(--sheet-dy, 0px); }
-.sidebar .sheet-grabber { display: none; margin: 0; }
+.sidebar { position: absolute; left: var(--edge); top: var(--edge); bottom: var(--edge); width: var(--side-w); border-radius: 26px; display: flex; flex-direction: column; z-index: 4; }
 .side-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 6px; }
 .side-mark { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--fa-accent-ink); background: var(--fa-fill); flex-shrink: 0; }
 .side-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
@@ -955,6 +947,7 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .sidebar .panel-foot { padding: 0 14px; margin-top: 0; font-size: 12px; }
 .foot-actions { display: inline-flex; gap: 2px; }
 .foot-actions button { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--fa-muted); }
+.foot-actions .foot-see { display: none; }
 .foot-actions button:hover { background: var(--fa-fill); color: var(--foreground); }
 
 .topic-list { display: flex; flex-direction: column; gap: 2px; }
@@ -1022,7 +1015,6 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
   .seg-item span { display: none; }
   .tool-strip .seg-item { padding: 0 12px; }
   .sidebar { left: 6px; right: 6px; top: auto; bottom: 6px; width: auto; max-height: 64dvh; border-radius: 30px; z-index: 6; }
-  .sidebar .sheet-grabber { display: block; flex-shrink: 0; }
   .side-head { padding-top: 4px; }
   .inspector, .lesson-panel { top: auto; left: var(--edge); right: var(--edge); bottom: calc(14px + var(--bar-h) + 10px); width: auto; }
   .search-panel { left: var(--edge); right: var(--edge); width: auto; top: calc(var(--edge) * 2 + var(--bar-h)); }
@@ -2130,4 +2122,257 @@ html.lg-gl .menu.glass.lg-over, html.lg-gl .search-panel.glass.lg-over { backgro
   .studio:has(.sidebar.open) .tab-bar { left: calc(var(--side-w) + 2 * var(--edge)); translate: none; }
   .studio:has(.sidebar.open) .tab { padding: 0 9px; }
   .studio:has(.sidebar.open) .tab-bar .bar-icon { width: 38px; }
+}
+
+/* ── Touch ─────────────────────────────────────────────────────────────── */
+@media (pointer: coarse) {
+  /* Safari zooms the page into any field with smaller type, and stays zoomed. */
+  .ai-composer textarea, .ai-input, .search-input input { font-size: 16px; }
+  /* A swipe over the controls is never the start of a text selection; what is there to be read still is. */
+  .studio { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .detail-scroll, .lesson-text, .ai-messages, .co-scroll, input, textarea { -webkit-user-select: text; user-select: text; }
+}
+/* The keyboard is up (ui/phone.ts): the panel being typed in stands on top of it. */
+html.kb .ai-panel, html.kb .search-panel { bottom: calc(var(--kb) + 8px); }
+
+/*
+ * Phone: one sheet. Every panel is a page of the same sheet at the bottom edge, with two heights (ui/SheetGrip.tsx),
+ * over a bar of four sections; the tools of the dock hang on that bar as a small bump. Panels and type are smaller
+ * than on a tablet, touch areas are not. The conditions are those of ui/phone.ts.
+ */
+.sheet-grip { display: none; }
+@media (max-width: 767px), (max-height: 500px) and (min-width: 560px) and (pointer: coarse) {
+  :root {
+    --edge: 8px;
+    --gap-edge: 8px;
+    --bar-h: 38px;
+    --tab-h: 32px;
+    --tabs-h: 48px;
+    --safe-b: max(8px, env(safe-area-inset-bottom));
+    /* Where the sheet stands, and what it leaves free at the top when it is full. */
+    --sheet-b: calc(var(--safe-b) + var(--tabs-h) + 8px);
+    /* The strip left above a full sheet is where a tap closes it. */
+    --sheet-top: 98px;
+    --sheet-low: 158px;
+  }
+  .studio { min-height: 0; --free-x: 0px !important; --free-r: 0px !important; }
+  .studio-footer, .studio-credit, .ai-entry { display: none; }
+
+  /* The bars. */
+  .view-group { padding: 3px; }
+  .view-group .bar-icon { position: relative; width: 38px; }
+  .bar-icon.or-button { padding: 0; min-width: 38px; justify-content: center; }
+  .bar-icon.or-button > span { display: none; }
+  .view-group .bar-icon::after, .identity-mark::after { content: ''; position: absolute; inset: -6px 0; }
+  .identity-mark { position: relative; }
+  .identity-text { display: none; }
+  .phone-tabs { top: auto; bottom: var(--safe-b); left: 50%; height: var(--tabs-h); padding: 3px; transition: translate 0.42s var(--lg-glide), opacity 0.3s; }
+  .phone-tabs .tab { flex-direction: column; gap: 1px; width: 70px; height: calc(var(--tabs-h) - 6px); padding: 0; font-size: 10.5px; letter-spacing: 0; color: var(--fa-muted); }
+  .phone-tabs .tab.active { color: var(--fa-accent-ink); }
+  .phone-tabs.away { translate: -50% calc(100% + 40px); opacity: 0; }
+
+  /* The bump on the bar, and the strip that takes the bar's place. */
+  .bottom-dock { left: var(--edge); right: var(--edge); width: auto; translate: none; bottom: calc(var(--safe-b) + var(--tabs-h) - 5px); }
+  .dock-pill { position: relative; gap: 5px; height: 27px; padding: 0 9px 0 11px; font-size: 12px; transition: translate 0.36s var(--lg-glide); }
+  .dock-pill > * { transition: opacity 0.16s; }
+  .dock-pill::after { content: ''; position: absolute; inset: -14px -8px 0; }
+  .dock-pill svg { width: 14px; height: 14px; }
+  .dock-label { gap: 5px; }
+  .dock-label small { font-size: 11px; }
+  .dock-label .sv-code { height: 18px; min-width: 0; font-size: 10.5px; margin-left: -6px; }
+  /* Under an open sheet the bump sinks back into the bar. */
+  .studio:has(.sheet.open) .bottom-dock:not(.keep) .dock-pill { translate: 0 30px; pointer-events: none; }
+  .studio:has(.sheet.open) .bottom-dock:not(.keep) .dock-pill > * { opacity: 0; }
+  .studio:has(.bottom-dock.keep) .sheet { --sheet-b: calc(var(--safe-b) + var(--tabs-h) + 28px); }
+  .tool-strip { width: 100%; bottom: calc(5px - var(--tabs-h)); min-height: 50px; }
+  .tool-strip .seg-item { padding: 0; width: 34px; height: 40px; }
+  .tool-strip .seg { margin-right: 0; }
+  .tool-strip .seg-item span, .tool-strip .bar-icon.step { display: none; }
+  .tool-strip .bar-icon { width: 36px; height: 40px; }
+  .tool-strip .dock-fold { width: 30px; }
+  .rail { flex: 1; width: auto; }
+  .rail-name { white-space: nowrap; }
+  .shell-menu { bottom: 28px; }
+
+  /* The sheet. */
+  .sheet { --snap: var(--sheet-low); }
+  .sidebar.sheet, .search-panel.sheet, html[data-sheet='full'] .sheet { --snap: calc(100dvh - var(--sheet-b) - var(--sheet-top)); }
+  .sheet, .sheet.folded { top: auto; left: var(--edge); right: var(--edge); bottom: var(--sheet-b); width: auto; height: var(--sheet-h, var(--snap)); min-height: 0; max-height: calc(100dvh - var(--sheet-b) - var(--sheet-top)); border-radius: 22px; z-index: 6; transform: none; }
+  .sheet { transition: height 0.4s var(--lg-glide), bottom 0.3s var(--lg-glide), opacity 0.2s, background-color 0.3s; }
+  /* Over the full-page viewers too: both can be called up from there. */
+  .ai-panel.sheet, .search-panel.sheet { z-index: 25; }
+  /* Centred while it fits; taller than the sheet it starts at its top, not cut above it. */
+  .ai-panel.sheet .ai-connect { justify-content: safe center; }
+  .sheet.dragging { transition: none; }
+  .sheet.swapped > .morph-body { animation: sheet-page 0.24s ease; }
+  .sheet-grip { display: block; position: relative; flex: none; width: 100%; height: 15px; padding: 0; touch-action: none; }
+  .sheet-grip::before { content: ''; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; border-radius: 2px; background: color-mix(in oklab, var(--ink) 30%, transparent); translate: -50% 0; }
+  .sheet-grip::after { content: ''; position: absolute; inset: 0 25% -8px; }
+  .detail-header, .side-head, .panel-heading, .ai-head, .lesson-head, .co-head { flex: none; touch-action: none; }
+  .sheet .icon-button, .sheet .sheet-round { position: relative; min-width: 32px; min-height: 32px; width: 32px; height: 32px; margin-top: 0; }
+  .sheet .icon-button::after, .sheet .sheet-round::after { content: ''; position: absolute; inset: -6px; }
+  .lesson-head .icon-button:first-child:not(:last-child), .co-fold { display: none; }
+  /* A tap beside a sheet closes it (ui/phone.ts), so its cross is there for screen readers only. */
+  .sheet .sheet-x, .about-panel .sheet-x { position: absolute !important; min-width: 0; min-height: 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+  .sheet .sheet-x > *, .about-panel .sheet-x > *, .sheet .sheet-x::after { display: none; }
+
+  /* One page at a time: the one opened last. */
+  .studio:has(.ai-panel.open) .sheet:not(.ai-panel), .studio:has(.search-panel.open) .sheet:not(.search-panel):not(.ai-panel), .studio:has(.sidebar.open) .sheet:not(.sidebar):not(.search-panel):not(.ai-panel) { opacity: 0 !important; pointer-events: none !important; }
+
+  .sidebar .side-head { gap: 8px; padding: 0 10px 6px 12px; }
+  .side-mark { width: 30px; height: 30px; }
+  .side-brand .quark-word { font-size: 15px; }
+  .side-brand > span:last-child { font-size: 11px; }
+  .side-scroll { padding: 0 12px 10px; }
+  .side-title { margin: 10px 2px 6px; font-size: 12px; }
+  .sidebar .system-row { min-height: 34px; }
+  .sidebar .system-name { font-size: 13px; min-height: 34px; }
+  .sidebar .panel-foot { min-height: 50px; }
+  .foot-actions { align-items: center; }
+  .foot-actions .foot-see { display: inline-flex; width: auto; height: 34px; margin-left: 6px; padding: 0 14px; white-space: nowrap; border-radius: 999px; background: var(--fa-accent); color: #fff; font-size: 13px; font-weight: 550; }
+  /* One row to swipe, not a block that pushes the list down. */
+  .sidebar .presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+  .sidebar .presets button { flex: none; }
+  .topic-head { padding: 7px 8px 7px 4px; }
+  .topic-name strong { font-size: 13.5px; }
+  .topic-name small { font-size: 11.5px; }
+
+  .search-panel > .morph-body { padding: 0 12px 8px; }
+  .search-panel .sheet-grip { margin: 0 -12px; width: auto; }
+  .panel-heading { padding-top: 0; min-height: 0; font-size: 13px; }
+  .search-panel .panel-heading > span { display: none; }
+  .search-panel .panel-heading { position: absolute; }
+  .search-input { flex: none; margin: 2px 0 0; }
+  .search-input input { min-width: 0; padding: 6px 0; }
+  .search-results { flex: 1; min-height: 0; margin-top: 6px; }
+  .search-result { padding: 7px 10px; font-size: 13px; }
+  .search-note { padding: 6px 4px 0; }
+
+  .detail-header { padding: 2px 14px 8px; }
+  .detail-accent { top: 6px; height: 34px; }
+  .detail-header .eyebrow { font-size: 11.5px; line-height: 1.3; }
+  .structure-title { font-size: 16px; font-weight: 500; letter-spacing: -0.3px; margin: 3px 0 0; }
+  .parent-link { margin-top: 3px; font-size: 11.5px; }
+  .detail-scroll { padding: 8px 14px 12px; min-height: 0; }
+  .detail-section { margin-top: 12px; }
+  .detail-section p { line-height: 1.5; }
+  .detail-actions { flex-flow: row wrap; padding: 8px 10px; gap: 6px; }
+  .detail-actions .use-row { flex: 1 0 100%; }
+  .detail-actions .use-row button { flex-direction: row; justify-content: center; gap: 6px; padding: 0 4px; height: 36px; border-radius: 999px; }
+  .detail-actions .primary-action { white-space: nowrap; flex: 1; width: auto; padding: 0 12px; height: 38px; font-size: 13px; }
+  .detail-actions .primary-action > svg { display: none; }
+  .detail-actions .secondary-action { white-space: nowrap; padding: 0 10px; height: 38px; }
+
+  .lesson-panel { --sheet-low: 196px; }
+  .lesson-panel:has(.lesson-quiz) { --sheet-low: 224px; }
+  .lesson-head { padding: 0 8px 4px 14px; }
+  .lesson-head h2 { font-size: 15px; margin-top: 2px; }
+  .lesson-body { min-height: 0; padding: 4px 14px 10px; gap: 10px; }
+  .lesson-text { font-size: 13px; }
+  .lesson-nav { padding: 7px 10px; }
+  .lesson-nav .strip-btn { height: 34px; }
+
+  .ai-panel { --sheet-low: 270px; }
+  .ai-head { padding: 0 8px 4px 14px; }
+  .ai-head .ai-title { font-size: 14px; }
+  .ai-modes { margin: 0 10px 4px; }
+  .ai-body { min-height: 0; padding: 4px 14px 8px; }
+  .ai-hello h3 { font-size: 16px; }
+  .ai-context { margin: 0 18px -14px; }
+  .ai-composer { flex: none; margin: 0 8px; padding: 8px 6px 6px; border-radius: 18px; }
+  .ai-foot { padding: 4px 14px 7px; }
+
+  .corridor-panel { --sheet-low: 240px; }
+  .stroke-panel { --sheet-low: 236px; }
+  .corridor-panel .co-head { padding: 0 8px 6px 14px; }
+  .co-head h2 { font-size: 15px; }
+  .corridor-panel .co-now { gap: 12px; padding: 0 14px 8px; }
+  .corridor-panel .co-eye { width: 64px; height: 64px; }
+  .co-now strong { font-size: 18px; }
+  .co-scroll { padding: 0 14px 10px; }
+  .co-scroll section { margin-top: 10px; }
+
+  /* The cut's sliders hang from the top, over the model they cut. */
+  .planes-panel, .planes-panel.left, .planes-panel.beside { left: auto; right: var(--edge); top: calc(var(--edge) * 2 + var(--bar-h)); bottom: auto; width: min(268px, calc(100vw - 2 * var(--edge))); max-height: 32dvh; border-radius: 20px; transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)); }
+  .planes-panel > .morph-body { padding: 14px 12px 10px; }
+  .planes-title { margin: 10px 0 8px; }
+  .plane-row { margin-bottom: 6px; }
+
+  .menu { min-width: 232px; border-radius: 20px; max-height: calc(100dvh - 60px); }
+  .menu-item { min-height: 38px; font-size: 13px; }
+  .menu-row { min-height: 40px; padding: 0 4px 0 10px; gap: 10px; }
+  .menu-label { font-size: 13px; }
+  .view-menu { width: 252px; }
+
+  /* While typing, the sheet fills what the keyboard leaves. */
+  html.kb .sheet.ai-panel, html.kb .sheet.search-panel { bottom: calc(var(--kb) + 6px); height: calc(var(--kb-room) - 14px); max-height: none; transition: none; }
+  html.kb .ai-panel .ai-foot { display: none; }
+}
+@keyframes sheet-page { from { opacity: 0; } }
+
+/*
+ * Upright, the sheet has two heights. Low: the start of the text and the commands, the model large above it.
+ * Full: read instead of the model, so nothing of it shines through the text.
+ */
+@media (max-width: 559px), (max-width: 767px) and (min-height: 501px), (max-width: 767px) and (pointer: fine) {
+  .studio .sidebar.sheet, .studio .search-panel.sheet, html[data-sheet='full'] .studio .sheet { background-color: color-mix(in oklab, var(--popover) 96%, transparent) !important; }
+
+  /* It closes with a tap beside it as well, so it leaves the same strip free. */
+  .about-panel { top: var(--sheet-top); }
+
+  html[data-sheet='low'] .inspector:not(.corridor-panel), html[data-sheet='low'] .lesson-panel { touch-action: none; }
+  html[data-sheet='low'] .inspector .structure-latin, html[data-sheet='low'] .inspector .parent-link, html[data-sheet='low'] .inspector .inherited-note { display: none; }
+  html[data-sheet='low'] .inspector .detail-header { border: 0; padding-bottom: 2px; }
+  html[data-sheet='low'] .inspector .structure-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html[data-sheet='low'] .inspector .detail-scroll { flex: 1; overflow: hidden; padding: 0 14px; }
+  html[data-sheet='low'] .inspector .structure-description { margin: 0; font-size: 13px; line-height: 21px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  html[data-sheet='low'] .inspector .detail-scroll > :not(.structure-description) { visibility: hidden; }
+  html[data-sheet='low'] .detail-actions { flex-wrap: nowrap; border: 0; padding: 4px 10px 10px; }
+  html[data-sheet='low'] .detail-actions .use-row { flex: none; gap: 5px; }
+  html[data-sheet='low'] .detail-actions .use-row button { flex: none; width: 38px; gap: 0; padding: 0; font-size: 0; }
+  html[data-sheet='low'] .detail-actions .primary-action { justify-content: center; }
+  html[data-sheet='low'] .detail-actions .secondary-action { display: none; }
+
+  html[data-sheet='low'] .lesson-head h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html[data-sheet='low'] .lesson-head > div:first-child { min-width: 0; }
+  html[data-sheet='low'] .lesson-body { display: block; overflow: hidden; padding: 2px 14px 0; }
+  html[data-sheet='low'] .lesson-body > :not(.lesson-text, .lesson-quiz, .lesson-pick) { display: none; }
+  html[data-sheet='low'] .lesson-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  html[data-sheet='low'] .lesson-body:has(> .lesson-pick) .lesson-text { -webkit-line-clamp: 2; margin-bottom: 6px; }
+  html[data-sheet='low'] .lesson-body:has(> .lesson-quiz) { overflow: auto; }
+  html[data-sheet='low'] .lesson-body:has(> .lesson-quiz) .lesson-text { display: none; }
+
+  html[data-sheet='low'] .ai-modes, html[data-sheet='low'] .ai-foot, html[data-sheet='low'] .ai-context:not(.ai-limit), html[data-sheet='low'] .ai-lab-strip { display: none; }
+  html[data-sheet='low'] .ai-composer { margin-bottom: 8px; }
+  .studio:has(.sidebar.open, .search-panel.open) .section-markers { visibility: hidden; }
+  /* The arteries at once: they are what is changed while looking at the model. */
+  html[data-sheet='low'] .st-mri { display: none; }
+}
+
+/* A phone on its side: the sheet stands at the right edge, the bars beside it, clear of the camera's cut-out. */
+@media (max-height: 500px) and (min-width: 560px) and (pointer: coarse) {
+  :root { --low-l: max(8px, env(safe-area-inset-left)); --low-r: max(8px, env(safe-area-inset-right)); --low-w: min(320px, 44vw); --low-free: 0px; }
+  .studio:has(.sheet.open) { --low-free: calc(var(--low-w) + 8px); }
+  .identity { left: var(--low-l); }
+  .sheet, .sheet.folded { left: auto; right: var(--low-r); top: 8px; bottom: var(--safe-b); width: var(--low-w); height: auto; max-height: none; }
+  .sheet-grip { height: 8px; pointer-events: none; }
+  /* The brain is in sight beside the list. */
+  .foot-actions .foot-see { display: none; }
+  .sheet-grip::before, .sheet-grip::after { display: none; }
+  .view-wrap { right: calc(var(--low-r) + var(--low-free)); }
+  /* The second selector outweighs the upright tablet's rule for the bar beside its sidebar. */
+  .studio .phone-tabs.tab-bar, .studio:has(.sidebar.open) .phone-tabs.tab-bar { translate: -50% 0; left: calc((var(--low-l) + 100vw - var(--low-r) - var(--low-free)) / 2); }
+  .bottom-dock { left: var(--low-l); right: calc(var(--low-r) + var(--low-free)); }
+  .studio:has(.sheet.open) .bottom-dock:not(.keep) .dock-pill { translate: none; pointer-events: auto; }
+  .studio:has(.sheet.open) .bottom-dock:not(.keep) .dock-pill > * { opacity: 1; }
+  .studio .phone-tabs.tab-bar.away, .studio:has(.sidebar.open) .phone-tabs.tab-bar.away { translate: -50% calc(100% + 40px); }
+  /* One row: the uses as icons beside the main command. A tap beside the model still clears the selection. */
+  .detail-actions { flex-wrap: nowrap; }
+  .detail-actions .use-row { flex: none; gap: 4px; }
+  .detail-actions .use-row button { flex: none; width: 36px; font-size: 0; gap: 0; }
+  .detail-actions .primary-action { justify-content: center; padding: 0 6px; font-size: 12px; }
+  .detail-actions .primary-action span svg, .detail-actions .secondary-action { display: none; }
+  .tool-strip { width: min(100%, 460px); }
+  .planes-panel, .planes-panel.left, .planes-panel.beside { right: auto; left: var(--low-l); max-height: calc(100dvh - 130px); }
+  html.kb .sheet.ai-panel, html.kb .sheet.search-panel { top: auto; }
 }
