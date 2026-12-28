@@ -2650,8 +2650,9 @@ export class BrainScene {
     // Atlas colours are flat and bright: the creases get a lighter touch there.
     mat.uniforms.strength.value = s.colorMode === 'real' ? 1 : 0.7
     // Depth and normals cost a second pass over every mesh: redo them only when the view or what is shown changed
-    // (hover and selection fades repaint the colours, not the creases).
-    const key = `${this.camera.matrixWorld.elements.join()}|${this.camera.projectionMatrix.elements[0]}|${this.host.clientWidth}x${this.host.clientHeight}|${s.visible.join()}|${JSON.stringify(s.layers)}|${this.parts.length}`
+    // (hover and selection fades repaint the colours, not the creases). The whole projection counts: the picture slides
+    // sideways for the AI panel without the camera moving.
+    const key = `${this.camera.matrixWorld.elements.join()}|${this.camera.projectionMatrix.elements.join()}|${this.host.clientWidth}x${this.host.clientHeight}|${s.visible.join()}|${JSON.stringify(s.layers)}|${this.parts.length}`
     if (key !== this.aoKey) {
       pass.render(this.renderer, null as unknown as T.WebGLRenderTarget, null as unknown as T.WebGLRenderTarget, 0, false)
       this.aoKey = key
