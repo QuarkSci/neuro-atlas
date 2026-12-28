@@ -1,5 +1,5 @@
 /**
- * Neuro Atlas AI, the server: a Supabase Edge Function between the panel and OpenRouter.
+ * Quark Neuro AI, the server: a Supabase Edge Function between the panel and OpenRouter.
  * It holds the model key, checks who is asking, keeps the limit (migrations/0001_atlas_ai.sql) and passes the answer on
  * as it is written. One file on purpose: it can be pasted into the dashboard's editor.
  *
@@ -202,7 +202,7 @@ async function chat(req: Request, user: User, started: number): Promise<Response
   try {
     up = await fetch(`${OPENROUTER}/chat/completions`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${env('OPENROUTER_KEY')}`, 'x-title': 'Neuro Atlas AI' },
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${env('OPENROUTER_KEY')}`, 'x-title': 'Quark Neuro AI' },
       signal: stop.signal,
       body: JSON.stringify({
         model,

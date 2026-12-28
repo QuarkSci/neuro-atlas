@@ -1390,7 +1390,7 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .ai-sent-images { align-self: flex-end; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 86%; }
 .ai-sent-images img { height: 72px; max-width: 140px; object-fit: cover; border-radius: 10px; border: 1px solid color-mix(in oklab, var(--ink) 15%, transparent); }
 /* AI-5: modes, unchecked references, Anki cards */
-/* AI-7: Neuro Atlas AI: Google sign-in, three strengths, today's limit */
+/* AI-7: Quark Neuro AI: Google sign-in, three strengths, today's limit */
 .ai-google { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: 14px; font-weight: 550; color: #1f1f1f; background: #fff; border: 1px solid #747775; }
 .ai-google:hover { background: #f2f4f7; }
 .ai-google:disabled { opacity: 0.7; }

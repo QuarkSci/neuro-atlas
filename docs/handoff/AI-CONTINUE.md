@@ -18,7 +18,7 @@ Atlasning boshqa ishlari: `CONTINUE.md` (shu papkada; eng yangisi `neuro-atlas-s
 | 5 | To'lov: YTT, Payme/Click yoki Polar/Paddle | keyin |
 
 **Foydalanuvchi qarorlari:** bepul kunlik limit + oylik obuna; O'zbekiston va chet el, bittasidan boshlab; YTT hali yo'q; narx keyin hal bo'ladi; oddiy tugmalar; OpenRouter va o'z kalitlari "Qo'shimcha" ostida; sinov uchun ~$20 gacha.
-**Nom:** "Neuro Atlas" vaqtinchalik. Tashqi narsalar `quark-neuro` / Quark Neuro deb nomlanadi. Ilova va repo ichida almashtirish alohida ish, hali so'ralmagan.
+**Nom:** AI hamma joyda "Quark Neuro AI" (2026-12-28, foydalanuvchi so'radi). "Neuro Atlas" (atlasning o'zi) vaqtinchalik. Tashqi narsalar `quark-neuro` / Quark Neuro deb nomlanadi. Ilova va repo ichida almashtirish alohida ish, hali so'ralmagan.
 
 ## Oxirgi qilinganlar
 
@@ -75,7 +75,7 @@ Hisobni o'chirish va AI'ni hammaga ochish tartibi: `supabase/README.md`.
 ## Prompt
 
 ```text
-Neuro Atlas AI ishini davom ettiramiz. Avval shu hujjatni to'liq o'qing:
+Quark Neuro AI ishini davom ettiramiz. Avval shu hujjatni to'liq o'qing:
 /Users/apple/Documents/Loyihalar/neuro-atlas/.claude/worktrees/atlas-pro/docs/handoff/AI-CONTINUE.md
 Ish shu papkada, atlas/ai-account branchida davom etadi. Haqiqiy holatni tekshiring (git status, oxirgi commitlar, http://localhost:3026 ishlayaptimi; ishlamasa, yoqing).
 Keyin menga qisqa ayting: qayerdamiz va "Oldinda" ro'yxatidan qaysi birini tavsiya qilasiz.

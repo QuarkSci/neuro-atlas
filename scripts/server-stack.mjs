@@ -1,5 +1,5 @@
 /**
- * The whole of Neuro Atlas AI on this machine, without accounts or money: the real database rules (Postgres) and the real
+ * The whole of Quark Neuro AI on this machine, without accounts or money: the real database rules (Postgres) and the real
  * server function (Deno), between a stand-in for Supabase's gateway and Google and a stand-in for OpenRouter.
  */
 import { spawn } from 'node:child_process'

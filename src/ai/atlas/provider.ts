@@ -17,7 +17,7 @@ const tokens = (chars: number) => Math.ceil(chars / 3.5)
 /** What each question has already sent, so its later requests count as cached. */
 const sent = new Map<string, number>()
 
-/** "Neuro Atlas AI": our server in front of the models. Without one it streams the scripted mock and bills it as the chosen model would be. */
+/** "Quark Neuro AI": our server in front of the models. Without one it streams the scripted mock and bills it as the chosen model would be. */
 export const atlas: Provider = {
   id: 'atlas',
   async listModels() {

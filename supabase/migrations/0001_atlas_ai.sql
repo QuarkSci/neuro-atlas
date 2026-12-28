@@ -1,4 +1,4 @@
--- Neuro Atlas AI: who may ask, how much a day, and what every answer cost.
+-- Quark Neuro AI: who may ask, how much a day, and what every answer cost.
 -- Money is in millionths of a US dollar. No question or answer is stored.
 -- Only the server function (service role) may read or call anything here.
 

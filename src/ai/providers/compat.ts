@@ -14,7 +14,7 @@ interface Opts {
   keep: (m: ModelInfo) => boolean
   /** Model list without credentials (OpenRouter's is public). */
   publicModels?: boolean
-  /** Send the question's id, and the model's reasoning back unchanged between its tool rounds (Neuro Atlas AI, OpenRouter's format). */
+  /** Send the question's id, and the model's reasoning back unchanged between its tool rounds (Quark Neuro AI, OpenRouter's format). */
   reasoning?: boolean
 }
 
@@ -146,7 +146,7 @@ export const openai = compat({
 export const openrouter = compat({
   id: 'openrouter',
   base: () => 'https://openrouter.ai/api/v1',
-  headers: (c) => ({ ...bearer(c), 'HTTP-Referer': location.origin, 'X-Title': 'Neuro Atlas' }),
+  headers: (c) => ({ ...bearer(c), 'HTTP-Referer': location.origin, 'X-Title': 'Quark Neuro AI' }),
   // The three families the panel offers (OpenRouter lists hundreds).
   keep: (m) => /^(anthropic|openai|google)\//.test(m.id) && !/(tts|image|audio|embedding|realtime|transcribe|live)/i.test(m.id),
   publicModels: true,

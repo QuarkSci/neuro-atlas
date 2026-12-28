@@ -2,7 +2,7 @@
  * The AI panel's provider layer (PLAN 5.6): one small interface over
  * Anthropic, OpenAI, Google, OpenRouter and local OpenAI-compatible servers.
  * Calls go straight from the browser to the provider with the user's own
- * credentials. The one exception is `atlas` (src/ai/atlas/): Neuro Atlas AI,
+ * credentials. The one exception is `atlas` (src/ai/atlas/): Quark Neuro AI,
  * where the reader signs in and our server holds the key and the limit.
  */
 export type ProviderId = 'atlas' | 'openrouter' | 'anthropic' | 'openai' | 'google' | 'local' | 'mock'
@@ -91,7 +91,7 @@ export type AIErrorKind =
   | 'server'
   | 'bad'
   | 'abort'
-  /** Neuro Atlas AI only: not invited yet; everyone's shared budget is used up; the answer took too long. */
+  /** Quark Neuro AI only: not invited yet; everyone's shared budget is used up; the answer took too long. */
   | 'closed'
   | 'full'
   | 'time'

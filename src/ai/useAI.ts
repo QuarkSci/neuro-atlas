@@ -79,7 +79,7 @@ interface AIState {
   env: Env
   /** The conversation of the room the reader is not in. */
   aside: Pick<AIState, 'messages' | 'turns' | 'attachments'>
-  /** Neuro Atlas AI: who is signed in, what is left of today's limit, and the model chosen in each room. */
+  /** Quark Neuro AI: who is signed in, what is left of today's limit, and the model chosen in each room. */
   account: Account | null
   quota: Quota | null
   atlasModel: Record<Env, string>
@@ -191,7 +191,7 @@ const MODE_PROMPT: Record<TutorMode, string> = {
 function systemPrompt() {
   const lang = useAtlas.getState().lang
   return [
-    'You are the tutor inside Neuro Atlas, a free, open educational 3D neuroanatomy atlas (MNI152 space; atlases: BodyParts3D, Julich-Brain, Brodmann, Desikan, Destrieux, Glasser, JHU, brainstem and cerebellar atlases).',
+    'You are Quark Neuro AI, the tutor inside Neuro Atlas, a free, open educational 3D neuroanatomy atlas (MNI152 space; atlases: BodyParts3D, Julich-Brain, Brodmann, Desikan, Destrieux, Glasser, JHU, brainstem and cerebellar atlases).',
     'Your users range from first-year medical students to PhD researchers and neurosurgeons: match the depth to the question, and give the clinical correlate where it helps.',
     lang === 'uz'
       ? 'Answer in Uzbek (Latin script) unless the user writes in another language; keep Latin anatomical terms in parentheses where useful.'
@@ -389,7 +389,7 @@ export const useAI = create<AIState>((set, get) => ({
     let tools = true
     let busyTries = 0
     const question = crypto.randomUUID()
-    // Neuro Atlas AI: what this question may still cost (the server lets it pass the day's limit by its own expected cost).
+    // Quark Neuro AI: what this question may still cost (the server lets it pass the day's limit by its own expected cost).
     const priced = provider === 'atlas' ? modelOf(model) : undefined
     const quota = get().quota
     let purse = priced && quota ? left(quota) + questionCost(priced) : Infinity
@@ -443,7 +443,7 @@ export const useAI = create<AIState>((set, get) => ({
             continue
           }
           // Still busy after the waits: move to the next-best model of the same account (up to two), say so in the answer.
-          // Not on Neuro Atlas AI: another model costs a different part of the limit, so the reader decides.
+          // Not on Quark Neuro AI: another model costs a different part of the limit, so the reader decides.
           if (provider !== 'atlas' && !said && e instanceof AIError && (e.kind === 'server' || e.kind === 'rate') && tried.size < 3) {
             const alt = pickModel(
               provider,

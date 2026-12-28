@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Neuro Atlas AI, stage 1: sign-in, the model tiers, the two rooms and the daily limit, used as a reader would.
+ * Quark Neuro AI, stage 1: sign-in, the model tiers, the two rooms and the daily limit, used as a reader would.
  * NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-account.mjs <dir> [--phone] [--dark] [--en]
  */
 import { mkdirSync } from 'node:fs'

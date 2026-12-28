@@ -1,5 +1,5 @@
 /**
- * What the panel needs from the Neuro Atlas AI server: `realServer.ts` when
+ * What the panel needs from the Quark Neuro AI server: `realServer.ts` when
  * the build knows its address (VITE_ATLAS_URL), else `fakeServer.ts`, which
  * plays the same rules in this browser for trying the screens.
  */

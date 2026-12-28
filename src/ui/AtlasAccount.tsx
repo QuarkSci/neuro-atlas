@@ -21,8 +21,8 @@ const TX = {
   },
   closedTest: { en: 'Closed test', uz: 'Yopiq sinov' },
   invited: {
-    en: 'Neuro Atlas AI is being tested with a small group. For now it is only for people we have invited.',
-    uz: 'Neuro Atlas AI kichik guruh bilan sinalmoqda. Hozircha faqat taklif qilinganlar uchun.',
+    en: 'Quark Neuro AI is being tested with a small group. For now it is only for people we have invited.',
+    uz: 'Quark Neuro AI kichik guruh bilan sinalmoqda. Hozircha faqat taklif qilinganlar uchun.',
   },
   haveInvite: { en: 'Have an invitation?', uz: 'Taklifingiz bormi?' },
   noInvite: { en: 'No invitation?', uz: "Taklifingiz yo'qmi?" },
@@ -50,7 +50,7 @@ const TX = {
   zero: { en: '0 questions', uz: '0 savol' },
   questions: { en: '~{n} questions', uz: '~{n} savol' },
   signOut: { en: 'Sign out', uz: 'Chiqish' },
-  use: { en: 'Use Neuro Atlas AI', uz: 'Neuro Atlas AI ga qaytish' },
+  use: { en: 'Use Quark Neuro AI', uz: 'Quark Neuro AI ga qaytish' },
   back: { en: 'Limit resets at {t}', uz: 'Limit {t} da yangilanadi' },
   switchTo: { en: 'Continue with {l}', uz: '{l} bilan davom etish' },
 } satisfies Record<string, L10n>
@@ -274,7 +274,7 @@ export function AtlasAccountCard() {
     return (
       <section className="ai-account ai-me">
         <div className="ai-account-head">
-          <b>Neuro Atlas AI</b>
+          <b>Quark Neuro AI</b>
           {CLOSED_TEST && <ClosedTest />}
         </div>
         <p>{l(CLOSED_TEST ? TX.invited : TX.text)}</p>

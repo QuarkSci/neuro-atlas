@@ -1,4 +1,4 @@
-# Neuro Atlas AI serveri
+# Quark Neuro AI serveri
 
 Panel → Supabase funksiyasi (`functions/atlas-ai/index.ts`) → OpenRouter → model. Limit bazada (`migrations/0001_atlas_ai.sql`).
 Savol va javob matni saqlanmaydi; har so'rovning faqat modeli, token soni va narxi yoziladi.

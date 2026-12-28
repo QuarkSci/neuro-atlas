@@ -1,7 +1,7 @@
 import type { L10n } from '@/data/types'
 
 /**
- * The models behind Neuro Atlas AI, in three tiers named after what they do
+ * The models behind Quark Neuro AI, in three tiers named after what they do
  * in the brain. A tier holds each maker's equivalent model; the reader picks
  * the model itself. Ids and prices: OpenRouter's public list, read 2026-12-28
  * (USD per million tokens, the makers' own prices).
