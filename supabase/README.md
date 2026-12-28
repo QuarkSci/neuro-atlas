@@ -19,13 +19,15 @@ Maxfiy kalitlar faqat Supabase sahifasiga yoziladi: chatga ham, repoga ham emas.
 **2. Google** (console.cloud.google.com, bepul)
 0. Google hisobida ikki bosqichli tekshiruv (2-Step Verification) yoqilgan bo'lishi shart, aks holda Google Cloud ochilmaydi.
 1. Yangi loyiha → Google Auth Platform: nomi Quark Neuro, Audience: External, Test users ga o'z manzilingiz.
-2. Clients → Create client → Web application. Authorized redirect URI: Supabase → Authentication → Providers → Google sahifasidagi Callback URL.
+2. Clients → Create client → Web application. Authorized redirect URIs: `http://localhost:3026/` va `https://quarkneuro.com/` (oxiridagi `/` bilan, Google harfma-harf solishtiradi).
+   Ilova Google'ga o'zi o'tadi va imzolangan ID token'ni Supabase'ga beradi (`session.ts`). Supabase orqali o'tilsa, Google oynasi "….supabase.co" ga kirishni so'raydi.
 3. Client ID va Client Secret ni o'sha Supabase sahifasiga yozing va Google'ni yoqing.
 
-**3. Ilova:** repo ildizida `.env.ai.local` (gitignore). Bu ikki qiymat ochiq, brauzerga baribir boradi:
+**3. Ilova:** repo ildizida `.env.ai.local` (gitignore). Bu uch qiymat ochiq, brauzerga baribir boradi:
 ```
 VITE_ATLAS_URL=https://<loyiha>.supabase.co
 VITE_ATLAS_KEY=sb_publishable_…
+VITE_GOOGLE_CLIENT=….apps.googleusercontent.com
 ```
 `npm run dev:ai` → http://localhost:3026. Oddiy `npm run dev` soxta server bilan qoladi.
 Shu joyda Google bilan kirish va limit ko'rinishi kerak (hali $0).

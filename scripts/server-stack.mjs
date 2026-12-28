@@ -10,6 +10,7 @@ import { database } from './server-db.mjs'
 
 const SECRET = 'sb_secret_test'
 export const PUBLIC = 'sb_publishable_test'
+export const GOOGLE = 'test.apps.googleusercontent.com'
 const read = async (req) => {
   const parts = []
   for await (const c of req) parts.push(c)
@@ -40,7 +41,7 @@ export async function stack({ gate = 54421, fn = 54422, ai = 54423, pg = 54992, 
     refresh.set(s.refresh_token, u)
     return s
   }
-  const next = { email: '', refuse: false }
+  const next = { email: '', refuse: false, state: '' }
 
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization, apikey, content-type', 'access-control-allow-methods': '*' }
   const gateway = http.createServer(async (req, res) => {
@@ -69,21 +70,24 @@ export async function stack({ gate = 54421, fn = 54422, ai = 54423, pg = 54992, 
     if (req.method === 'OPTIONS') return res.writeHead(204, cors).end()
     const body = req.method === 'POST' ? JSON.parse((await read(req)) || '{}') : {}
     const token = (req.headers.authorization ?? '').replace('Bearer ', '')
-    if (p === '/auth/v1/authorize') {
-      const to = new URL(url.searchParams.get('redirect_to'))
-      if (next.refuse) to.searchParams.set('error', 'access_denied')
+    // Google's own page: the browser test sends accounts.google.com here.
+    if (p === '/google') {
+      const q = url.searchParams
+      const back = new URLSearchParams({ state: next.state || q.get('state') })
+      if (q.get('client_id') !== GOOGLE || q.get('response_type') !== 'id_token' || q.get('redirect_uri') !== `${origin}/`) return res.writeHead(400).end('invalid_request')
+      if (next.refuse) back.set('error', 'access_denied')
       else {
-        const code = randomUUID()
-        codes.set(code, { u: people.get(next.email), challenge: url.searchParams.get('code_challenge') })
-        to.searchParams.set('code', code)
+        const token = randomUUID()
+        codes.set(token, { u: people.get(next.email), nonce: q.get('nonce') })
+        back.set('id_token', token)
       }
-      return res.writeHead(302, { location: to.toString() }).end()
+      return res.writeHead(302, { location: `${origin}/#${back}` }).end()
     }
     if (p === '/auth/v1/token') {
-      if (url.searchParams.get('grant_type') === 'pkce') {
-        const c = codes.get(body.auth_code)
-        codes.delete(body.auth_code)
-        if (!c || createHash('sha256').update(body.code_verifier).digest('base64url') !== c.challenge) return json(res, 400, {}, cors)
+      if (url.searchParams.get('grant_type') === 'id_token') {
+        const c = codes.get(body.id_token)
+        codes.delete(body.id_token)
+        if (!c || body.provider !== 'google' || createHash('sha256').update(body.nonce).digest('hex') !== c.nonce) return json(res, 400, {}, cors)
         return json(res, 200, issue(c.u), cors)
       }
       const u = refresh.get(body.refresh_token)

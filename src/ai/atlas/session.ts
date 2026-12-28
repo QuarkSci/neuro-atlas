@@ -1,12 +1,14 @@
 /**
- * Google sign-in through Supabase Auth (OAuth with PKCE, no secret in the page), over plain fetch.
- * Both values are public by design: what they open is decided on the server.
+ * Google sign-in, over plain fetch and without a secret in the page. The page goes to Google itself and hands the
+ * signed ID token to Supabase Auth: sent through Supabase, Google's window would ask to continue to "….supabase.co".
+ * All three values are public by design: what they open is decided on the server.
  */
 export const URL_BASE = (import.meta.env.VITE_ATLAS_URL as string | undefined)?.replace(/\/+$/, '') ?? ''
 export const PUBLIC_KEY = (import.meta.env.VITE_ATLAS_KEY as string | undefined) ?? ''
+const GOOGLE_CLIENT = (import.meta.env.VITE_GOOGLE_CLIENT as string | undefined) ?? ''
 
 const SESSION = 'na:ai:session'
-const VERIFIER = 'na:ai:google'
+const PENDING = 'na:ai:google-login'
 
 interface Session {
   access: string
@@ -37,39 +39,44 @@ async function keep(res: Response) {
   return s
 }
 
-const b64url = (bytes: Uint8Array) =>
-  btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '')
+const random = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), hex).join('')
+const hex = (n: number) => n.toString(16).padStart(2, '0')
 
 /** Leaves the page for Google; `finishGoogle` picks it up on the way back. */
 export async function startGoogle() {
-  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)))
-  const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
-  sessionStorage.setItem(VERIFIER, verifier)
-  const u = new URL(`${URL_BASE}/auth/v1/authorize`)
+  if (!GOOGLE_CLIENT) throw new Error('VITE_GOOGLE_CLIENT is not set')
+  // Google signs the hash into the token, Supabase is given the original: a token taken from elsewhere does not fit.
+  const nonce = random()
+  const hashed = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce))), hex).join('')
+  const state = random()
+  sessionStorage.setItem(PENDING, JSON.stringify({ state, nonce, back: location.pathname + location.search }))
+  const u = new URL('https://accounts.google.com/o/oauth2/v2/auth')
   u.search = new URLSearchParams({
-    provider: 'google',
-    redirect_to: `${location.origin}${location.pathname}?signin=atlas`,
-    code_challenge: challenge,
-    code_challenge_method: 's256',
+    client_id: GOOGLE_CLIENT,
+    response_type: 'id_token',
+    scope: 'openid email profile',
+    // One address for every page of the app: Google compares it letter by letter with its list.
+    redirect_uri: location.origin + import.meta.env.BASE_URL,
+    prompt: 'select_account',
+    nonce: hashed,
+    state,
   }).toString()
   location.assign(u.toString())
 }
 
 /** On load: null when we are not coming back from Google, else whether the sign-in worked. The address is cleaned either way. */
 export async function finishGoogle(): Promise<boolean | null> {
-  const url = new URL(location.href)
-  if (!URL_BASE || url.searchParams.get('signin') !== 'atlas') return null
-  const code = url.searchParams.get('code')
-  for (const k of ['signin', 'code', 'error', 'error_code', 'error_description']) url.searchParams.delete(k)
-  url.hash = ''
-  history.replaceState(null, '', url.toString())
-  const verifier = sessionStorage.getItem(VERIFIER)
-  sessionStorage.removeItem(VERIFIER)
-  if (!code || !verifier) return false
-  const res = await auth('token?grant_type=pkce', { auth_code: code, code_verifier: verifier }).catch(() => null)
+  const answer = new URLSearchParams(location.hash.slice(1))
+  if (!URL_BASE || !answer.has('state') || !(answer.has('id_token') || answer.has('error'))) return null
+  const saved = sessionStorage.getItem(PENDING)
+  sessionStorage.removeItem(PENDING)
+  const pending: { state: string; nonce: string; back: string } | null = saved ? JSON.parse(saved) : null
+  // An answer to a question this tab did not ask would sign the reader in as someone else.
+  const ours = pending?.state === answer.get('state')
+  history.replaceState(null, '', ours ? pending!.back : location.pathname + location.search)
+  const token = answer.get('id_token')
+  if (!ours || !token) return false
+  const res = await auth('token?grant_type=id_token', { provider: 'google', id_token: token, nonce: pending!.nonce }).catch(() => null)
   if (!res?.ok) return false
   await keep(res)
   return true

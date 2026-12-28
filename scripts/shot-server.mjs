@@ -7,13 +7,13 @@
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import puppeteer from 'puppeteer-core'
-import { PUBLIC, sleep, stack } from './server-stack.mjs'
+import { GOOGLE, PUBLIC, sleep, stack } from './server-stack.mjs'
 const dir = process.argv[2] ?? '/tmp'
 mkdirSync(dir, { recursive: true })
 const APP = 'http://localhost:3027/'
 const s = await stack({ origin: 'http://localhost:3027' })
 const vite = spawn('node', ['node_modules/vite/bin/vite.js', '--mode', 'servertest', '--port', '3027', '--strictPort'], {
-  env: { ...process.env, VITE_ATLAS_URL: s.url, VITE_ATLAS_KEY: PUBLIC },
+  env: { ...process.env, VITE_ATLAS_URL: s.url, VITE_ATLAS_KEY: PUBLIC, VITE_GOOGLE_CLIENT: GOOGLE },
   stdio: 'ignore',
 })
 let bad = 0
@@ -29,14 +29,22 @@ try {
   const ready = () => p.waitForFunction(() => window.__atlas?.getState().progress >= 100, { timeout: 50000 })
   const ai = (f, ...a) => p.evaluate(f, ...a)
   const text = (q) => p.$eval(q, (e) => e.textContent).catch(() => '')
-  const google = async (email, refuse = false) => {
-    Object.assign(s.next, { email, refuse })
+  // Google's page is played by the stack; the address the app builds stays the real one.
+  await p.setRequestInterception(true)
+  p.on('request', (r) => {
+    const u = new URL(r.url())
+    if (u.hostname === 'accounts.google.com') r.respond({ status: 302, headers: { location: `${s.url}/google${u.search}` } })
+    else r.continue()
+  })
+  const google = async (email, refuse = false, state = '') => {
+    Object.assign(s.next, { email, refuse, state })
     await p.waitForSelector('.ai-google')
     await Promise.all([p.waitForNavigation(), p.click('.ai-google')])
     await ready()
     await p.waitForFunction(() => __ai.getState().googleLogin !== 'working', { timeout: 8000 })
     await sleep(300)
   }
+  const clean = () => p.url() === start
   const send = async (t) => {
     await ai((t) => void __ai.getState().send(t), t)
     await sleep(100)
@@ -47,19 +55,28 @@ try {
   s.person('ali@x.uz', 'Ali Valiyev')
   s.person('eve@x.uz', 'Eve')
   s.db.sql("insert into public.ai_testers values ('ali@x.uz')")
-  await p.goto(APP)
+  const start = `${APP}uz/?from=test`
+  await p.goto(start)
   await ready()
   await ai(() => __ai.setState({ open: true }))
   await p.waitForSelector('.ai-google')
   check(!(await p.$('.ai-sample')), 'the "sample" note is gone')
 
   await google('ali@x.uz', true)
-  check((await text('.ai-error')).length > 0 && new URL(p.url()).search === '', 'refusing at Google returns with a message and a clean address')
+  check((await text('.ai-error')).length > 0 && clean(), 'refusing at Google returns with a message and a clean address')
+  await google('ali@x.uz', false, 'someone-else')
+  check(
+    (await text('.ai-error')).length > 0 && !p.url().includes('id_token') && !(await ai(() => localStorage.getItem('na:ai:session'))),
+    'an answer this tab did not ask for signs nobody in',
+  )
+  await p.goto(start)
+  await ready()
+  await ai(() => __ai.setState({ open: true }))
   await google('eve@x.uz')
   check((await text('.ai-error')).includes('taklif'), 'not invited: said in words')
   await p.screenshot({ path: `${dir}/closed.png` })
   await google('ali@x.uz')
-  check((await ai(() => __ai.getState().account?.name)) === 'Ali Valiyev' && new URL(p.url()).search === '', 'signed in, the address is clean')
+  check((await ai(() => __ai.getState().account?.name)) === 'Ali Valiyev' && clean(), 'signed in, the address is clean')
 
   await send('talamus nima?')
   await idle()

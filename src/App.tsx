@@ -52,7 +52,7 @@ export default function App() {
 
   useEffect(keepRoom, [])
 
-  // Back from Google or from openrouter.ai with ?code=: finish the sign-in. Google's takes its own code off the address first.
+  // Back from Google (#id_token=) or from openrouter.ai (?code=): finish the sign-in.
   useEffect(() => {
     completeGoogleLogin()
     completeOpenRouterLogin()
