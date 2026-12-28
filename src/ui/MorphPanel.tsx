@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 import { createMover, named, type Mover, type MoverOptions } from './morph'
 import { SheetGrip, makeRoomSoon } from './SheetGrip'
 import { firstSnap, isPhone, useSheet } from './phone'
+import { useAtlas } from '@/store/useAtlas'
 
 interface Props extends HTMLAttributes<HTMLDivElement>, Pick<MoverOptions, 'follow' | 'at' | 'whole' | 'plain'> {
   open: boolean
@@ -23,6 +24,37 @@ interface Props extends HTMLAttributes<HTMLDivElement>, Pick<MoverOptions, 'foll
 
 /** The page the phone's sheet shows now. */
 let sheetNow: HTMLElement | null = null
+
+/**
+ * A phone's GPU prepares fonts, icons and shapes when it first draws them, and the first panel to open stopped for that.
+ * So each kept panel is drawn once, one after another, as soon as the model has loaded: far too faint to be seen.
+ */
+const toWarm: HTMLElement[] = []
+let warming = false
+function warmNext() {
+  const el = toWarm.shift()
+  warming = !!el
+  if (!el) return
+  if (!el.isConnected || el.matches('.open, .morphing')) return warmNext()
+  el.classList.add('warming')
+  window.setTimeout(() => {
+    el.classList.remove('warming')
+    warmNext()
+  }, 120)
+}
+function warm(el: HTMLElement) {
+  const start = () => {
+    toWarm.push(el)
+    if (!warming) warmNext()
+  }
+  if (useAtlas.getState().progress >= 100) return void start()
+  const stop = useAtlas.subscribe((s) => {
+    if (s.progress < 100) return
+    stop()
+    start()
+  })
+  return stop
+}
 
 /** While closing, a name that exists on the page wins (a card folding into another button); otherwise the one it was opened with. */
 const closingFrom = (now: string, before: Props['from']) => (named(now) ? now : before)
@@ -64,10 +96,15 @@ export function MorphPanel({ open, from, follow, at, whole, plain, keep, shape, 
     }
   }, [mounted, follow, whole, plain, keep, panelRef])
 
+  useEffect(() => {
+    if (keep && panel.current && isPhone()) return warm(panel.current)
+  }, [keep])
+
   const was = useRef(false)
   useLayoutEffect(() => {
     const el = panel.current
     if (!mounted || !el) return
+    if (open) el.classList.remove('warming')
     if (!open) {
       // Keyboard users who were inside the panel land back on its button.
       const inside = el.contains(document.activeElement)

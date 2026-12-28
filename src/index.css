@@ -2358,6 +2358,10 @@ html.kb .ai-panel, html.kb .search-panel { bottom: calc(var(--kb) + 8px); }
   html[data-sheet='low'] .ai-modes, html[data-sheet='low'] .ai-foot, html[data-sheet='low'] .ai-context:not(.ai-limit), html[data-sheet='low'] .ai-lab-strip { display: none; }
   html[data-sheet='low'] .ai-composer { margin-bottom: 8px; }
   .studio:has(.sidebar.open, .search-panel.open) .section-markers { visibility: hidden; }
+  /* Two dozen blurs over the live model, all starting in the frame Learn closes: a phone stops for them. */
+  .section-marker { backdrop-filter: none; background: color-mix(in oklab, #0b0e14 86%, transparent); }
+  /* ui/MorphPanel.tsx: a closed panel drawn once ahead of time, too faint to be seen. */
+  .morph.warming { visibility: visible !important; opacity: 0.009 !important; transition: none !important; pointer-events: none !important; }
   /* The arteries at once: they are what is changed while looking at the model. */
   html[data-sheet='low'] .st-mri { display: none; }
 }

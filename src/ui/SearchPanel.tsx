@@ -10,6 +10,7 @@ import { useAtlas } from '@/store/useAtlas'
 import { MorphPanel } from './MorphPanel'
 import { UseButtons } from './UseButtons'
 import { useEscape } from '@/ui/useEscape'
+import { usePhone } from './phone'
 
 const FEATURED = ['precentral-gyrus', 'hippocampus-proper', 'thalamus', 'amygdala', 'cerebellum', 'corpus-callosum', 'j-area-4a-precg', 'j-area-hoc1-v1-17-calcs']
 
@@ -18,8 +19,10 @@ type Result = SearchResult
 export function SearchPanel({ open }: { open: boolean }) {
   const t = useT()
   const setPanel = useAtlas((s) => s.setPanel)
+  // A phone keeps the list ready: building it at the tap cost the first frames of the opening.
+  const phone = usePhone()
   return (
-    <MorphPanel open={open} from="search" sheet={() => setPanel(null)} className="search-panel" role="search" aria-label={t.findPart}>
+    <MorphPanel open={open} keep={phone} from="search" sheet={() => setPanel(null)} className="search-panel" role="search" aria-label={t.findPart}>
       <SearchBody />
     </MorphPanel>
   )
@@ -28,10 +31,24 @@ export function SearchPanel({ open }: { open: boolean }) {
 function SearchBody() {
   const t = useT()
   const l = useL()
-  const { setPanel, selectParts } = useAtlas()
+  const setPanel = useAtlas((s) => s.setPanel)
+  const selectParts = useAtlas((s) => s.selectParts)
+  const on = useAtlas((s) => s.panel === 'search')
   const [query, setQuery] = useState('')
   const [cursor, setCursor] = useState(0)
   const input = useRef<HTMLInputElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+
+  // Kept while closed, it still opens empty, as a new one would.
+  useEffect(() => {
+    if (on) return
+    const id = window.setTimeout(() => {
+      setQuery('')
+      setCursor(0)
+      list.current?.scrollTo(0, 0)
+    }, 600)
+    return () => clearTimeout(id)
+  }, [on])
 
   // On a touch screen focus would bring up the keyboard over the list: it waits for a tap on the field.
   useEffect(() => void (!matchMedia('(pointer: coarse)').matches && input.current?.focus({ preventScroll: true })), [])
@@ -57,10 +74,7 @@ function SearchBody() {
     else selectParts(leafIds(r.id), { kind: 'part', id: r.id })
   }
 
-  useEscape(
-    useAtlas((s) => s.panel === 'search'),
-    () => setPanel(null),
-  )
+  useEscape(on, () => setPanel(null))
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
@@ -94,7 +108,7 @@ function SearchBody() {
           aria-activedescendant={results[cursor] ? `sr-${results[cursor].kind}-${results[cursor].id}` : undefined}
         />
       </div>
-      <div className="search-results" id="search-results" role="listbox">
+      <div ref={list} className="search-results" id="search-results" role="listbox">
         {results.length === 0 && <div className="search-empty">{t.noMatches}</div>}
         {results.map((r, i) => {
           const system = SYSTEM_BY_ID.get(r.system)
