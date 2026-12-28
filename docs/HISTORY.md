@@ -1925,3 +1925,13 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **PhD darajasi, "Eng yaqin qo'shnilar":** `pipeline/neighbours.py` → `src/data/neighbours.json` (675 tuzilma, 18 KB gzip, kerak bo'lganda yuklanadi). Foiz = tuzilma yuzasining qo'shniga 1 mm dan yaqin qismi; tegmasa oraliq mm da. AI `select_structure` javobida ham bor.
 - **Cheklov:** Julich atlasida VPM bor-yo'g'i ~1 mm bo'lak, shuning uchun VPL qo'shnilari orasida yo'q; 20 mm² dan kichik bo'laklarga ro'yxat berilmaydi.
 - Tekshiruv: `audit-see.mjs`. `audit-escape.mjs` faqat soxta serverda (3025) ishlaydi: haqiqiysida Google sahifasiga o'tib ketadi.
+
+## TELEFON — telefon va planshet ko'rinishi, tezlik (2026-12-28, `atlas/phone`)
+
+- **Tuzilish:** bitta varaq (`MorphPanel` + `SheetGrip`), pastda to'rtta bo'lim, Tarqatish shu panel ustidagi do'nglikda. Ro'yxatlar va AI to'liq ekranda, tuzilma va dars past kartada ochiladi. X tugmasi yo'q: panel yonini bosish yopadi.
+- **Shart bitta joyda emas, ikkitada:** `src/ui/phone.ts` va `index.css` dagi `(max-width: 767px), (max-height: 500px) and (min-width: 560px) and (pointer: coarse)` doim bir xil bo'lsin. Ikkinchi qismi yonboshlatilgan telefon.
+- **Tezlik (Samsung Galaxy A55, sahifaning o'zida o'lchangan):** aylantirishda kadr 33 → 16,7 ms (60 kadr/s). Telefonda kesim bo'lmasa orqa yuzalar nusxasi va `localClippingEnabled` o'chiq, qismlar yaqinidan boshlab chiziladi, shader'lar yuklanish paytida tayyorlanadi.
+- **To'xtashlar:** Qidiruv birinchi ochilishi 202 → 50 ms (ro'yxat oldindan quriladi, panellar yuklangach bir marta deyarli ko'rinmas chiziladi: `.warming`); O'rganish birinchi yopilishi 133 → 83 ms (22 yorliqdagi `backdrop-filter` olib tashlandi). QOIDA: telefonda jonli 3D ustidagi ko'p mayda elementga `backdrop-filter` qo'ymang.
+- **Yonbosh holat:** klaviatura ustida ~150 px qoladi, shuning uchun `html.kb` da faqat yozish maydoni va natija ko'rinadi; viktorina javoblari 2 ustunda, "Keyingisi" doim pastda; MRI'ning uch rasmi balandlikka sig'adi. Yorliqlar (`updateMarkers`) telefonda ekrandan chiqmaydi, past ekranda 4 ustungacha.
+- **Qoldi:** O'rganish birinchi yopilishidagi bir martalik 83 ms sababi aniqlanmagan; yonbosh holatdagi klaviatura faqat Mac'da taqlid qilib tekshirilgan.
+- **Test haqida:** Mac band bo'lsa `audit-overlap.mjs` "mri is not on screen" deydi (u 450 ms kutadi, MRI sahifasi birinchi marta yuklanadi). `--only mri` bilan bo'sh paytda qayta yurgizing.
