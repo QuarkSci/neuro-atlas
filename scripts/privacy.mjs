@@ -3,7 +3,7 @@
 import { PRIVACY, esc } from './page-shell.mjs'
 
 /** Who answers for the data, shown to everyone: { name, email }. scripts/check-site.mjs stops the site while it is empty. */
-const CONTACT = null
+const CONTACT = { name: 'Quark Neuro', email: 'contact@quarkneuro.com' }
 const contact = (missing) =>
   CONTACT ? `${esc(CONTACT.name)}, <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>` : `<span class="todo" data-missing="contact">${missing}</span>`
 
