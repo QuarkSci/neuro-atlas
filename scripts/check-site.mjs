@@ -42,8 +42,16 @@ for (const top of readdirSync('public')) {
 for (const f of ['robots.txt', 'sitemap.xml', 'og.jpg', 'structures/index.html', 'uz/index.html', 'uz/structures/index.html']) need(f, 50)
 if (existsSync(path.join(dist, 'sitemap.xml'))) {
   const listed = [...readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/quarkneuro\.com(.*?)<\/loc>/g)].map((m) => m[1])
-  if (listed.length < 300) bad.push(`only ${listed.length} addresses in sitemap.xml`)
-  for (const u of listed) need(`${u.slice(1)}index.html`, 500)
+  const top = JSON.parse(readFileSync('scripts/search-top.json', 'utf8'))
+  for (const x of top) if (!listed.includes(`/structures/${x.slug}/`)) bad.push(`not in sitemap.xml: ${x.slug}`)
+  if (listed.length < top.length + 3) bad.push(`only ${listed.length} addresses in sitemap.xml`)
+  for (const u of listed) {
+    need(`${u.slice(1)}index.html`, 500)
+    const p = path.join(dist, u, 'index.html')
+    if (existsSync(p) && /name="robots" content="noindex/.test(readFileSync(p, 'utf8'))) bad.push(`noindex, but in sitemap.xml: ${u}`)
+  }
+  // Every structure keeps its page in both languages, offered to search engines or not.
+  for (const d of ['structures', 'uz/structures']) if (existsSync(path.join(dist, d)) && readdirSync(path.join(dist, d)).length < 150) bad.push(`pages are missing in ${d}/`)
 }
 
 // The privacy policy must say who answers for the data.

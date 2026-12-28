@@ -2,7 +2,10 @@
 // Static, crawlable pages next to the app. Run on the built folder: node scripts/build-pages.mjs [dist]
 // The app itself is a 3D canvas, which a search engine cannot read. This writes the text the atlas already has
 // (src/data/content) as plain HTML, one page per gross structure in English and Uzbek, plus the two indexes,
-// the Uzbek front page, the privacy policy, sitemap.xml and robots.txt. Nothing here is hand-written per structure.
+// the Uzbek front page, the privacy policy, sitemap.xml and robots.txt.
+// Search engines are offered only the most searched structures, in English (scripts/search-top.json: ranked by a year
+// of Wikipedia readers, with a hand-written first answer and a picture). The other pages stay open for readers, marked
+// noindex and left out of the sitemap: many thin pages would weaken the good ones.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { SITE, esc, shell } from './page-shell.mjs'
@@ -10,6 +13,7 @@ import { privacyPage } from './privacy.mjs'
 
 const dist = process.argv[2] ?? 'dist'
 const json = (f) => JSON.parse(readFileSync(f, 'utf8'))
+const TOP = new Map(json('scripts/search-top.json').map((x) => [x.slug, x]))
 const cut = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[\s,;:(—–-]+$/, '') + '…')
 
 const SYSTEMS = {
@@ -31,6 +35,7 @@ const T = {
   en: {
     all: 'All structures', what: 'What it is', role: 'Function', clinical: 'Clinical relevance', expert: 'Surgical and research note', where: 'Position in MNI152 space',
     left: 'left', right: 'right', midline: 'midline', sources: 'Sources', related: 'In the same group', open: 'Open in the 3D atlas', latin: 'Latin',
+    most: 'Most searched', alt: (n) => `${n}, highlighted in a 3D model of the human brain`, caption: 'Highlighted in blue. A picture from the Quark Neuro 3D atlas.',
     title: (n) => `${n}: anatomy, function and 3D model | Quark Neuro`,
     indexTitle: 'Brain structures A–Z: anatomy, function, clinical relevance | Quark Neuro', indexH: 'Brain structures',
     indexLead: (n) => `${n} structures of the human brain, each with its anatomy, function, clinical relevance and references. Every one opens in the 3D atlas.`,
@@ -39,6 +44,7 @@ const T = {
   uz: {
     all: 'Barcha tuzilmalar', what: 'Tavsif', role: 'Vazifasi', clinical: 'Klinik ahamiyati', expert: 'Jarrohlik va tadqiqot izohi', where: "MNI152 fazosidagi o'rni",
     left: 'chap', right: "o'ng", midline: "o'rta chiziq", sources: 'Manbalar', related: 'Shu guruhdagi tuzilmalar', open: '3D atlasda ochish', latin: 'Lotincha',
+    most: "Eng ko'p qidiriladiganlar", alt: (n) => `${n}: bosh miyaning 3D modelida ajratib ko'rsatilgan`, caption: "Ko'k rangda ajratilgan. Rasm Quark Neuro 3D atlasidan.",
     title: (n) => `${n}: anatomiyasi, vazifasi va 3D modeli | Quark Neuro`,
     indexTitle: "Bosh miya tuzilmalari: anatomiyasi, vazifasi, klinik ahamiyati | Quark Neuro", indexH: 'Bosh miya tuzilmalari',
     indexLead: (n) => `Inson bosh miyasining ${n} ta tuzilmasi: anatomiyasi, vazifasi, klinik ahamiyati va manbalari. Har biri 3D atlasda ochiladi.`,
@@ -58,6 +64,9 @@ const RENAME = {
   'Postcommunicating part of posterior cerebral artery': 'Posterior cerebral artery',
   'Choroid plexus of cerebral hemisphere': 'Choroid plexus of the lateral ventricle',
 }
+// Google shows about 60 characters of a title.
+const topTitle = (n) => [`${n}: anatomy, function, 3D model | Quark Neuro`, `${n}: anatomy, function | Quark Neuro`].find((s) => s.length <= 60) ?? `${n} | Quark Neuro`
+const CSS = `.lead{font-size:19px;line-height:1.55;margin:14px 0 18px}figure{margin:0 0 8px}figure img{display:block;width:100%;height:auto}figcaption{font-size:14px;color:var(--mu);margin-top:8px}.t{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 14px;padding:0;list-style:none}.t a{display:block;text-decoration:none}.t img{display:block;width:100%;height:auto;margin-bottom:6px;border-radius:10px}@media(max-width:560px){header .w{gap:8px 14px;font-size:15px}}`
 const items = []
 const seen = new Set()
 for (const f of ['gross-brain', 'gross-sulci', 'gross-vessels'])
@@ -72,8 +81,10 @@ for (const f of ['gross-brain', 'gross-sulci', 'gross-vessels'])
     // The other side can be its own concept ("trunk-of-right-…"): list both positions.
     const twin = concept.replace(/\b(left|right)\b/g, (m) => (m === 'left' ? 'right' : 'left'))
     const sides = parts.filter((p) => (p.concept === concept || p.concept === twin) && p.centroid && !p.group)
-    items.push({ concept, slug, name: { en, uz: e.uz }, la: e.la, e, system: own[0].system, sides })
+    const top = TOP.get(slug)
+    items.push({ top, concept, slug, name: { en: top?.name ?? en, uz: e.uz }, la: e.la, e, system: own[0].system, sides })
   }
+for (const s of TOP.keys()) if (!seen.has(s)) throw new Error(`no page for ${s} in scripts/search-top.json`)
 items.sort((a, b) => a.name.en.localeCompare(b.name.en))
 const urls = []
 const at = (lang, slug = '') => `${lang === 'uz' ? '/uz' : ''}/structures/${slug ? slug + '/' : ''}`
@@ -84,7 +95,7 @@ const page = (p) => {
   const dir = path.join(dist, url)
   mkdirSync(dir, { recursive: true })
   writeFileSync(path.join(dir, 'index.html'), shell({ note: T[lang].note, ...p }))
-  urls.push(lang === 'en' ? { url, en: url, uz: alt } : { url, en: alt, uz: url })
+  if (p.index !== false) urls.push({ url, ...(p.twin === false ? {} : lang === 'en' ? { en: url, uz: alt } : { en: alt, uz: url }) })
 }
 const crumbs = (lang, name, url) => ({
   '@type': 'BreadcrumbList',
@@ -106,22 +117,26 @@ for (const [i, lang] of ['en', 'uz'].entries()) {
     const text = (k) => e[k]?.[lang]
     const sec = (h, k) => (text(k) ? `<h2>${h}</h2>\n<p>${esc(text(k))}</p>\n` : '')
     const pos = x.sides.map((p) => `<li>${t[p.side]}: x ${p.centroid.map((c) => Math.round(c)).join(', ').replace(/^(\S+), (\S+), (\S+)$/, '$1, y $2, z $3')} mm</li>`)
+    // English page of a much searched structure: its own answer, picture and place in the search results.
+    const top = lang === 'en' ? x.top : undefined
+    const pic = x.top && `/pictures/${x.slug}.jpg`
     const kin = items.filter((k) => k !== x && k.system === x.system)
     // Neighbours in the list, wrapping round, so every page is linked from several others.
     const from = items.filter((k) => k.system === x.system).indexOf(x)
     const near = kin.length <= 8 ? kin : Array.from({ length: 8 }, (_, n) => kin[(from + n) % kin.length])
     page({
-      lang, url, alt: at(other, x.slug), title: t.title(x.name[lang]), description: cut(text('description'), 155),
+      lang, url, alt: at(other, x.slug), title: top ? topTitle(x.name.en) : t.title(x.name[lang]), description: top?.lead ?? cut(text('description'), 155),
+      index: !!top, twin: false, css: CSS, ...(pic ? { image: pic } : {}),
       data: {
         '@context': 'https://schema.org',
         '@graph': [
-          { '@type': 'WebPage', '@id': SITE + url, url: SITE + url, name: x.name[lang], inLanguage: lang, isPartOf: { '@id': `${SITE}/#website` }, publisher: { '@id': `${SITE}/#organization` }, about: { '@type': 'AnatomicalStructure', name: x.name[lang], alternateName: [x.la, x.name[other]].filter(Boolean) }, citation: e.sources.map((s) => s.url) },
+          { '@type': 'WebPage', '@id': SITE + url, url: SITE + url, name: x.name[lang], inLanguage: lang, isPartOf: { '@id': `${SITE}/#website` }, publisher: { '@id': `${SITE}/#organization` }, about: { '@type': 'AnatomicalStructure', name: x.name[lang], alternateName: [x.la, x.name[other]].filter(Boolean) }, citation: e.sources.map((s) => s.url), ...(top ? { description: top.lead, primaryImageOfPage: { '@type': 'ImageObject', contentUrl: SITE + pic, width: 1200, height: 675, caption: t.alt(x.name[lang]), creditText: 'Quark Neuro, BodyParts3D (DBCLS)', copyrightNotice: 'BodyParts3D, © DBCLS', creator: { '@id': `${SITE}/#organization` }, license: 'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en', acquireLicensePage: SITE + url } } : {}) },
           crumbs(lang, x.name[lang], url),
         ],
       },
       body: `<h1>${esc(x.name[lang])}</h1>
 <p class="m">${t.latin}: <i lang="la">${esc(x.la)}</i> · ${esc(SYSTEMS[x.system][i])}</p>
-<p><a class="o" href="/?s=${encodeURIComponent(x.concept)}&amp;lang=${lang}" rel="nofollow">${t.open}</a></p>
+${top ? `<p class="lead">${esc(top.lead)}</p>\n` : ''}${pic ? `<figure><img src="${pic}" width="1200" height="675" alt="${esc(t.alt(x.name[lang]))}"><figcaption>${t.caption}</figcaption></figure>\n` : ''}<p><a class="o" href="/?s=${encodeURIComponent(x.concept)}&amp;lang=${lang}" rel="nofollow">${t.open}</a></p>
 ${sec(t.what, 'description')}${sec(t.role, 'role')}${sec(t.clinical, 'clinical')}${sec(t.expert, 'expert')}${pos.length ? `<h2>${t.where}</h2>\n<ul>${pos.join('')}</ul>\n` : ''}<h2>${t.sources}</h2>
 <ul>${e.sources.map((s) => `<li><a href="${esc(s.url)}">${esc(s.title)}</a></li>`).join('')}</ul>
 ${near.length ? `<h2>${t.related}</h2>\n<ul class="g">${near.map(link).join('')}</ul>` : ''}`,
@@ -130,9 +145,9 @@ ${near.length ? `<h2>${t.related}</h2>\n<ul class="g">${near.map(link).join('')}
   const groups = Object.keys(SYSTEMS).map((s) => [SYSTEMS[s][i], items.filter((x) => x.system === s).sort((a, b) => a.name[lang].localeCompare(b.name[lang]))]).filter(([, l]) => l.length)
   const list = groups.map(([h, l]) => `<h2>${esc(h)}</h2>\n<ul class="g">${l.map(link).join('')}</ul>`).join('\n')
   page({
-    lang, url: at(lang), alt: at(other), type: 'website', title: t.indexTitle, description: t.indexLead(items.length),
+    lang, url: at(lang), alt: at(other), type: 'website', index: lang === 'en', twin: false, css: CSS, title: t.indexTitle, description: t.indexLead(items.length),
     data: { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', url: SITE + at(lang), name: t.indexH, inLanguage: lang, isPartOf: { '@id': `${SITE}/#website` } }, crumbs(lang)] },
-    body: `<h1>${t.indexH}</h1>\n<p>${t.indexLead(items.length)}</p>\n${list}`,
+    body: `<h1>${t.indexH}</h1>\n<p>${t.indexLead(items.length)}</p>\n<h2>${t.most}</h2>\n<ul class="t">${[...TOP.keys()].map((s) => items.find((x) => x.slug === s)).map((x) => `<li><a href="${at(lang, x.slug)}"><img src="/pictures/${x.slug}.jpg" width="1200" height="675" loading="lazy" alt="">${esc(x.name[lang])}</a></li>`).join('')}</ul>\n${list}`,
   })
 }
 
@@ -156,7 +171,7 @@ page({
 // ── Privacy policy ──────────────────────────────────────────────────────────
 for (const lang of ['en', 'uz']) page(privacyPage(lang))
 
-const entry = ({ url, en, uz }) => `<url><loc>${SITE}${url}</loc><xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/><xhtml:link rel="alternate" hreflang="uz" href="${SITE}${uz}"/></url>`
+const entry = ({ url, en, uz }) => `<url><loc>${SITE}${url}</loc>${en ? `<xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/><xhtml:link rel="alternate" hreflang="uz" href="${SITE}${uz}"/>` : ''}</url>`
 writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.map(entry).join('\n')}\n</urlset>\n`)
 writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
 console.log(`${items.length} structures, ${urls.length} addresses in sitemap.xml`)

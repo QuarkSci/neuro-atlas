@@ -1935,3 +1935,11 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Yonbosh holat:** klaviatura ustida ~150 px qoladi, shuning uchun `html.kb` da faqat yozish maydoni va natija ko'rinadi; viktorina javoblari 2 ustunda, "Keyingisi" doim pastda; MRI'ning uch rasmi balandlikka sig'adi. Yorliqlar (`updateMarkers`) telefonda ekrandan chiqmaydi, past ekranda 4 ustungacha.
 - **Qoldi:** O'rganish birinchi yopilishidagi bir martalik 83 ms sababi aniqlanmagan; yonbosh holatdagi klaviatura faqat Mac'da taqlid qilib tekshirilgan.
 - **Test haqida:** Mac band bo'lsa `audit-overlap.mjs` "mri is not on screen" deydi (u 450 ms kutadi, MRI sahifasi birinchi marta yuklanadi). `--only mri` bilan bo'sh paytda qayta yurgizing.
+
+## GOOGLE-2 — eng ko'p qidiriladigan 24 qism (2026-12-29, `atlas/google`)
+
+- **Qaror (foydalanuvchi):** sahifalarni o'zbekcha va inglizcha ko'paytirmay, Google'ga faqat eng ko'p qidiriladigan miya qismlari bilan chiqamiz. Sitemap 332 → 29 manzil. Qolgan 304 tuzilma sahifasi (o'zbekchalari ham) saytda ochiq, lekin `noindex, follow`.
+- **Tanlov:** `scripts/search-top.json`, inglizcha Wikipedia'ning bir yillik o'qilishi (2025-12 … 2026-11) bo'yicha; suyaklar olinmadi. Google'ning o'z qidiruv soni emas, unga yaqin ko'rsatkich. 46 ta kam tanilgan tuzilma soni olinmay qoldi (xizmat cheklovi).
+- **Sahifa:** sarlavha ≤ 60 belgi, tavsif 1–2 to'liq gap (`lead`, faqat atlasdagi manbali matndan), sahifa boshida ham shu javob; atlasning o'z rasmi 1200×675, `ImageObject` (CC BY-SA 2.1 JP), `max-image-preview:large`.
+- **Rasmlar:** `scripts/render-structures.mjs` → `public/pictures/*.jpg` (1.1 MB). Yangi tuzilma qo'shish: ro'yxatga yozing, `node scripts/render-structures.mjs public/pictures <slug>`.
+- `check-site.mjs` ro'yxatdagi har bir sahifa sitemap'da va `noindex` emasligini tekshiradi.
