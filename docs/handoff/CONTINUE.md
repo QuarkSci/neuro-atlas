@@ -35,7 +35,7 @@ Oxirgi tekshiruv (2026-12-28, `int/rl` ning o'zida, `c072ed4`): `or-verify` 27/2
 
 ## Hozirgi yo'nalish: AI
 
-**AI: Neuro Atlas AI (AI-7), 1-bosqich namunasi tayyor** (`atlas/ai-account`, birlashtirilmagan): Google bilan kirish, uch tugma, kunlik limit; server va model soxta, faqat mahalliy serverda ko'rinadi. Foydalanuvchi ko'rigini kutyapti. Keyingisi 2-bosqich (Supabase + OpenRouter, $5.80; hisoblarni foydalanuvchi ochadi). Qarorlar: HISTORY "AI-7". Mavjud kod: `src/ai/`, `src/ui/AIPanel.tsx`; tarix: HISTORY "AI-1"…"AI-5", reja: `PLAN.md` 5.6.
+**AI: Neuro Atlas AI.** 2-bosqich ishlaydi (haqiqiy server va modellar), `atlas/ai-account` branchida, birlashtirilmagan. Holat, keyingi qadamlar va prompt: `docs/handoff/AI-CONTINUE.md`.
 
 **Erkin o'choqlar MRI'da: tayyor va `int/rl` ga birlashtirilgan** (2026-12-28). Saytda hali faqat bitta o'choqli namuna; to'liq variantni chiqarish uchun rozilik kerak.
 Ko'rish: http://localhost:3021 → B5 (ichki kapsula) → Shikastlanish → Nuqta → plastinkani bosing → "Yana o'choq" → "Barcha o'choqlar MRI da, infarkt sifatida".
