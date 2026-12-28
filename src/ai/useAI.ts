@@ -109,6 +109,9 @@ interface AIState {
   clear: () => void
 }
 
+/** Requests one question may take: actions, then the answer. */
+const ROUNDS = 6
+
 const PREFS = 'na:ai'
 const CREDS = 'na:ai:creds'
 
@@ -388,7 +391,7 @@ export const useAI = create<AIState>((set, get) => ({
     try {
       if (!model) throw new AIError('model', 'no model')
       // The tool loop: the model may act on the app, read the results and go on, a few rounds at most.
-      for (let round = 0; round < 6; round++) {
+      for (let round = 0; round < ROUNDS; round++) {
         let said = ''
         let calls: ToolCall[] = []
         let raw: unknown
@@ -448,7 +451,8 @@ export const useAI = create<AIState>((set, get) => ({
           throw e
         }
         turns.push({ role: 'assistant', text: said, calls, raw: raw === undefined ? undefined : { provider, content: raw } })
-        if (!calls.length) break
+        // The last round is for the answer: nothing would read what more actions return.
+        if (!calls.length || round === ROUNDS - 1) break
         const results: ToolResult[] = []
         const seen: ImagePart[] = []
         for (const c of calls) {
@@ -462,7 +466,14 @@ export const useAI = create<AIState>((set, get) => ({
         turns.push({ role: 'tool', results })
         // look_at_screen: tool results are text, so the picture travels as the next user message.
         if (seen.length) turns.push({ role: 'user', text: '(picture taken by look_at_screen)', images: seen })
+        if (round === ROUNDS - 2)
+          turns.push({
+            role: 'user',
+            text: '(No more actions for this question. Write the full answer now, in the language of the question, from what you have and what you know.)',
+          })
       }
+      // Never leave an empty bubble: say it failed, so it can be asked again.
+      if (!acc.trim() && !get().messages.at(-1)?.refusal) throw new AIError('server', 'the model gave no answer')
       // References the answer gives that no tool returned (or the atlas brief carries): flagged, never silently trusted.
       const allowed = (b?.text ?? '').toLowerCase()
       const unverified = [

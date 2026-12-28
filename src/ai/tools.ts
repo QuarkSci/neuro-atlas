@@ -3,7 +3,7 @@ import { LESSONS, LESSON_BY_ID } from '@/data/lessons'
 import { lesionLessonId } from '@/data/lessons/lesion'
 import { CRANIAL_SIGNS, LEVELS, LEVEL_BY_ID, signature, type Lesion } from '@/data/lesions'
 import { PATHWAYS, PATHWAY_BY_ID, type BodySide, type LesionLevel } from '@/data/pathways'
-import { normalise, resultLeaves, searchAtlas } from '@/data/search'
+import { INDEX, normalise, resultLeaves, searchAtlas, type SearchResult } from '@/data/search'
 import { SECTIONS, SECTION_BY_ID, STRUCTURE_BY_ID, type Section } from '@/data/sections'
 import type { L10n, LayerId, Part } from '@/data/types'
 import { useAtlas, type View } from '@/store/useAtlas'
@@ -281,13 +281,85 @@ function remember(pmid: string | null, doi: string | null) {
 
 const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d)
 
+/** Words that say nothing about which structure is meant. */
+const FILLER = new Set(['the', 'of', 'and', 'in', 'left', 'right', 'nucleus', 'nuclei', 'nuclear', 'area', 'human', 'brain', 'va', 'yadro', 'yadrosi', 'chap', 'ong', 'soha'])
+const wordsOf = (s: string) =>
+  normalise(s)
+    .split(/[\s-]+/)
+    .filter(Boolean)
+
+/** Every 3D structure with its words, those of its plate names included ("ventral posterolateral" is only written there). */
+let lexicon: { result: SearchResult; words: Set<string>; names: string[][] }[] | null = null
+function lexiconOf() {
+  if (lexicon) return lexicon
+  const plate = new Map<string, string[]>()
+  for (const [id, x] of STRUCTURE_BY_ID) if (x.part) plate.set(x.part, [...(plate.get(x.part) ?? []), id, x.name.en, x.name.uz ?? '', x.name.la ?? ''])
+  return (lexicon = INDEX.map((x) => {
+    const more = plate.get(x.result.id) ?? []
+    return { result: x.result, words: new Set(wordsOf(`${x.hay} ${more.join(' ')}`)), names: [...x.primary, ...more].map(wordsOf).filter((n) => n.length) }
+  }))
+}
+
+/**
+ * The search panel's search wants every word to match, which suits typing. A model writes whole phrases
+ * ("ventral posterolateral nucleus thalamus VPL") or a plate's own id, so when that finds nothing, take the
+ * structures that share most of the words, rare words counting more; one whose whole name was said comes first
+ * ("red nucleus midbrain" is the red nucleus, not the midbrain).
+ */
+function lookUp(query: string, limit: number): { hits: SearchResult[]; close: boolean } {
+  const exact = searchAtlas(query, (n) => n.en, limit)
+  if (exact.length) return { hits: exact, close: false }
+  const part = STRUCTURE_BY_ID.get(query.trim())?.part
+  const linked = part && INDEX.find((x) => x.result.id === part)
+  if (linked) return { hits: [linked.result], close: false }
+  const all = lexiconOf()
+  const asked = [...new Set(wordsOf(query))].filter((w) => !FILLER.has(w))
+  const has = (words: Set<string>, w: string) => words.has(w) || (w.length > 4 && [...words].some((x) => x.startsWith(w)))
+  const weights = asked.map((w) => {
+    const n = all.filter((x) => has(x.words, w)).length
+    // A word the atlas does not know at all still counts against a match, as a rare one.
+    return { w, weight: Math.log(1 + all.length / (n + 1)) }
+  })
+  const total = weights.reduce((a, x) => a + x.weight, 0)
+  if (!total) return { hits: [], close: true }
+  const said = new Set(wordsOf(query))
+  const whole = (names: string[][]) => Math.max(0, ...names.filter((n) => n.every((w) => said.has(w))).map((n) => n.length))
+  const hits = all
+    .map((x) => ({ x, share: weights.reduce((a, y) => a + (has(x.words, y.w) ? y.weight : 0), 0) / total, whole: whole(x.names) }))
+    .filter((r) => r.share >= 0.5 || r.whole > 1)
+    .sort((a, b) => b.whole - a.whole || b.share - a.share || +(b.x.result.kind === 'concept') - +(a.x.result.kind === 'concept') || a.x.words.size - b.x.words.size)
+  return { hits: hits.slice(0, limit).map((r) => r.x.result), close: true }
+}
+
+/** Plates that draw a structure the 3D model does not have (most tracts and small brainstem nuclei). */
+function onPlates(query: string) {
+  const asked = wordsOf(query).filter((w) => !FILLER.has(w))
+  if (!asked.length) return []
+  const ids = [...STRUCTURE_BY_ID].filter(([id, x]) => {
+    const words = new Set(wordsOf([id, x.name.en, x.name.uz ?? '', x.name.la ?? ''].join(' ')))
+    return id === query.trim() || asked.every((w) => words.has(w))
+  })
+  return ids
+    .slice(0, 5)
+    .map(([id, x]) => ({ id, name: x.name.en, plates: SECTIONS.filter((s) => s.items.some((i) => i.id === id)).map((s) => s.code) }))
+    .filter((x) => x.plates.length)
+}
+
 const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Promise<Out>> = {
   find_structure: (a, uz) => {
-    const hits = searchAtlas(String(a.query ?? ''), (n) => n.en, 8)
+    const { hits, close } = lookUp(String(a.query ?? ''), 8)
+    const drawn = close ? onPlates(String(a.query ?? '')) : []
+    // Found by its full name on a plate: only its own 3D part may stand beside it, not a namesake (MLF is not the SLF).
+    const own = new Set(drawn.map((d) => STRUCTURE_BY_ID.get(d.id)?.part))
+    const list = (drawn.length ? hits.filter((h) => own.has(h.id)) : hits).map((r) => ({ id: r.id, kind: r.kind, name: r.name.en, uz: r.name.uz, structures: r.count }))
     return {
-      content: hits.length ? hits.map((r) => ({ id: r.id, kind: r.kind, name: r.name.en, uz: r.name.uz, structures: r.count })) : 'no match',
-      note: `${uz ? 'Qidiruv' : 'Search'}: “${String(a.query ?? '')}” · ${hits.length}`,
-      ok: hits.length > 0,
+      content: !close
+        ? list
+        : drawn.length || list.length
+          ? { ...(drawn.length ? { only_on_plates: drawn } : {}), ...(list.length ? { closest_matches: list } : {}) }
+          : 'no match in the atlas: do not search for it again, explain it in words',
+      note: `${uz ? 'Qidiruv' : 'Search'}: “${String(a.query ?? '')}” · ${list.length + drawn.length}`,
+      ok: list.length + drawn.length > 0,
     }
   },
 
@@ -299,10 +371,11 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
     if (CONCEPT_BY_ID.has(id)) ((leaves = conceptLeafIds(id)), (focus = { kind: 'concept', id }), (part = PART_BY_ID.get(leaves[0])))
     else if (PART_BY_ID.has(id)) ((leaves = leafIds(id)), (focus = { kind: 'part', id }), (part = PART_BY_ID.get(id)))
     else {
-      const r = searchAtlas(String(a.query ?? a.id ?? ''), (n) => n.en, 1)[0]
+      const r = lookUp(id, 1).hits[0] ?? lookUp(String(a.query ?? ''), 1).hits[0]
       if (r) ((leaves = resultLeaves(r)), (focus = { kind: r.kind, id: r.id }), (part = PART_BY_ID.get(r.kind === 'part' ? r.id : leaves[0])))
     }
-    if (!leaves.length || !focus || !part) return { content: 'not found — use find_structure first', note: uz ? 'Tuzilma topilmadi' : 'Structure not found', ok: false }
+    if (!leaves.length || !focus || !part)
+      return { content: { error: 'not in the 3D model', only_on_plates: onPlates(String(a.query ?? id)) }, note: uz ? 'Tuzilma topilmadi' : 'Structure not found', ok: false }
     const st = useAtlas.getState()
     // Selection lives in the 3D explorer; leave a plate or lesson in the way.
     if (st.sectionId) st.openSection(null)

@@ -1892,10 +1892,12 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 
 ### AI-8: haqiqiy server kodi (2026-12-28)
 
-- `supabase/`: baza qoidalari (SQL) va `atlas-ai` funksiyasi (bitta fayl, Supabase saytidagi muharrirga qo'yiladi). Ishga tushirish: `supabase/README.md`. Supabase va Google kirishi ulangan, haqiqiy Google hisobi bilan kirildi (2026-12-28); OpenRouter hali yo'q, haqiqiy model bilan sinalmagan.
+- `supabase/`: baza qoidalari (SQL) va `atlas-ai` funksiyasi (bitta fayl, Supabase saytidagi muharrirga qo'yiladi). Ishga tushirish: `supabase/README.md`. Supabase, Google kirishi va OpenRouter ($1 chegarali `quark-neuro` kaliti) ulangan; haqiqiy modellar javob berdi (2026-12-28).
 - **Himoya:** faqat Google bilan kirgan va taklif qilingan (`ai_testers`) manzil; kishi boshiga va hammaga birga kunlik chegara; bitta savolga 8 so'rov; faqat ro'yxatdagi 10 model; OpenRouter'ning pullik qo'shimchalari o'tmaydi.
 - **Narx taxmin emas:** OpenRouter qaytargan `usage.cost`; to'xtatilgan javobda `/generation` dan olinadi. Server uzilib qolsa, ushlab turilgan qismi yechiladi.
 - **Ilova:** `VITE_ATLAS_URL` berilsa haqiqiy server (`realServer.ts`, `session.ts`), bo'lmasa soxtasi. Ommaviy saytda ikkalasi ham yo'q.
 - Modelning fikrlash qismi (`reasoning_details`) bitta savolning asbob qadamlari orasida o'zgarishsiz qaytariladi, keyingi savolga o'tmaydi.
 - Tekshiruv: `audit-server-db.mjs`, `audit-server.mjs`, `shot-server.mjs`.
 - **"Soya miya" xatosi:** AI paneli ochilganda rasm yonga suriladi (`setViewOffset`), egat soyalari esa eski joyida qolardi, chunki ularning kaliti faqat kamera va kattalashtirishni hisoblardi. Endi butun proyeksiya kalitga kiradi. Tekshiruv: `scripts/audit-shadow.mjs` (tuzatishdan oldin rasmning 6-13 % i farq qilgan, endi 0).
+- **Birinchi haqiqiy narxlar** (uchta savol, kam): Haiku 5.5 0.18 va 0.08 sent, Opus 5.6 qisqa javob 3.96 sent (asosan 5.9 ming tokenlik yo'riqnoma va asboblar matni). Kunlik $0.12 ≈ 3 ta Opus savoli.
+- **Bo'sh javob xatosi:** Haiku 6 ta so'rovning hammasini asboblarga sarflab, javob yozmay tugatdi. Sabablari: (1) `find_structure` hamma so'z mos kelishini talab qilardi, model esa uzun ibora yoki plastinka id'sini yozadi; (2) oxirgi raundda ham asbob chaqirish mumkin edi. Endi `lookUp()` siyrak so'zlarni ko'proq hisoblab yaqinini topadi, faqat plastinkada bori alohida aytiladi (MLF o'rniga SLF taklif qilinmaydi), oxirgi raund faqat javob uchun, baribir matn bo'lmasa xato ko'rsatiladi. Tekshiruv: `scripts/audit-tutor.mjs`.
