@@ -129,7 +129,8 @@ export async function stack({ gate = 54421, fn = 54422, ai = 54423, pg = 54992, 
     })
     const send = (delta, more = {}) => open && res.write(`data: ${JSON.stringify({ id: 'gen-1', choices: [{ index: 0, delta, ...more }] })}\n\n`)
     res.write(': OPENROUTER PROCESSING\n\n')
-    if (said.includes('#tool') && last.role !== 'tool') {
+    // #greedy: a model that goes on acting for as long as it is let.
+    if (said.includes('#greedy') || (said.includes('#tool') && last.role !== 'tool')) {
       send({ reasoning_details: [{ type: 'reasoning.text', index: 0, text: 'I should ' }] })
       send({ reasoning_details: [{ type: 'reasoning.text', index: 0, text: 'look.' }] })
       send({ reasoning_details: [{ type: 'reasoning.text', index: 0, signature: 'sig==' }] })

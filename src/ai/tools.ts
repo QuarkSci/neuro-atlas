@@ -43,7 +43,8 @@ export const TOOLS: ToolSpec[] = [
   },
   {
     name: 'select_structure',
-    description: 'Select and highlight a structure in the 3D model (both sides for a paired concept) and open its info card. Give an id from find_structure, or a name.',
+    description:
+      'Select and highlight a structure in the 3D model (both sides for a paired concept) and open its info card. Returns its nearest neighbours with their distances: no need to search for them. Give an id from find_structure, or a name.',
     parameters: obj({ id: { ...str, description: 'Part or concept id (preferred)' }, query: { ...str, description: 'Name, if no id' } }),
   },
   {

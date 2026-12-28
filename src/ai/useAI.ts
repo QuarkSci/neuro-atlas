@@ -8,8 +8,8 @@ import { finishOpenRouterLogin, startOpenRouterLogin } from './openrouterAuth'
 import { brief, briefSection } from './context'
 import { ATLAS_AI, REAL, server } from './atlas/provider'
 import { finishGoogle } from './atlas/session'
-import { modelOf } from './atlas/levels'
-import type { Account, Quota } from './atlas/server'
+import { modelOf, nextReserve, questionCost } from './atlas/levels'
+import { left, type Account, type Quota } from './atlas/server'
 
 /**
  * The AI panel's state: accounts (credentials per provider), the chosen
@@ -386,6 +386,11 @@ export const useAI = create<AIState>((set, get) => ({
     let tools = true
     let busyTries = 0
     const question = crypto.randomUUID()
+    // Neuro Atlas AI: what this question may still cost (the server lets it pass the day's limit by its own expected cost).
+    const priced = provider === 'atlas' ? modelOf(model) : undefined
+    const quota = get().quota
+    let purse = priced && quota ? left(quota) + questionCost(priced) : Infinity
+    let last = false
     const mode = teachingMode(get())
     const tried = new Set<string>(model ? [model] : [])
     try {
@@ -395,6 +400,7 @@ export const useAI = create<AIState>((set, get) => ({
         let said = ''
         let calls: ToolCall[] = []
         let raw: unknown
+        let size = 0
         if (acc && !acc.endsWith('\n')) patch({ text: (acc += '\n\n') })
         try {
           for await (const ev of PROVIDERS[provider].stream(creds[provider] ?? {}, {
@@ -411,6 +417,8 @@ export const useAI = create<AIState>((set, get) => ({
             } else if (ev.type === 'usage') {
               usage.input += ev.input ?? 0
               usage.output += ev.output ?? 0
+              size = ev.input ?? 0
+              purse -= (ev.cost ?? 0) * 1e6
               patch({ usage: { ...usage } })
             } else if (ev.type === 'refusal') patch({ refusal: ev.detail ?? true })
             else if (ev.type === 'turn') ((calls = ev.calls), (raw = ev.raw))
@@ -452,7 +460,7 @@ export const useAI = create<AIState>((set, get) => ({
         }
         turns.push({ role: 'assistant', text: said, calls, raw: raw === undefined ? undefined : { provider, content: raw } })
         // The last round is for the answer: nothing would read what more actions return.
-        if (!calls.length || round === ROUNDS - 1) break
+        if (!calls.length || last) break
         const results: ToolResult[] = []
         const seen: ImagePart[] = []
         for (const c of calls) {
@@ -466,7 +474,9 @@ export const useAI = create<AIState>((set, get) => ({
         turns.push({ role: 'tool', results })
         // look_at_screen: tool results are text, so the picture travels as the next user message.
         if (seen.length) turns.push({ role: 'user', text: '(picture taken by look_at_screen)', images: seen })
-        if (round === ROUNDS - 2)
+        // Also when the limit covers one more request but not two: better a shorter search than no answer.
+        last = round === ROUNDS - 2 || (!!priced && purse < 2 * nextReserve(priced, size))
+        if (last)
           turns.push({
             role: 'user',
             text: '(No more actions for this question. Write the full answer now, in the language of the question, from what you have and what you know.)',
@@ -491,8 +501,8 @@ export const useAI = create<AIState>((set, get) => ({
       patch({ live: false, ...(err.kind === 'abort' ? {} : { error: { kind: err.kind, message: err.message } }) })
     } finally {
       // Keep only whole rounds: a tool call always travels with its result.
-      const last = turns.at(-1)
-      if (last?.role === 'assistant' && last.calls?.length) turns.pop()
+      const end = turns.at(-1)
+      if (end?.role === 'assistant' && end.calls?.length) turns.pop()
       // Pictures are not resent with every later message (cost): the text keeps what they were.
       for (let i = 0; i < turns.length; i++) {
         const t = turns[i]

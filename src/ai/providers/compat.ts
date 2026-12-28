@@ -72,7 +72,7 @@ export function compat(o: Opts): Provider {
           }
           if (ch?.finish_reason) finish = ch.finish_reason
           if (finish === 'content_filter') yield { type: 'refusal' }
-          if (j.usage) yield { type: 'usage', input: j.usage.prompt_tokens, output: j.usage.completion_tokens }
+          if (j.usage) yield { type: 'usage', input: j.usage.prompt_tokens, output: j.usage.completion_tokens, cost: j.usage.cost }
         }
       } catch (e) {
         if ((e as Error)?.name === 'AbortError') throw new AIError('abort', 'aborted')

@@ -67,7 +67,7 @@ export interface ChatRequest {
 
 export type StreamEvent =
   | { type: 'text'; text: string }
-  | { type: 'usage'; input?: number; output?: number }
+  | { type: 'usage'; input?: number; output?: number; /** USD, where the server says it (OpenRouter). */ cost?: number }
   /** The model declined (Anthropic `refusal` stop reason). */
   | { type: 'refusal'; detail?: string }
   /** End of the model's turn: the tool calls it made (empty: a final answer) and its raw content. */

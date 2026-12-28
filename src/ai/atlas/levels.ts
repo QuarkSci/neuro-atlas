@@ -54,3 +54,9 @@ export const tierOf = (x: AtlasModel) => TIERS.find((t) => t.id === x.tier)!
  * an estimate until stage 2 measures real answers.
  */
 export const questionCost = (x: AtlasModel) => Math.max(2_000, Math.round(x.price.output * 2_500))
+
+/**
+ * What the server sets aside for one more request of a question (`reserve` in supabase/functions/atlas-ai), from the size
+ * of the last one. A third is added to that size: the server counts letters, and the next request carries more results.
+ */
+export const nextReserve = (x: AtlasModel, input: number) => Math.max(questionCost(x), input * 1.35 * x.price.input * 1.25 + x.price.output * 1_000)

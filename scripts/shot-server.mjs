@@ -104,6 +104,21 @@ try {
   const q = await ai(() => __ai.getState().quota)
   check(s.seen.cut === 1 && q.spent === 4200 && q.held === 0, `stop: charged ${q.spent}, held ${q.held}`)
 
+  const greedy = async (spent) => {
+    await ai(() => __ai.getState().clear())
+    s.db.sql(`update public.ai_days set spent = ${spent}`)
+    await ai(() => __ai.getState().refreshAccount())
+    await ai(() => __ai.setState((x) => ({ atlasModel: { ...x.atlasModel, [x.env]: 'anthropic/claude-sonnet-5.6' } })))
+    const n = s.seen.bodies.length
+    await send('#greedy')
+    await idle()
+    return { rounds: s.seen.bodies.length - n, answered: (await last()).text.includes('Ўзбекча ✓') && !(await last()).error }
+  }
+  const poor = await greedy(90000)
+  check(poor.answered && poor.rounds < 5, `little of the limit left: answers in time (${poor.rounds} requests)`)
+  const rich = await greedy(0)
+  check(rich.answered && rich.rounds === 6, `plenty left: may act to the end (${rich.rounds} requests)`)
+
   await send('#broke')
   await idle()
   check((await last()).error?.kind === 'full' && !(await text('.ai-messages, .ai-body')).includes('secret'), 'our own trouble is not shown to the reader')
