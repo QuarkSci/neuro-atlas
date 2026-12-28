@@ -178,6 +178,8 @@
 }
 
 html, body, #root { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+/* `hidden` can still be scrolled by focus or scrollIntoView, which left a dark strip under the phone's bar; `clip` cannot. */
+#root { overflow: clip; }
 body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiased; }
 
 .studio { position: relative; height: 100dvh; min-height: 340px; width: 100%; isolation: isolate; }
