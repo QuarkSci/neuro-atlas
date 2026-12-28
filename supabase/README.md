@@ -43,6 +43,26 @@ Shu joyda Google bilan kirish va limit ko'rinishi kerak (hali $0).
 - Limitlar (dollarning milliondan biri): `update public.ai_settings set daily_free = 120000, daily_total = 500000;`
   (odamga kuniga $0.12, hammaga birga $0.50)
 
+## Hisobni o'chirish
+
+Maxfiylik sahifasi (`scripts/privacy.mjs`) buni so'ragan odamga va'da qiladi. So'rov hisobning o'z emailidan kelgan bo'lsin.
+SQL Editor'da `manzil@gmail.com` ni almashtiring (kichik harflarda):
+
+```sql
+begin;
+delete from auth.users where email = 'manzil@gmail.com';
+delete from public.ai_testers where email = 'manzil@gmail.com';
+commit;
+```
+
+Hisob, kunlik sarf va taklif o'chadi; so'rovlarning narxi odamga bog'lanmagan holda qoladi. Ikkinchi qator shart: taklif ro'yxati hisobga
+bog'lanmagan, o'zi o'chmaydi. Google "Test users" ro'yxatidan ham olib tashlang. Odam haqida nima saqlanganini ko'rish:
+`select email, raw_user_meta_data, created_at from auth.users where email = 'manzil@gmail.com';`
+
+## Hammaga ochish
+
+Ikkala joy birga: serverda `update public.ai_settings set invite_only = false;`, ilovada `CLOSED_TEST = false` (`src/ui/AtlasAccount.tsx`).
+
 ## Tekshirish (hisobsiz, $0)
 
 - `node scripts/audit-server-db.mjs`: limit qoidalari, vaqtinchalik Postgres'da.

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** The limit's rules in the database (supabase/migrations), on a throwaway Postgres. node scripts/audit-server-db.mjs */
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { database } from './server-db.mjs'
 const db = database(54991)
 let bad = 0
@@ -103,6 +104,25 @@ try {
   check(db.sql('select questions, cents_average, requests_each from public.ai_costs') === '1|2.000|2.0', 'the cost table counts a question with two requests as one')
   db.sql(`delete from auth.users where id = '${B}'`)
   check(+db.sql('select sum(spent) from public.ai_totals') > 0, 'deleting an account keeps the shared total')
+
+  // The privacy policy's promise, with the very lines the README tells us to run.
+  const erase = /```sql\n(begin;[\s\S]*?commit;)\n```/.exec(readFileSync(new URL('../supabase/README.md', import.meta.url), 'utf8'))[1]
+  fresh()
+  db.sql(`insert into auth.users values ('${B}', 'b@x.uz'); update auth.users set email = 'a@x.uz' where id = '${A}'`)
+  settle(begin(B, randomUUID()).request, 7000)
+  begin(B, randomUUID())
+  settle(begin(A, randomUUID()).request, 1000)
+  db.sql(erase.replaceAll('manzil@gmail.com', 'b@x.uz'))
+  const rows = (table, where) => +db.sql(`select count(*) from ${table} where ${where}`)
+  check(
+    !rows('auth.users', `id = '${B}'`) &&
+      !rows('public.ai_days', `user_id = '${B}'`) &&
+      !rows('public.ai_questions', `user_id = '${B}'`) &&
+      !rows('public.ai_testers', "email = 'b@x.uz'"),
+    'erasing a reader removes the account, the daily use, the open questions and the invitation',
+  )
+  check(rows('public.ai_requests', 'user_id is null') === 2 && !rows('public.ai_requests', `user_id = '${B}'`), 'what the requests cost stays, without a link to anyone')
+  check(rows('auth.users', `id = '${A}'`) === 1 && rows('public.ai_testers', "email = 'a@x.uz'") === 1 && me(A).spent === 1000, 'and nobody else is touched')
 } finally {
   db.close()
 }

@@ -46,6 +46,13 @@ if (existsSync(path.join(dist, 'sitemap.xml'))) {
   for (const u of listed) need(`${u.slice(1)}index.html`, 500)
 }
 
+// The privacy policy must say who answers for the data.
+for (const f of ['privacy/index.html', 'uz/privacy/index.html']) {
+  need(f, 3000)
+  const p = path.join(dist, f)
+  if (existsSync(p) && readFileSync(p, 'utf8').includes('data-missing="contact"')) bad.push(`no contact in ${f}: fill CONTACT in scripts/privacy.mjs`)
+}
+
 for (const d of ['or', 'models']) if (existsSync(path.join(dist, d))) bad.push(`simulator files in the site: ${d}/`)
 const MARKS = ['Operatsiya xonasi', 'Operating room', 'getUserMedia', 'hand_landmarker', 'or/hands/', 'or/head/', 'vision_wasm', 'pial-unified']
 for (const f of files(path.join(dist, 'assets'))) {

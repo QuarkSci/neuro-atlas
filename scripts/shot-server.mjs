@@ -61,6 +61,19 @@ try {
   await ai(() => __ai.setState({ open: true }))
   await p.waitForSelector('.ai-google')
   check(!(await p.$('.ai-sample')), 'the "sample" note is gone')
+  check((await text('.ai-closed')).trim() === 'Yopiq sinov' && (await text('.ai-connect')).includes('faqat taklif qilinganlar'), 'the closed test is announced before Google')
+  await p.click('.ai-connect .ai-secondary')
+  await p.waitForSelector('.ai-extra')
+  check(await p.$eval('.ai-extra', (e) => e.open), 'no invitation: the own keys open at once')
+  check(!(await text('.ai-extra')).includes("serveri yo'q"), 'the keys note no longer says there is no server')
+  await ai(() => __ai.getState().setView('chat'))
+  await p.waitForSelector('.ai-google')
+  const links = await p.$$eval('a[href*="/privacy/"]', (a) => a.map((e) => e.getAttribute('href')))
+  const policy = await ai(async () => Promise.all(['/uz/privacy/', '/privacy/'].map(async (u) => (await fetch(u)).text())))
+  check(
+    links.length > 1 && links.every((x) => x === '/uz/privacy/') && policy[0].includes('Maxfiylik siyosati</h1>') && policy[1].includes('Privacy policy</h1>'),
+    'the privacy policy is linked and opens in both languages',
+  )
 
   await google('ali@x.uz', true)
   check((await text('.ai-error')).length > 0 && clean(), 'refusing at Google returns with a message and a clean address')

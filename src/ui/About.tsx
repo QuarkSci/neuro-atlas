@@ -35,6 +35,9 @@ export function About() {
         <a href={lang === 'uz' ? '/uz/structures/' : '/structures/'}>
           {t.textPages} <ArrowUpRight size={14} />
         </a>
+        <a href={lang === 'uz' ? '/uz/privacy/' : '/privacy/'}>
+          {t.privacy} <ArrowUpRight size={14} />
+        </a>
         <h3>{t.aboutSources}</h3>
         {LAYERS.map((l) => (
           <a key={l.id} href={l.url} target="_blank" rel="noreferrer">

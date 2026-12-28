@@ -2,15 +2,14 @@
 // Static, crawlable pages next to the app. Run on the built folder: node scripts/build-pages.mjs [dist]
 // The app itself is a 3D canvas, which a search engine cannot read. This writes the text the atlas already has
 // (src/data/content) as plain HTML, one page per gross structure in English and Uzbek, plus the two indexes,
-// the Uzbek front page, sitemap.xml and robots.txt. Nothing here is hand-written per structure.
+// the Uzbek front page, the privacy policy, sitemap.xml and robots.txt. Nothing here is hand-written per structure.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { SITE, esc, shell } from './page-shell.mjs'
+import { privacyPage } from './privacy.mjs'
 
 const dist = process.argv[2] ?? 'dist'
-const SITE = 'https://quarkneuro.com'
 const json = (f) => JSON.parse(readFileSync(f, 'utf8'))
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`
 const cut = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[\s,;:(—–-]+$/, '') + '…')
 
 const SYSTEMS = {
@@ -31,7 +30,7 @@ const SYSTEMS = {
 const T = {
   en: {
     all: 'All structures', what: 'What it is', role: 'Function', clinical: 'Clinical relevance', expert: 'Surgical and research note', where: 'Position in MNI152 space',
-    left: 'left', right: 'right', midline: 'midline', sources: 'Sources', related: 'In the same group', open: 'Open in the 3D atlas', latin: 'Latin', other: "O'zbekcha",
+    left: 'left', right: 'right', midline: 'midline', sources: 'Sources', related: 'In the same group', open: 'Open in the 3D atlas', latin: 'Latin',
     title: (n) => `${n}: anatomy, function and 3D model | Quark Neuro`,
     indexTitle: 'Brain structures A–Z: anatomy, function, clinical relevance | Quark Neuro', indexH: 'Brain structures',
     indexLead: (n) => `${n} structures of the human brain, each with its anatomy, function, clinical relevance and references. Every one opens in the 3D atlas.`,
@@ -39,7 +38,7 @@ const T = {
   },
   uz: {
     all: 'Barcha tuzilmalar', what: 'Tavsif', role: 'Vazifasi', clinical: 'Klinik ahamiyati', expert: 'Jarrohlik va tadqiqot izohi', where: "MNI152 fazosidagi o'rni",
-    left: 'chap', right: "o'ng", midline: "o'rta chiziq", sources: 'Manbalar', related: 'Shu guruhdagi tuzilmalar', open: '3D atlasda ochish', latin: 'Lotincha', other: 'English',
+    left: 'chap', right: "o'ng", midline: "o'rta chiziq", sources: 'Manbalar', related: 'Shu guruhdagi tuzilmalar', open: '3D atlasda ochish', latin: 'Lotincha',
     title: (n) => `${n}: anatomiyasi, vazifasi va 3D modeli | Quark Neuro`,
     indexTitle: "Bosh miya tuzilmalari: anatomiyasi, vazifasi, klinik ahamiyati | Quark Neuro", indexH: 'Bosh miya tuzilmalari',
     indexLead: (n) => `Inson bosh miyasining ${n} ta tuzilmasi: anatomiyasi, vazifasi, klinik ahamiyati va manbalari. Har biri 3D atlasda ochiladi.`,
@@ -80,47 +79,12 @@ const urls = []
 const at = (lang, slug = '') => `${lang === 'uz' ? '/uz' : ''}/structures/${slug ? slug + '/' : ''}`
 
 // ── Page shell ──────────────────────────────────────────────────────────────
-const CSS = `:root{color-scheme:dark light;--bg:#0b0e14;--fg:#e8ecf3;--mu:#9aa5b5;--ln:#232a36;--ac:#2dd4bf}@media(prefers-color-scheme:light){:root{--bg:#f6f8fb;--fg:#131a24;--mu:#566274;--ln:#d9e0ea;--ac:#0f766e}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}.w{max-width:760px;margin:0 auto;padding:0 20px}header .w,footer .w{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-top:16px;padding-bottom:16px}header{border-bottom:1px solid var(--ln)}footer{border-top:1px solid var(--ln);margin-top:48px;font-size:14px;color:var(--mu)}.b{display:flex;align-items:center;gap:10px;font-weight:600;margin-right:auto;color:var(--fg);text-decoration:none}a{color:var(--ac);text-underline-offset:3px}h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:36px 0 6px;letter-spacing:-.015em;text-wrap:balance}h2{font-size:20px;margin:32px 0 6px}p{margin:0 0 12px}.m{color:var(--mu)}.o{display:inline-block;margin:14px 0 4px;padding:11px 20px;border-radius:999px;background:var(--ac);color:var(--bg);font-weight:600;text-decoration:none}ul{padding-left:20px}.g{columns:2 240px;padding:0;list-style:none}.g li{padding:4px 0;break-inside:avoid}img{max-width:100%;height:auto;border-radius:14px}:focus-visible{outline:2px solid var(--ac);outline-offset:3px}`
-const page = ({ lang, url, alt, title, description, body, data, type = 'article' }) => {
-  const t = T[lang]
-  const [en, uz] = lang === 'en' ? [url, alt] : [alt, url]
-  const html = `<!doctype html>
-<html lang="${lang}">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${SITE}${url}">
-<link rel="alternate" hreflang="en" href="${SITE}${en}">
-<link rel="alternate" hreflang="uz" href="${SITE}${uz}">
-<link rel="alternate" hreflang="x-default" href="${SITE}${en}">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" type="image/svg+xml" href="/icons/quark-neuro.svg" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="${type}">
-<meta property="og:site_name" content="Quark Neuro">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${SITE}${url}">
-<meta property="og:image" content="${SITE}/og.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<style>${CSS}</style>
-${ld(data)}
-</head>
-<body>
-<header><div class="w"><a class="b" href="/"><img src="/icons/quark-neuro.svg" width="28" height="28" alt="">Quark Neuro</a><a href="${at(lang)}">${t.all}</a><a href="${alt}" hreflang="${lang === 'en' ? 'uz' : 'en'}">${t.other}</a></div></header>
-<main class="w">
-${body}
-</main>
-<footer><div class="w"><span>${esc(t.note)}</span><a href="https://github.com/QuarkSci/neuro-atlas">GitHub</a></div></footer>
-</body>
-</html>
-`
+const page = (p) => {
+  const { lang, url, alt } = p
   const dir = path.join(dist, url)
   mkdirSync(dir, { recursive: true })
-  writeFileSync(path.join(dir, 'index.html'), html)
-  urls.push({ url, en, uz })
+  writeFileSync(path.join(dir, 'index.html'), shell({ note: T[lang].note, ...p }))
+  urls.push(lang === 'en' ? { url, en: url, uz: alt } : { url, en: alt, uz: url })
 }
 const crumbs = (lang, name, url) => ({
   '@type': 'BreadcrumbList',
@@ -188,6 +152,9 @@ page({
 <p><a href="/uz/structures/">Bosh miyaning ${items.length} ta tuzilmasi</a>: anatomiyasi, vazifasi, klinik ahamiyati va manbalari.</p>
 <ul class="g">${['hippocampus', 'thalamus', 'amygdala', 'hypothalamus', 'cerebellum', 'corpus-callosum', 'internal-capsule', 'middle-cerebral-artery'].map((s) => items.find((x) => x.slug === s)).filter(Boolean).map((x) => `<li><a href="${at('uz', x.slug)}">${esc(x.name.uz)}</a></li>`).join('')}</ul>`,
 })
+
+// ── Privacy policy ──────────────────────────────────────────────────────────
+for (const lang of ['en', 'uz']) page(privacyPage(lang))
 
 const entry = ({ url, en, uz }) => `<url><loc>${SITE}${url}</loc><xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/><xhtml:link rel="alternate" hreflang="uz" href="${SITE}${uz}"/></url>`
 writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.map(entry).join('\n')}\n</urlset>\n`)

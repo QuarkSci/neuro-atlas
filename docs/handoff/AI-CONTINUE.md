@@ -24,6 +24,7 @@ Atlasning boshqa ishlari: `CONTINUE.md` (shu papkada; eng yangisi `neuro-atlas-s
 
 | Ish | Commit |
 |---|---|
+| Maxfiylik sahifasi va "Yopiq sinov" oynasi (HISTORY "AI-9") | shu hujjat bilan birga |
 | Limit tugayotganda ham AI javobni yozib tugatadi | `038421d` |
 | Google oynasida Supabase manzili o'rniga Quark Neuro | `4869d57` |
 | Chuqur tuzilma tanlansa miya shaffoflashadi; eng yaqin qo'shnilar ro'yxati | `75c2e19` |
@@ -45,14 +46,16 @@ Atlasning boshqa ishlari: `CONTINUE.md` (shu papkada; eng yangisi `neuro-atlas-s
 
 ## Oldinda (tartib bilan)
 
-1. **Maxfiylik sahifasi.** Google oynasi maxfiylik siyosatini eslatadi, lekin havola yo'q. Qisqa sahifa kerak: nima yig'iladi, savollar qayerga ketadi. Avval namuna. AI limiti kerak emas.
+1. **Maxfiylik sahifasi: tayyor, faqat "Aloqa" bo'sh.** Foydalanuvchi ism va ochiq email beradi (shaxsiy manzilini so'ramasdan yozmang) → `scripts/privacy.mjs` `CONTACT`. Bo'sh turganda `check-site.mjs` saytni chiqarmaydi. Keyin Google Cloud → Branding ga `https://quarkneuro.com/privacy/` yoziladi.
 2. **Limit yangilangach:** Gemini Helium'ni qayta sinash, keyin qolgan modellar.
-3. **Do'stlar bilan sinov:** ilova internetda ochilishi kerak (hozir faqat shu Mac'da). Buning uchun birlashtirish, sayt build'ida AI'ni yoqish, Supabase `ALLOWED_ORIGINS` ga `https://quarkneuro.com`, do'stlar manzilini `ai_testers` ga va Google "Test users" ga qo'shish. Har biri rozilik bilan.
+3. **Do'stlar bilan sinov** (qaror: quarkneuro.com da, "Yopiq sinov" oynasi bilan, alohida sayt emas): ilova internetda ochilishi kerak (hozir faqat shu Mac'da). Buning uchun birlashtirish, sayt build'ida AI'ni yoqish, Supabase `ALLOWED_ORIGINS` ga `https://quarkneuro.com`, do'stlar manzilini `ai_testers` ga va Google "Test users" ga qo'shish. Har biri rozilik bilan.
 4. Safari, Firefox va haqiqiy telefonda sinash. Foydalanuvchi Safari'da ishlaydi.
 5. Google brend tekshiruvi: jonli saytda oynada "quarkneuro.com" chiqadi, "Quark Neuro" nomi uchun kerak.
 6. OpenRouter'dagi ishlatilmagan "Default key" ni ($100 chegara) foydalanuvchi o'chirsa bo'ladi.
 
-**Ma'lum kamchilik:** Julich atlasida VPM ~1 mm bo'lakcha, shuning uchun VPL qo'shnilari orasida yo'q. Sahifa ochilganda konsolda sababi aniqlanmagan bitta 403 xabari bor (ilovaning o'z manzilidan emas).
+**Ma'lum kamchilik:** Julich atlasida VPM ~1 mm bo'lakcha, shuning uchun VPL qo'shnilari orasida yo'q. Sahifa ochilganda konsolda bitta 403 bor: Geist shrifti. Bu worktree'da `node_modules` `neuro-atlas-sx` ga havola, Vite dev server papkadan tashqaridagi faylni bermaydi; build'da shrift joyida. `shot-account.mjs` shu sababli 2 ta FAIL yozadi.
+
+Hisobni o'chirish va AI'ni hammaga ochish tartibi: `supabase/README.md`.
 
 ## Hisoblar
 

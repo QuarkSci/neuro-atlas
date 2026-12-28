@@ -24,7 +24,7 @@ export function database(port) {
       p.on('close', (c) => (c ? no(new Error(err)) : ok(out.trim())))
     })
   sql(`create role anon; create role authenticated; create role service_role bypassrls;
-    create schema auth; create table auth.users (id uuid primary key); grant usage on schema public to anon, authenticated, service_role;
+    create schema auth; create table auth.users (id uuid primary key, email text); grant usage on schema public to anon, authenticated, service_role;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role`)
   run('psql', [...args, '-1', '-f', new URL('../supabase/migrations/0001_atlas_ai.sql', import.meta.url).pathname])
   const close = () => {

@@ -1906,6 +1906,16 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Javobsiz qolish xatosi:** server har so'rovga ushlaydigan summa suhbat uzaygan sari oshadi, ilova esa buni bilmay asbob chaqiraverardi va oxirida 402 olardi. Endi `useAI` savol uchun qolgan pulni (`purse`) hisoblaydi; u keyingi ikki so'rovga (`nextReserve`) yetmasa, navbatdagi so'rov faqat javob uchun. `select_structure` tavsifida qo'shnilarni o'zi qaytarishi aytildi. Tekshiruv: `shot-server.mjs` (`#greedy`).
 - **Sinov qoidasi:** Neuro Atlas AI'da model `atlasModel[env]` dan olinadi, `choose('atlas', id)` uni o'zgartirmaydi. Qaysi model javob berganini server javobidagi `model` maydonidan tekshiring.
 
+### AI-9: maxfiylik sahifasi va "Yopiq sinov" (2026-12-28)
+
+- **Qaror:** AI do'stlar sinovi uchun alohida saytga emas, quarkneuro.com ga chiqadi; tugma hammaga ko'rinadi, AI faqat taklif qilinganlarga javob beradi. Himoya serverda (`ai_testers`, `invite_only`), oyna faqat buni oldindan aytadi. Google ilovasi "Testing" rejimida qolsin: ro'yxatda yo'q odam Google'ning o'zida to'xtaydi va emaili bazaga tushmaydi.
+- **Sahifa:** `/privacy/` va `/uz/privacy/`. Matn `scripts/privacy.mjs`, umumiy qobiq `scripts/page-shell.mjs` (`build-pages.mjs` ham shundan foydalanadi), dev serverda `vite.config.ts` `devPrivacy`. Har gap kodga mos: server, kirish yoki saqlanadigan narsa o'zgarsa, matn va sana ham o'zgarsin.
+- **Ehtiyot so'z:** "savolni hech kim saqlamaydi" deyilmagan. `data_collection: 'deny'` ma'lumot yig'maydigan xizmatlarni tanlaydi, lekin suiiste'mol deb belgilangan savol istisno bo'lishi mumkin (OpenRouter `zdr` sahifasi).
+- **Aloqa:** `CONTACT` hali bo'sh. `check-site.mjs` shu holatda saytni chiqarmaydi (ataylab).
+- **Havolalar:** kirish oynasi, Hisob, "boshqa" menyusi, Atlas haqida, `index.html` va hamma matn sahifalarining pasti. Eski "serveri yo'q" matni tuzatildi.
+- **"O'z API kalitim bilan"** endi kalitlar bo'limini ochiq ko'rsatadi (`useAI.ownKeys`).
+- **Hisob o'chirish:** SQL `supabase/README.md` da; `audit-server-db.mjs` aynan shu qatorlarni o'qib bajaradi. Taklif ro'yxati hisobga bog'lanmagan, alohida o'chiriladi.
+
 ### SEE-1: chuqur tuzilma shaffof po'stloq ichida (2026-12-28)
 
 - **Muammo:** chuqur yadro tanlansa (AI yoki qidiruv orqali), u po'stloq ichida ko'rinmay qolardi.

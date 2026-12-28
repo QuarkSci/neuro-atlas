@@ -1396,6 +1396,14 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .ai-google:disabled { opacity: 0.7; }
 .dark .ai-google { color: #e3e3e3; background: #131314; border-color: #8e918f; }
 .dark .ai-google:hover { background: #222325; }
+.ai-closed { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 550; color: var(--foreground); background: var(--fa-fill); border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent); }
+.ai-connect .ai-error { font-weight: 550; color: #c4271c; }
+.dark .ai-connect .ai-error { color: #ff8a80; }
+.ai-connect h4 { margin: 10px 0 -4px; font-size: 12.8px; font-weight: 600; }
+.ai-connect .ai-secondary { min-height: 40px; padding: 0 18px; font-size: 13px; }
+.ai-privacy { white-space: nowrap; font-size: 11px; color: var(--fa-muted); text-decoration: underline; text-underline-offset: 3px; }
+.ai-privacy:hover { color: var(--foreground); }
+.ai-accounts > .ai-privacy { align-self: flex-start; padding: 6px 2px; font-size: 12px; }
 .ai-fine { font-size: 11px; line-height: 1.45; color: var(--fa-muted); }
 .ai-sample { align-self: center; font-size: 11px; line-height: 1.4; padding: 3px 10px; border-radius: 10px; color: var(--foreground); background: color-mix(in oklab, #ff9f0a 16%, transparent); }
 .ai-quiet { min-height: 32px; padding: 0 10px; font-size: 12px; color: var(--fa-muted); text-decoration: underline; text-underline-offset: 3px; }

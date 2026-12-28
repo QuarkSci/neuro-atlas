@@ -56,6 +56,8 @@ const toPart = (url: string): ImagePart | null => {
 interface AIState {
   open: boolean
   view: 'chat' | 'accounts'
+  /** The accounts view was asked for to add a key of the reader's own: that section starts open. */
+  ownKeys: boolean
   creds: Creds
   remember: boolean
   provider: ProviderId | null
@@ -216,6 +218,7 @@ const { prefs, creds } = load()
 export const useAI = create<AIState>((set, get) => ({
   open: false,
   view: 'chat',
+  ownKeys: false,
   creds,
   remember: prefs.remember !== false,
   withContext: prefs.withContext !== false,
@@ -241,7 +244,7 @@ export const useAI = create<AIState>((set, get) => ({
 
   setOpen: (open) => set({ open }),
   toggle: () => set((s) => ({ open: !s.open })),
-  setView: (view) => set({ view }),
+  setView: (view) => set({ view, ownKeys: false }),
   setCred: (p, c) => {
     const creds = { ...get().creds, [p]: c }
     // The first account connected becomes the active one.

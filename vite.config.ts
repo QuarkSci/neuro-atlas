@@ -1,5 +1,6 @@
 import { rmSync } from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -21,11 +22,31 @@ const dropSimulatorFiles: Plugin = {
   },
 }
 
+/** The privacy policy is written at build time (scripts/build-pages.mjs); in development the same page is served here. */
+const devPrivacy: Plugin = {
+  name: 'dev-privacy',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use(async (req, res, next) => {
+      const m = /^(\/uz)?\/privacy\/?(\?.*)?$/.exec(req.url ?? '')
+      if (!m) return next()
+      const load = (f: string) => import(pathToFileURL(path.resolve(import.meta.dirname, 'scripts', f)).href)
+      try {
+        const [{ shell }, { privacyPage }] = await Promise.all([load('page-shell.mjs'), load('privacy.mjs')])
+        res.setHeader('content-type', 'text/html; charset=utf-8')
+        res.end(shell(privacyPage(m[1] ? 'uz' : 'en')))
+      } catch (e) {
+        next(e)
+      }
+    })
+  },
+}
+
 export default defineConfig({
   // GitHub Pages serves the site under /<repo>/; the deploy workflow sets
   // this, local dev and any root-hosted deploy stay at '/'.
   base: process.env.VITE_BASE ?? '/',
-  plugins: [react(), tailwindcss(), ...(publicSite ? [dropSimulatorFiles] : [])],
+  plugins: [react(), tailwindcss(), devPrivacy, ...(publicSite ? [dropSimulatorFiles] : [])],
   resolve: {
     alias: [...(publicSite ? [{ find: '@/ui/simulator', replacement: `${src}/ui/simulator.none.tsx` }] : []), { find: '@', replacement: src }],
   },

@@ -1,6 +1,6 @@
 import { MorphPanel } from './MorphPanel'
 import { useEffect, useRef, useState } from 'react'
-import { Box, Check, Ellipsis, Eye, Info, Languages, Palette, SunMoon, Sun, PanelLeft, RotateCw, Search, Slice, Sparkles } from 'lucide-react'
+import { Box, Check, Ellipsis, Eye, Info, ShieldCheck, Languages, Palette, SunMoon, Sun, PanelLeft, RotateCw, Search, Slice, Sparkles } from 'lucide-react'
 import { LEAF_PARTS } from '@/data'
 import { useT } from '@/i18n'
 import { useAtlas } from '@/store/useAtlas'
@@ -291,6 +291,11 @@ export function ViewGroup() {
           {t.about}
           <Info size={16} className="menu-trail" />
         </button>
+        <a role="menuitem" className="menu-item" href={lang === 'uz' ? '/uz/privacy/' : '/privacy/'} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>
+          <span className="menu-check" />
+          {t.privacy}
+          <ShieldCheck size={16} className="menu-trail" />
+        </a>
       </MorphPanel>
     </div>
   )

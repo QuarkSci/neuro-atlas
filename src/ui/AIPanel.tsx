@@ -43,7 +43,7 @@ import { MorphPanel } from './MorphPanel'
 import { ATLAS_AI } from '@/ai/atlas/provider'
 import { modelOf, questionCost, tierOf } from '@/ai/atlas/levels'
 import { questionsLeft } from '@/ai/atlas/server'
-import { AtlasAccountCard, AtlasSignIn, BrainLimit, LimitBar, ModelButton, useQuotaRefresh } from './AtlasAccount'
+import { AtlasAccountCard, AtlasSignIn, BrainLimit, LimitBar, ModelButton, PrivacyLink, useQuotaRefresh } from './AtlasAccount'
 import { useShallow } from 'zustand/react/shallow'
 import { useEscape } from '@/ui/useEscape'
 
@@ -92,8 +92,8 @@ const TX = {
   remember: { en: 'Remember on this device', uz: 'Bu qurilmada eslab qolish' },
   rememberOff: { en: 'Off: keys are forgotten when this tab closes.', uz: "O'chiq: kalitlar shu tab yopilganda unutiladi." },
   privacy: {
-    en: 'Keys stay in this browser and go only to their own provider. Neuro Atlas has no server. Anyone with access to this browser profile can read them — use "Remember" only on your own device.',
-    uz: "Kalitlar faqat shu brauzerda saqlanadi va faqat o'z provayderiga yuboriladi. Neuro Atlas'ning serveri yo'q. Bu brauzer profiliga kira oladigan odam ularni o'qiy oladi — \"Eslab qolish\"ni faqat o'z qurilmangizda yoqing.",
+    en: 'Keys stay in this browser and go only to their own provider. They do not pass through our server. Anyone with access to this browser profile can read them — use "Remember" only on your own device.',
+    uz: "Kalitlar faqat shu brauzerda saqlanadi va faqat o'z provayderiga yuboriladi. Ular serverimizdan o'tmaydi. Bu brauzer profiliga kira oladigan odam ularni o'qiy oladi — \"Eslab qolish\"ni faqat o'z qurilmangizda yoqing.",
   },
   orText: {
     en: 'One click: Claude, GPT and Gemini models in one account. You approve on openrouter.ai and top up credit there.',
@@ -449,7 +449,7 @@ const ROW_TEXT: Record<Exclude<ProviderId, 'atlas'>, L10n> = {
 
 function Accounts() {
   const l = useL()
-  const { login, provider } = useAI()
+  const { login, provider, ownKeys } = useAI()
   return (
     <div className="ai-body ai-accounts">
       {typeof login === 'object' && <p className="ai-error">{l(TX.loginFailed) + login.error}</p>}
@@ -457,12 +457,13 @@ function Accounts() {
         <>
           <AtlasAccountCard />
           {/* Open when a key of the reader's own is the one in use. */}
-          <details className="ai-extra" open={!!provider && provider !== 'atlas'}>
+          <details className="ai-extra" open={ownKeys || (!!provider && provider !== 'atlas')}>
             <summary>
               <ChevronRight size={14} /> {l(TX.extra)}
             </summary>
             <OwnAccounts />
           </details>
+          <PrivacyLink />
         </>
       ) : (
         <OwnAccounts />

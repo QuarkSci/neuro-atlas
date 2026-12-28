@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import brainBody from '@/assets/brain-body.webp'
 import brainLines from '@/assets/brain-lines.webp'
 import brainLinesSmall from '@/assets/brain-lines-small.webp'
-import { ArrowRight, Check, ChevronDown, ChevronRight, Clock, LoaderCircle, LogOut, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, ChevronRight, Clock, LoaderCircle, Lock, LogOut, Sparkles } from 'lucide-react'
 import type { L10n } from '@/data/types'
-import { useL } from '@/i18n'
+import { useL, useT } from '@/i18n'
 import { MODELS, TIERS, modelOf, questionCost, tierOf, type Tier } from '@/ai/atlas/levels'
 import { left, questionsLeft, type Quota } from '@/ai/atlas/server'
 import { REAL } from '@/ai/atlas/provider'
@@ -19,12 +19,19 @@ const TX = {
     en: 'The tutor sees what is open on your screen, explains it and shows it on the model. Free questions every day.',
     uz: "Yordamchi ekraningizda nima ochiqligini ko'radi, tushuntiradi va modelda ko'rsatadi. Har kuni bepul savollar.",
   },
+  closedTest: { en: 'Closed test', uz: 'Yopiq sinov' },
+  invited: {
+    en: 'Neuro Atlas AI is being tested with a small group. For now it is only for people we have invited.',
+    uz: 'Neuro Atlas AI kichik guruh bilan sinalmoqda. Hozircha faqat taklif qilinganlar uchun.',
+  },
+  haveInvite: { en: 'Have an invitation?', uz: 'Taklifingiz bormi?' },
+  noInvite: { en: 'No invitation?', uz: "Taklifingiz yo'qmi?" },
   google: { en: 'Sign in with Google', uz: 'Google bilan kirish' },
   working: { en: 'Signing in…', uz: 'Kirilmoqda…' },
   failed: { en: 'Could not sign in. Try again.', uz: "Kirib bo'lmadi. Qayta urinib ko'ring." },
   closed: {
-    en: 'This address is not invited yet. Neuro Atlas AI is being tested with a small group.',
-    uz: 'Bu manzil hali taklif qilinmagan. Neuro Atlas AI kichik guruh bilan sinalmoqda.',
+    en: 'This address is not on the invitation list. If you were invited at another address, sign in with that one.',
+    uz: "Bu manzil taklif ro'yxatida yo'q. Boshqa manzilingiz taklif qilingan bo'lsa, o'sha bilan kiring.",
   },
   privacy: {
     en: 'Your question and the screen context go through our server to the AI company. Do not write patient data.',
@@ -79,19 +86,46 @@ function GoogleButton() {
   )
 }
 
+/** While only invited addresses are answered (ai_settings.invite_only on the server), the panel says so before Google does. */
+const CLOSED_TEST = true
+
+const ClosedTest = () => {
+  const l = useL()
+  return (
+    <span className="ai-closed">
+      <Lock size={12} /> {l(TX.closedTest)}
+    </span>
+  )
+}
+
+/** Opens beside the app, so the conversation stays. */
+export function PrivacyLink() {
+  const t = useT()
+  const lang = useAtlas((s) => s.lang)
+  return (
+    <a className="ai-privacy" href={lang === 'uz' ? '/uz/privacy/' : '/privacy/'} target="_blank" rel="noreferrer">
+      {t.privacy}
+    </a>
+  )
+}
+
 /** First screen of the panel: one button, then straight to the chat. */
 export function AtlasSignIn() {
   const l = useL()
-  const setView = useAI((s) => s.setView)
   return (
     <div className="ai-body ai-connect">
       <Sparkles size={28} className="ai-connect-mark" />
       <h3>{l(TX.title)}</h3>
-      <p>{l(TX.text)}</p>
+      {CLOSED_TEST && <ClosedTest />}
+      <p>{l(CLOSED_TEST ? TX.invited : TX.text)}</p>
+      {CLOSED_TEST && <h4>{l(TX.haveInvite)}</h4>}
       <GoogleButton />
-      <small className="ai-fine">{l(TX.privacy)}</small>
+      <small className="ai-fine">
+        {l(TX.privacy)} <PrivacyLink />
+      </small>
       {!REAL && <small className="ai-sample">{l(TX.sample)}</small>}
-      <button className="ai-quiet" onClick={() => setView('accounts')}>
+      {CLOSED_TEST && <h4>{l(TX.noInvite)}</h4>}
+      <button className={CLOSED_TEST ? 'ai-secondary' : 'ai-quiet'} onClick={() => useAI.setState({ view: 'accounts', ownKeys: true })}>
         {l(TX.own)}
       </button>
     </div>
@@ -241,8 +275,9 @@ export function AtlasAccountCard() {
       <section className="ai-account ai-me">
         <div className="ai-account-head">
           <b>Neuro Atlas AI</b>
+          {CLOSED_TEST && <ClosedTest />}
         </div>
-        <p>{l(TX.text)}</p>
+        <p>{l(CLOSED_TEST ? TX.invited : TX.text)}</p>
         <GoogleButton />
         {!REAL && <small className="ai-sample">{l(TX.sample)}</small>}
       </section>

@@ -9,6 +9,7 @@ export function TextIndex() {
     <div className="sr-only">
       <p>{t.textIntro}</p>
       <a href={lang === 'uz' ? '/uz/structures/' : '/structures/'}>{t.textPages}</a>
+      <a href={lang === 'uz' ? '/uz/privacy/' : '/privacy/'}>{t.privacy}</a>
     </div>
   )
 }
