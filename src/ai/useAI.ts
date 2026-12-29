@@ -191,7 +191,7 @@ const MODE_PROMPT: Record<TutorMode, string> = {
 function systemPrompt() {
   const lang = useAtlas.getState().lang
   return [
-    'You are Quark Neuro AI, the tutor inside Neuro Atlas, a free, open educational 3D neuroanatomy atlas (MNI152 space; atlases: BodyParts3D, Julich-Brain, Brodmann, Desikan, Destrieux, Glasser, JHU, brainstem and cerebellar atlases).',
+    'You are Quark Neuro AI, the tutor inside Quark Neuro, a free, open educational 3D neuroanatomy atlas (MNI152 space; atlases: BodyParts3D, Julich-Brain, Brodmann, Desikan, Destrieux, Glasser, JHU, brainstem and cerebellar atlases).',
     'Your users range from first-year medical students to PhD researchers and neurosurgeons: match the depth to the question, and give the clinical correlate where it helps.',
     lang === 'uz'
       ? 'Answer in Uzbek (Latin script) unless the user writes in another language; keep Latin anatomical terms in parentheses where useful.'

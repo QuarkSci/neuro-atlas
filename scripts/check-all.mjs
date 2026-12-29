@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Unified verification runner for Neuro Atlas (AG-18).
+ * Unified verification runner for Quark Neuro (AG-18).
  *
  * Runs typecheck, production build, lesion/pick audits, surgical simulator checks
  * (shot-hands, shot-or, shot-tools when present on the branch), and dark/light

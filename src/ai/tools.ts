@@ -453,7 +453,7 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
     const q = String(a.query ?? '').trim()
     const n = num(a.max, 1, 10, 6)
     const base = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils'
-    const tag = '&tool=neuro-atlas'
+    const tag = '&tool=quark-neuro'
     const es = await (await fetch(`${base}/esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax=${n}&term=${encodeURIComponent(q)}${tag}`)).json()
     const ids: string[] = es?.esearchresult?.idlist ?? []
     if (!ids.length) return { content: 'no PubMed results', note: `PubMed: “${q}” · 0`, ok: false }
@@ -508,7 +508,7 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
       .filter((c) => c.front && c.back)
       .slice(0, 60)
     if (!cards.length) return { content: 'no cards (each needs front and back)', note: uz ? "Karta yo'q" : 'No cards', ok: false }
-    const deck = String(a.deck ?? 'Neuro Atlas').slice(0, 80)
+    const deck = String(a.deck ?? 'Quark Neuro').slice(0, 80)
     return {
       content: `${cards.length} cards ready for the student to download (deck "${deck}")`,
       note: `${uz ? 'Anki kartalari' : 'Anki cards'}: ${cards.length}`,

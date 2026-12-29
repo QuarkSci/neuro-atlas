@@ -1,4 +1,4 @@
-# AI.md — Neuro Atlas: ikki agent uchun yagona ish hujjati
+# AI.md — Quark Neuro: ikki agent uchun yagona ish hujjati
 
 > **Kim o'qiydi:** Claude Code (Anthropic) va Antigravity (Google). Bu fayl — loyihaning yagona "boshqaruv paneli":
 > holat, qoidalar, kim nima qiladi, qanday topshiriladi va tasdiqlanadi.
@@ -17,7 +17,7 @@
 
 **Antigravity'ga (yangi chat):**
 ```
-Neuro Atlas loyihasi. /Users/apple/Documents/Loyihalar/neuro-atlas/AI.md faylini to'liq o'qi (0–5, 7, 9-bo'limlar).
+Quark Neuro loyihasi. /Users/apple/Documents/Loyihalar/neuro-atlas/AI.md faylini to'liq o'qi (0–5, 7, 9-bo'limlar).
 Sen — Antigravity, "bajaruvchi" agentsan. 5.1-bo'limdagi bir martalik sozlashni bajar (alohida worktree, port 3020),
 so'ng 9-bo'limdagi taxtadan birinchi ⏳ AG vazifani ol va 5-bo'limdagi tartib bilan bajar. master'ga hech narsa
 yozma, faqat o'z ag/<id> branchingda ishla. Tugagach docs/handoff/<id>.md yoz, branchni push qil va menga qisqa xulosa ber.
@@ -26,7 +26,7 @@ Javoblar o'zbekcha.
 
 **Claude Code'ga (yangi chat):**
 ```
-Neuro Atlas loyihasi. AI.md ni o'qi (0–4, 6–9-bo'limlar). Sen — Claude, "tekshiruvchi va integrator"san.
+Quark Neuro loyihasi. AI.md ni o'qi (0–4, 6–9-bo'limlar). Sen — Claude, "tekshiruvchi va integrator"san.
 Avval 6.1 dagi sessiya boshi ro'yxatini bajar: Antigravity tayyorlagan ag/* branchlar bormi — bo'lsa 6.2 bo'yicha
 tekshir (diff, tsc, build, auditlar, screenshot, manbalar) va menga natijani ayt; men rozi bo'lsam master'ga birlashtir.
 Keyin 9-bo'limdagi navbatdagi CL vazifani (CL-1 dan) davom ettir. Javoblar o'zbekcha.
@@ -39,7 +39,7 @@ vazifalari, CC: integrator). Simulyator kodi master'ga birlashtirilmaydi.
 
 ## 1. Loyiha va joriy holat
 
-**Neuro Atlas** — ochiq, bepul, ta'limiy 3D neyroanatomiya atlasi (talabadan PhD/neyroxirurggacha).
+**Quark Neuro** — ochiq, bepul, ta'limiy 3D neyroanatomiya atlasi (talabadan PhD/neyroxirurggacha).
 Vite + React 19 + TypeScript, Three.js sahna, zustand store, Tailwind + o'z CSS (Liquid Glass dizayn), qora va yorug'
 rejim, o'zbek va ingliz tili. GitHub: **QuarkSci/neuro-atlas** (GitHub Pages'ga `master`dan avtomatik deploy).
 Foydalanuvchi — **MuhammadYusuf**, o'zbekcha yozadi → javoblar o'zbekcha, kod izohlari inglizcha.

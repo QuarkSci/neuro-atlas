@@ -22,7 +22,7 @@ SOFTWARE.
 
 ---
 
-Scope: this licence covers the Neuro Atlas source code only. The anatomical
+Scope: this licence covers the Quark Neuro source code only. The anatomical
 meshes, parcellation atlases, histological images and other third-party data
 used by the application keep their own licences (some are non-commercial);
 see ATTRIBUTION.md.

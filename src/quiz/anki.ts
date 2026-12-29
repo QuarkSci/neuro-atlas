@@ -23,7 +23,7 @@ export function downloadAnki(deck: string, cards: AnkiCard[]) {
   const url = URL.createObjectURL(new Blob([ankiText(deck, cards)], { type: 'text/plain;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = `${clean(deck).replace(/[^\w-]+/g, '_') || 'neuro-atlas'}.txt`
+  a.download = `${clean(deck).replace(/[^\w-]+/g, '_') || 'quark-neuro'}.txt`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

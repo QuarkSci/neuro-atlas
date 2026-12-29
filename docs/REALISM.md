@@ -131,7 +131,7 @@ fayl o'zgarishi yo'q. 2026-12-11 holatida uchalasi to'xtagan. `sx/main` ga ularn
 ### 6.2 Claude Code — yangi chat prompti (primary)
 
 ```text
-Neuro Atlas — shlemsiz VR jarrohlik simulyatori, CC roli (mantiq, integratsiya, tekshiruv). Ish papkasi /Users/apple/Documents/Loyihalar/neuro-atlas-sx,
+Quark Neuro — shlemsiz VR jarrohlik simulyatori, CC roli (mantiq, integratsiya, tekshiruv). Ish papkasi /Users/apple/Documents/Loyihalar/neuro-atlas-sx,
 branch sx/main, port 3021. Javoblar o'zbekcha, kod izohlari inglizcha. Avval qisqa reja ko'rsating.
 
 O'QING: docs/REALISM.md (6-bo'lim — holat jadvali va KEYINGI qadam), AI.md 6.1–6.2 va 9 (taxta), docs/HISTORY.md oxirgi 3 bo'lim
@@ -156,7 +156,7 @@ Sinalmagan narsani ochiq yozing (ayniqsa Mac FPS). Bosqich oxirida: REALISM.md 6
 ### 6.3 Antigravity (AGY) — yangi chat prompti (primary)
 
 ```text
-Neuro Atlas — Antigravity roli: tadqiqot + o'zi QURADI (pipeline vositasi yoki sof modul) + qabul skripti. Ish papkasi ../neuro-atlas-ag (port 3020),
+Quark Neuro — Antigravity roli: tadqiqot + o'zi QURADI (pipeline vositasi yoki sof modul) + qabul skripti. Ish papkasi ../neuro-atlas-ag (port 3020),
 javoblar o'zbekcha, kod izohlari inglizcha. O'QING: AI.md 2, 4, 5.1–5.3 (qoidalar, protokol, handoff shabloni), docs/REALISM.md 1–3 va 6.1 (holat jadvali).
 SIZNING NAVBATINGIZ (parallel, mustaqil):
   1) AG-23 — ho'l to'qima shaderi: docs/research/wet-tissue-shading.md (qisqa) + src/or/anatomy/wetTissue.ts (three.js material quruvchi: po'stloq, pia,

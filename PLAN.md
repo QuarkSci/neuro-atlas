@@ -1,4 +1,4 @@
-# Neuro Atlas — reja
+# Quark Neuro — reja
 
 > Neyroxirurg va neyroanatomlar uchun **oltin standart** bo'ladigan ochiq,
 > bepul, ta'limiy 3D neyroanatomiya exploreri. Falcon Atlas
@@ -332,7 +332,7 @@ o'zi boshqaradi va har amalni chip bilan ko'rsatadi; panel — o'ngdan chiquvchi
 | AI-4 ✅ 2026-11-21 | Ko'rish (vision) | 3D sahna / plastinka surati yuboriladi (`canvas` → PNG, bir martalik render); "Bu nima?" |
 | AI-5 ✅ 2026-11-21 | PhD qatlami | Sokratik repetitor (javobni aytmay savol beradi), klinik keys generatori (simulyator bilan tekshiriladi — AI keysi `focalSet` natijasiga mos kelmasa ko'rsatiladi), adabiyot: PubMed E-utilities + Crossref (DOI tekshiriladi, to'qilgan havola yo'q), "Viktorina" va Anki eksport bilan bog'lanish |
 | AI-6 | Hisob bilan kirish kengaytmalari | ChatGPT rejasi (SIWC) — lokal yordamchi/desktop qobiq orqali, OpenAI'ning open-source partner shartlari tekshirilgach; Google OAuth (Cloud loyiha, verifikatsiya) |
-| AI-7 | Neuro Atlas AI: Google bilan kirish, Axon / Nucleus / Cortex, Laboratoriya, kunlik limit; o'z serverimiz | 2-bosqich ishlaydi: haqiqiy server va modellar, `atlas/ai-account` branchida; holat: `docs/handoff/AI-CONTINUE.md`, qarorlar: `docs/HISTORY.md` "AI-7" |
+| AI-7 | Quark Neuro AI: Google bilan kirish, Axon / Nucleus / Cortex, Laboratoriya, kunlik limit; o'z serverimiz | 2-bosqich ishlaydi: haqiqiy server va modellar, `atlas/ai-account` branchida; holat: `docs/handoff/AI-CONTINUE.md`, qarorlar: `docs/HISTORY.md` "AI-7" |
 
 #### D. Xavflar va qoidalar
 

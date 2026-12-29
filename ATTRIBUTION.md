@@ -1,6 +1,6 @@
-# Neuro Atlas — Attribution & Data Licences / Manbalar va Litsenziyalar
+# Quark Neuro — Attribution & Data Licences / Manbalar va Litsenziyalar
 
-Neuro Atlas dasturiy kodi **MIT** litsenziyasi ostida tarqatiladi. Biroq ilovadagi 3D anatomik modellar, parcellation atlaslari, gistologik kesimlar va ta'limiy ma'lumotlar turli ochiq ilmiy loyihalardan olingan bo'lib, **har biri o'z asl litsenziyasi va mualliflik shartlariga bo'ysunadi**.
+Quark Neuro dasturiy kodi **MIT** litsenziyasi ostida tarqatiladi. Biroq ilovadagi 3D anatomik modellar, parcellation atlaslari, gistologik kesimlar va ta'limiy ma'lumotlar turli ochiq ilmiy loyihalardan olingan bo'lib, **har biri o'z asl litsenziyasi va mualliflik shartlariga bo'ysunadi**.
 
 Ushbu loyiha **faqat notijorat, ta'lim va ilmiy tadqiqot maqsadlari** uchun mo'ljallangan (ba'zi atlaslar `NC` — Non-Commercial shartiga ega). `CC BY-ND` (NoDerivatives — hosila ishlarni taqiqlovchi) manbalar loyihaga kiritilmagan.
 

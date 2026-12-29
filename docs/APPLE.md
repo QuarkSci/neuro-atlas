@@ -1,4 +1,4 @@
-# Neuro Atlas — Apple ilovalari (macOS, iPadOS) va veb ↔ native ko'prik
+# Quark Neuro — Apple ilovalari (macOS, iPadOS) va veb ↔ native ko'prik
 
 > Manba: foydalanuvchi spetsifikatsiyasi `neuro_atlas_macos_ipados_va_bridge_spetsifikatsiyasi.md` (2026-11-22).
 > Bu hujjat uni **loyihaning haqiqiy kodiga moslashtirilgan** shakli: nomlar, turlar va bosqichlar `src/` dagi mavjud
@@ -178,7 +178,7 @@ bosqich raqami; ⚠ — xavf yoki katta tadqiqot.
 | Deep link `neuroatlas://` | V+N | 0/2 | 1.4 |
 | Drag-and-drop (rasm + ta'rif + manba) | N | 1 | ta'rif `content/*.json` dan |
 | Quick Look `.neuro` | N | 3 | `.neuro` = `SceneState` JSON + kichik rasm |
-| macOS Services "Neuro Atlas'da ko'rish" | N | 3 | → `FOCUS_STRUCTURE` |
+| macOS Services "Quark Neuro'da ko'rish" | N | 3 | → `FOCUS_STRUCTURE` |
 | Ovozli boshqaruv, talaffuz | N | 2 | ovoz → `ASK_AI`; lotincha talaffuz sifati ⚠ (TTS'da lotin tili yo'q — italyancha ovoz bilan sinash) |
 | Handoff, Continuity Sketch | N | 3 | `STATE_CHANGED` |
 | Siri / AppIntents, Focus | N | 3 | "Talamusni ko'rsat" → `FOCUS_STRUCTURE` |

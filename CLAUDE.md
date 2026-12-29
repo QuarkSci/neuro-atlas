@@ -1,4 +1,4 @@
-# Neuro Atlas — Claude uchun qisqa qo'llanma
+# Quark Neuro — Claude uchun qisqa qo'llanma
 
 > Foydalanuvchi (MuhammadYusuf) o'zbekcha yozadi → javoblar o'zbekcha, kod izohlari inglizcha.
 > To'liq tarix, bosqichlar tafsiloti, barcha tekshiruv skriptlari va xatolar ro'yxati:

@@ -153,7 +153,7 @@ VOLUMES = ['volume/tissue.bin.gz']
 def main() -> None:
     ap = argparse.ArgumentParser(description='Compress GLB meshes with Draco (KHR_draco_mesh_compression).')
     ap.add_argument('--src', type=pathlib.Path, default=ROOT / 'public/meshes', help='Source meshes directory')
-    ap.add_argument('--out', type=pathlib.Path, default=pathlib.Path('/tmp/neuro-atlas-meshes-draco'), help='Output directory for Draco GLBs')
+    ap.add_argument('--out', type=pathlib.Path, default=pathlib.Path('/tmp/quark-neuro-meshes-draco'), help='Output directory for Draco GLBs')
     ap.add_argument('--qb', type=int, default=14, help='Position quantization bits (default: 14)')
     ap.add_argument('--nqb', type=int, default=10, help='Normal quantization bits (default: 10)')
     ap.add_argument('--cl', type=int, default=7, help='Compression level 0-10 (default: 7)')

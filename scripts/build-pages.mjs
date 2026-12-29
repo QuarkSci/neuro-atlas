@@ -163,10 +163,10 @@ ${next ? `<h2>${t.next}</h2>\n<ul class="t">${next.map((k) => `<li><a href="${at
 page({
   lang: 'uz', url: '/uz/', alt: '/', type: 'website',
   title: 'Quark Neuro: bosh miyaning interaktiv 3D atlasi',
-  description: "Quark Neuro (NeuroAtlas): inson bosh miyasining bepul, ochiq 3D atlasi. Tuzilmalar, kesimlar, MRI, o'tkazuvchi yo'llar va shikastlanish simulyatori, o'zbek tilida.",
+  description: "Quark Neuro: inson bosh miyasining bepul, ochiq 3D atlasi. Tuzilmalar, kesimlar, MRI, o'tkazuvchi yo'llar va shikastlanish simulyatori, o'zbek tilida.",
   data: { '@context': 'https://schema.org', '@type': 'WebPage', url: `${SITE}/uz/`, name: 'Quark Neuro', inLanguage: 'uz', isPartOf: { '@id': `${SITE}/#website` } },
   body: `<h1>Quark Neuro: bosh miyaning interaktiv 3D atlasi</h1>
-<p>Quark Neuro (NeuroAtlas) inson neyroanatomiyasining bepul va ochiq 3D atlasi. U brauzerda ishlaydi, o'rnatish shart emas. Tibbiyot talabalari, tadqiqotchilar va neyroxirurglar uchun o'zbek va ingliz tillarida.</p>
+<p>Quark Neuro inson neyroanatomiyasining bepul va ochiq 3D atlasi. U brauzerda ishlaydi, o'rnatish shart emas. Tibbiyot talabalari, tadqiqotchilar va neyroxirurglar uchun o'zbek va ingliz tillarida.</p>
 <p><a class="o" href="/?lang=uz" rel="nofollow">3D atlasni ochish</a></p>
 <p><img src="/og.jpg" width="1200" height="630" alt="Quark Neuro 3D atlasida bosh miya modeli"></p>
 <h2>Atlasda nimalar bor</h2>

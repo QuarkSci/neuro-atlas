@@ -1946,3 +1946,11 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Boy matn (2026-12-29):** 24 ta inglizcha sahifaga `scripts/search-more.json` dan qo'shimcha bo'limlar (qismlari, yo'li/ulanishlari, qon ta'minoti, tadqiqot yoki jarrohlik izohi), 2–4 ta ilmiy manba va 6 ta yaqin tuzilma (faqat shu 24 tadan). Sahifa ≈ 200 → 383–512 so'z; manzillar soni 29 ligicha.
   Aniq raqamlar ochiq maqolalardan (Europe PMC) olingan, umumiy anatomiya — darslik bilimi. DOI, sarlavha, birinchi muallif va yil Crossref bilan solishtirilgan; Acta Biomedica (`10.23750/…`) mEDRA'da ro'yxatda, Crossref'da chiqmaydi.
   Yangi yozuv: `sections` (`h`, `p`, `list` | `steps`, `after`), `sources`, `related`; `related` 24 tadan tashqarida bo'lsa yig'ish to'xtaydi.
+
+## QUARK-1 — nom: Neuro Atlas → Quark Neuro (2026-12-29, `quark/rename`)
+
+- **Qaror (foydalanuvchi):** nom ajratib yoziladi: **Quark Neuro**, AI — **Quark Neuro AI**. "NeuroAtlas" faqat `index.html` dagi JSON-LD `alternateName` da qoldi: eski nomni qidirganlar saytni topishi uchun.
+- **Almashdi:** sayt sarlavhalari va matni, `/uz/` sahifasi, AI tizim matni, Anki to'plami va teglari (`quark-neuro`), EVD fayl nomlari, NCBI `tool=`, `package.json`, README, LICENSE, ATTRIBUTION, amaldagi hujjatlar. Logo ostidagi qator endi "3D miya atlasi · N ta tuzilma" (nom ikki marta takrorlanmasin).
+- **`public/og.jpg`** qayta olindi: eski nom rasm ichida edi, matn qidiruvi buni ko'rmaydi. Retsept: 1200×630, `en`, qora rejim, yon panel ochiq, boshlang'ich ko'rinish.
+- **Tegilmadi:** papka yo'llari, `na:` kalitlari (odamlarning sozlamasi), shu fayldagi va `docs/handoff`, `docs/research` dagi eski yozuvlar, `docs/APPLE.md` dagi `neuroatlas://` sxemasi (ilova hali yo'q).
+- **Qoldi:** `QuarkSci/neuro-atlas` havolalari (`scripts/page-shell.mjs`, README, AI.md, CLAUDE.md, PLAN.md) repo nomi o'zgargan kuni almashadi, oldin almashsa havola ochilmaydi.

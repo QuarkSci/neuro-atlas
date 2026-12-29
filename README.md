@@ -1,4 +1,4 @@
-# Neuro Atlas
+# Quark Neuro
 
 **Ochiq, bepul, ta'limiy 3D neyroanatomiya atlasi** — tibbiyot talabasidan tortib PhD tadqiqotchi va neyroxirurggacha.
 **An open, free, educational 3D neuroanatomy atlas** — from medical students to PhD researchers and neurosurgeons.
@@ -54,14 +54,14 @@ npm run build      # TypeScript tekshiruvi + dist/ ga yig'ish
 # 1. Saytga kerakli modellar (parts.json) va to'qima hajmi, bo'sh papkaga (~201 MB -> ~25 MB):
 pipeline/.venv/bin/python pipeline/tools/draco_meshes.py --site \
   --src public/meshes \
-  --out /tmp/neuro-atlas-meshes-draco \
+  --out /tmp/quark-neuro-meshes-draco \
   --tar /tmp/meshes-draco.tar.gz
 
 # 2. YANGI raqamli Release yaratib (eskisi ustidan yozilmaydi, orqaga qaytish uchun kerak) va deploy.yml dagi tegni yangilab, arxivni asset sifatida yuklash:
 gh release create meshes-v2 /tmp/meshes-draco.tar.gz \
   --repo QuarkSci/neuro-atlas \
   --title "3D Meshes v2 (Draco)" \
-  --notes "Draco-compressed GLB meshes for Neuro Atlas (1682 files + tissue volume, 25 MB)."
+  --notes "Draco-compressed GLB meshes for Quark Neuro (1682 files + tissue volume, 25 MB)."
 ```
 
 - **Standart deploy (`.github/workflows/deploy.yml`):** `master` ga har push bo'lganda workflow `meshes-v2` (yoki `vars.MESH_RELEASE_TAG`) relizidan `meshes-draco.tar.gz` assetini yuklab olib `public/meshes/` ga yoyadi va GitHub Pages artefaktiga qo'shadi (bir xil origin — CORS muammosi yo'q, sahifa ~25 MB to'plam). Chiqishdan oldin `scripts/check-site.mjs` ishlaydi: model yetishmasa yoki operatsiya xonasi kodi qolsa, deploy to'xtaydi va eski sayt joyida qoladi.

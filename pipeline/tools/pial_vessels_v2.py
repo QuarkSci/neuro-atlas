@@ -1143,7 +1143,7 @@ def write_multinode_glb(meshes: list[dict], out_path: pathlib.Path) -> int:
     bin_blob = b''.join(bin_chunks)
 
     gltf = {
-        'asset': {'version': '2.0', 'generator': 'neuro-atlas pial_vessels_v2.py (AG-25)'},
+        'asset': {'version': '2.0', 'generator': 'quark-neuro pial_vessels_v2.py (AG-25)'},
         'scene': 0,
         'scenes': [{'name': 'pial_vessels', 'nodes': list(range(len(gltf_nodes)))}],
         'nodes': gltf_nodes,

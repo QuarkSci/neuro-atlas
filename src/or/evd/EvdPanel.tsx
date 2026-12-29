@@ -208,12 +208,12 @@ export function EvdPanel({ api, onClose }: EvdPanelProps) {
 
   const handleDownloadHistoryCsv = (rows: readonly EvdHistoryRow[]) => {
     const stamp = new Date().toISOString().slice(0, 10)
-    downloadCsv(`neuro-atlas-evd-history-${stamp}.csv`, historyToCsv(rows))
+    downloadCsv(`quark-neuro-evd-history-${stamp}.csv`, historyToCsv(rows))
   }
 
   const handleDownloadTraceCsv = (report: EvdReport) => {
     const stamp = report.finishedAt.slice(0, 19).replace(/[:T]/g, '-')
-    downloadCsv(`neuro-atlas-evd-trace-${stamp}.csv`, traceToCsv(report))
+    downloadCsv(`quark-neuro-evd-trace-${stamp}.csv`, traceToCsv(report))
   }
 
   const activeDef = EVD_STEP_BY_ID[snap.step]

@@ -195,7 +195,7 @@ function Quiz({ topicId, open, onGone }: { topicId: string; open: boolean; onGon
       if (!c) return []
       const r = c.raw
       const sources = (r.sources ?? []).map((s) => s.title).join('; ')
-      return [{ front: l(r.q), back: `${l(r.options[r.answer])} — ${l(r.why)}${sources ? ` [${sources}]` : ''}`, tags: `neuro-atlas ${r.topic} ${r.level}` }]
+      return [{ front: l(r.q), back: `${l(r.options[r.answer])} — ${l(r.why)}${sources ? ` [${sources}]` : ''}`, tags: `quark-neuro ${r.topic} ${r.level}` }]
     })
   const missedIds = answers.filter((a) => !a.ok).map((a) => a.id)
 
@@ -333,7 +333,7 @@ function Quiz({ topicId, open, onGone }: { topicId: string; open: boolean; onGon
               missed={missedIds.length}
               onAgain={() => bank && begin(missedIds.map((id) => deck.find((c) => c.raw.id === id)!).map((c) => toCard(c.raw, rng(Date.now() + at))))}
               onRestart={() => setPhase('setup')}
-              onAnki={(ids) => downloadAnki(`Neuro Atlas — ${topic ? l(topic.title) : topicId}`, ankiFor(ids))}
+              onAnki={(ids) => downloadAnki(`Quark Neuro — ${topic ? l(topic.title) : topicId}`, ankiFor(ids))}
               missedIds={missedIds}
               allIds={answers.map((a) => a.id)}
               onRef={(r) => {

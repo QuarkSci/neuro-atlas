@@ -1,4 +1,4 @@
-# Neuro Atlas — agentlar uchun (Antigravity / Gemini va boshqalar)
+# Quark Neuro — agentlar uchun (Antigravity / Gemini va boshqalar)
 
 **Avval `AI.md` ni to'liq o'qing** — loyihaning yagona ish hujjati: holat, qoidalar, rollar, sizning vazifalaringiz
 (5-bo'lim), kod xaritasi (7) va holat taxtasi (9).

@@ -1,5 +1,5 @@
 {
-  "name": "neuro-atlas",
+  "name": "quark-neuro",
   "private": true,
   "license": "MIT",
   "version": "0.0.0",
@@ -10,7 +10,7 @@
     "build": "tsc -b && vite build && node scripts/build-pages.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
-    "preview:pages": "VITE_BASE=/neuro-atlas/ vite preview --port 4173 --strictPort"
+    "preview:pages": "VITE_BASE=/quark-neuro/ vite preview --port 4173 --strictPort"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

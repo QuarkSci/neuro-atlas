@@ -85,7 +85,7 @@ Tartib: **AG-9 → AG-10 → AG-12 → AG-11 → AG-13 → AG-8**.
 
 ### 4.1 Claude Code: SX vazifasi (har yangi SX uchun bitta yangi sessiya)
 ```
-Neuro Atlas — shlemsiz VR jarrohlik simulyatori. Avval o'qi: docs/SURGERY.md (to'liq), keyin CLAUDE.md va AI.md 2-bo'lim.
+Quark Neuro — shlemsiz VR jarrohlik simulyatori. Avval o'qi: docs/SURGERY.md (to'liq), keyin CLAUDE.md va AI.md 2-bo'lim.
 Ish papkasi: /Users/apple/Documents/Loyihalar/neuro-atlas-sx (branch sx/main, port 3021). Papka bo'lmasa SURGERY.md 1-bo'lim bo'yicha yarat.
 master'ga HECH NARSA birlashtirma; sx/main ga commit qil va origin sx/main ga push qil.
 Boshida: git fetch, master'ni sx/main ga birlashtir (faqat master → sx/main), shot-hands.mjs bilan hammasi ✓ ekanini tekshir.
@@ -96,7 +96,7 @@ holatni yangila (master'da, faqat hujjatlar), docs/HISTORY.md ga tafsilot yoz (s
 
 ### 4.2 Antigravity: jarrohlik vazifalari
 ```
-Neuro Atlas loyihasi. /Users/apple/Documents/Loyihalar/neuro-atlas/AI.md ni o'qi (0–5, 7, 9-bo'limlar) va docs/SURGERY.md ni to'liq o'qi.
+Quark Neuro loyihasi. /Users/apple/Documents/Loyihalar/neuro-atlas/AI.md ni o'qi (0–5, 7, 9-bo'limlar) va docs/SURGERY.md ni to'liq o'qi.
 Sen — Antigravity, bajaruvchi. Ish papkang: ../neuro-atlas-ag (port 3020). SURGERY.md 3-bo'limdagi tartib bo'yicha taxtadagi
 (AI.md 9) birinchi ⏳ vazifani ol: AG-9, AG-10, AG-12, AG-11, AG-13, AG-8. Har biri uchun `git switch -c ag/<id> origin/master`
 (AG-11 bundan mustasno: `origin/sx/main` dan boshla). Faqat vazifadagi "Tegadigan fayllar"ga yoz; src/ ga tegma (AG-11 ham
@@ -106,7 +106,7 @@ Tugagach docs/handoff/<id>.md yoz, branchni push qil va menga qisqa xulosa ber. 
 
 ### 4.3 Claude Code: integrator (AGY ishini tekshirish)
 ```
-Neuro Atlas. AI.md 6.1–6.2 va docs/SURGERY.md ni o'qi. origin'dagi yangi ag/* branchlarni tekshir (6.2 protokoli: qamrov, diff,
+Quark Neuro. AI.md 6.1–6.2 va docs/SURGERY.md ni o'qi. origin'dagi yangi ag/* branchlarni tekshir (6.2 protokoli: qamrov, diff,
 manbalarni Crossref/eutils bilan 3–5 tasini qayta tekshirish, tsc/build/auditlar). Hujjat vazifalari roziligim bilan master'ga;
 AG-11 (assetlar) esa faqat sx/main ga birlashtiriladi (neuro-atlas-sx papkasida). Natijani menga ayt. Javoblar o'zbekcha.
 ```
