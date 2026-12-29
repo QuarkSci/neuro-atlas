@@ -167,7 +167,7 @@ export function BrainLimit() {
 /** When the day turns, in the reader's own clock. */
 function useResetTime(quota: Quota | null) {
   const lang = useAtlas((s) => s.lang)
-  return quota ? new Date(quota.resetAt).toLocaleTimeString(lang === 'uz' ? 'uz-Latn-UZ' : 'en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }) : ''
+  return quota ? new Date(quota.resetAt).toLocaleTimeString({ uz: 'uz-Latn-UZ', en: 'en-GB', ru: 'ru-RU' }[lang], { hour: '2-digit', minute: '2-digit', hour12: false }) : ''
 }
 
 function Resets({ quota }: { quota: Quota }) {

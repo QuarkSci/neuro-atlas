@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { inLang } from '@/i18n/locale'
 import { useAtlas } from '@/store/useAtlas'
 import { PROVIDERS, pickModel } from './providers'
 import { AIError, type AIErrorKind, type ChatTurn, type Credential, type ModelInfo, type ProviderId, type ToolCall, type ToolResult } from './types'
@@ -347,9 +348,10 @@ export const useAI = create<AIState>((set, get) => ({
     const text =
       typed.trim() ||
       (get().attachments.length
-        ? useAtlas.getState().lang === 'uz'
-          ? 'Bu rasmda nima ko‘rinyapti? Tuzilmalarni nomlab tushuntir.'
-          : 'What does this picture show? Name and explain the structures.'
+        ? inLang(
+            { en: 'What does this picture show? Name and explain the structures.', uz: 'Bu rasmda nima ko‘rinyapti? Tuzilmalarni nomlab tushuntir.' },
+            useAtlas.getState().lang,
+          )
         : '')
     if (busy || !text) return
     if (!provider) {
@@ -383,7 +385,7 @@ export const useAI = create<AIState>((set, get) => ({
         messages[messages.length - 1] = { ...messages[messages.length - 1], ...p }
         return { messages }
       })
-    const uz = useAtlas.getState().lang === 'uz'
+    const { lang } = useAtlas.getState()
     const turns: ChatTurn[] = [...get().turns, { role: 'user', text: said, ...(images.length ? { images } : {}) }]
     const actions: NonNullable<ChatMessage['actions']> = []
     const usage = { input: 0, output: 0 }
@@ -469,7 +471,7 @@ export const useAI = create<AIState>((set, get) => ({
         const results: ToolResult[] = []
         const seen: ImagePart[] = []
         for (const c of calls) {
-          const { result, note, image } = await runTool(c, uz)
+          const { result, note, image } = await runTool(c, lang)
           results.push(result)
           const part = image ? toPart(image.url) : null
           if (part) seen.push(part)
@@ -522,7 +524,7 @@ export const useAI = create<AIState>((set, get) => ({
     }
   },
   /** Re-run an action from its chip (the same call, against the app as it is now). */
-  redo: async (call: ToolCall) => (await runTool(call, useAtlas.getState().lang === 'uz')).note,
+  redo: async (call: ToolCall) => (await runTool(call, useAtlas.getState().lang)).note,
   stop: () => controller?.abort(),
   attach: (a) => set({ attachments: [...get().attachments, a].slice(-4) }),
   detach: (i) => set({ attachments: get().attachments.filter((_, j) => j !== i) }),

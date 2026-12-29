@@ -106,6 +106,7 @@ export const strings: LocaleStrings = {
   close: 'Закрыть',
   tabSections: 'Срезы',
   tabLearn: 'Обучение',
+  tabAi: 'ИИ',
   tabSearch: 'Поиск',
   sheetSize: 'Высота панели',
   seeOnBrain: 'Показать на мозге',

@@ -1,4 +1,5 @@
 import { PATHWAYS, type Pathway } from '../pathways'
+import { lower, tr } from '../l10n'
 import type { L10n } from '../types'
 import type { ContextItem, Lesson, LessonStep, StageItem } from './types'
 
@@ -38,10 +39,22 @@ function pathwayLesson(p: Pathway): Lesson {
 
   const overview: LessonStep = {
     title: p.title,
-    text: {
-      en: `${p.blurb.en} Carries: ${p.modality.en.toLowerCase()}. ${p.crossing.en} Traced here for the right half of the ${p.body === 'face' ? 'face' : 'body'} (left hemisphere).`,
-      uz: `${p.blurb.uz} Olib boradi: ${(p.modality.uz ?? p.modality.en).toLowerCase()}. ${p.crossing.uz} Bu yerda ${p.body === 'face' ? 'yuzning' : 'tananing'} o'ng yarmi (chap yarim shar) uchun ko'rsatilgan.`,
-    },
+    text: tr(
+      p.blurb,
+      { en: ' Carries: ', uz: ' Olib boradi: ' },
+      lower(p.modality),
+      '. ',
+      p.crossing,
+      p.body === 'face'
+        ? {
+            en: ' Traced here for the right half of the face (left hemisphere).',
+            uz: " Bu yerda yuzning o'ng yarmi (chap yarim shar) uchun ko'rsatilgan.",
+          }
+        : {
+            en: ' Traced here for the right half of the body (left hemisphere).',
+            uz: " Bu yerda tananing o'ng yarmi (chap yarim shar) uchun ko'rsatilgan.",
+          },
+    ),
     show: all,
     context: GHOST,
     labels: p.stations.map((_, i) => label(i)),
@@ -51,7 +64,7 @@ function pathwayLesson(p: Pathway): Lesson {
   }
 
   const steps: LessonStep[] = p.stations.map((st, i) => ({
-    title: { en: `${ORDINAL[st.neuron].en} · ${st.name.en}`, uz: `${ORDINAL[st.neuron].uz} · ${st.name.uz}` },
+    title: tr(ORDINAL[st.neuron], ' · ', st.name),
     text: st.text,
     memo: st.memo,
     deep: st.deep,
@@ -66,10 +79,10 @@ function pathwayLesson(p: Pathway): Lesson {
 
   const summary: LessonStep = {
     title: { en: 'Where it crosses — and what a lesion does', uz: "Qayerda kesishadi — va o'choq nima qiladi" },
-    text: {
-      en: `${p.crossing.en} A lesion above the crossing gives signs on the opposite side of the body; below it, on the same side. Open a plate and use the Lesion tab to test any level and side.`,
-      uz: `${p.crossing.uz} Kesishmadan yuqoridagi o'choq belgilarni tananing qarama-qarshi tomonida, pastdagisi — o'sha tomonda beradi. Plastinkani ochib, "Shikastlanish" bo'limida istalgan daraja va tomonni sinab ko'ring.`,
-    },
+    text: tr(p.crossing, {
+      en: ' A lesion above the crossing gives signs on the opposite side of the body; below it, on the same side. Open a plate and use the Lesion tab to test any level and side.',
+      uz: " Kesishmadan yuqoridagi o'choq belgilarni tananing qarama-qarshi tomonida, pastdagisi — o'sha tomonda beradi. Plastinkani ochib, \"Shikastlanish\" bo'limida istalgan daraja va tomonni sinab ko'ring.",
+    }),
     show: all,
     context: GHOST,
     labels: p.stations.filter((s) => s.cross).map((s) => ({ text: s.label, at: s.at, color: p.color })),

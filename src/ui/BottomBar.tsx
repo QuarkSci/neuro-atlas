@@ -19,6 +19,7 @@ import {
   SquareDashed,
   X,
 } from 'lucide-react'
+import { code, UNIT } from '@/data/l10n'
 import { DEPTH_LEVELS, shownShells, type ShownShell } from '@/data'
 import { systemColors } from '@/data/colours'
 import { useColorLook } from './ColourKey'
@@ -127,6 +128,7 @@ function ExplodeRail() {
 
 /** The corridor: how deep the tube has gone, on a track coloured by the tissue it meets. */
 function CorridorRail() {
+  const l = useL()
   const t = useT()
   const { path, at, setAt, status } = useCorridor()
   const { name, color } = useTissueName()
@@ -147,13 +149,13 @@ function CorridorRail() {
       // One millimetre per key.
       onStep={(by) => setAt((Math.round(depth) + by) / path.length)}
       label={t.corridor}
-      valueText={`${Math.round(depth)} mm, ${here}`}
+      valueText={`${Math.round(depth)} ${l(UNIT.mm)}, ${here}`}
       title={
         <span className="rail-name">
           <span>{here}</span>
         </span>
       }
-      detail={`${Math.round(depth)} / ${Math.round(path.length)} mm`}
+      detail={`${Math.round(depth)} / ${Math.round(path.length)} ${l(UNIT.mm)}`}
     />
   )
 }
@@ -175,15 +177,15 @@ function StrokeRail() {
       onInput={(v) => setMm(v * full)}
       onStep={(by) => setMm(Math.round(mm) + by)}
       label={l(STROKE_TEXT.slider)}
-      valueText={`${here.segment}, ${Math.round(here.mm)} mm`}
+      valueText={`${l(code(here.segment))}, ${Math.round(here.mm)} ${l(UNIT.mm)}`}
       title={
         <span className="rail-name">
           <span>
-            {here.segment} · {l(here.name)}
+            {l(code(here.segment))} · {l(here.name)}
           </span>
         </span>
       }
-      detail={`${Math.round(here.mm)} mm`}
+      detail={`${Math.round(here.mm)} ${l(UNIT.mm)}`}
     />
   )
 }
@@ -426,13 +428,17 @@ function AtlasDock() {
             <>
               <Activity size={17} />
               <span className="dock-name">{l(STROKE_TEXT.tab)}</span>
-              <small>{clot}</small>
+              <small>{l(code(clot))}</small>
             </>
           ) : boring ? (
             <>
               <Route size={17} />
               <span className="dock-name">{t.tabCorridor}</span>
-              {depth !== null && <small>{depth} mm</small>}
+              {depth !== null && (
+                <small>
+                  {depth} {l(UNIT.mm)}
+                </small>
+              )}
             </>
           ) : peeling ? (
             <>

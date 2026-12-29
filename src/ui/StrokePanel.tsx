@@ -1,5 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import { ArrowUpRight, ChevronDown, Scan, X } from 'lucide-react'
+import { code, UNIT } from '@/data/l10n'
 import { ARTERIES, ARTERY_IDS, STROKE_REFS, STROKE_TEXT as S, effect, lossOf, place } from '@/data/stroke'
 import { PART_BY_ID } from '@/data'
 import { useL, useT } from '@/i18n'
@@ -60,7 +61,7 @@ export function StrokePanel() {
           <span>
             {l(S.lost)}
             <small>
-              {here.segment}, {l(here.name)}
+              {l(code(here.segment))}, {l(here.name)}
             </small>
           </span>
         </div>
@@ -101,7 +102,7 @@ export function StrokePanel() {
                 className={`co-chip ${artery === id ? 'on' : ''}`}
                 onClick={() => setArtery(id)}
               >
-                {ARTERIES[id].abbr}
+                {l(code(ARTERIES[id].abbr))}
               </button>
             ))}
           </div>
@@ -200,7 +201,9 @@ export function StrokePanel() {
                       </>
                     )}
                     <dt>{l(S.ml)}</dt>
-                    <dd>{e.ml < 10 ? e.ml.toFixed(1) : Math.round(e.ml)} ml</dd>
+                    <dd>
+                      {e.ml < 10 ? e.ml.toFixed(1) : Math.round(e.ml)} {l(UNIT.ml)}
+                    </dd>
                   </dl>
                 </>
               )}

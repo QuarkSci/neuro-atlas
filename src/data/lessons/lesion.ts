@@ -1,5 +1,6 @@
 import { PATHWAYS, type BodySide, type PathStation, type Pathway } from '../pathways'
 import { LEVEL_BY_ID, cutBy, type Lesion } from '../lesions'
+import { joined, tr } from '../l10n'
 import type { L10n } from '../types'
 import type { ContextItem, Lesson, LessonStep, Mni, StageItem } from './types'
 
@@ -32,6 +33,14 @@ const TX = {
   cut: { en: 'Cut', uz: 'Kesiladi' },
   spared: { en: 'Spared', uz: 'Saqlanadi' },
   none: { en: 'no long tract', uz: "uzun yo'l yo'q" },
+  bodyL: { en: 'left body', uz: 'chap tanada' },
+  bodyR: { en: 'right body', uz: "o'ng tanada" },
+  faceL: { en: 'left face', uz: 'chap yuzda' },
+  faceR: { en: 'right face', uz: "o'ng yuzda" },
+  bothBody: { en: 'both sides of the body', uz: 'tananing ikki tomonida' },
+  both: { en: 'both sides', uz: 'ikki tomonda' },
+  ipsi: { en: 'ipsilateral', uz: "o'sha tomonda" },
+  contra: { en: 'contralateral', uz: 'qarama-qarshi' },
 } satisfies Record<string, L10n>
 
 export const WALLER = [
@@ -47,8 +56,6 @@ export const WALLER = [
 
 export const mirror = (p: Mni): Mni => [-p[0], p[1], p[2]]
 const flipSide = (s?: 'left' | 'right') => (s === 'left' ? 'right' : s === 'right' ? 'left' : undefined)
-const join = (xs: string[]) => xs.join(', ')
-const uz = (x: L10n) => x.uz ?? x.en
 
 /** The id under which a lesion's lesson is registered. */
 export const lesionLessonId = (l: Lesion) => `${LESION_PREFIX}${l.level}:${l.side}:${l.zone}`
@@ -133,11 +140,7 @@ export function lesionLesson(lesion: Lesion): Lesson {
   const level = LEVEL_BY_ID.get(lesion.level)!
   const zone = level.zones.find((z) => z.id === lesion.zone) ?? level.zones[0]
   const sphere = lesionSphere(lesion)
-  const sideName = TX[lesion.side]
-  const where: L10n = {
-    en: `${level.name.en} · ${sideName.en} · ${zone.name.en}`,
-    uz: `${uz(level.name)} · ${uz(sideName)} · ${uz(zone.name)}`,
-  }
+  const where = tr(level.name, ' · ', TX[lesion.side], ' · ', zone.name)
 
   const cut = PATHWAYS.map((p) => ({ p, sides: [...cutBy(p, lesion)] as BodySide[] })).filter((x) => x.sides.length)
   const spared = PATHWAYS.filter((p) => !cut.some((c) => c.p.id === p.id))
@@ -145,24 +148,30 @@ export function lesionLesson(lesion: Lesion): Lesson {
   const firstHit = cut.length ? (hitStations(cut[0].p, lesion).find((h) => h.own) ?? hitStations(cut[0].p, lesion)[0]) : undefined
   const view: Mni = firstHit ? (lesion.side === firstHit.st.side ? firstHit.st.view : mirror(firstHit.st.view)) : [lesion.side === 'L' ? -1 : 1, 0.3, 0.2]
 
-  const bodyText = (sides: BodySide[], lang: 'en' | 'uz', face?: boolean) => {
-    if (sides.length === 2) return lang === 'en' ? 'both sides of the body' : 'tananing ikki tomonida'
+  const bodyText = (sides: BodySide[], face?: boolean): L10n => {
+    if (sides.length === 2) return TX.bothBody
     const s = sides[0]
-    const ipsi = s === lesion.side
-    return lang === 'en'
-      ? `${TX[s].en} ${face ? 'face' : 'body'} (${ipsi ? 'ipsilateral' : 'contralateral'})`
-      : `${uz(TX[s])} ${face ? 'yuzda' : 'tanada'} (${ipsi ? "o'sha tomonda" : 'qarama-qarshi'})`
+    return tr(TX[`${face ? 'face' : 'body'}${s}`], ' (', s === lesion.side ? TX.ipsi : TX.contra, ')')
   }
-  const why = (sides: BodySide[], p: Pathway, lang: 'en' | 'uz') => {
-    if (sides.length === 2)
-      return lang === 'en'
-        ? 'The lesion sits on the crossing itself, where fibres of both halves meet in the midline.'
-        : "O'choq aynan kesishmaning ustida: bu yerda ikki yarmning tolalari o'rta chiziqda uchrashadi."
-    const ipsi = sides[0] === lesion.side
-    return lang === 'en'
-      ? `${ipsi ? 'The lesion is below the crossing — the fibres have not crossed yet,' : 'The lesion is above the crossing — the fibres have already crossed,'} so the deficit is ${ipsi ? 'on the same side' : 'on the opposite side'}. ${p.crossing.en}`
-      : `${ipsi ? "O'choq kesishmadan pastda — tolalar hali kesishmagan," : "O'choq kesishmadan yuqorida — tolalar allaqachon kesishgan,"} shuning uchun belgi ${ipsi ? "o'sha tomonda" : 'qarama-qarshi tomonda'}. ${uz(p.crossing)}`
-  }
+  const why = (sides: BodySide[], p: Pathway): L10n =>
+    sides.length === 2
+      ? {
+          en: 'The lesion sits on the crossing itself, where fibres of both halves meet in the midline.',
+          uz: "O'choq aynan kesishmaning ustida: bu yerda ikki yarmning tolalari o'rta chiziqda uchrashadi.",
+        }
+      : tr(
+          sides[0] === lesion.side
+            ? {
+                en: 'The lesion is below the crossing — the fibres have not crossed yet, so the deficit is on the same side.',
+                uz: "O'choq kesishmadan pastda — tolalar hali kesishmagan, shuning uchun belgi o'sha tomonda.",
+              }
+            : {
+                en: 'The lesion is above the crossing — the fibres have already crossed, so the deficit is on the opposite side.',
+                uz: "O'choq kesishmadan yuqorida — tolalar allaqachon kesishgan, shuning uchun belgi qarama-qarshi tomonda.",
+              },
+          ' ',
+          p.crossing,
+        )
 
   const flows = cut.flatMap(({ p, sides }) => sides.map((s) => ({ path: pathFor(p, s), color: p.color, cut: sphere.at })))
   const show = cut.flatMap(({ p, sides }) => sides.flatMap((s) => itemsFor(p, s)))
@@ -176,13 +185,7 @@ export function lesionLesson(lesion: Lesion): Lesson {
           uz: "Kesishgan belgilar — kalla nervi o'choq tomonida, tana qarama-qarshi tomonda — miya ustunini bildiradi.",
         }
       : undefined
-  const signSide = (s: BodySide | 'B', lang: 'en' | 'uz') =>
-    s === 'B'
-      ? lang === 'en'
-        ? 'both sides'
-        : 'ikki tomonda'
-      : `${lang === 'en' ? TX[s].en : uz(TX[s])}${s === lesion.side ? (lang === 'en' ? ', ipsilateral' : ", o'sha tomonda") : lang === 'en' ? ', contralateral' : ', qarama-qarshi'}`
-  const signList = (lang: 'en' | 'uz') => join(signs.map((h) => `${lang === 'en' ? h.name.en : uz(h.name)} (${signSide(h.side, lang)})`))
+  const signSide = (s: BodySide | 'B') => (s === 'B' ? TX.both : tr(TX[s], ', ', s === lesion.side ? TX.ipsi : TX.contra))
   // Sign labels fan out around the lesion, on its outer side, so each one's leader ends at the lesion.
   const out = lesion.side === 'L' ? -1 : 1
   const signLabels = signs.map((h, i) => ({
@@ -194,15 +197,22 @@ export function lesionLesson(lesion: Lesion): Lesson {
   const signShow: StageItem[] = [...new Set(signs.flatMap((h) => h.concepts))].map((concept) => ({ concept, side: hemi, color: SIGN_COLOR }))
 
   const overview: LessonStep = {
-    title: { en: `${TX.title.en}: ${where.en}`, uz: `${TX.title.uz}: ${where.uz}` },
-    text: {
-      en: cut.length
-        ? `${TX.cut.en}: ${join(cut.map(({ p, sides }) => `${p.short.en} → ${bodyText(sides, 'en', p.body === 'face')}`))}. ${spared.length ? `${TX.spared.en}: ${join(spared.map((p) => p.short.en))}.` : ''} ${signs.length ? `Level signs: ${signList('en')}.` : ''} Each tract streams from its origin up to the lesion; the dark stretch beyond it has lost its input and will undergo Wallerian degeneration.`
-        : `${TX.cut.en}: ${TX.none.en}.`,
-      uz: cut.length
-        ? `${TX.cut.uz}: ${join(cut.map(({ p, sides }) => `${uz(p.short)} → ${bodyText(sides, 'uz', p.body === 'face')}`))}. ${spared.length ? `${TX.spared.uz}: ${join(spared.map((p) => uz(p.short)))}.` : ''} ${signs.length ? `Daraja belgilari: ${signList('uz')}.` : ''} Har bir yo'l boshidan o'choqqacha oqadi; undan keyingi qorong'i qism kirishini yo'qotgan va Waller degeneratsiyasiga uchraydi.`
-        : `${TX.cut.uz}: ${TX.none.uz}.`,
-    },
+    title: tr(TX.title, ': ', where),
+    text: cut.length
+      ? tr(
+          TX.cut,
+          ': ',
+          ...joined(cut.map(({ p, sides }) => tr(p.short, ' → ', bodyText(sides, p.body === 'face')))),
+          '. ',
+          ...(spared.length ? [TX.spared, ': ', ...joined(spared.map((p) => p.short)), '.'] : []),
+          ' ',
+          ...(signs.length ? [{ en: 'Level signs', uz: 'Daraja belgilari' }, ': ', ...joined(signs.map((h) => tr(h.name, ' (', signSide(h.side), ')'))), '.'] : []),
+          {
+            en: ' Each tract streams from its origin up to the lesion; the dark stretch beyond it has lost its input and will undergo Wallerian degeneration.',
+            uz: " Har bir yo'l boshidan o'choqqacha oqadi; undan keyingi qorong'i qism kirishini yo'qotgan va Waller degeneratsiyasiga uchraydi.",
+          },
+        )
+      : tr(TX.cut, ': ', TX.none, '.'),
     deep: {
       en: 'Wallerian degeneration runs away from the cell body: below a capsular or brainstem lesion the corticospinal tract shrinks over weeks to months and becomes visible on MRI/DTI as a thin, hyperintense or low-FA pyramid — DTI shows it within days (Thomalla 2004), and the FA drop in the pontine tract at 30 days correlates with the motor deficit (Puig 2010).',
       uz: "Waller degeneratsiyasi hujayra tanasidan uzoqlashadi: kapsula yoki miya ustuni o'chog'idan pastda kortikospinal yo'l haftalar-oylar davomida kichrayadi va MRT/DTI da ingichka, giperintens yoki past FA li piramida bo'lib ko'rinadi — DTI uni bir necha kunda ko'radi (Thomalla 2004), 30-kunda ko'prikdagi yo'lda FA pasayishi harakat nuqsoni bilan bog'liq (Puig 2010).",
@@ -221,8 +231,8 @@ export function lesionLesson(lesion: Lesion): Lesson {
     const hits = hitStations(p, lesion)
     const st = (hits.find((h) => h.own) ?? hits[0]).st
     return {
-      title: { en: `${p.short.en}: ${bodyText(sides, 'en', p.body === 'face')}`, uz: `${uz(p.short)}: ${bodyText(sides, 'uz', p.body === 'face')}` },
-      text: { en: `${p.modality.en} — lost. ${why(sides, p, 'en')}`, uz: `${uz(p.modality)} — yo'qoladi. ${why(sides, p, 'uz')}` },
+      title: tr(p.short, ': ', bodyText(sides, p.body === 'face')),
+      text: tr(p.modality, { en: ' — lost. ', uz: " — yo'qoladi. " }, why(sides, p)),
       memo: st.memo,
       show: sides.flatMap((s) => itemsFor(p, s)),
       context: ghost(lesion),
@@ -240,10 +250,17 @@ export function lesionLesson(lesion: Lesion): Lesson {
     ? [
         {
           title: { en: 'Signs that set the level', uz: 'Darajani aniqlaydigan belgilar' },
-          text: {
-            en: `${signs.map((h) => `• ${h.name.en} — ${signSide(h.side, 'en')}. ${h.detail.en}`).join('\n')}\n\nLong-tract signs only say "above or below a crossing"; these say exactly where.`,
-            uz: `${signs.map((h) => `• ${uz(h.name)} — ${signSide(h.side, 'uz')}. ${uz(h.detail)}`).join('\n')}\n\nUzun yo'l belgilari faqat "kesishmadan yuqori yoki past" deydi; bular aniq joyni aytadi.`,
-          },
+          text: tr(
+            ...joined(
+              signs.map((h) => tr('• ', h.name, ' — ', signSide(h.side), '. ', h.detail)),
+              '\n',
+            ),
+            '\n\n',
+            {
+              en: 'Long-tract signs only say "above or below a crossing"; these say exactly where.',
+              uz: 'Uzun yo\'l belgilari faqat "kesishmadan yuqori yoki past" deydi; bular aniq joyni aytadi.',
+            },
+          ),
           memo: crossedMemo,
           show: signShow.length ? [...signShow, ...show] : show,
           context: ghost(lesion),
@@ -276,7 +293,7 @@ export function lesionLesson(lesion: Lesion): Lesson {
 
   return {
     id: lesionLessonId(lesion),
-    title: { en: `${TX.title.en} · ${where.en}`, uz: `${TX.title.uz} · ${where.uz}` },
+    title: tr(TX.title, ' · ', where),
     blurb: where,
     steps: [overview, ...signStep, ...steps, ...syndrome],
     sources: [...(zone.syndrome?.source ? [zone.syndrome.source] : []), ...cut.flatMap(({ p }) => p.sources.slice(0, 1)), ...WALLER],

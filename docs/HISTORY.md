@@ -1969,3 +1969,14 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Tekshiruv:** `node scripts/check-locale.mjs [--todo]` (kalitlar, bo'sh yoki inglizcha qolgan matn, lug'atga moslik); `node scripts/shot-lang.mjs <papka> ru [desktop|tablet|phone]` (rasm, matn kesilishi, shrift).
 - **Eslatma:** headless'da panel ochilishi sekin, rasmdan oldin `__morph.tick()` kerak, aks holda menyu kesilgandek chiqadi.
 - **Qoldi:** matnlarni mutaxassis ko'rmagan; ~960 nom, 827 tavsif, darslar, kesimlar, AI paneli yozuvlari; AI'ning ruscha javobi sinalmagan (pullik).
+
+## LANG-3 — ruscha versiya to'liq (2026-12-29, `quark/languages`)
+
+- **Nima:** hamma narsa ruscha: 995 tuzilma nomi, 833 tavsif, kesimlar lug'ati (183 tuzilma), darslar, viktorina, shikastlanish, insult, yo'laklar, MRT, AI panel yozuvlari (1813 ibora, 316 tugma/yozuv).
+- **Yig'ma gaplar:** kodda bo'laklardan quriladigan matnlar `tr()`, `joined()`, `fill()` bilan yoziladi (`src/data/l10n.ts`): `L10n.parts` har bo'lakni alohida tarjima qiladi. Ilgari `${...}` bilan yopishtirilgani uchun boshqa tilga o'girib bo'lmasdi. O'zbekcha va inglizcha 60 ta dars matni oldingisiga bayt-bayt teng. Insult gaplarining tayyor inglizchasi `phrases/composed.json` da.
+- **Nomlar manbasi:** `glossary/ru-names.json`, har nom uchun: `ifaa` (TA98 jadvali), `wiki`, `web`, `built` (manbali so'zlardan tuzilgan), `map` (atlas sohasi kodi), `none`. Manbasi topilmagan 8 nom lotincha qoldi (tapetum, stratum sagittale, planum polare, ...), taklif faqat mutaxassis jadvalida.
+- **Rasmiy jadval bo'yicha tuzatildi:** перикаллёзная → околомозолистая, мозолисто-краевая → краевая артерия мозолистого тела, претектальная → предкрышечная va boshqalar; butun matnda bir xil.
+- **Mutaxassis jadvali:** `node scripts/locale-texts.mjs /tmp/texts.json ru`, so'ng `python3 scripts/specialist_table.py /tmp/texts.json ru glossary/review/quark-neuro-ru.xlsx` (gitignore). Birinchi varaq: 174 ta shubhali nom.
+- **Tekshiruv:** `check-locale.mjs` endi koddagi har bir ibora, kesim lug'ati va insult gaplarini ham talab qiladi; `shot-lang.mjs <papka> ru <ekran> study|clinic` dars, kesim, insult, AI oynalarini oladi.
+- **TNA jadvali ishlatilmadi:** CC BY-ND.
+- **Qoldi:** mutaxassis ko'rmagan, shuning uchun saytga chiqmaydi; AI'ning ruscha javobi sinalmagan (pullik).

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Box, Check, Download, ExternalLink, ListChecks, RotateCcw, ScanLine, X } from 'lucide-react'
+import { fill } from '@/data/l10n'
 import { CONCEPT_BY_ID, PART_BY_ID, conceptLeafIds, leafIds } from '@/data'
 import { SECTION_BY_ID, STRUCTURE_BY_ID } from '@/data/sections'
 import { TOPIC_BY_ID } from '@/data/topics'
@@ -402,10 +403,12 @@ function Results({
           {overconfident > 0 && (
             <>
               {' · '}
-              {l({
-                en: `${overconfident} confident answer(s) were wrong — the dangerous kind of mistake`,
-                uz: `${overconfident} ta ishonchli javob noto‘g‘ri edi — eng xavfli xato turi`,
-              })}
+              {l(
+                fill(
+                  { en: '{n} confident answer(s) were wrong — the dangerous kind of mistake', uz: '{n} ta ishonchli javob noto‘g‘ri edi — eng xavfli xato turi' },
+                  { n: overconfident },
+                ),
+              )}
             </>
           )}
         </p>

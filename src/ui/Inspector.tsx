@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronRight, CornerLeftUp, Focus, X } from 'lucide-react'
+import { UNIT } from '@/data/l10n'
 import { CONCEPT_BY_ID, LAYER_BY_ID, PART_BY_ID, SYSTEM_BY_ID, childrenOf, conceptLeafIds, leafIds, parentOf, sulciOf } from '@/data'
 import { grossColor, supplyOf } from '@/data/colours'
 import { loadSurroundings, type Surroundings } from '@/data/neighbours'
@@ -138,15 +139,21 @@ export function Inspector() {
                 <div className="structure-meta" title={t.sulcusNote}>
                   <span>
                     {t.depthMean}
-                    <strong>≈ {part.sulcus.depthMean} mm</strong>
+                    <strong>
+                      ≈ {part.sulcus.depthMean} {l(UNIT.mm)}
+                    </strong>
                   </span>
                   <span>
                     {t.depthMax}
-                    <strong>≈ {part.sulcus.depthMax} mm</strong>
+                    <strong>
+                      ≈ {part.sulcus.depthMax} {l(UNIT.mm)}
+                    </strong>
                   </span>
                   <span>
                     {t.buriedArea}
-                    <strong>≈ {(part.sulcus.area / 100).toFixed(1)} cm²</strong>
+                    <strong>
+                      ≈ {(part.sulcus.area / 100).toFixed(1)} {l(UNIT.cm2)}
+                    </strong>
                   </span>
                 </div>
                 <p className="inherited-note">{t.sulcusNote}</p>
@@ -182,7 +189,7 @@ export function Inspector() {
                 <span title={t.fromSurfaceNote}>
                   {t.fromSurface}
                   <strong>
-                    {part.depth[0].toFixed(0)}–{part.depth[1].toFixed(0)} mm
+                    {part.depth[0].toFixed(0)}–{part.depth[1].toFixed(0)} {l(UNIT.mm)}
                   </strong>
                 </span>
               )}
@@ -203,7 +210,7 @@ export function Inspector() {
                 {neighbours.map((n) => (
                   <button key={n.part.id} onClick={() => goPart(n.part)}>
                     <span>{l(n.part.name)}</span>
-                    <small>≈ {n.share > 0 ? `${n.share} %` : `${-n.share} mm`}</small>
+                    <small>≈ {n.share > 0 ? `${n.share} %` : `${-n.share} ${l(UNIT.mm)}`}</small>
                   </button>
                 ))}
                 <p className="inherited-note">{t.neighboursNote}</p>

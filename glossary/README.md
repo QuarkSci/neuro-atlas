@@ -1,7 +1,10 @@
 # Atamalar lug'ati
 
 `terms.json`: atlasdagi har bir atamaning lotincha, inglizcha, o'zbekcha, ruscha (`ru`, sinonimlari `ruAlt`) va keyin qoraqalpoqcha (`kaa`) nomi.
-Tarjima shu lug'atdagi nomlar bilan yoziladi. Hozir **namuna**: 34 ta atama.
+Tarjima shu lug'atdagi nomlar bilan yoziladi. `terms.json` da 34 ta asosiy atama ikki manba bilan solishtirilgan.
+
+`ru-names.json`: atlasdagi qolgan har bir ruscha nom qayerdan olingani. `ifaa` (TA98 kodi va jadvaldagi yozuv), `wiki` (nom uchragan maqola),
+`web` (bitta maqola), `built` (manbali so'zlardan tuzilgan), `map` (atlas sohasining kodi va tavsifi), `none` (manba yo'q: saytda lotincha, taklif `suggested` da).
 
 ## Qoidalar
 
@@ -15,7 +18,7 @@ Tarjima shu lug'atdagi nomlar bilan yoziladi. Hozir **namuna**: 34 ta atama.
 1. `ifaa`: IFAA (Xalqaro anatomlar assotsiatsiyalari federatsiyasi) saytidagi TA98 lotincha-ruscha jadvallari, https://ifaa.unifr.ch/Public/TNAEntryPage/prop/ViewTA98LARU.html .
    Sayt tarjimalarni ochiq mulk (public domain) deb e'lon qilgan. Ruscha ustun **tugallanmagan**: ko'p qator bo'sh, xatolar bor ("гвердая", "эадная спайка", crus cerebri = "вентральная часть"), shuning uchun ko'chirilmaydi, solishtiriladi.
    Terminologia Neuroanatomica (CC BY-ND) dan matn olinmaydi.
-2. `wiki`: rus Vikipediyasi maqolasining sarlavhasi va boshidagi nomlar (CC BY-SA 4.0). Ilmiy manba emas, ikkinchi ko'z sifatida.
+2. `wiki`: rus Vikipediyasi maqolasining sarlavhasi va boshidagi nomlar (CC BY-SA 4.0); `ru-names.json` da nom maqola matnining istalgan joyida uchragan bo'lishi mumkin. Ilmiy manba emas, ikkinchi ko'z sifatida.
 
 Yetishmayotgani: chop etilgan rasmiy ruscha ro'yxat yoki darslik bilan solishtirish va mutaxassis ko'rigi.
 

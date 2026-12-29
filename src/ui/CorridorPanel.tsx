@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, ChevronsDownUp, ChevronsUpDown, Crosshair, Scan, X } from 'lucide-react'
+import { fill, UNIT } from '@/data/l10n'
 import { PART_BY_ID } from '@/data'
 import { CORRIDOR_BY_ID, CORRIDOR_TARGETS, CORRIDORS, type CorridorSide } from '@/data/corridors'
 import { grossColor, VESSEL_OVERLAY, type ColorLook } from '@/data/colours'
@@ -20,7 +21,7 @@ import { useEscape } from '@/ui/useEscape'
 
 const SPACE = '#27303d'
 const AUTO = {
-  title: (n: string) => ({ en: `Way to: ${n}`, uz: `Yo'lak: ${n}` }),
+  title: (n: string) => fill({ en: 'Way to: {n}', uz: "Yo'lak: {n}" }, { n }),
   entry: { en: 'Entry found by the model', uz: 'Kirishni model topdi' },
   note: {
     en: 'The model looked for a short way that keeps off the motor and speech cortex, the deep nuclei and the vessels. You can move the entry. For learning only, not a surgical plan.',
@@ -145,7 +146,9 @@ export function CorridorPanel() {
         <div className="co-now">
           <EyeView path={path} depth={depth} radius={diameter / 2} />
           <div>
-            <strong>{mm(depth)} mm</strong>
+            <strong>
+              {mm(depth)} {l(UNIT.mm)}
+            </strong>
             <span className="co-here">
               <i className="swatch" style={{ background: color(here.id) }} />
               {name(here.id)}
@@ -228,11 +231,13 @@ export function CorridorPanel() {
                   value={diameter}
                   onChange={(e) => co.setDiameter(Number(e.target.value))}
                   aria-label={t.coDiameter}
-                  aria-valuetext={`${diameter} mm`}
+                  aria-valuetext={`${diameter} ${l(UNIT.mm)}`}
                   style={{ '--v': (diameter - DIAMETER.min) / (DIAMETER.max - DIAMETER.min) } as React.CSSProperties}
                 />
               </div>
-              <b>{diameter} mm</b>
+              <b>
+                {diameter} {l(UNIT.mm)}
+              </b>
             </div>
           </section>
 
@@ -262,7 +267,7 @@ export function CorridorPanel() {
                     <i className="swatch" style={{ background: vesselColor(v.system) }} />
                     <span>{name(v.id)}</span>
                     <b className={v.mm < diameter / 2 ? 'hit' : ''}>
-                      {mm(v.mm, 1)} mm
+                      {mm(v.mm, 1)} {l(UNIT.mm)}
                       <small>{t.coAt(mm(v.at))}</small>
                     </b>
                   </button>
@@ -277,11 +282,15 @@ export function CorridorPanel() {
                   <>
                     <dl className="spec-grid">
                       <dt>{t.coLenCortex}</dt>
-                      <dd>{mm(path.length, 1)} mm</dd>
+                      <dd>
+                        {mm(path.length, 1)} {l(UNIT.mm)}
+                      </dd>
                       {path.bone && (
                         <>
                           <dt>{t.coLenBone}</dt>
-                          <dd>{mm(Math.hypot(...path.bone.map((v, i) => v - path.target[i])), 1)} mm</dd>
+                          <dd>
+                            {mm(Math.hypot(...path.bone.map((v, i) => v - path.target[i])), 1)} {l(UNIT.mm)}
+                          </dd>
                         </>
                       )}
                       {angles && (
@@ -312,7 +321,9 @@ export function CorridorPanel() {
                         <div key={s.id} className="co-row">
                           <i className="swatch" style={{ background: color(s.id) }} />
                           <span>{name(s.id)}</span>
-                          <b>{mm(s.mm3 / 1000, 2)} cm³</b>
+                          <b>
+                            {mm(s.mm3 / 1000, 2)} {l(UNIT.cm3)}
+                          </b>
                         </div>
                       ))}
                   </>

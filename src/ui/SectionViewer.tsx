@@ -24,6 +24,7 @@ import {
   Tags,
   X,
 } from 'lucide-react'
+import { UNIT } from '@/data/l10n'
 import { CONCEPT_BY_ID, conceptLeafIds } from '@/data'
 import { SECTIONS, SECTION_BY_ID, SECTION_REGIONS, STRUCTURE_BY_ID, type Section, type SectionItem } from '@/data/sections'
 import { shapePath } from '@/data/sections/shapes'
@@ -1250,7 +1251,9 @@ function AtlasList({
           <h3>{l(part.part.name)}</h3>
           <dl className="as-facts">
             <dt>{t.asArea}</dt>
-            <dd>{part.area.toFixed(1)} mm²</dd>
+            <dd>
+              {part.area.toFixed(1)} {l(UNIT.mm2)}
+            </dd>
             <dt>{t.asCentroid}</dt>
             <dd>
               {fmt(part.centroid[0])}, {fmt(part.centroid[1])}, {fmt(part.centroid[2])}
@@ -1303,6 +1306,7 @@ function AtlasList({
  * MRI volume (e.g. an oblique reslice perpendicular to Meynert's axis).
  */
 function PlaneFacts({ plane }: { plane: NonNullable<Section['plane']> }) {
+  const l = useL()
   const t = useT()
   const [nx, ny, nz] = plane.normal
   const len = Math.hypot(nx, ny, nz)
@@ -1314,7 +1318,9 @@ function PlaneFacts({ plane }: { plane: NonNullable<Section['plane']> }) {
       <h4>{t.svPlane}</h4>
       <dl className="as-facts">
         <dt>{t.svPlanePoint}</dt>
-        <dd>({plane.point.map(f).join(', ')}) mm</dd>
+        <dd>
+          ({plane.point.map(f).join(', ')}) {l(UNIT.mm)}
+        </dd>
         <dt>{t.svPlaneNormal}</dt>
         <dd>({plane.normal.map((v) => f(v / len)).join(', ')})</dd>
         <dt>{coronal ? t.svTiltCoronal : t.svTiltAxial}</dt>

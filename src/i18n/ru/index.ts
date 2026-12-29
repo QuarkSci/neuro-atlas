@@ -8,5 +8,12 @@ const SIDE: Record<'left' | 'right', Record<Gender, string>> = {
   right: { m: 'правый', f: 'правая', n: 'правое', p: 'правые' },
 }
 
-const ru: Locale = { strings, phrases, names, content, sided: (name, gender, side) => `${SIDE[side][gender]} ${name}` }
+// A name with no Russian source stays in Latin, where a Russian adjective cannot agree with it.
+const ru: Locale = {
+  strings,
+  phrases,
+  names,
+  content,
+  sided: (name, gender, side) => (/^[a-z]/.test(name) ? `${name} (${side === 'left' ? 'слева' : 'справа'})` : `${SIDE[side][gender]} ${name}`),
+}
 export default ru

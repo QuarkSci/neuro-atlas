@@ -51,6 +51,15 @@ for (const t of terms) {
   if (sourcesOf(t) === 1 && t.ifaa && t.wiki && !t.note) fail(t, 'the sources differ and there is no note')
 }
 
+// Every other Russian name in the atlas and where it comes from.
+const names = JSON.parse(fs.readFileSync('glossary/ru-names.json', 'utf8'))
+const NEEDS = { terms: [], ifaa: ['ta98', 'ru', 'table'], wiki: ['title'], web: ['url'], built: [], map: [], none: ['suggested'] }
+for (const [id, n] of Object.entries(names)) {
+  if (!NEEDS[n.from]) fail({ id }, `unknown source "${n.from}"`)
+  else for (const k of NEEDS[n.from]) if (!n[k]) fail({ id }, `no ${k}`)
+  if (n.from === 'terms' && !seen.has(id)) fail({ id }, 'not in terms.json')
+}
+
 if (process.argv.includes('--online')) {
   const get = async (u, tries = 3) => {
     const r = await fetch(u, { headers: { 'user-agent': 'glossary-check/1.0' } }).catch((e) => e)
@@ -62,7 +71,7 @@ if (process.argv.includes('--online')) {
     if (!r.ok) throw new Error(`${r.status} ${u}`)
     return r.text()
   }
-  const tables = [...new Set(terms.flatMap((t) => (t.ifaa ? [t.ifaa.table] : [])))]
+  const tables = [...new Set([...terms.map((t) => t.ifaa), ...Object.values(names)].flatMap((x) => (x?.table ? [x.table] : [])))]
   const titles = terms.flatMap((t) => (t.wiki ? [t.wiki.title] : []))
   const batches = Array.from({ length: Math.ceil(titles.length / 20) }, (_, i) => titles.slice(i * 20, i * 20 + 20))
   const [texts, pages] = await Promise.all([
@@ -75,13 +84,11 @@ if (process.argv.includes('--online')) {
       ),
     ),
   ])
-  const rows = new Map(
-    texts
-      .flatMap((x) => x.split(/\r?\n/).map((l) => l.split('¦').map((s) => s.trim())))
-      .filter((p) => p.length === 4 && p[1] && p[3] !== '---')
-      .map((p) => [`A${p[1]}`, p]),
-  )
+  const read = texts.flatMap((x) => x.split(/\r?\n/).map((l) => l.split('¦').map((s) => s.trim()))).filter((p) => p.length === 4 && p[1] && p[3] !== '---')
+  const rows = new Map(read.map((p) => [`A${p[1]}`, p]))
+  const lines = new Set(read.map((p) => `A${p[1]} ${p[3]}`))
   const intro = new Map(pages.flatMap((p) => JSON.parse(p).query.pages).map((p) => [p.title, plain(p.missing ? '' : `${p.title} ${p.extract}`)]))
+  for (const [id, n] of Object.entries(names)) if (n.from === 'ifaa' && !lines.has(`${n.ta98} ${n.ru}`)) fail({ id }, `IFAA has no "${n.ru}" at ${n.ta98}`)
   for (const t of terms) {
     if (t.ifaa && rows.get(t.ta98)?.[3] !== t.ifaa.ru) fail(t, `IFAA now says "${rows.get(t.ta98)?.[3]}"`)
     for (const n of t.wiki?.names ?? []) if (!intro.get(t.wiki.title)?.includes(norm(n))) fail(t, `"${n}" is not at the start of the article "${t.wiki.title}"`)

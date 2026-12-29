@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowUpRight, Box, Crosshair, GraduationCap, MousePointerClick, Plus, Scan, Search, Shapes, Trash2, X } from 'lucide-react'
+import { UNIT } from '@/data/l10n'
 import { PATHWAYS, type BodySide, type LesionLevel } from '@/data/pathways'
 import { CRANIAL_SIGNS, LEVELS, LEVEL_BY_ID, signature, type Findings, type Lesion } from '@/data/lesions'
 import { SECTION_BY_ID, STRUCTURE_BY_ID, type Section } from '@/data/sections'
@@ -262,7 +263,7 @@ export function LesionPanel({
       const place = e && focalOnScan(x)
       if (!place) return []
       const side = e.side === 'B' ? '' : `, ${l(TX[e.side]).toLowerCase()}`
-      return [{ ...place, n: i + 1, name: `${l(LEVEL_BY_ID.get(e.level)!.name)}${side}, ≈ ${(x.rMm * 2).toFixed(0)} mm`, ms: !!x.gd || !!x.t }]
+      return [{ ...place, n: i + 1, name: `${l(LEVEL_BY_ID.get(e.level)!.name)}${side}, ≈ ${(x.rMm * 2).toFixed(0)} ${l(UNIT.mm)}`, ms: !!x.gd || !!x.t }]
     })
     const openMri = () => {
       const at = Math.max(
@@ -287,7 +288,7 @@ export function LesionPanel({
                   if (x.plate !== section.id) openSection(x.plate)
                 }}
               >
-                <b>{i + 1}</b> {SECTION_BY_ID.get(x.plate)?.code} · {x.rMm.toFixed(1)} mm
+                <b>{i + 1}</b> {SECTION_BY_ID.get(x.plate)?.code} · {x.rMm.toFixed(1)} {l(UNIT.mm)}
               </button>
               <button className="x" onClick={() => remove(i)} aria-label={l(TX.remove)} title={l(TX.remove)}>
                 <X size={11} />
@@ -331,7 +332,7 @@ export function LesionPanel({
             <h4>
               {many ? `${active + 1} · ` : ''}
               {l(TX.radius)} · {r?.mmPerUnit ? '≈ ' : ''}
-              {rMm.toFixed(1)} mm
+              {rMm.toFixed(1)} {l(UNIT.mm)}
             </h4>
             <input
               className="lz-range"

@@ -1,5 +1,6 @@
 import { CONCEPTS, PARTS } from '@/data'
 import { contentEntry } from '@/data/content'
+import { putVars } from '@/data/l10n'
 import { reindex } from '@/data/search'
 import type { L10n, Part } from '@/data/types'
 import type { ExtraLang, UiLang } from '@/store/useAtlas'
@@ -37,6 +38,11 @@ export const isExtraLang = (l: string | null | undefined): l is ExtraLang => !!l
 export const localeStrings = (l: ExtraLang) => loaded.get(l)?.strings
 
 export function inLang(text: L10n, lang: UiLang): string {
+  if (text.parts && isExtraLang(lang)) {
+    const s = text.parts.map((p) => (typeof p === 'string' ? p : inLang(p, lang))).join('')
+    const filled = text.vars ? putVars(s, text.vars) : s
+    return text.lower ? filled.toLowerCase() : filled
+  }
   return text[lang] ?? (isExtraLang(lang) ? loaded.get(lang)?.phrases[text.en] : undefined) ?? text.en
 }
 

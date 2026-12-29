@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
+import { UNIT } from '@/data/l10n'
 import { LAYER_BY_ID, SYSTEM_BY_ID } from '@/data'
 import type { Section } from '@/data/sections'
 import { REAL_SOURCES, realSliceUrl, type RealSlice } from '@/data/sections/real'
@@ -304,7 +305,7 @@ export function AtlasSliceView({
           })}
           {aims.map((x) => (
             <g key={`${x.id}-${x.side}`} className="as-aim">
-              <title>{`${x.name} · ${l(x.full)} · ${l(x.disease)}, ${t.svTargetPatients(x.patients)} (${x.report}; Horn 2017) · ±${x.sd.map((v) => v.toFixed(1)).join('/')} mm`}</title>
+              <title>{`${x.name} · ${l(x.full)} · ${l(x.disease)}, ${t.svTargetPatients(x.patients)} (${x.report}; Horn 2017) · ±${x.sd.map((v) => v.toFixed(1)).join('/')} ${l(UNIT.mm)}`}</title>
               <circle cx={x.a} cy={-x.b} r={font * 0.5} vectorEffect="non-scaling-stroke" />
               <path d={`M${x.a - font},${-x.b}h${font * 2}M${x.a},${-x.b - font}v${font * 2}`} vectorEffect="non-scaling-stroke" />
               <text x={x.a + (x.a < (x0 + x1) / 2 ? -1 : 1) * font * 1.3} y={-x.b} fontSize={font} textAnchor={x.a < (x0 + x1) / 2 ? 'end' : 'start'} dominantBaseline="central">
@@ -340,7 +341,7 @@ export function AtlasSliceView({
         <g className="as-scale">
           <line x1={x0 + w * 0.04} y1={-y0 - h * 0.05} x2={x0 + w * 0.04 + bar} y2={-y0 - h * 0.05} vectorEffect="non-scaling-stroke" />
           <text x={x0 + w * 0.04 + bar / 2} y={-y0 - h * 0.05 - font * 0.5} fontSize={font * 0.85} textAnchor="middle">
-            {bar} mm
+            {bar} {l(UNIT.mm)}
           </text>
         </g>
       </svg>
@@ -354,7 +355,10 @@ export function AtlasSliceView({
         {measure ? (
           ends.length === 2 ? (
             <span className="as-measured">
-              <b>{gap(ends[0], ends[1]).toFixed(1)} mm</b> {ends.map((e) => slice.toMNI(e[0], e[1]).map(fmt).join(' ')).join(' → ')}
+              <b>
+                {gap(ends[0], ends[1]).toFixed(1)} {l(UNIT.mm)}
+              </b>{' '}
+              {ends.map((e) => slice.toMNI(e[0], e[1]).map(fmt).join(' ')).join(' → ')}
             </span>
           ) : (
             <span>{ends.length ? t.svMeasureNext : t.svMeasureHint}</span>
@@ -362,7 +366,7 @@ export function AtlasSliceView({
         ) : aims.length > 0 && !hovered ? (
           <span className="as-aims">
             <b>{t.svTargets}</b> {aims.map((x) => `${x.name} ${x.side === 'left' ? t.svLeftShort : t.svRightShort} ${x.point.map(fmt).join(' ')}`).join(' · ')} · {t.svOffPlane}{' '}
-            {aims[0].off.toFixed(1)} mm
+            {aims[0].off.toFixed(1)} {l(UNIT.mm)}
           </span>
         ) : under.length > 0 && !hovered ? (
           <span className="as-under">
@@ -377,7 +381,7 @@ export function AtlasSliceView({
             <b>{l(hovered.part.name)}</b>
             <span>
               {l(LAYER_BY_ID.get(hovered.part.layer)!.short ?? LAYER_BY_ID.get(hovered.part.layer)!.name)} ·{' '}
-              {SYSTEM_BY_ID.get(hovered.part.system) ? l(SYSTEM_BY_ID.get(hovered.part.system)!.name) : ''} · {hovered.area.toFixed(1)} mm²
+              {SYSTEM_BY_ID.get(hovered.part.system) ? l(SYSTEM_BY_ID.get(hovered.part.system)!.name) : ''} · {hovered.area.toFixed(1)} {l(UNIT.mm2)}
             </span>
           </>
         ) : (
@@ -407,13 +411,14 @@ function Picture({ slice, flip, className = '' }: { slice: RealSlice; flip: bool
 }
 
 function Credit({ slice }: { slice: RealSlice }) {
+  const l = useL()
   const s = REAL_SOURCES[slice.source]
   return (
     <span>
       <a href={s.url} target="_blank" rel="noreferrer">
         {s.label}
       </a>{' '}
-      · {s.license} · {slice.voxelMm ? `${slice.voxelMm} mm voxel` : `${Math.round(slice.mmPerPx * 1000)} µm/px`}
+      · {s.license} · {slice.voxelMm ? `${slice.voxelMm} ${l(UNIT.voxel)}` : `${Math.round(slice.mmPerPx * 1000)} ${l(UNIT.um)}`}
     </span>
   )
 }
@@ -422,6 +427,7 @@ const gap = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0]
 
 /** The measuring line. The free end is this component's own state, so a pointer move repaints one line, not the figure. */
 function Ruler({ ends, bind, font }: { ends: [number, number][]; bind: MutableRefObject<((c: [number, number]) => void) | null>; font: number }) {
+  const l = useL()
   const [free, setFree] = useState<[number, number] | null>(null)
   useEffect(() => {
     bind.current = setFree
@@ -441,7 +447,7 @@ function Ruler({ ends, bind, font }: { ends: [number, number][]; bind: MutableRe
       ))}
       {d > 0 && (
         <text x={(p[0] + q[0]) / 2} y={-(p[1] + q[1]) / 2 - font * 0.8} fontSize={font * 1.1} textAnchor="middle">
-          {d.toFixed(1)} mm
+          {d.toFixed(1)} {l(UNIT.mm)}
         </text>
       )}
     </g>
@@ -484,6 +490,7 @@ function regionsUnder(regions: SliceRegion[], d: { a: number; b: number; r: numb
 
 /** The MNI coordinate under the pointer: its own state, so a pointer move repaints one line. */
 function MniCursor({ slice, bind }: { slice: AtlasSlice; bind: MutableRefObject<((c: [number, number] | null) => void) | null> }) {
+  const l = useL()
   const [cursor, setCursor] = useState<[number, number] | null>(null)
   useEffect(() => {
     bind.current = setCursor
@@ -494,7 +501,7 @@ function MniCursor({ slice, bind }: { slice: AtlasSlice; bind: MutableRefObject<
   const mni = cursor ? slice.toMNI(cursor[0], cursor[1]) : null
   return mni ? (
     <code>
-      MNI x {fmt(mni[0])} · y {fmt(mni[1])} · z {fmt(mni[2])} mm
+      MNI x {fmt(mni[0])} · y {fmt(mni[1])} · z {fmt(mni[2])} {l(UNIT.mm)}
     </code>
   ) : null
 }

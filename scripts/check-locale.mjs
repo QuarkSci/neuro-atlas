@@ -2,17 +2,21 @@
 /**
  * Checks the languages kept in src/i18n/<lang>/ (offline, ~5 s):
  *   node scripts/check-locale.mjs [--todo]
- * Errors: a missing, empty or left-in-English interface string; a phrase, name or text that matches nothing in the
- * atlas any more; a name that differs from glossary/terms.json; a text with a part missing.
+ * Errors: a missing, empty or left-in-English interface string or phrase (the plates' dictionary and the sentences the
+ * stroke section puts together included); a phrase, name or text that matches nothing in the atlas any more; a name
+ * that differs from glossary/terms.json or has no line in glossary/<lang>-names.json; a text with a part missing.
  * Not errors, only counted: atlas names and texts still without a translation (they read in English). --todo lists them.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { createServer } from 'vite'
+import { codePhrases, structureTexts } from './locale-texts.mjs'
 
 const LANGS = { ru: { script: /[а-яё]/i, glossary: 'ru' } }
 /** Interface strings that are the same in every language. */
 const SAME = new Set([])
+
+/** Phrases that are the same in every language: codes, units of a locale. */
+const ALIKE = new Set(['en-GB'])
 
 const errors = []
 const server = await createServer({
@@ -27,11 +31,22 @@ try {
   const { CONCEPTS } = await load('/src/data/index.ts')
   const { contentEntry } = await load('/src/data/content/index.ts')
   const concepts = new Set(CONCEPTS.map((c) => c.id))
-  const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]))
-  const code = walk('src')
-    .filter((f) => /\.tsx?$/.test(f) && !f.startsWith('src/i18n/'))
-    .map((f) => readFileSync(f, 'utf8'))
-    .join('\n')
+  /** Every text a language has to cover: written in the code, in the plates' dictionary, or put together by the stroke section. */
+  const needed = new Map(codePhrases().phrases.map((x) => [x.en, x.file]))
+  for (const [id, x] of Object.entries(await structureTexts(load))) for (const k of ['en', 'info', 'lesion']) if (x[k]) needed.set(x[k], `structure ${id}`)
+  const stroke = await load('/src/data/stroke.ts')
+  await stroke.loadTree()
+  const whole = new Set()
+  for (const a of stroke.ARTERY_IDS)
+    for (const side of ['left', 'right'])
+      for (const branch of Object.keys(stroke.ARTERIES[a].branches))
+        for (let mm = 0; mm <= stroke.routeLength(a, side, branch); mm += 2) {
+          const at = stroke.place(a, side, branch, mm)
+          if (!at) continue
+          const e = stroke.effect(a, side, at)
+          for (const x of [at.name, ...e.signs.flatMap((g) => [g.text, g.why]), ...e.syndromes, ...e.points.map((p) => p.title)]) if (x) whole.add(x.en)
+        }
+  for (const en of whole) if (!needed.has(en)) needed.set(en, 'stroke')
   const glossary = JSON.parse(readFileSync('glossary/terms.json', 'utf8'))
 
   for (const [lang, rule] of Object.entries(LANGS)) {
@@ -55,16 +70,25 @@ try {
     }
     compare(STRINGS.en, loc.strings, '')
 
+    const composed = JSON.parse(readFileSync(`src/i18n/${lang}/phrases/composed.json`, 'utf8'))
     for (const [en, tr] of Object.entries(loc.phrases)) {
-      if (!code.includes(en)) bad(`phrase "${en}": no such text in the code`)
-      if (!rule.script.test(tr)) bad(`phrase "${en}": still in English?`)
+      if (!needed.has(en) && !(en in composed)) bad(`phrase "${en}": no such text in the code`)
+      if (!tr.trim()) bad(`phrase "${en}": empty`)
+      else if (!rule.script.test(tr) && !ALIKE.has(en)) bad(`phrase "${en}": still in English? "${tr}"`)
+      const vars = (x) => (x.match(/\{\w+\}/g) ?? []).sort().join()
+      if (vars(en) !== vars(tr)) bad(`phrase "${en}": {placeholders} differ`)
     }
+    for (const [en, from] of needed) if (!(en in loc.phrases) && !ALIKE.has(en)) bad(`phrase "${en}" (${from}): missing`)
+    const sources = JSON.parse(readFileSync(`glossary/${lang}-names.json`, 'utf8'))
     const terms = new Map(glossary.map((t) => [t.id, t[rule.glossary]]))
     for (const [id, [name, gender]] of Object.entries(loc.names)) {
       if (!concepts.has(id)) bad(`name ${id}: no such structure`)
       if (!/^[mfnp]$/.test(gender)) bad(`name ${id}: gender "${gender}"`)
-      if (!terms.get(id)) bad(`name ${id}: not in the glossary, so it has no source`)
-      else if (terms.get(id) !== name) bad(`name ${id}: "${name}", glossary has "${terms.get(id)}"`)
+      const from = sources[id]?.from
+      if (!from) bad(`name ${id}: not in glossary/${lang}-names.json, so nobody knows where it comes from`)
+      else if ((from === 'none') === rule.script.test(name) && !/planum polare/.test(name))
+        bad(`name ${id}: "${name}": a name without a source stays in Latin, one with a source does not`)
+      else if (from === 'terms' && terms.get(id) !== name) bad(`name ${id}: "${name}", glossary has "${terms.get(id)}"`)
     }
     const parts = ['description', 'role', 'clinical', 'expert']
     for (const [id, text] of Object.entries(loc.content)) {

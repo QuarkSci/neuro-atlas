@@ -7,7 +7,8 @@ import { PATHWAYS, PATHWAY_BY_ID, type BodySide, type LesionLevel } from '@/data
 import { INDEX, normalise, resultLeaves, searchAtlas, type SearchResult } from '@/data/search'
 import { SECTIONS, SECTION_BY_ID, STRUCTURE_BY_ID, type Section } from '@/data/sections'
 import type { L10n, LayerId, Part } from '@/data/types'
-import { useAtlas, type View } from '@/store/useAtlas'
+import { inLang } from '@/i18n/locale'
+import { useAtlas, type UiLang, type View } from '@/store/useAtlas'
 import { cranialSigns, localiseWithSigns } from '@/ui/lesionSigns'
 import { focalOn, focalPlate, focalSet, structureCentre, type FocalLesion } from '@/ui/lesionFocal'
 import { focalLesson } from '@/ui/focalLesson'
@@ -236,26 +237,38 @@ function lesionReadout(lesion: Lesion) {
   }
 }
 
+/** A note in the app's language. */
+type Say = (x: L10n) => string
+const SIDE_NAME: Record<string, L10n> = {
+  left: { en: 'left', uz: 'chap' },
+  right: { en: 'right', uz: "o'ng" },
+  midline: { en: 'midline', uz: "o'rta" },
+}
+
 /** Plate + structure + side → a disc lesion, or a failure the model can read. */
 type Resolved = { fail: Out } | { s: Section; id: string; f: FocalLesion; name: L10n }
-function resolveLesion(a: Record<string, unknown>, uz: boolean): Resolved {
+function resolveLesion(a: Record<string, unknown>, l: Say): Resolved {
   const s = plateOf(a.plate)
-  if (!s) return { fail: { content: `unknown plate "${a.plate}"`, note: uz ? 'Plastinka topilmadi' : 'Plate not found', ok: false } as Out }
+  if (!s) return { fail: { content: `unknown plate "${a.plate}"`, note: l({ en: 'Plate not found', uz: 'Plastinka topilmadi' }), ok: false } as Out }
   if (!focalPlate(s))
     return {
       fail: {
         content: `${s.code} takes no free lesion (brainstem, thalamus and capsule plates do)`,
-        note: `${s.code}: ${uz ? "o'choq qo'yib bo'lmaydi" : 'no lesions here'}`,
+        note: `${s.code}: ${l({ en: 'no lesions here', uz: "o'choq qo'yib bo'lmaydi" })}`,
         ok: false,
       } as Out,
     }
   const id = structureOn(s.id, a.structure)
   if (!id)
     return {
-      fail: { content: { error: `no structure "${a.structure}" on ${s.code}`, ...plateContent(s.id) }, note: uz ? 'Tuzilma topilmadi' : 'Structure not found', ok: false } as Out,
+      fail: {
+        content: { error: `no structure "${a.structure}" on ${s.code}`, ...plateContent(s.id) },
+        note: l({ en: 'Structure not found', uz: 'Tuzilma topilmadi' }),
+        ok: false,
+      } as Out,
     }
   const c = structureCentre(s.id, id, a.side === 'right' ? 'R' : a.side === 'midline' ? 'M' : 'L')
-  if (!c) return { fail: { content: 'structure has no outline', note: uz ? "Kontur yo'q" : 'No outline', ok: false } as Out }
+  if (!c) return { fail: { content: 'structure has no outline', note: l({ en: 'No outline', uz: "Kontur yo'q" }), ok: false } as Out }
   const f: FocalLesion = { plate: s.id, x: c[0], y: c[1], rMm: num(a.radius_mm, 0.5, 12, 2), t: num(a.time_months, 0, 120, 0), gd: a.gd === true }
   return { s, id, f, name: STRUCTURE_BY_ID.get(id)!.name }
 }
@@ -347,8 +360,8 @@ function onPlates(query: string) {
     .filter((x) => x.plates.length)
 }
 
-const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Promise<Out>> = {
-  find_structure: (a, uz) => {
+const RUN: Record<string, (a: Record<string, unknown>, l: Say) => Out | Promise<Out>> = {
+  find_structure: (a, l) => {
     const { hits, close } = lookUp(String(a.query ?? ''), 8)
     const drawn = close ? onPlates(String(a.query ?? '')) : []
     // Found by its full name on a plate: only its own 3D part may stand beside it, not a namesake (MLF is not the SLF).
@@ -360,12 +373,12 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
         : drawn.length || list.length
           ? { ...(drawn.length ? { only_on_plates: drawn } : {}), ...(list.length ? { closest_matches: list } : {}) }
           : 'no match in the atlas: do not search for it again, explain it in words',
-      note: `${uz ? 'Qidiruv' : 'Search'}: “${String(a.query ?? '')}” · ${list.length + drawn.length}`,
+      note: `${l({ en: 'Search', uz: 'Qidiruv' })}: “${String(a.query ?? '')}” · ${list.length + drawn.length}`,
       ok: list.length + drawn.length > 0,
     }
   },
 
-  select_structure: async (a, uz) => {
+  select_structure: async (a, l) => {
     const id = String(a.id ?? '')
     let leaves: string[] = []
     let focus: { kind: 'concept' | 'part'; id: string } | null = null
@@ -377,7 +390,11 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
       if (r) ((leaves = resultLeaves(r)), (focus = { kind: r.kind, id: r.id }), (part = PART_BY_ID.get(r.kind === 'part' ? r.id : leaves[0])))
     }
     if (!leaves.length || !focus || !part)
-      return { content: { error: 'not in the 3D model', only_on_plates: onPlates(String(a.query ?? id)) }, note: uz ? 'Tuzilma topilmadi' : 'Structure not found', ok: false }
+      return {
+        content: { error: 'not in the 3D model', only_on_plates: onPlates(String(a.query ?? id)) },
+        note: l({ en: 'Structure not found', uz: 'Tuzilma topilmadi' }),
+        ok: false,
+      }
     const st = useAtlas.getState()
     // Selection lives in the 3D explorer; leave a plate or lesson in the way.
     if (st.sectionId) st.openSection(null)
@@ -398,43 +415,43 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
         neighbours: around?.n.map(([n, share]) => `${PART_BY_ID.get(n)?.name.en}: ${share > 0 ? `touches about ${share}% of its surface` : `about ${-share} mm away`}`),
         description: part.description?.en?.slice(0, 400) ?? null,
       },
-      note: `${uz ? 'Tanlandi' : 'Selected'}: ${uz ? (name.uz ?? name.en) : name.en}`,
+      note: `${l({ en: 'Selected', uz: 'Tanlandi' })}: ${l(name)}`,
     }
   },
 
-  open_plate: (a, uz) => {
+  open_plate: (a, l) => {
     const s = plateOf(a.plate)
-    if (!s) return { content: `unknown plate "${a.plate}"`, note: uz ? 'Plastinka topilmadi' : 'Plate not found', ok: false }
+    if (!s) return { content: `unknown plate "${a.plate}"`, note: l({ en: 'Plate not found', uz: 'Plastinka topilmadi' }), ok: false }
     useAtlas.getState().openSection(s.id)
     const tab = a.tab
     if (tab === 'structures' || tab === 'level' || tab === 'lesion') useScreen.getState().setCommand({ plate: s.id, kind: 'tab', tab })
-    return { content: plateContent(s.id), note: `${s.code} ${uz ? 'ochildi' : 'opened'}` }
+    return { content: plateContent(s.id), note: `${s.code} ${l({ en: 'opened', uz: 'ochildi' })}` }
   },
 
-  place_lesion: (a, uz) => {
-    const r = resolveLesion(a, uz)
+  place_lesion: (a, l) => {
+    const r = resolveLesion(a, l)
     if ('fail' in r) return r.fail
     useAtlas.getState().openSection(r.s.id)
     useScreen.getState().setCommand({ plate: r.s.id, kind: 'focal', foci: [r.f], replace: a.replace === true })
     return {
       content: { ...focalReadout(r.s, r.f, r.id, String(a.side)), note: 'Schematic plate; mm are approximate. Added to any lesions already placed unless replace=true.' },
-      note: `${uz ? "O'choq" : 'Lesion'}: ${r.s.code} · ${uz ? (r.name.uz ?? r.name.en) : r.name.en} · ${uz ? { left: 'chap', right: "o'ng", midline: "o'rta" }[a.side as string] : a.side}`,
+      note: `${l({ en: 'Lesion', uz: "O'choq" })}: ${r.s.code} · ${l(r.name)} · ${l(SIDE_NAME[String(a.side)] ?? { en: String(a.side) })}`,
     }
   },
 
   // AI-5: the same read-out without touching the screen — to build a case the student must solve.
-  simulate_lesion: (a, uz) => {
-    const r = resolveLesion(a, uz)
+  simulate_lesion: (a, l) => {
+    const r = resolveLesion(a, l)
     if ('fail' in r) return r.fail
-    return { content: focalReadout(r.s, r.f, r.id, String(a.side)), note: uz ? 'Simulyator (yashirin)' : 'Simulator (hidden)' }
+    return { content: focalReadout(r.s, r.f, r.id, String(a.side)), note: l({ en: 'Simulator (hidden)', uz: 'Simulyator (yashirin)' }) }
   },
-  simulate_territory: (a, uz) => {
+  simulate_territory: (a, l) => {
     const lv = LEVEL_BY_ID.get(a.level as LesionLevel)
     const z = lv?.zones.find((x) => x.id === a.zone)
-    if (!lv || !z) return { content: `unknown level/zone. ${levelList}`, note: uz ? 'Hudud topilmadi' : 'Territory not found', ok: false }
-    return { content: lesionReadout({ level: lv.id, side: a.side === 'right' ? 'R' : 'L', zone: z.id }), note: uz ? 'Simulyator (yashirin)' : 'Simulator (hidden)' }
+    if (!lv || !z) return { content: `unknown level/zone. ${levelList}`, note: l({ en: 'Territory not found', uz: 'Hudud topilmadi' }), ok: false }
+    return { content: lesionReadout({ level: lv.id, side: a.side === 'right' ? 'R' : 'L', zone: z.id }), note: l({ en: 'Simulator (hidden)', uz: 'Simulyator (yashirin)' }) }
   },
-  localise: (a, uz) => {
+  localise: (a, l) => {
     const list = (v: unknown, key: string) => (Array.isArray(v) ? v : []).map((x) => x as Record<string, unknown>).filter((x) => typeof x[key] === 'string')
     const sd = (v: unknown): BodySide | 'none' => (v === 'left' ? 'L' : v === 'right' ? 'R' : 'none')
     const tracts = Object.fromEntries(list(a.tracts, 'tract').map((x) => [x.tract as string, sd(x.side)]))
@@ -445,7 +462,7 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
       content: hits.length
         ? hits.slice(0, 12).map((l) => ({ ...lesionReadout(l), lesson_3d: lesionLessonId(l) }))
         : 'No single one-sided lesion in the simulator explains these findings: think of two lesions, a bilateral/midline process, or findings outside the brainstem levels modelled.',
-      note: `${uz ? 'Lokalizatsiya' : 'Localisation'}: ${hits.length}`,
+      note: `${l({ en: 'Localisation', uz: 'Lokalizatsiya' })}: ${hits.length}`,
     }
   },
 
@@ -502,24 +519,24 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
       note: `DOI ✓ ${(m.title?.[0] ?? doi).slice(0, 40)}`,
     }
   },
-  make_flashcards: (a, uz) => {
+  make_flashcards: (a, l) => {
     const cards = (Array.isArray(a.cards) ? a.cards : [])
       .map((c) => ({ front: String((c as { front?: unknown }).front ?? '').trim(), back: String((c as { back?: unknown }).back ?? '').trim() }))
       .filter((c) => c.front && c.back)
       .slice(0, 60)
-    if (!cards.length) return { content: 'no cards (each needs front and back)', note: uz ? "Karta yo'q" : 'No cards', ok: false }
+    if (!cards.length) return { content: 'no cards (each needs front and back)', note: l({ en: 'No cards', uz: "Karta yo'q" }), ok: false }
     const deck = String(a.deck ?? 'Quark Neuro').slice(0, 80)
     return {
       content: `${cards.length} cards ready for the student to download (deck "${deck}")`,
-      note: `${uz ? 'Anki kartalari' : 'Anki cards'}: ${cards.length}`,
+      note: `${l({ en: 'Anki cards', uz: 'Anki kartalari' })}: ${cards.length}`,
       cards: { deck, cards },
     }
   },
 
-  set_lesion_territory: (a, uz) => {
+  set_lesion_territory: (a, l) => {
     const lv = LEVEL_BY_ID.get(a.level as LesionLevel)
     const z = lv?.zones.find((x) => x.id === a.zone)
-    if (!lv || !z) return { content: `unknown level/zone. ${levelList}`, note: uz ? 'Hudud topilmadi' : 'Territory not found', ok: false }
+    if (!lv || !z) return { content: `unknown level/zone. ${levelList}`, note: l({ en: 'Territory not found', uz: 'Hudud topilmadi' }), ok: false }
     const lesion: Lesion = { level: lv.id, side: a.side === 'right' ? 'R' : 'L', zone: z.id }
     if (lv.plate) {
       useAtlas.getState().openSection(lv.plate)
@@ -527,61 +544,62 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
     }
     return {
       content: { ...lesionReadout(lesion), plate: lv.plate ? SECTION_BY_ID.get(lv.plate)?.code : null, lesson_3d: lesionLessonId(lesion) },
-      note: `${uz ? 'Hudud' : 'Territory'}: ${uz ? (z.syndrome?.name.uz ?? lv.name.uz ?? lv.name.en) : (z.syndrome?.name.en ?? lv.name.en)}`,
+      note: `${l({ en: 'Territory', uz: 'Hudud' })}: ${l(z.syndrome?.name ?? lv.name)}`,
     }
   },
 
-  clear_lesions: (_a, uz) => {
+  clear_lesions: (_a, l) => {
     useScreen.getState().setCommand({ plate: '*', kind: 'clear' })
-    return { content: 'cleared', note: uz ? "O'choqlar tozalandi" : 'Lesions cleared' }
+    return { content: 'cleared', note: l({ en: 'Lesions cleared', uz: "O'choqlar tozalandi" }) }
   },
 
-  trace_pathway: (a, uz) => {
+  trace_pathway: (a, l) => {
     const id = String(a.pathway ?? '')
     if (id === 'none') {
       useAtlas.getState().setPathway(null)
-      return { content: 'cleared', note: uz ? "Yo'l o'chirildi" : 'Tract cleared' }
+      return { content: 'cleared', note: l({ en: 'Tract cleared', uz: "Yo'l o'chirildi" }) }
     }
     const p = PATHWAY_BY_ID.get(id)
-    if (!p) return { content: `unknown pathway "${id}"`, note: uz ? "Yo'l topilmadi" : 'Tract not found', ok: false }
+    if (!p) return { content: `unknown pathway "${id}"`, note: l({ en: 'Tract not found', uz: "Yo'l topilmadi" }), ok: false }
     useAtlas.getState().setPathway(p.id)
-    return { content: { traced: p.title.en, modality: p.modality.en, crossing: p.crossing.en }, note: `${uz ? "Yo'l" : 'Tract'}: ${uz ? (p.short.uz ?? p.short.en) : p.short.en}` }
+    return { content: { traced: p.title.en, modality: p.modality.en, crossing: p.crossing.en }, note: `${l({ en: 'Tract', uz: "Yo'l" })}: ${l(p.short)}` }
   },
 
-  open_lesson: (a, uz) => {
+  open_lesson: (a, l) => {
     let id = String(a.lesson ?? '')
     if (id === 'placed-lesions') {
       const foci = useScreen.getState().plate?.foci ?? []
       const made = foci.length ? focalLesson(foci, focalSet(foci)) : null
-      if (!made) return { content: 'no free lesions are placed', note: uz ? "O'choq yo'q" : 'No lesions placed', ok: false }
+      if (!made) return { content: 'no free lesions are placed', note: l({ en: 'No lesions placed', uz: "O'choq yo'q" }), ok: false }
       id = made
     }
-    const l = LESSON_BY_ID.get(id)
-    if (!l) return { content: `unknown lesson "${id}". Lessons: ${lessonList}`, note: uz ? 'Dars topilmadi' : 'Lesson not found', ok: false }
+    const les = LESSON_BY_ID.get(id)
+    if (!les) return { content: `unknown lesson "${id}". Lessons: ${lessonList}`, note: l({ en: 'Lesson not found', uz: 'Dars topilmadi' }), ok: false }
     const st = useAtlas.getState()
     st.setLesson(id)
-    const step = num(a.step, 0, l.steps.length - 1, 0)
+    const step = num(a.step, 0, les.steps.length - 1, 0)
     if (step) st.setLessonStep(step)
     return {
-      content: { lesson: l.title.en, steps: l.steps.map((s, i) => `${i}: ${s.title.en}`), showing_step: step },
-      note: `${uz ? 'Dars' : 'Lesson'}: ${(uz ? (l.title.uz ?? l.title.en) : l.title.en).slice(0, 40)}`,
+      content: { lesson: les.title.en, steps: les.steps.map((s, i) => `${i}: ${s.title.en}`), showing_step: step },
+      note: `${l({ en: 'Lesson', uz: 'Dars' })}: ${l(les.title).slice(0, 40)}`,
     }
   },
 
-  look_at_screen: async (a, uz) => {
+  look_at_screen: async (a, l) => {
     const want = a.target === 'scene' || a.target === 'plate' ? a.target : 'auto'
     const plate = want !== 'scene' ? await capturePlate() : null
     const url = plate ?? (want !== 'plate' ? sceneSnapshot(1024) : null)
-    if (!url) return { content: want === 'plate' ? 'no plate is open' : 'the 3D view is not available right now', note: uz ? "Ekranni ko'rish" : 'Look at screen', ok: false }
+    if (!url)
+      return { content: want === 'plate' ? 'no plate is open' : 'the 3D view is not available right now', note: l({ en: 'Look at screen', uz: "Ekranni ko'rish" }), ok: false }
     const label = plate ? 'plate' : '3D view'
     return {
       content: `picture of the ${label} follows in the next message`,
-      note: `${uz ? 'Ekranga qaradi' : 'Looked at'}: ${plate ? (uz ? 'plastinka' : 'plate') : '3D'}`,
+      note: `${l({ en: 'Looked at', uz: 'Ekranga qaradi' })}: ${plate ? l({ en: 'plate', uz: 'plastinka' }) : '3D'}`,
       image: { url, label },
     }
   },
 
-  set_view: (a, uz) => {
+  set_view: (a, l) => {
     const st = useAtlas.getState()
     const notes: string[] = []
     if (VIEWS.includes(a.view as View)) {
@@ -593,18 +611,22 @@ const RUN: Record<string, (a: Record<string, unknown>, uz: boolean) => Out | Pro
       st.setLayers(layers)
       notes.push(layers.join('+'))
     }
-    return { content: notes.length ? `view: ${notes.join(', ')}` : 'nothing changed', note: `${uz ? "Ko'rinish" : 'View'}: ${notes.join(', ') || '—'}`, ok: notes.length > 0 }
+    return {
+      content: notes.length ? `view: ${notes.join(', ')}` : 'nothing changed',
+      note: `${l({ en: 'View', uz: "Ko'rinish" })}: ${notes.join(', ') || '—'}`,
+      ok: notes.length > 0,
+    }
   },
 }
 
 /** Run one tool call against the app. Unknown tools and bad input come back as errors the model can read. */
-export async function runTool(call: ToolCall, uz: boolean): Promise<{ result: ToolResult; note: ActionNote; image?: { url: string; label: string } }> {
+export async function runTool(call: ToolCall, lang: UiLang): Promise<{ result: ToolResult; note: ActionNote; image?: { url: string; label: string } }> {
   const fn = RUN[call.name]
   let out: Out
   try {
     if (!fn) out = { content: `unknown tool ${call.name}`, note: call.name, ok: false }
     else if ('__invalid_json' in call.args) out = { content: 'invalid JSON arguments — call again with valid JSON', note: call.name, ok: false }
-    else out = await fn(call.args ?? {}, uz)
+    else out = await fn(call.args ?? {}, (x) => inLang(x, lang))
   } catch (e) {
     out = { content: `failed: ${(e as Error).message}`, note: call.name, ok: false }
   }

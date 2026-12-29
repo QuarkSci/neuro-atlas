@@ -1,3 +1,4 @@
+import { fill } from '@/data/l10n'
 import raw from './mri-volume.json'
 import fit from './mri-fit.json'
 import type { StrokeKind } from './strokeMri'
@@ -161,10 +162,13 @@ export const MRI_TEXT = {
   cutHead: { en: 'Whole head', uz: 'Butun bosh' },
   cutBrain: { en: 'Brain only', uz: 'Faqat miya' },
   cutMix: { en: 'From tissue to MRI', uz: "To'qimadan MRI ga" },
-  cutNote: {
-    en: `The scan and the model are two different brains, about ${Math.round(fit.before)} mm apart on average.`,
-    uz: `MRI va model ikki xil odamning miyasi: farqi o'rtacha ${Math.round(fit.before)} mm.`,
-  },
+  cutNote: fill(
+    {
+      en: 'The scan and the model are two different brains, about {n} mm apart on average.',
+      uz: "MRI va model ikki xil odamning miyasi: farqi o'rtacha {n} mm.",
+    },
+    { n: Math.round(fit.before) },
+  ),
   window: { en: 'Brightness and contrast', uz: 'Yorqinlik va kontrast' },
   toneStandard: { en: 'Standard', uz: 'Oddiy' },
   toneGrey: { en: 'Grey / white', uz: 'Kulrang / oq modda' },

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Clock, LayoutGrid, LocateFixed, X, ZoomIn } from 'lucide-react'
+import { code, UNIT } from '@/data/l10n'
 import { PART_BY_ID } from '@/data'
 import { CORRIDOR_BY_ID } from '@/data/corridors'
 import { MRI_TEXT as M, MRI_VOLUME, labelName, partOfLabel } from '@/data/mriVolume'
@@ -141,7 +142,7 @@ function Plane({
       <figcaption>
         <b>{title ?? l(M[id])}</b>
         <span>
-          {LETTER[axis]} = {at[axis].toFixed(1)} mm
+          {LETTER[axis]} = {at[axis].toFixed(1)} {l(UNIT.mm)}
         </span>
       </figcaption>
       <div
@@ -151,7 +152,7 @@ function Plane({
         role="slider"
         aria-label={title ? `${title}, ${l(M[id])}` : l(M[id])}
         aria-valuenow={Math.round(at[axis])}
-        aria-valuetext={`${LETTER[axis]} ${at[axis].toFixed(1)} mm`}
+        aria-valuetext={`${LETTER[axis]} ${at[axis].toFixed(1)} ${l(UNIT.mm)}`}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId)
           point(e)
@@ -487,7 +488,7 @@ function Viewer() {
       {clot && (
         <label className="mv-slide">
           <span>
-            {l(M.clot)}: <b>{clot.segment}</b>, {l(clot.name)}
+            {l(M.clot)}: <b>{l(code(clot.segment))}</b>, {l(clot.name)}
           </span>
           <div className="rail-track">
             <input
@@ -498,11 +499,13 @@ function Viewer() {
               value={Math.round(st.mm)}
               onChange={(e) => st.setMm(Number(e.target.value))}
               aria-label={l(M.clot)}
-              aria-valuetext={`${clot.segment}, ${Math.round(clot.mm)} mm`}
+              aria-valuetext={`${l(code(clot.segment))}, ${Math.round(clot.mm)} ${l(UNIT.mm)}`}
               style={{ '--v': Math.min(1, st.mm / full) } as React.CSSProperties}
             />
           </div>
-          <b>{Math.round(clot.mm)} mm</b>
+          <b>
+            {Math.round(clot.mm)} {l(UNIT.mm)}
+          </b>
         </label>
       )}
       {ill && (
@@ -514,7 +517,10 @@ function Viewer() {
       {line && (
         <label className="mv-slide">
           <span>
-            {l(M.depth)}: <b>{(co.at * line.length).toFixed(0)} mm</b>
+            {l(M.depth)}:{' '}
+            <b>
+              {(co.at * line.length).toFixed(0)} {l(UNIT.mm)}
+            </b>
           </span>
           <div className="rail-track">
             <input
@@ -525,12 +531,12 @@ function Viewer() {
               value={Math.round(co.at * 100)}
               onChange={(e) => co.setAt(Number(e.target.value) / 100)}
               aria-label={l(M.depth)}
-              aria-valuetext={`${(co.at * line.length).toFixed(0)} mm`}
+              aria-valuetext={`${(co.at * line.length).toFixed(0)} ${l(UNIT.mm)}`}
               style={{ '--v': co.at } as React.CSSProperties}
             />
           </div>
           <b>
-            {((1 - co.at) * line.length).toFixed(0)} mm {l(M.left)}
+            {((1 - co.at) * line.length).toFixed(0)} {l(UNIT.mm)} {l(M.left)}
           </b>
         </label>
       )}
@@ -542,17 +548,26 @@ function Viewer() {
           <span className="mv-mni">MNI {at.map((v) => v.toFixed(1)).join(', ')}</span>
           {region?.ml != null && (
             <span>
-              {l(M.volume)}: <b>{region.ml < 10 ? region.ml.toFixed(1) : Math.round(region.ml)} ml</b>
+              {l(M.volume)}:{' '}
+              <b>
+                {region.ml < 10 ? region.ml.toFixed(1) : Math.round(region.ml)} {l(UNIT.ml)}
+              </b>
             </span>
           )}
           {lost?.ml != null && (
             <span>
-              {l(foci ? M.lesionMl : M.lostMl)}: <b>{lost.ml < 10 ? lost.ml.toFixed(foci ? 2 : 1) : Math.round(lost.ml)} ml</b>
+              {l(foci ? M.lesionMl : M.lostMl)}:{' '}
+              <b>
+                {lost.ml < 10 ? lost.ml.toFixed(foci ? 2 : 1) : Math.round(lost.ml)} {l(UNIT.ml)}
+              </b>
             </span>
           )}
           {many && balls && (
             <span>
-              {l(M.allMl)}: <b>{balls.groups.reduce((s, g) => s + g.ml, 0).toFixed(2)} ml</b>
+              {l(M.allMl)}:{' '}
+              <b>
+                {balls.groups.reduce((s, g) => s + g.ml, 0).toFixed(2)} {l(UNIT.ml)}
+              </b>
             </span>
           )}
           {part && !many && !parts.includes(part.id) && (

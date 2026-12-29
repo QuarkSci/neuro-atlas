@@ -112,7 +112,7 @@ function PhoneTabs() {
     { id: 'atlas', label: t.tabAtlas, icon: <Brain size={19} />, run: atlas, opens: mode === 'learn' ? undefined : 'sidebar' },
     { id: 'learn', label: t.tabLearn, icon: <GraduationCap size={19} />, run: learn, opens: mode === 'learn' ? 'topics sidebar' : undefined },
     { id: 'search', label: t.tabSearch, icon: <Search size={19} />, run: () => setPanel('search'), opens: 'search' },
-    { id: 'ai', label: 'AI', icon: <Sparkles size={19} />, run: tutor, opens: 'ai' },
+    { id: 'ai', label: t.tabAi, icon: <Sparkles size={19} />, run: tutor, opens: 'ai' },
   ]
   return (
     <nav className={`tab-bar phone-tabs glass lens ${tool ? 'away' : ''}`} aria-label={t.tools} inert={tool}>

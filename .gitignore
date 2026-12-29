@@ -29,3 +29,6 @@ data/raw/
 public/meshes/
 pipeline/.venv/
 __pycache__/
+
+# Mutaxassisga beriladigan jadvallar (scripts/specialist_table.py dan chiqadi)
+glossary/review/

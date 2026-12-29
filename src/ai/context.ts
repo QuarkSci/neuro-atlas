@@ -2,6 +2,7 @@ import { inLang } from '@/i18n/locale'
 import { useCorridor } from '@/store/useCorridor'
 import { mainRuns } from '@/scene/corridor'
 import { LAYER_BY_ID, PART_BY_ID, SYSTEM_BY_ID } from '@/data'
+import { fill } from '@/data/l10n'
 import { LESSON_BY_ID } from '@/data/lessons'
 import { LEVEL_BY_ID, signature } from '@/data/lesions'
 import { PATHWAYS, PATHWAY_BY_ID, type BodySide } from '@/data/pathways'
@@ -23,8 +24,8 @@ import { useScreen } from './screen'
  * answer "what is this?" or "why these signs?" from the same facts the app
  * shows, and cite the same sources.
  *
- * Written in English for the model; names carry the Uzbek form too when the
- * app is in Uzbek, so the answer can use the names the student sees.
+ * Written in English for the model; names carry the form of the app's own
+ * language too, so the answer can use the names the student sees.
  */
 export interface Brief {
   /** The text sent to the model (empty when nothing is on screen worth telling). */
@@ -39,8 +40,10 @@ const side = (s: BodySide | 'B') => (s === 'B' ? 'both sides' : s === 'L' ? 'lef
 export function brief(): Brief {
   const a = useAtlas.getState()
   const scr = useScreen.getState()
-  const uz = a.lang === 'uz'
-  const nm = (x: L10n | undefined) => (!x ? '' : uz && x.uz && x.uz !== x.en ? `${x.en} (uz: ${x.uz})` : x.en)
+  const nm = (x: L10n | undefined) => {
+    const own = x && inLang(x, a.lang)
+    return !x ? '' : own !== x.en ? `${x.en} (${a.lang}: ${own})` : x.en
+  }
   const local = (x: L10n | undefined) => (!x ? '' : inLang(x, a.lang))
   const lines: string[] = []
   const chip: string[] = []
@@ -123,7 +126,9 @@ export function brief(): Brief {
       real: 'real BigBrain histology',
       mri: pl.mri?.startsWith('7t') ? '7 T ex vivo MRI (synthesized FLASH, grey matter brighter than white)' : 'MRI (ICBM 2009b average brain)',
     }
-    lines.push(`Cross-section plate open: ${sec.code} "${nm(sec.title)}" (${sec.orientation.en}); showing the ${views[pl.view] ?? pl.view}${pl.mri ? `, contrast ${pl.mri}` : ''}; side tab: ${pl.tab}.`)
+    lines.push(
+      `Cross-section plate open: ${sec.code} "${nm(sec.title)}" (${sec.orientation.en}); showing the ${views[pl.view] ?? pl.view}${pl.mri ? `, contrast ${pl.mri}` : ''}; side tab: ${pl.tab}.`,
+    )
     const picked = pl.picked ? STRUCTURE_BY_ID.get(pl.picked) : undefined
     if (picked) {
       lines.push(`  Picked on the plate: ${nm(picked.name)} — ${cut(picked.info.en, 350)}${picked.lesion ? ` Lesion: ${cut(picked.lesion.en, 250)}` : ''}`)
@@ -149,7 +154,7 @@ export function brief(): Brief {
   if (pl?.tab === 'lesion' && pl.lesionMode === 'point' && pl.foci.length) {
     const set = focalSet(pl.foci, pl.now)
     const mc = mcdonald(pl.foci, set.each, scr.mcExtra ?? NO_EXTRA)
-    chip.push(uz ? `${pl.foci.length} o'choq` : `${pl.foci.length} lesion${pl.foci.length > 1 ? 's' : ''}`)
+    chip.push(local(fill(pl.foci.length > 1 ? { en: '{n} lesions', uz: "{n} o'choq" } : { en: '{n} lesion', uz: "{n} o'choq" }, { n: pl.foci.length })))
     lines.push(`  Free (disc) lesions placed: ${pl.foci.length}${pl.now !== null ? `; time axis at ${pl.now} months (later lesions hidden)` : ''}. Active: #${pl.activeFocus + 1}.`)
     pl.foci.forEach((f, i) => {
       const r = set.each[i]
