@@ -1954,3 +1954,9 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **`public/og.jpg`** qayta olindi: eski nom rasm ichida edi, matn qidiruvi buni ko'rmaydi. Retsept: 1200×630, `en`, qora rejim, yon panel ochiq, boshlang'ich ko'rinish.
 - **Tegilmadi:** papka yo'llari, `na:` kalitlari (odamlarning sozlamasi), shu fayldagi va `docs/handoff`, `docs/research` dagi eski yozuvlar, `docs/APPLE.md` dagi `neuroatlas://` sxemasi (ilova hali yo'q).
 - **Repo nomi (2026-12-29):** GitHub'da `QuarkSci/neuro-atlas` → `QuarkSci/quark-neuro`, havolalar (`scripts/page-shell.mjs`, README, AI.md, CLAUDE.md, PLAN.md) almashdi. Eski havolalarni GitHub yo'naltiradi: `neuro-atlas` nomli yangi repo OCHILMASIN, aks holda yo'naltirish buziladi. Kompyuterdagi papka nomi `neuro-atlas` ligicha.
+
+## LANG-1 — ruscha atamalar lug'ati, namuna (2026-12-29, `quark/languages`)
+
+- **Nima:** `glossary/terms.json` (34 atama), qoidalar `glossary/README.md`, tekshiruv `node scripts/check-glossary.mjs [--online]`. Sayt kodi o'zgarmagan, tarjima boshlanmagan.
+- **Natija:** 23 atama ikkala manbada, 10 tasi bittasida, 1 tasi (sulcus calcarinus) manbasiz va bo'sh. Mutaxassis hali ko'rmagan.
+- **Nega avtomatik ko'chirilmaydi:** IFAA'ning ruscha jadvali tugallanmagan va xatoli; lotincha nom bo'yicha moslashtirish nucleus arcuatus'ni boshqa yadroga bog'lab qo'ydi. TA98 kodi qo'lda tekshiriladi.
