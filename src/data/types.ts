@@ -7,6 +7,7 @@ export interface L10n {
   en: string
   uz?: string
   la?: string
+  ru?: string
 }
 
 export type SystemId =

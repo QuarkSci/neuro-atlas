@@ -47,6 +47,9 @@ const FILES: ContentFile[] = [
 const BY_CONCEPT = new Map<string, ContentEntry>()
 for (const f of FILES) for (const [k, v] of Object.entries(f)) BY_CONCEPT.set(k, v)
 
+/** The entry written for a concept itself; the parts share it, so a translation added here reaches them all. */
+export const contentEntry = (concept: string) => BY_CONCEPT.get(concept)
+
 /**
  * Structures with no entry of their own inherit a family entry: a cortical
  * branch of the middle cerebral artery reads the MCA entry, a Julich area

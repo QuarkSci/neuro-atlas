@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react'
-import { useAtlas } from '@/store/useAtlas'
+import { baseLang, useAtlas } from '@/store/useAtlas'
 import { activeTools } from '../orMode'
 import type { L10n } from '../types'
 import type { BoneLayer, DrillEvent } from './types'
@@ -71,7 +71,7 @@ const describe = (e: DrillEvent, lang: 'uz' | 'en') => {
 
 /** Drill rows of the operating-room panel (SX-4): spindle, push, layer, hole size, warnings. */
 export function DrillPanel() {
-  const lang = useAtlas((s) => s.lang) === 'uz' ? 'uz' : 'en'
+  const lang = useAtlas((s) => baseLang(s.lang))
   const t = T[lang]
   const d = useDrill()
   if (!d.ready) return null

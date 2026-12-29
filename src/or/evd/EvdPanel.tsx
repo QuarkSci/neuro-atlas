@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy, Download, RotateCcw, Trash2, X } from 'lucide-react'
 import { PART_BY_ID } from '@/data'
-import { useAtlas, type Lang } from '@/store/useAtlas'
+import { baseLang, useAtlas, type Lang } from '@/store/useAtlas'
 import { EVD_COMPLICATIONS, EVD_DISCLAIMER, EVD_KAKARLA_DESC, EVD_LANDMARKS, EVD_LEVELS, EVD_REFS, EVD_STEPS_DATA, EVD_STEP_BY_ID } from './data'
 import { appendReport, clearHistory, competence, downloadCsv, historyToCsv, learningCurve, loadHistory, traceToCsv, type CurveMetric } from './history'
 import { EVD_STRINGS } from './strings'
@@ -150,7 +150,7 @@ function EventLine({ ev, lang }: { ev: EvdEvent; lang: Lang }) {
 }
 
 export function EvdPanel({ api, onClose }: EvdPanelProps) {
-  const lang = useAtlas((s) => s.lang)
+  const lang = useAtlas((s) => baseLang(s.lang))
   const t = EVD_STRINGS[lang]
 
   const [snap, setSnap] = useState<EvdSnapshot>(() => api.snapshot())

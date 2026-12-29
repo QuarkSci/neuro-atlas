@@ -1,4 +1,4 @@
-import { useAtlas } from '@/store/useAtlas'
+import { baseLang, useAtlas } from '@/store/useAtlas'
 import { useHands3d, type Held, type Second } from './useHands3d'
 
 const S = {
@@ -62,7 +62,7 @@ const WRAP = { flexWrap: 'wrap', height: 'auto', rowGap: 2, maxWidth: '100%' } a
 
 /** Hands rows of the operating-room panel (RL-C1): what the dominant hand holds, the other hand, handedness, tremor. */
 export function HandsPanel() {
-  const lang = useAtlas((s) => s.lang)
+  const lang = useAtlas((s) => baseLang(s.lang))
   const t = S[lang]
   const st = useHands3d()
   const chip = (on: boolean, label: string, click: () => void) => (

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Copy, Trash2 } from 'lucide-react'
 import { PART_BY_ID } from '@/data'
-import { useAtlas } from '@/store/useAtlas'
+import { baseLang, useAtlas } from '@/store/useAtlas'
 import { OR_STRINGS } from '../strings'
 import { activeTools } from '../orMode'
 import { WARN_MM, CONTACT_MM } from './engine'
@@ -15,7 +15,7 @@ const mm = (v: number) => (isFinite(v) ? `${v.toFixed(1)} mm` : '—')
 
 /** Instrument rows of the operating-room panel: tool choice, readouts, events, trajectory. */
 export function ToolPanel() {
-  const lang = useAtlas((s) => s.lang)
+  const lang = useAtlas((s) => baseLang(s.lang))
   const t = OR_STRINGS[lang]
   const tool = useTool((s) => s.tool)
   const lock = useTool((s) => s.lock)
@@ -108,7 +108,7 @@ export function ToolPanel() {
 
 /** The risk readout on the picture itself: a ring that fills red as a vessel or nerve comes close. */
 export function ToolHUD() {
-  const lang = useAtlas((s) => s.lang)
+  const lang = useAtlas((s) => baseLang(s.lang))
   const t = OR_STRINGS[lang]
   const tool = useTool((s) => s.tool)
   const r = useTool((s) => s.readout)

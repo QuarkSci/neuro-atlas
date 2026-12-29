@@ -32,7 +32,7 @@ export function UseButtons({ parts, name, compact }: { parts: string[]; name: st
   if (!mri.length) return null
   const size = compact ? 16 : 17
   const items = [
-    { id: 'mri', label: 'MRI', icon: <Scan size={size} />, run: () => useMri.getState().show(mri, name) },
+    { id: 'mri', label: t.svViewMri, icon: <Scan size={size} />, run: () => useMri.getState().show(mri, name) },
     way && {
       id: 'corridor',
       label: t.tabCorridor,

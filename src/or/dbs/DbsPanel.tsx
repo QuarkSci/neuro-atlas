@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { PART_BY_ID } from '@/data'
-import { useAtlas } from '@/store/useAtlas'
+import { baseLang, useAtlas } from '@/store/useAtlas'
 import { activeDbs } from '../orMode'
 import { DBS_MER_LAYERS, DBS_STEPS as STEP_TEXT, DBS_TARGETS } from './data'
 import type { DbsStepId, TrackOffset } from './logic'
@@ -85,7 +85,7 @@ const scoreColor = (s: number) => (s === 5 ? '#34c759' : s === 3 ? '#f2b51f' : '
 
 /** DBS (OP-2) panel: the seven steps of dbs.md 4.1 over `DbsLink` (SX-6 logic + AG-16 data). */
 export function DbsPanel() {
-  const lang = useAtlas((s) => s.lang) === 'uz' ? 'uz' : 'en'
+  const lang = useAtlas((s) => baseLang(s.lang))
   const t = T[lang]
   const S = DBS_STRINGS[lang]
   const u = useDbs()

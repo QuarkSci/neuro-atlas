@@ -4,7 +4,7 @@ import { LEAF_PARTS, PART_BY_ID } from '@/data'
 import type { LayerId } from '@/data/types'
 import { useAI } from '@/ai/useAI'
 import { useMri } from '@/store/useMri'
-import { faceIn, useAtlas, type AtlasState, type Lang } from '@/store/useAtlas'
+import { faceIn, useAtlas, type AtlasState, type UiLang } from '@/store/useAtlas'
 import { useT } from '@/i18n'
 import { registerSnapshot } from './capture'
 import { setActiveScene } from './sceneRef'
@@ -12,6 +12,7 @@ import { BrainScene, type SceneSnapshot } from './BrainScene'
 import { loadGeometries } from './loader'
 import { linkCorridor } from './corridorLink'
 import { linkStroke } from './strokeLink'
+import { inLang } from '@/i18n/locale'
 import { SECTIONS } from '@/data/sections'
 import { LESSON_BY_ID, lessonStage, type LessonStage } from '@/data/lessons'
 import { TOPIC_BY_ID } from '@/data/topics'
@@ -61,9 +62,9 @@ const snapshot = (s: AtlasState): SceneSnapshot => ({
   theme: s.theme,
 })
 
-const sectionNamesFor = (lang: Lang) => Object.fromEntries(SECTIONS.map((s) => [s.id, s.title[lang] ?? s.title.en]))
+const sectionNamesFor = (lang: UiLang) => Object.fromEntries(SECTIONS.map((s) => [s.id, inLang(s.title, lang)]))
 
-const labelsFor = (lang: Lang, ids?: Set<string>) => Object.fromEntries(LEAF_PARTS.filter((p) => !ids || ids.has(p.id)).map((p) => [p.id, p.name[lang] ?? p.name.en]))
+const labelsFor = (lang: UiLang, ids?: Set<string>) => Object.fromEntries(LEAF_PARTS.filter((p) => !ids || ids.has(p.id)).map((p) => [p.id, inLang(p.name, lang)]))
 
 /**
  * Mounts the Three.js scene once the gross anatomy is in and streams store

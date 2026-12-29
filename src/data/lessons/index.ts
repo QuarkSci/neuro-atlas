@@ -1,3 +1,5 @@
+import { inLang } from '@/i18n/locale'
+import type { UiLang } from '@/store/useAtlas'
 import { LEAF_PARTS, PART_BY_ID, conceptLeafIds } from '../index'
 import type { LayerId, SystemId } from '../types'
 import type { Lesson, LessonStep, Mni } from './types'
@@ -60,7 +62,7 @@ function conceptCentroid(concept: string, side?: 'left' | 'right'): Mni | null {
   return [0, 1, 2].map((i) => cs.reduce((a, c) => a + c[i], 0) / cs.length) as Mni
 }
 
-export function lessonStage(lesson: Lesson, index: number, lang: 'en' | 'uz', quiz: boolean): LessonStage {
+export function lessonStage(lesson: Lesson, index: number, lang: UiLang, quiz: boolean): LessonStage {
   const step: LessonStep = lesson.steps[index]
   const focus: LessonStage['focus'] = []
   const seen = new Set<string>()
@@ -84,7 +86,7 @@ export function lessonStage(lesson: Lesson, index: number, lang: 'en' | 'uz', qu
     key: `${lesson.id}:${index}:${quiz ? 'q' : ''}`,
     focus,
     context,
-    labels: quiz ? [] : (step.labels ?? []).map((l) => ({ text: l.text[lang] ?? l.text.en, at: l.at, color: l.color })),
+    labels: quiz ? [] : (step.labels ?? []).map((l) => ({ text: inLang(l.text, lang), at: l.at, color: l.color })),
     view: step.view,
     flows: quiz ? [] : flows,
     lesions: [...(step.lesion ? [step.lesion] : []), ...(step.lesions ?? [])].filter((x) => x.r > 0),

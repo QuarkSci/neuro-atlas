@@ -14,7 +14,8 @@ export const normalise = (s: string) =>
     .replace(/[ʼ’‘`]/g, "'")
     .replace(/o'/g, 'o')
     .replace(/g'/g, 'g')
-    .replace(/[^a-z0-9\s-]/g, ' ')
+    .replace(/ё/g, 'е')
+    .replace(/[^a-zа-я0-9\s-]/g, ' ')
     .trim()
 
 interface Indexed {
@@ -23,7 +24,7 @@ interface Indexed {
   primary: string[]
 }
 
-const names = (n: L10n) => [n.en, n.uz ?? '', n.la ?? ''].filter(Boolean)
+const names = (n: L10n) => [n.en, n.uz ?? '', n.la ?? '', n.ru ?? ''].filter(Boolean)
 
 function buildIndex(): Indexed[] {
   const out: Indexed[] = []
@@ -49,6 +50,9 @@ function buildIndex(): Indexed[] {
 }
 
 export const INDEX = buildIndex()
+
+/** Names of a language fetched later become searchable too. */
+export const reindex = () => void INDEX.splice(0, INDEX.length, ...buildIndex())
 
 /** Best matches for a query, most relevant first; `name` breaks ties by length in the reader's language. */
 export function searchAtlas(query: string, name: (n: L10n) => string = (n) => n.en, limit = 60): SearchResult[] {

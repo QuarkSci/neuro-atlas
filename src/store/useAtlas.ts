@@ -7,8 +7,16 @@ import { create } from 'zustand'
 import type { LayerId, SystemId } from '@/data/types'
 import type { ColorBasis, ColorMode } from '@/data/colours'
 import { ALL_SYSTEM_IDS, LAYER_BY_ID } from '@/data'
+import { isExtraLang, loadLocale } from '@/i18n/locale'
 
+/** The languages every string in the code is written in. */
 export type Lang = 'en' | 'uz'
+/** Languages kept in their own files and fetched when chosen (src/i18n/locale.ts). */
+export type ExtraLang = 'ru'
+export type UiLang = Lang | ExtraLang
+
+/** For the parts that exist only in English and Uzbek (the surgery simulator): anything else reads English. */
+export const baseLang = (l: UiLang): Lang => (l === 'uz' ? 'uz' : 'en')
 export type Theme = 'dark' | 'light'
 /** `lateral` is the subject's left side, the textbook one. */
 export type View = 'three-quarter' | 'lateral' | 'front' | 'top' | 'right' | 'back' | 'bottom'
@@ -43,7 +51,7 @@ export interface ClipState {
  * mode.
  */
 export interface AtlasState {
-  lang: Lang
+  lang: UiLang
   /** Dark studio or light room. A preference: survives reset. */
   theme: Theme
   /** Fresh-tissue colours and lighting, or the didactic atlas palette. A preference: survives reset. */
@@ -109,7 +117,7 @@ export interface AtlasState {
   progress: number
   error: string
 
-  setLang: (l: Lang) => void
+  setLang: (l: UiLang) => void
   setTheme: (t: Theme) => void
   setColorMode: (m: ColorMode) => void
   setColorBasis: (b: ColorBasis) => void
@@ -162,10 +170,12 @@ export interface AtlasState {
   reset: () => void
 }
 
-const initialLang = (): Lang => {
+let langAsked: UiLang | undefined
+
+const initialLang = (): UiLang => {
   try {
     const saved = localStorage.getItem('na:lang')
-    if (saved === 'uz' || saved === 'en') return saved
+    if (saved === 'uz' || saved === 'en' || isExtraLang(saved)) return saved
   } catch {}
   return navigator.language?.toLowerCase().startsWith('uz') ? 'uz' : 'en'
 }
@@ -299,10 +309,17 @@ export const useAtlas = create<AtlasState>((set) => ({
   error: '',
 
   setLang: (lang) => {
-    try {
-      localStorage.setItem('na:lang', lang)
-    } catch {}
-    set({ lang })
+    langAsked = lang
+    const apply = () => {
+      if (langAsked !== lang) return // another language was picked while this one was on its way
+      try {
+        localStorage.setItem('na:lang', lang)
+      } catch {}
+      set({ lang })
+    }
+    // A failed download keeps the language that is on screen.
+    if (isExtraLang(lang)) loadLocale(lang).then(apply, () => {})
+    else apply()
   },
   setTheme: (theme) => {
     try {

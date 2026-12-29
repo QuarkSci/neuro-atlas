@@ -916,6 +916,9 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .menu-item:disabled { opacity: 0.35; }
 .menu-check { width: 18px; display: inline-flex; justify-content: center; color: var(--fa-accent-ink); flex-shrink: 0; }
 .menu-trail { margin-left: auto; color: var(--fa-muted); }
+.lang-trail { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.lang-trail svg { transition: rotate 0.25s; }
+.lang-trail svg.flip { rotate: 180deg; }
 .menu-sep { height: 1px; background: var(--fa-line); margin: 5px 12px; }
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 0 6px 0 12px; }
 .menu-label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; white-space: nowrap; }
@@ -2431,3 +2434,5 @@ html.kb .ai-panel, html.kb .search-panel { bottom: calc(var(--kb) + 8px); }
 
   .sv-trace-bar { padding-inline: 18px; }
 }
+/* A long system name must not run under the close button. */
+.detail-header .eyebrow { padding-right: 30px; }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Crosshair, Hand, ScanFace, Video, VideoOff, X } from 'lucide-react'
 import { PART_BY_ID } from '@/data'
-import { useAtlas } from '@/store/useAtlas'
+import { baseLang, useAtlas } from '@/store/useAtlas'
 import { MorphPanel } from '@/ui/MorphPanel'
 import { useL } from '@/i18n'
 import { activeScene } from '@/scene/sceneRef'
@@ -100,7 +100,7 @@ function HoverName() {
 }
 
 function HandsHud({ engine }: { engine: HandsEngine | null }) {
-  const lang = useAtlas((s) => s.lang)
+  const lang = useAtlas((s) => baseLang(s.lang))
   const t = HAND_STRINGS[lang]
   const { status, error, preview, count, gesture, setPreview, stop, start, source, hands, head, face, headGain, setHeadGain, recenter, toggle } = useHands()
   const pv = useRef<HTMLCanvasElement>(null)

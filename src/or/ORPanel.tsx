@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Copy, Lamp, Ruler, X } from 'lucide-react'
-import { useAtlas } from '@/store/useAtlas'
+import { baseLang, useAtlas } from '@/store/useAtlas'
 import { activeScene } from '@/scene/sceneRef'
 import { OR_STRINGS } from './strings'
 import { useOR, type OrCamera } from './useOR'
@@ -19,7 +19,7 @@ import { MorphPanel } from '@/ui/MorphPanel'
 /** The operating-room panel: views, scalp, lamp, ruler, and the teaching-only notice. */
 export function ORPanel() {
   const on = useOR((s) => s.on)
-  const lang = useAtlas((s) => s.lang)
+  const lang = useAtlas((s) => baseLang(s.lang))
   const camera = useOR((s) => s.camera)
   const skin = useOR((s) => s.skin)
   const view = useOR((s) => s.view)

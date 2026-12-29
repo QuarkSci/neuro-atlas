@@ -1,9 +1,28 @@
 import { MorphPanel } from './MorphPanel'
 import { useEffect, useRef, useState } from 'react'
-import { Box, Brain, Check, Ellipsis, Eye, GraduationCap, Info, ShieldCheck, Languages, Palette, SunMoon, Sun, PanelLeft, RotateCw, Search, Slice, Sparkles } from 'lucide-react'
+import {
+  Box,
+  Brain,
+  Check,
+  ChevronDown,
+  Ellipsis,
+  Eye,
+  GraduationCap,
+  Info,
+  ShieldCheck,
+  Languages,
+  Palette,
+  SunMoon,
+  Sun,
+  PanelLeft,
+  RotateCw,
+  Search,
+  Slice,
+  Sparkles,
+} from 'lucide-react'
 import { LEAF_PARTS } from '@/data'
 import { useT } from '@/i18n'
-import { useAtlas } from '@/store/useAtlas'
+import { useAtlas, type ExtraLang } from '@/store/useAtlas'
 import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
 import { Switch } from '@/components/ui/switch'
@@ -16,6 +35,9 @@ import { HandsMenuItem, OrButton } from '@/ui/simulator'
 import { useEscape } from '@/ui/useEscape'
 import { isLowPhone, isPhone, usePhone, useSheet } from './phone'
 import { setSnap } from './SheetGrip'
+
+/** Languages behind the "Other languages" row; one without an id is not ready yet. */
+const OTHER_LANGS: { id?: ExtraLang; name: string }[] = [{ id: 'ru', name: 'Русский' }, { name: 'Qaraqalpaqsha' }]
 
 const BASES: ColorBasis[] = ['structure', 'system', 'lobe', 'supply']
 
@@ -180,6 +202,7 @@ export function ViewGroup() {
     setTheme,
   } = useAtlas()
   const [open, setOpen] = useState<'view' | 'more' | null>(null)
+  const [langs, setLangs] = useState(false)
   const sidebar = useAtlas((s) => s.sidebar)
   const aiOpen = useAI((s) => s.open)
   const toggleAI = useAI((s) => s.toggle)
@@ -261,7 +284,7 @@ export function ViewGroup() {
           }}
         />
       </MorphPanel>
-      <MorphPanel open={open === 'more'} from={moreBtn} shape={`${colorMode}-${colorBasis}-${sidebar}`} className="menu" role="menu" aria-label={t.more}>
+      <MorphPanel open={open === 'more'} from={moreBtn} shape={`${colorMode}-${colorBasis}-${sidebar}-${lang}-${langs}`} className="menu" role="menu" aria-label={t.more}>
         <button role="menuitemcheckbox" aria-checked={autoRotate} className="menu-item" disabled={explode >= 0.4 || isolate} onClick={() => setAutoRotate(!autoRotate)}>
           <span className="menu-check">{autoRotate && <Check size={15} />}</span>
           {t.autoRotate}
@@ -340,6 +363,33 @@ export function ViewGroup() {
             </button>
           </div>
         </div>
+        <button role="menuitem" className="menu-item" aria-expanded={langs} aria-controls="other-languages" onClick={() => setLangs(!langs)}>
+          <span className="menu-check" />
+          {t.otherLanguages}
+          <span className="menu-trail lang-trail">
+            {OTHER_LANGS.find((x) => x.id === lang)?.name}
+            <ChevronDown size={16} className={langs ? 'flip' : ''} />
+          </span>
+        </button>
+        {langs && (
+          <div id="other-languages" role="group" aria-label={t.otherLanguages}>
+            {OTHER_LANGS.map(({ id, name }) => (
+              <button
+                key={name}
+                role="menuitemradio"
+                aria-checked={id === lang}
+                lang={id ?? 'kaa'}
+                className="menu-item lang-item"
+                disabled={!id}
+                onClick={() => id && setLang(id)}
+              >
+                <span className="menu-check">{id === lang && <Check size={15} />}</span>
+                {name}
+                {!id && <small className="menu-trail">{t.langSoon}</small>}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="menu-sep" />
         <button
           role="menuitem"

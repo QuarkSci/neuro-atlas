@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Vector3 } from 'three'
 import { create } from 'zustand'
-import { useAtlas, type Lang } from '@/store/useAtlas'
+import { baseLang, useAtlas, type Lang } from '@/store/useAtlas'
 import { activeScene } from '@/scene/sceneRef'
 import { activeEvd, activeField, activeRoom } from '../orMode'
 import { useDbs } from '../dbs/useDbs'
@@ -48,7 +48,7 @@ const boneName = (id: string, lang: Lang) => BONE.find(([k]) => id.includes(k))?
 const kocherDir = (side: 'right' | 'left') => new Vector3(side === 'right' ? -0.285 : 0.285, 0.626, 0.726)
 
 export function HeadPanel() {
-  const lang = useAtlas((s) => s.lang)
+  const lang = useAtlas((s) => baseLang(s.lang))
   const { shaved, site, data } = useHead()
   const rev = useOR((s) => s.fieldRev)
   const view = useOR((s) => s.view)

@@ -1960,3 +1960,12 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Nima:** `glossary/terms.json` (34 atama), qoidalar `glossary/README.md`, tekshiruv `node scripts/check-glossary.mjs [--online]`. Sayt kodi o'zgarmagan, tarjima boshlanmagan.
 - **Natija:** 23 atama ikkala manbada, 10 tasi bittasida, 1 tasi (sulcus calcarinus) manbasiz va bo'sh. Mutaxassis hali ko'rmagan.
 - **Nega avtomatik ko'chirilmaydi:** IFAA'ning ruscha jadvali tugallanmagan va xatoli; lotincha nom bo'yicha moslashtirish nucleus arcuatus'ni boshqa yadroga bog'lab qo'ydi. TA98 kodi qo'lda tekshiriladi.
+
+## LANG-2 — saytning ruscha versiyasi, namuna (2026-12-29, `quark/languages`)
+
+- **Nima:** "Boshqa tillar" menyusi (Русский; Qaraqalpaqsha hali o'chiq), asosiy interfeysning 315 matni, tizim/qatlam/mavzu nomlari, 5 tuzilma to'liq (predsentral pushta, talamus, amigdala, putamen, miyacha), lug'atdagi 33 nom. Qolgani hozircha inglizcha ko'rinadi.
+- **Tuzilishi:** `Lang` = koddagi ikki til (en, uz), `UiLang` = hamma til. Qo'shimcha til `src/i18n/<til>/` papkasida (`strings`, `phrases` — koddagi qisqa yozuvlar inglizcha matni bo'yicha, `content` — nomlar rodi bilan va tavsiflar), faqat tanlanganda yuklanadi (`src/i18n/locale.ts`). Jarrohlik simulyatori `baseLang()` orqali inglizcha qoladi.
+- **Tomon va rod:** левый таламус, левая скорлупа, левое миндалевидное тело — rod har nom yonida yoziladi.
+- **Tekshiruv:** `node scripts/check-locale.mjs [--todo]` (kalitlar, bo'sh yoki inglizcha qolgan matn, lug'atga moslik); `node scripts/shot-lang.mjs <papka> ru [desktop|tablet|phone]` (rasm, matn kesilishi, shrift).
+- **Eslatma:** headless'da panel ochilishi sekin, rasmdan oldin `__morph.tick()` kerak, aks holda menyu kesilgandek chiqadi.
+- **Qoldi:** matnlarni mutaxassis ko'rmagan; ~960 nom, 827 tavsif, darslar, kesimlar, AI paneli yozuvlari; AI'ning ruscha javobi sinalmagan (pullik).

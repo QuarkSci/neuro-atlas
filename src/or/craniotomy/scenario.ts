@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { BrainScene } from '@/scene/BrainScene'
-import { useAtlas } from '@/store/useAtlas'
+import { baseLang, useAtlas } from '@/store/useAtlas'
 import { BONE_KERF_MM, cruciateFromCuts, inPoly, pathLength, polyArea, type P2, type StepId } from '../anatomy/exposure'
 import type { OperativeField } from '../anatomy/operativeField'
 import { Overlay } from './overlay'
@@ -156,7 +156,7 @@ export class TraumaScenario {
   }
 
   private say(k: CranioKey | null) {
-    useCraniotomy.setState({ message: k ? CRANIO_STRINGS[useAtlas.getState().lang][k] : null })
+    useCraniotomy.setState({ message: k ? CRANIO_STRINGS[baseLang(useAtlas.getState().lang)][k] : null })
   }
   private bump() {
     useCraniotomy.setState((s) => ({ rev: s.rev + 1 }))
@@ -615,7 +615,7 @@ export class TraumaScenario {
   private writeGrip() {
     if (!this.gripOut) return
     const g = this.rig.live
-    const lang = useAtlas.getState().lang
+    const lang = baseLang(useAtlas.getState().lang)
     const t = CRANIO_STRINGS[lang]
     let text = ''
     if (g) {
@@ -632,7 +632,7 @@ export class TraumaScenario {
   private write() {
     this.writeGrip()
     if (!this.readout) return
-    const t = CRANIO_STRINGS[useAtlas.getState().lang]
+    const t = CRANIO_STRINGS[baseLang(useAtlas.getState().lang)]
     const s = this.active
     this.readout.textContent =
       s === 'burr'

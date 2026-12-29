@@ -20,6 +20,7 @@ import { AIPanel } from '@/ui/AIPanel'
 import { SimulatorLayers } from '@/ui/simulator'
 import { keepRoom } from '@/ui/room'
 import { watchKeyboard } from '@/ui/phone'
+import { isExtraLang } from '@/i18n/locale'
 import { TextIndex } from '@/ui/TextIndex'
 import { CONCEPT_BY_ID, conceptLeafIds } from '@/data'
 import { completeGoogleLogin, completeOpenRouterLogin, useAI } from '@/ai/useAI'
@@ -67,7 +68,7 @@ export default function App() {
     const to = url.searchParams.get('lang')
     if (!id && !to) return
     const s = useAtlas.getState()
-    if (to === 'uz' || to === 'en') s.setLang(to)
+    if (to === 'uz' || to === 'en' || isExtraLang(to)) s.setLang(to)
     if (id && CONCEPT_BY_ID.has(id)) s.selectParts(conceptLeafIds(id), { kind: 'concept', id })
     url.searchParams.delete('s')
     url.searchParams.delete('lang')

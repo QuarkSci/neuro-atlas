@@ -1,5 +1,5 @@
 import { Check, Hand, ScanFace, Stethoscope } from 'lucide-react'
-import { useAtlas } from '@/store/useAtlas'
+import { baseLang, useAtlas } from '@/store/useAtlas'
 import { HandsLayer } from '@/hands/HandsLayer'
 import { useHands } from '@/hands/useHands'
 import { HAND_STRINGS } from '@/hands/strings'
@@ -25,7 +25,7 @@ export function SimulatorLayers() {
 
 /** "More" menu: the camera features (hand control, head-tracked view), each on its own switch. */
 export function HandsMenuItem({ onDone }: { onDone: () => void }) {
-  const lang = useAtlas((s) => s.lang)
+  const lang = useAtlas((s) => baseLang(s.lang))
   const hands = useHands((s) => s.hands)
   const head = useHands((s) => s.head)
   const t = HAND_STRINGS[lang]
@@ -54,7 +54,7 @@ export function HandsMenuItem({ onDone }: { onDone: () => void }) {
 
 /** The virtual operating room, one tap from anywhere: the study tab steps aside for it. */
 export function OrButton({ onOpen }: { onOpen: () => void }) {
-  const lang = useAtlas((s) => s.lang)
+  const lang = useAtlas((s) => baseLang(s.lang))
   const on = useOR((s) => s.on)
   const loaded = useAtlas((s) => s.progress >= 100)
   const t = OR_STRINGS[lang]

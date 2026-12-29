@@ -1,4 +1,4 @@
-import { useAtlas } from '@/store/useAtlas'
+import { baseLang, useAtlas } from '@/store/useAtlas'
 import { OR_STRINGS } from '../strings'
 import { activeAnatomy, activeField } from '../orMode'
 import { useOR } from '../useOR'
@@ -20,7 +20,7 @@ const f1 = (x: number) => x.toFixed(1)
  * inside the planned field (RL-D1). The study view keeps the whole-layer membrane chips for teaching.
  */
 export function LayersPanel() {
-  const lang = useAtlas((s) => s.lang)
+  const lang = useAtlas((s) => baseLang(s.lang))
   const view = useOR((s) => s.view)
   useOR((s) => s.fieldRev)
   const set = useOR((s) => s.set)

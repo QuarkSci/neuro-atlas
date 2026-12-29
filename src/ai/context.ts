@@ -1,3 +1,4 @@
+import { inLang } from '@/i18n/locale'
 import { useCorridor } from '@/store/useCorridor'
 import { mainRuns } from '@/scene/corridor'
 import { LAYER_BY_ID, PART_BY_ID, SYSTEM_BY_ID } from '@/data'
@@ -40,7 +41,7 @@ export function brief(): Brief {
   const scr = useScreen.getState()
   const uz = a.lang === 'uz'
   const nm = (x: L10n | undefined) => (!x ? '' : uz && x.uz && x.uz !== x.en ? `${x.en} (uz: ${x.uz})` : x.en)
-  const local = (x: L10n | undefined) => (!x ? '' : uz ? (x.uz ?? x.en) : x.en)
+  const local = (x: L10n | undefined) => (!x ? '' : inLang(x, a.lang))
   const lines: string[] = []
   const chip: string[] = []
 

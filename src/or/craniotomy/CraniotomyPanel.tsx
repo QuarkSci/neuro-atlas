@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAtlas } from '@/store/useAtlas'
+import { baseLang, useAtlas } from '@/store/useAtlas'
 import { OR_STRINGS } from '../strings'
 import { activeField, activeRoom, activeTrauma, applyCamera } from '../orMode'
 import { HEAD_TURNS } from '../head/neck'
@@ -106,7 +106,7 @@ function HeadTurn({ busy, t }: { busy: boolean; t: Strings }) {
 }
 
 export function CraniotomyPanel() {
-  const lang = useAtlas((s) => s.lang)
+  const lang = useAtlas((s) => baseLang(s.lang))
   useOR((s) => s.fieldRev)
   useCraniotomy((s) => s.rev)
   const message = useCraniotomy((s) => s.message)
