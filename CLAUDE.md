@@ -12,7 +12,7 @@ BodyParts3D, Julich, Brodmann, Desikan, Destrieux, Glasser, JHU, bstem Allen/AAN
 suit). Falcon Atlas (`../falcon-atlas`) davomi: Three.js `BrainScene` + zustand
 (`useAtlas`, dev'da `__atlas`) + shadcn, Liquid Glass dizayn, qora va yorug' rejim (`theme`, `na:theme`).
 Tamoyil: **"perfektlik vaqtdan ustun"** — screenshot bilan tekshirilmagan narsa "tayyor" emas.
-GitHub: QuarkSci/neuro-atlas (akkaunt **QuarkSci**, git user `MuhammadYusuf-scientist` emas).
+GitHub: QuarkSci/quark-neuro (akkaunt **QuarkSci**, git user `MuhammadYusuf-scientist` emas).
 
 ## Qat'iy qoidalar
 

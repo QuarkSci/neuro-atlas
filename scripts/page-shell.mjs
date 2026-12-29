@@ -46,7 +46,7 @@ ${data ? ld(data) + '\n' : ''}</head>
 <main class="w">
 ${body}
 </main>
-<footer><div class="w"><span>${esc(note)}</span><a href="${PRIVACY[lang]}">${t.privacy}</a><a href="https://github.com/QuarkSci/neuro-atlas">GitHub</a></div></footer>
+<footer><div class="w"><span>${esc(note)}</span><a href="${PRIVACY[lang]}">${t.privacy}</a><a href="https://github.com/QuarkSci/quark-neuro">GitHub</a></div></footer>
 </body>
 </html>
 `

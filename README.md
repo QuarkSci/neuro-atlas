@@ -59,7 +59,7 @@ pipeline/.venv/bin/python pipeline/tools/draco_meshes.py --site \
 
 # 2. YANGI raqamli Release yaratib (eskisi ustidan yozilmaydi, orqaga qaytish uchun kerak) va deploy.yml dagi tegni yangilab, arxivni asset sifatida yuklash:
 gh release create meshes-v2 /tmp/meshes-draco.tar.gz \
-  --repo QuarkSci/neuro-atlas \
+  --repo QuarkSci/quark-neuro \
   --title "3D Meshes v2 (Draco)" \
   --notes "Draco-compressed GLB meshes for Quark Neuro (1682 files + tissue volume, 25 MB)."
 ```

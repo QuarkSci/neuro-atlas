@@ -41,7 +41,7 @@ vazifalari, CC: integrator). Simulyator kodi master'ga birlashtirilmaydi.
 
 **Quark Neuro** — ochiq, bepul, ta'limiy 3D neyroanatomiya atlasi (talabadan PhD/neyroxirurggacha).
 Vite + React 19 + TypeScript, Three.js sahna, zustand store, Tailwind + o'z CSS (Liquid Glass dizayn), qora va yorug'
-rejim, o'zbek va ingliz tili. GitHub: **QuarkSci/neuro-atlas** (GitHub Pages'ga `master`dan avtomatik deploy).
+rejim, o'zbek va ingliz tili. GitHub: **QuarkSci/quark-neuro** (GitHub Pages'ga `master`dan avtomatik deploy).
 Foydalanuvchi — **MuhammadYusuf**, o'zbekcha yozadi → javoblar o'zbekcha, kod izohlari inglizcha.
 Tamoyil: **"perfektlik vaqtdan ustun"** — screenshot yoki sonli audit bilan tekshirilmagan narsa "tayyor" emas.
 

@@ -13,7 +13,7 @@
 |---|---|
 | Litsenziya | Faqat ochiq, mutlaqo bepul, ta'limiy. Kommersiya YO'Q — demak CC BY-NC manbalar ham mos. **CC BY-ND manbalar mos EMAS** (mesh hosil qilish derivativ ish). |
 | Ko'lam (v1) | Miya + miya ustuni + miyacha + qorinchalar + tomirlar (arterial/venoz) + bosh nervlar (I–XII) + meninges + bosh suyagi. **Orqa miya — v2** (v1 bitgach). |
-| Nom / repo | `neuro-atlas`, GitHub `QuarkSci/neuro-atlas`, sayt `quarksci.github.io/neuro-atlas/` |
+| Nom / repo | `quark-neuro`, GitHub `QuarkSci/quark-neuro`, sayt `quarkneuro.com` |
 | Boshlanish | Yangi repo; Falcon'dan UI/scene/store kerakli fayllari ko'chiriladi (fork emas). |
 | Yangilik | Bitta atlas emas — **bir nechta parcellation qatlamlari almashtiriladi** (Brodmann / Desikan / Destrieux / Glasser / Julich) va gross anatomiya (BodyParts3D) bilan bitta sahnada. Bunday ochiq brauzer vositasi hozircha yo'q. |
 | Tillar | `uz` / `en` / `la` (Terminologia Anatomica). |
