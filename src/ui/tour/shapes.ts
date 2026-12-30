@@ -2,7 +2,7 @@
  * The outlines of the tour's windows. Every outline is the distance from the middle to the edge at N even angles, so
  * any shape turns into any other by mixing numbers, and one polygon cuts the canvas whatever the shape.
  */
-export type Shape = 'circle' | 'box' | 'arch' | 'hexagon' | 'drop' | 'cookie' | 'bubble'
+export type Shape = 'circle' | 'box' | 'arch' | 'hexagon' | 'drop' | 'cookie' | 'bubble' | 'squircle' | 'clover' | 'flower' | 'shield' | 'leaf' | 'pill' | 'octagon'
 
 export interface Win {
   x: number
@@ -58,14 +58,51 @@ const cookie = (w: number, h: number): Test => {
   return (x, y) => Math.hypot(x, y) <= most * (0.955 + 0.045 * Math.cos(12 * Math.atan2(y, x)))
 }
 
+const waves =
+  (n: number, depth: number) =>
+  (w: number, h: number): Test => {
+    const most = Math.min(w, h) / 2
+    return (x, y) => Math.hypot(x, y) <= most * (1 - depth + depth * Math.cos(n * Math.atan2(y, x)))
+  }
+const squircle =
+  (w: number, h: number): Test =>
+  (x, y) =>
+    Math.abs((2 * x) / w) ** 4 + Math.abs((2 * y) / h) ** 4 <= 1
+
+/** Four round leaves about a full middle. */
+const clover = (w: number, h: number): Test => {
+  const r = Math.min(w, h) * 0.29
+  const [a, b] = [w / 2 - r, h / 2 - r]
+  return (x, y) =>
+    Math.hypot(Math.abs(x) - a, Math.abs(y) - b) <= r || (Math.abs(x) <= a && Math.abs(y) <= h / 2 - r * 0.24) || (Math.abs(y) <= b && Math.abs(x) <= w / 2 - r * 0.24)
+}
+/** Square shoulders, closing to a point below. */
+const shield = (w: number, h: number): Test => {
+  const top = rounded(w, h, [56, 56, 0, 0])
+  return (x, y) => (y < 0 ? top(x, y) : Math.abs(x) <= (w / 2) * (1 - ((2 * y) / h) ** 2.6))
+}
+const octagon =
+  (w: number, h: number): Test =>
+  (x, y) => {
+    const [a, b] = [(2 * x) / w, (2 * y) / h]
+    return a ** 26 + b ** 26 + ((a + b) / 1.4) ** 26 + ((a - b) / 1.4) ** 26 <= 1
+  }
+
 const TESTS: Record<Shape, (w: number, h: number) => Test> = {
   circle: (w, h) => rounded(w, h, [9999, 9999, 9999, 9999]),
   box: (w, h) => rounded(w, h, [30, 30, 30, 30]),
   arch: (w, h) => rounded(w, h, [9999, 9999, 34, 34]),
   drop: (w, h) => rounded(w, h, [9999, 22, 9999, 9999]),
   bubble: (w, h) => rounded(w, h, [84, 84, 84, 6]),
+  leaf: (w, h) => rounded(w, h, [9999, 44, 9999, 44]),
+  pill: (w, h) => rounded(w, h, [9999, 9999, 9999, 9999]),
+  flower: waves(6, 0.06),
   hexagon,
   cookie,
+  squircle,
+  clover,
+  shield,
+  octagon,
 }
 
 export function outline(shape: Shape, x: number, y: number, w: number, h: number): Win {

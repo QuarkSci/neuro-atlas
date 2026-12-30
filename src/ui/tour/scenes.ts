@@ -1,14 +1,16 @@
-import { conceptLeafIds, LEAF_PARTS } from '@/data'
+import { CONCEPT_BY_ID, conceptLeafIds, DEPTH_LEVELS, LEAF_PARTS } from '@/data'
 import { fill } from '@/data/l10n'
-import { LESSON_BY_ID } from '@/data/lessons'
+import { LESSON_BY_ID, LESSONS } from '@/data/lessons'
 import { lesionLessonId } from '@/data/lessons/lesion'
 import { routeLength } from '@/data/stroke'
-import type { L10n } from '@/data/types'
+import { SECTIONS } from '@/data/sections'
+import type { L10n, LayerId } from '@/data/types'
 import { inLang, translateQuiz } from '@/i18n/locale'
 import { useAI } from '@/ai/useAI'
 import { loadBank, type RawQuestion } from '@/quiz/engine'
 import { activeScene } from '@/scene/sceneRef'
 import { useAtlas } from '@/store/useAtlas'
+import { useCorridor } from '@/store/useCorridor'
 import { useMri } from '@/store/useMri'
 import { useStroke } from '@/store/useStroke'
 import { create } from 'zustand'
@@ -26,6 +28,8 @@ export interface Hand {
 
 export interface TourScene {
   id: string
+  /** The tab of the atlas it belongs to. */
+  tab?: 'atlas' | 'learn'
   /** The window's outline at rest. */
   shape: Shape
   /** What the visitor finds in the atlas when this window opens. */
@@ -33,6 +37,8 @@ export interface TourScene {
   play: (h: Hand) => Promise<void>
   /** How far down the model has to be moved to stand in the middle, as a share of the window's height. */
   lower?: () => number
+  /** Room kept free at the sides for the names a lesson writes round the model, as a share of the window. */
+  inset?: number
   /** What the button beside the window opens on top of what stands in it. */
   land?: () => void
   title: L10n
@@ -57,8 +63,24 @@ interface Desk {
   /** Letters of the visitor's question typed so far; the answer stands below when it is sent. */
   typed: number
   answered: boolean
+  /** What stands in the search field, and the structure chosen from under it. */
+  query: string
+  found: string | null
 }
-export const useDesk = create<Desk>(() => ({ question: null, picked: null, typed: 0, answered: false }))
+export const useDesk = create<Desk>(() => ({ question: null, picked: null, typed: 0, answered: false, query: '', found: null }))
+
+/** Typed into the search field by the hand. */
+const SOUGHT = 'thalamus'
+/** Maps of the cortex the window changes between. */
+export const MAPS: LayerId[] = ['brodmann', 'julich', 'glasser']
+export const setMap = (id: LayerId) => atlas().setLayers(['gross', id])
+/** Plates of the cross-section atlas, from below upwards. */
+export const PLATES = ['medulla-olive', 'midbrain-superior-colliculus', 'thalamus-coronal']
+export const setPlate = (id: string) => atlas().cutSection(id)
+const SHELLS = DEPTH_LEVELS.length
+const CSF = 'ventricles'
+/** "Follow the flow": the step of the lesson the window opens on. */
+const FLOW = 6
 
 const QUIZ = { topic: 'ventricles', id: 'q-ventricles-010', about: 'corpus-callosum' }
 /** The order the options are shown in: the banks keep the right one first. */
@@ -67,7 +89,7 @@ export const TOUR_ASKED = 'amygdala'
 /** Written by us; the answer to it is the atlas's own text of the structure. */
 export const ASK: L10n = { en: 'Show me the amygdala. What does it do?', uz: 'Bodomsimon tanani ko‘rsat. U nima qiladi?' }
 
-const show = (concept: string) => atlas().selectParts(conceptLeafIds(concept), { kind: 'concept', id: concept })
+export const show = (concept: string) => atlas().selectParts(conceptLeafIds(concept), { kind: 'concept', id: concept })
 export function pick(option: number) {
   useDesk.setState({ picked: option })
   show(QUIZ.about)
@@ -107,6 +129,13 @@ const click = async (h: Hand, name: string, act: () => void) => {
   act()
 }
 
+/** On to the next step of the lesson in the window. */
+const turnPage = (h: Hand) => click(h, 'next', nextStep)
+/** Meshes a section asks for may still be on their way. */
+const loaded = async (h: Hand) => {
+  while (atlas().progress < 100) await h.wait(150)
+}
+
 /** A drag across the window that turns the model with it. */
 const drag = async (h: Hand, from: [number, number], to: [number, number], ms: number, angle: number, up = 0) => {
   await h.move(...from)
@@ -141,7 +170,38 @@ export const TOUR: TourScene[] = [
     ),
   },
   {
+    id: 'find',
+    tab: 'atlas',
+    shape: 'pill',
+    enter: () => {
+      plain()
+      useDesk.setState({ query: '', found: null })
+    },
+    play: async (h) => {
+      await h.wait(700)
+      await h.to('find')
+      atlas().clearSelection()
+      useDesk.setState({ query: '', found: null })
+      const name = inLang(CONCEPT_BY_ID.get(SOUGHT)!.name, atlas().lang).replace(/ \(.*/, '')
+      for (let i = 1; i <= name.length; i++) {
+        useDesk.setState({ query: name.slice(0, i) })
+        await h.wait(85)
+      }
+      await h.wait(500)
+      await click(h, 'hit', () => find(SOUGHT))
+      await h.wait(1500)
+      await drag(h, [0.36, 0.34], [0.62, 0.3], 2000, 1.2)
+      await h.wait(3000)
+    },
+    title: { en: 'Find any structure', uz: 'Istalgan tuzilmani toping' },
+    text: {
+      en: 'Type its name in your language or in Latin. The atlas lights it up inside the brain and tells what it does.',
+      uz: 'Nomini o‘z tilingizda yoki lotincha yozing. Atlas uni miya ichida yoritib ko‘rsatadi va vazifasini aytadi.',
+    },
+  },
+  {
     id: 'apart',
+    tab: 'atlas',
     shape: 'hexagon',
     // The pieces rise more than they sink.
     lower: () => atlas().explode * 0.3,
@@ -161,12 +221,74 @@ export const TOUR: TourScene[] = [
       uz: 'Bitta tutqich miyani bo‘laklarga tarqatadi. Istalganini bosing: nomi, vazifasi va klinik ahamiyati ochiladi.',
     },
     deep: {
+      en: 'For researchers: a structure’s card gives its identifier in the source atlas and, where known, its main artery and neighbours.',
+      uz: 'Tadqiqotchilar uchun: tuzilma kartasida manba atlasidagi identifikatori, ma’lum bo‘lsa asosiy arteriyasi va qo‘shnilari yozilgan.',
+    },
+  },
+  {
+    id: 'depth',
+    tab: 'atlas',
+    shape: 'clover',
+    enter: () => {
+      plain()
+      atlas().setMode('peel')
+      atlas().setOutline(true)
+    },
+    play: async (h) => {
+      await h.wait(800)
+      const last = SHELLS - 1
+      for (let i = Math.round(atlas().peel * last); i < last - 1; i++) {
+        await slide(h, 'depth', i / last, (i + 1) / last, 800, atlas().setPeel)
+        await h.wait(750)
+      }
+      await drag(h, [0.36, 0.4], [0.64, 0.36], 1900, 1.3)
+      await h.wait(900)
+      await slide(h, 'depth', atlas().peel, 0, 1800, atlas().setPeel)
+      await h.wait(700)
+    },
+    title: { en: 'Go in, layer by layer', uz: 'Qatlam-qatlam ichkariga kiring' },
+    text: {
+      en: 'First the vessels come off, then the cortex and the white matter, until only the deep nuclei and the ventricles are left.',
+      uz: 'Avval tomirlar, keyin po‘stloq va oq modda olinadi. Oxirida chuqur yadrolar va qorinchalar qoladi.',
+    },
+    deep: {
+      en: 'For surgeons: the layers taken off can stay as a glass outline, so a deep target keeps its landmarks.',
+      uz: 'Jarrohlar uchun: olingan qatlam shaffof konturda qoladi, chuqurdagi nishon mo‘ljalini yo‘qotmaydi.',
+    },
+  },
+  {
+    id: 'maps',
+    tab: 'atlas',
+    shape: 'flower',
+    enter: () => {
+      plain()
+      setMap(MAPS[0])
+      atlas().setView('lateral')
+    },
+    play: async (h) => {
+      await loaded(h)
+      await h.wait(1200)
+      for (const id of [...MAPS.slice(1), MAPS[0]]) {
+        await click(h, id, () => setMap(id))
+        await loaded(h)
+        await h.wait(700)
+        await drag(h, [0.4, 0.4], [0.6, 0.36], 1500, 0.6)
+        await h.wait(700)
+      }
+    },
+    title: { en: 'Change the map of the cortex', uz: 'Po‘stloq xaritasini almashtiring' },
+    text: {
+      en: 'The same cortex, divided by its cells or by its function. Tap an area for its number, name and role.',
+      uz: 'Bitta po‘stloq, lekin hujayralari yoki vazifasi bo‘yicha turlicha bo‘lingan. Sohani bosing: raqami, nomi va vazifasi chiqadi.',
+    },
+    deep: {
       en: 'For researchers: Julich-Brain, Glasser, Brodmann and other maps in the same MNI space.',
       uz: 'Tadqiqotchilar uchun: Julich-Brain, Glasser, Brodmann va boshqa xaritalar, bitta MNI fazosida.',
     },
   },
   {
     id: 'cut',
+    tab: 'atlas',
     shape: 'arch',
     enter: () => {
       plain()
@@ -199,32 +321,38 @@ export const TOUR: TourScene[] = [
     },
   },
   {
-    id: 'lesion',
-    shape: 'box',
-    enter: () => atlas().setLesson(TOUR_LESION),
-    play: async (h) => {
-      await h.wait(2600)
-      await drag(h, [0.4, 0.4], [0.62, 0.44], 1500, 0.7)
-      await h.wait(900)
-      await h.to('next')
-      h.press(true)
-      await h.wait(140)
-      h.press(false)
-      nextStep()
-      await h.wait(2200)
+    id: 'corridor',
+    tab: 'atlas',
+    shape: 'shield',
+    enter: () => {
+      plain()
+      useCorridor.getState().setRoute('kocher', 'right')
+      useCorridor.getState().setAt(0.05)
+      atlas().setMode('corridor')
     },
-    title: { en: 'Place a lesion, read the signs', uz: 'O‘choq qo‘ying, belgilarini o‘qing' },
+    play: async (h) => {
+      await h.wait(1200)
+      const { setAt } = useCorridor.getState()
+      while (['idle', 'loading'].includes(useCorridor.getState().status)) await h.wait(200)
+      if (useCorridor.getState().status !== 'ready') return h.wait(4000)
+      await slide(h, 'depth-mm', useCorridor.getState().at, 1, 4200, setAt)
+      await h.wait(1600)
+      await slide(h, 'depth-mm', 1, 0.05, 2000, setAt)
+      await h.wait(900)
+    },
+    title: { en: 'Plan a way in', uz: 'Jarrohlik yo‘lini ko‘ring' },
     text: {
-      en: 'A small lesion at the side of the medulla: which tracts does it cut, and what will the patient show? The atlas answers step by step.',
-      uz: 'Uzunchoq miya yonidagi kichik o‘choq qaysi yo‘llarni uzadi, bemorda qanday belgi beradi? Atlas qadam-baqadam javob beradi.',
+      en: 'A ventricular drain goes in from the forehead. Move it deeper and see which tissue it meets, millimetre by millimetre.',
+      uz: 'Qorincha drenaji peshonadan kiritiladi. Uni ichkariga suring: har millimetrda qaysi to‘qimadan o‘tishi ko‘rinadi.',
     },
     deep: {
-      en: 'For neurologists: it also works backwards, from the signs to the level.',
-      uz: 'Nevrologlar uchun: teskarisi ham bor, belgilardan o‘choq joyini topadi.',
+      en: 'For neurosurgeons: angles, MNI coordinates, nearest vessels and stimulation targets (STN, GPi, VIM). For learning only.',
+      uz: 'Neyroxirurglar uchun: burchaklar, MNI koordinatalari, eng yaqin tomirlar va stimulyatsiya nishonlari (STN, GPi, VIM). Faqat o‘rganish uchun.',
     },
   },
   {
     id: 'stroke',
+    tab: 'atlas',
     shape: 'drop',
     enter: () => {
       plain()
@@ -257,7 +385,128 @@ export const TOUR: TourScene[] = [
     },
   },
   {
+    id: 'lesson',
+    tab: 'learn',
+    shape: 'leaf',
+    inset: 0.06,
+    enter: () => {
+      atlas().setLesson(CSF)
+      atlas().setLessonStep(FLOW)
+    },
+    play: async (h) => {
+      await h.wait(3600)
+      await drag(h, [0.4, 0.4], [0.62, 0.36], 1700, 0.8)
+      await h.wait(1600)
+      // From the first step on, as a reader would go.
+      atlas().setLessonStep(0)
+      await h.wait(2600)
+      for (let i = 0; i < 3; i++) {
+        await turnPage(h)
+        await h.wait(2600)
+      }
+      atlas().setLessonStep(FLOW)
+    },
+    land: () => atlas().setLessonStep(0),
+    title: { en: 'Learn with live 3D lessons', uz: 'Jonli 3D darslar bilan o‘rganing' },
+    text: {
+      en: 'See where the cerebrospinal fluid is made, how it flows and where it leaves. At every step the model turns to what the text is about.',
+      uz: 'Likvor qayerda hosil bo‘ladi, qanday oqadi, qayerdan chiqadi? Har qadamda model matnda aytilgan joyga o‘zi buriladi.',
+    },
+    deep: fill(
+      {
+        en: '{n} lessons: a simple comparison for the beginner, numbers and the clinic for the specialist, with sources.',
+        uz: '{n} ta dars: boshlovchiga oddiy o‘xshatish, mutaxassisga raqamlar va klinika, manbalari bilan.',
+      },
+      { n: LESSONS.length },
+    ),
+  },
+  {
+    id: 'plates',
+    tab: 'learn',
+    shape: 'box',
+    // The cut is looked at from above and stands high.
+    lower: () => 0.1,
+    enter: () => {
+      plain()
+      atlas().setTopic('brainstem')
+      setPlate(PLATES[2])
+    },
+    play: async (h) => {
+      await loaded(h)
+      await h.wait(2600)
+      for (const id of PLATES) {
+        await click(h, id, () => setPlate(id))
+        await loaded(h)
+        await h.wait(3000)
+      }
+    },
+    land: () => atlas().openSection(atlas().sectionCut ?? PLATES[2]),
+    title: { en: 'Read real sections of the brain', uz: 'Haqiqiy miya kesimlarini o‘qing' },
+    text: fill(
+      {
+        en: '{n} classic levels. See where each one is cut, then open its numbered scheme. Most also have a stained human brain and MRI of the same place.',
+        uz: '{n} ta klassik daraja. Qayerdan kesilganini ko‘ring va raqamli sxemasini oching. Ko‘pida bo‘yalgan haqiqiy miya va o‘sha joyning MRI tasviri ham bor.',
+      },
+      { n: SECTIONS.length },
+    ),
+    deep: {
+      en: 'For specialists: blood supply, classic syndromes and the long tracts on these levels.',
+      uz: 'Mutaxassislar uchun: qon ta’minoti, klassik sindromlar va uzun yo‘llar shu kesimlarda.',
+    },
+  },
+  {
+    id: 'path',
+    tab: 'learn',
+    shape: 'squircle',
+    inset: 0.08,
+    enter: () => atlas().setLesson('path-cst'),
+    play: async (h) => {
+      await h.wait(4200)
+      await drag(h, [0.36, 0.4], [0.66, 0.42], 1700, 0.8)
+      await h.wait(1400)
+      for (let i = 0; i < 3; i++) {
+        await turnPage(h)
+        await h.wait(2800)
+      }
+      atlas().setLessonStep(0)
+    },
+    land: () => atlas().setLessonStep(0),
+    title: { en: 'Follow a nerve pathway', uz: 'Nerv yo‘li bo‘ylab yuring' },
+    text: {
+      en: 'The command to move runs from the cortex to the spinal cord. See what it passes and where it crosses to the other side.',
+      uz: 'Harakat buyrug‘i po‘stloqdan orqa miyaga boradi. U nimalardan o‘tishini va qayerda qarama-qarshi tomonga kesishishini ko‘ring.',
+    },
+    deep: {
+      en: 'For neurologists: four long tracts (motor, touch, pain, face), traced on the sections as well.',
+      uz: 'Nevrologlar uchun: to‘rtta uzun yo‘l (harakat, sezgi, og‘riq, yuz), kesimlarda ham chizib ko‘rsatiladi.',
+    },
+  },
+  {
+    id: 'lesion',
+    tab: 'learn',
+    shape: 'octagon',
+    inset: 0.05,
+    enter: () => atlas().setLesson(TOUR_LESION),
+    play: async (h) => {
+      await h.wait(2600)
+      await drag(h, [0.4, 0.4], [0.62, 0.44], 1500, 0.7)
+      await h.wait(900)
+      await turnPage(h)
+      await h.wait(2200)
+    },
+    title: { en: 'Place a lesion, read the signs', uz: 'O‘choq qo‘ying, belgilarini o‘qing' },
+    text: {
+      en: 'A small lesion at the side of the medulla: which tracts does it cut, and what will the patient show? The atlas answers step by step.',
+      uz: 'Uzunchoq miya yonidagi kichik o‘choq qaysi yo‘llarni uzadi, bemorda qanday belgi beradi? Atlas qadam-baqadam javob beradi.',
+    },
+    deep: {
+      en: 'For neurologists: it also works backwards, from the signs to the level.',
+      uz: 'Nevrologlar uchun: teskarisi ham bor, belgilardan o‘choq joyini topadi.',
+    },
+  },
+  {
     id: 'quiz',
+    tab: 'learn',
     shape: 'cookie',
     enter: () => {
       plain()
@@ -275,10 +524,10 @@ export const TOUR: TourScene[] = [
       await h.wait(900)
     },
     land: () => atlas().openQuiz(QUIZ.topic),
-    title: { en: 'Learn it, then test yourself', uz: 'O‘rganing, o‘zingizni sinang' },
+    title: { en: 'Test yourself', uz: 'O‘zingizni sinang' },
     text: {
-      en: '3D lessons take you through a topic step by step; the quiz then checks what you remember and explains every answer.',
-      uz: '3D darslar mavzuni qadam-baqadam tushuntiradi. Keyin viktorina bilimingizni tekshiradi va har bir javobni izohlaydi.',
+      en: 'Every topic has its quiz. The right answer lights up on the model and is explained.',
+      uz: 'Har mavzuning o‘z viktorinasi bor. To‘g‘ri javob modelda yonadi va izohlanadi.',
     },
     deep: {
       en: 'Three levels, from student to clinical expert. Mistakes come back for review and can be exported to Anki.',
@@ -325,6 +574,11 @@ export const TOUR: TourScene[] = [
   },
 ]
 
+/** A result of the search, chosen. */
+export function find(id: string) {
+  useDesk.setState({ found: id })
+  show(id)
+}
 export function answer() {
   useDesk.setState({ typed: 1e3, answered: true })
   show(TOUR_ASKED)
@@ -347,4 +601,4 @@ export function nextStep() {
   const n = stepCount()
   s.setLessonStep((s.lesson.step + 1) % Math.max(1, n))
 }
-export const stepCount = () => LESSON_BY_ID.get(TOUR_LESION)?.steps.length ?? 1
+export const stepCount = () => LESSON_BY_ID.get(atlas().lesson?.id ?? '')?.steps.length ?? 1

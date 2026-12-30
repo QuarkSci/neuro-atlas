@@ -1,11 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Check, Languages } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Check, Languages, Search } from 'lucide-react'
 import { contentEntry } from '@/data/content'
 import { LESSON_BY_ID } from '@/data/lessons'
 import { MRI_TEXT } from '@/data/mriVolume'
 import { effect, place as clot, STROKE_TEXT } from '@/data/stroke'
 import { code } from '@/data/l10n'
-import { CONCEPT_BY_ID, PART_BY_ID } from '@/data'
+import { CONCEPT_BY_ID, DEPTH_LEVELS, LAYER_BY_ID, PART_BY_ID } from '@/data'
+import { UNIT } from '@/data/l10n'
+import { resultLeaves, searchAtlas } from '@/data/search'
+import { SECTION_BY_ID } from '@/data/sections'
+import { REAL_SLICES, realSliceUrl } from '@/data/sections/real'
+import { useCorridor } from '@/store/useCorridor'
+import { useTissueName } from '../CorridorPanel'
+import { mainRuns, runAt } from '@/scene/corridor'
 import type { L10n } from '@/data/types'
 import { useL, useT } from '@/i18n'
 import { isOpen } from '@/i18n/invite'
@@ -13,7 +20,7 @@ import { translateQuiz } from '@/i18n/locale'
 import { activeScene } from '@/scene/sceneRef'
 import { useAtlas, type UiLang } from '@/store/useAtlas'
 import { useStroke } from '@/store/useStroke'
-import { answer, ASK, clotAt, cutAt, nextStep, ORDER, pick, setClot, setCut, stepCount, TOUR, TOUR_ASKED, TOUR_LESION, useDesk, type Hand } from './scenes'
+import { answer, ASK, clotAt, cutAt, find, MAPS, nextStep, ORDER, pick, PLATES, setClot, setCut, setMap, setPlate, stepCount, TOUR, TOUR_ASKED, useDesk, type Hand } from './scenes'
 import { inside, mixWin, outline, points, screen, type Win } from './shapes'
 import { useTour } from './useTour'
 import './tour.css'
@@ -42,6 +49,9 @@ const smooth = (k: number) => k * k * k * (k * (k * 6 - 15) + 10)
 const unit = (k: number) => Math.min(1, Math.max(0, k))
 /** Screens of scrolling between two windows. */
 const STEP = 1.15
+const END = TOUR.length - 1
+/** How far past the last window the page has to be pulled for the atlas to open, in the same measure. */
+const PULL = 0.2
 const STOP = Symbol('stop')
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -101,6 +111,156 @@ function Range({ name, label, value, set }: { name: string; label: string; value
       style={{ '--v': unit(value) } as CSSProperties}
       onChange={(e) => set(+e.target.value)}
     />
+  )
+}
+
+function FindControl() {
+  const L = useL()
+  const t = useT()
+  const { query, found } = useDesk()
+  const lang = useAtlas((s) => s.lang)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- L changes with every render, the names with the language
+  const hits = useMemo(() => (query.length > 1 ? searchAtlas(query, L, 3) : []), [query, lang])
+  const picked = found ? CONCEPT_BY_ID.get(found) : undefined
+  return (
+    <div className="tour-control card">
+      <label className="tour-row tour-find" data-tour="find">
+        <Search size={16} />
+        {/* On a touch screen the keyboard would cover the window. */}
+        <input
+          type="text"
+          value={query}
+          readOnly={matchMedia('(pointer: coarse)').matches}
+          placeholder={t.searchPlaceholder}
+          aria-label={t.searchPlaceholder}
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(e) => useDesk.setState({ query: e.target.value, found: null })}
+        />
+      </label>
+      {picked ? (
+        <div className="tour-answer last">
+          <span>
+            <Check size={13} /> {L(picked.name)}
+          </span>
+          <p>{L(contentEntry(picked.id)?.role)}</p>
+        </div>
+      ) : (
+        hits.length > 0 && (
+          <div className="tour-hits">
+            {hits.map((h, i) => (
+              <button
+                key={h.id}
+                data-tour={i ? undefined : 'hit'}
+                onClick={() => (h.kind === 'concept' ? find(h.id) : useAtlas.getState().selectParts(resultLeaves(h), { kind: 'part', id: h.id }))}
+              >
+                {L(h.name)}
+              </button>
+            ))}
+          </div>
+        )
+      )}
+    </div>
+  )
+}
+
+function DepthControl() {
+  const L = useL()
+  const t = useT()
+  const peel = useAtlas((s) => s.peel)
+  const last = DEPTH_LEVELS.length - 1
+  return (
+    <div className="tour-control">
+      <Range name="depth" label={t.peel} value={peel} set={useAtlas.getState().setPeel} />
+      <span className="tour-name">{L(DEPTH_LEVELS[Math.round(peel * last)].name)}</span>
+    </div>
+  )
+}
+
+function MapsControl() {
+  const L = useL()
+  const layers = useAtlas((s) => s.layers)
+  return (
+    <div className="tour-control bare">
+      <div className="tour-seg" role="group">
+        {MAPS.map((m) => (
+          <button key={m} data-tour={m} aria-pressed={layers.includes(m)} onClick={() => setMap(m)}>
+            {L(LAYER_BY_ID.get(m)!.name).replace(/ .*/, '')}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function CorridorControl() {
+  const L = useL()
+  const t = useT()
+  const { path, at, status, setAt } = useCorridor()
+  const { name } = useTissueName()
+  const runs = useMemo(() => (path ? mainRuns(path) : []), [path])
+  const depth = path ? at * path.length : 0
+  return (
+    <div className="tour-control">
+      {path ? (
+        <>
+          <Range name="depth-mm" label={t.corridor} value={at} set={setAt} />
+          <b>
+            {Math.round(depth)} {L(UNIT.mm)}
+          </b>
+          <span className="tour-name">{name(runAt(runs, depth).id)}</span>
+        </>
+      ) : (
+        <span>{status === 'failed' || status === 'miss' ? '—' : t.coLoading}</span>
+      )}
+    </div>
+  )
+}
+
+function PlatesControl() {
+  const L = useL()
+  const cut = useAtlas((s) => s.sectionCut) ?? PLATES[2]
+  const section = SECTION_BY_ID.get(cut)
+  const real = REAL_SLICES[cut]
+  if (!section || !real) return null
+  return (
+    <div className="tour-control card plates">
+      <figure>
+        <img src={realSliceUrl(real)} alt="" />
+        <figcaption>BigBrain, CC BY-NC-SA 4.0</figcaption>
+      </figure>
+      <div>
+        <strong>{L(section.title)}</strong>
+        <div className="tour-seg" role="group">
+          {PLATES.map((id) => (
+            <button key={id} data-tour={id} aria-pressed={id === cut} onClick={() => setPlate(id)}>
+              {SECTION_BY_ID.get(id)!.code}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function LessonControl() {
+  const L = useL()
+  const t = useT()
+  const lesson = useAtlas((s) => s.lesson)
+  const step = lesson && LESSON_BY_ID.get(lesson.id)?.steps[lesson.step]
+  if (!lesson || !step) return null
+  return (
+    <div className="tour-control wide" aria-label={t.tabLearn}>
+      <b>
+        {lesson.step + 1}/{stepCount()}
+      </b>
+      <span key={lesson.id + lesson.step} className="tour-step">
+        {L(step.title)}
+      </span>
+      <button data-tour="next" onClick={nextStep} aria-label={L(TX.next)}>
+        <ArrowRight size={16} />
+      </button>
+    </div>
   )
 }
 
@@ -219,7 +379,6 @@ function TourStage() {
   const progress = useAtlas((s) => s.progress)
   const error = useAtlas((s) => s.error)
   const explode = useAtlas((s) => s.explode)
-  const lesson = useAtlas((s) => s.lesson)
   const hovered = useAtlas((s) => s.hovered)
   const end = useTour((s) => s.end)
   const page = useRef<HTMLDivElement>(null)
@@ -276,6 +435,9 @@ function TourStage() {
       })
       staged = ''
     }
+    /** The page rests at its end: only a new push goes on into the atlas, not the swing of the one that came here. */
+    let resting = false
+    let pushed = 0
     const place = () => el.scrollTop / (el.clientHeight * STEP)
 
     // ── The demonstration ───────────────────────────────────────────
@@ -365,9 +527,19 @@ function TourStage() {
         el.scrollTop = mix(sail.from, sail.to, sail.t * sail.t * (3 - 2 * sail.t))
         if (sail.t >= 1) sail = null
       }
-      const p = Math.min(slots.length - 1, Math.max(0, place()))
+      let raw = place()
+      if (raw < END - 0.05) resting = false
+      else if (!resting && !sail && t - pushed > 220) resting = true
+      if (raw > END && !resting) {
+        el.scrollTop = END * el.clientHeight * STEP
+        raw = END
+      }
+      const over = unit((raw - END) / PULL)
+      if (over === 1) open.current(true)
+      const p = Math.min(END, Math.max(0, raw))
       const i = Math.min(slots.length - 2, Math.floor(p))
       win = mixWin(slots[i], slots[i + 1], smooth(unit((p - i - 0.12) / 0.76)))
+      if (over && !leaving) win = mixWin(win, screen(), over * 0.3)
       if (leaving) {
         full = Math.min(1, full + dt / (still ? 0.01 : 0.85))
         win = mixWin(win, screen(), smooth(full))
@@ -395,16 +567,19 @@ function TourStage() {
           const want = c ? Math.max(0, win.y + win.h - c.top + 8) : 0
           if (Math.abs(want - foot) > 6) foot = want
         }
-        const down = (TOUR[Math.round(p)].lower?.() ?? 0) * win.h
+        const down = (TOUR[Math.max(0, now)].lower?.() ?? 0) * win.h
         low = Math.abs(down - low) < 0.5 ? down : low + (down - low) * (1 - Math.exp(-7 * dt))
-        const key = `${low.toFixed(1)}|${win.x.toFixed(1)}|${win.y.toFixed(1)}|${win.w.toFixed(1)}|${win.h.toFixed(1)}|${foot}`
+        const key = `${now}|${low.toFixed(1)}|${win.x.toFixed(1)}|${win.y.toFixed(1)}|${win.w.toFixed(1)}|${win.h.toFixed(1)}|${foot}`
         if (key !== staged) {
           staged = key
-          brain.setStage({ left: win.x, right: innerWidth - win.x - win.w, top: win.y + low, bottom: innerHeight - win.y - win.h + foot - low })
+          const side = (TOUR[Math.max(0, now)].inset ?? 0) * win.w * (innerWidth < 768 ? 1.7 : 1)
+          brain.setStage({ left: win.x + side, right: innerWidth - win.x - win.w + side, top: win.y + side + low, bottom: innerHeight - win.y - win.h + foot + side - low })
         }
       }
       const near = Math.round(p)
-      if (near !== now && !leaving) {
+      // On the way to a far window the ones between are not set up.
+      const passing = sail && near !== Math.round(sail.to / (el.clientHeight * STEP))
+      if (near !== now && !leaving && !passing) {
         const begun = now >= 0
         now = near
         setAt(near)
@@ -447,6 +622,7 @@ function TourStage() {
       e.preventDefault()
       e.stopPropagation()
       sail = null
+      pushed = performance.now()
       if (!e.ctrlKey && !leaving) el.scrollTop += e.deltaY * (e.deltaMode ? 16 : 1)
     }
     const letGo = () => (sail = null)
@@ -454,12 +630,13 @@ function TourStage() {
     let touching = false
     let from = 0
     const rest = () => {
+      if (!resting) pushed = performance.now()
       clearTimeout(settle)
       settle = window.setTimeout(() => {
         if (touching || leaving || sail) return
         const p = place()
         const home = Math.round(from)
-        const goal = Math.min(TOUR.length - 1, Math.max(0, Math.abs(p - home) > 0.12 && Math.abs(p - home) < 1 ? home + Math.sign(p - home) : Math.round(p)))
+        const goal = Math.min(END, Math.max(0, Math.abs(p - home) > 0.12 && Math.abs(p - home) < 1 ? home + Math.sign(p - home) : Math.round(p)))
         from = goal
         if (Math.abs(p - goal) > 0.004) goTo.current(goal)
       }, 150)
@@ -474,10 +651,11 @@ function TourStage() {
       const d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]
       if (!d || e.target instanceof HTMLInputElement) return
       e.preventDefault()
-      goTo.current(Math.min(TOUR.length - 1, Math.max(0, now + d)))
+      goTo.current(Math.max(0, now + d))
     }
 
     goTo.current = (i) => {
+      if (i > END) return open.current(true)
       from = i
       const to = i * el.clientHeight * STEP
       if (still) el.scrollTop = to
@@ -543,7 +721,6 @@ function TourStage() {
     }
   }, [end])
 
-  const step = lesson && LESSON_BY_ID.get(TOUR_LESION)?.steps[lesson.step]
   const part = useMemo(() => (hovered ? PART_BY_ID.get(hovered) : undefined), [hovered])
   const id = TOUR[at].id
 
@@ -558,6 +735,7 @@ function TourStage() {
             <section key={s.id} className={`tour-scene ${s.id} ${s.shape} ${i % 2 ? 'flip' : ''} ${i === at ? 'here' : i < at ? 'past' : ''}`} inert={i !== at}>
               <div className="tour-slot" />
               <div className="tour-text">
+                {s.tab && <span className="tour-tab">{s.tab === 'learn' ? t.tabLearn : t.tabAtlas}</span>}
                 <h2 key={lang}>
                   <Words text={L(s.title)} />
                 </h2>
@@ -570,7 +748,7 @@ function TourStage() {
             </section>
           ))}
         </div>
-        <div style={{ height: `${(TOUR.length - 1) * STEP * 100}dvh` }} />
+        <div style={{ height: `${(TOUR.length - 1) * STEP * 100 + 45}dvh` }} />
       </div>
       <div className={`tour-top ${opening ? 'leaving' : ''} ${taken ? 'taken' : ''} ${ready ? 'ready' : ''}`} ref={top}>
         <svg className="tour-line" aria-hidden="true">
@@ -585,7 +763,7 @@ function TourStage() {
           {ready && id === 'apart' && (
             <label className="tour-control">
               <span>{L(TX.whole)}</span>
-              <Range name="explode" label={L(TOUR[1].title)} value={explode} set={useAtlas.getState().setExplode} />
+              <Range name="explode" label={L(TOUR[at].title)} value={explode} set={useAtlas.getState().setExplode} />
               <span>{L(TX.apart)}</span>
             </label>
           )}
@@ -593,23 +771,16 @@ function TourStage() {
           {ready && id === 'stroke' && <StrokeControl />}
           {ready && id === 'quiz' && <QuizControl />}
           {ready && id === 'ai' && <AskControl />}
-          {ready && id === 'lesion' && step && (
-            <div className="tour-control wide">
-              <b>
-                {lesson.step + 1}/{stepCount()}
-              </b>
-              <span key={lesson.step} className="tour-step">
-                {L(step.title)}
-              </span>
-              <button data-tour="next" onClick={nextStep} aria-label={L(TX.next)}>
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          )}
+          {ready && (id === 'lesson' || id === 'path' || id === 'lesion') && <LessonControl />}
+          {ready && id === 'find' && <FindControl />}
+          {ready && id === 'depth' && <DepthControl />}
+          {ready && id === 'maps' && <MapsControl />}
+          {ready && id === 'corridor' && <CorridorControl />}
+          {ready && id === 'plates' && <PlatesControl />}
         </div>
         <Pointer name="Quark" className="demo" />
         <Pointer name="You" className="you">
-          <small>{part && id !== 'lesion' && id !== 'stroke' ? L(part.name) : L(TX.tap)}</small>
+          <small>{part && id !== 'lesion' && id !== 'lesson' && id !== 'path' && id !== 'stroke' && id !== 'corridor' ? L(part.name) : L(TX.tap)}</small>
         </Pointer>
         <header className="tour-head">
           <strong>
@@ -634,11 +805,9 @@ function TourStage() {
             <button key={s.id} aria-label={L(s.title)} aria-current={i === at} onClick={() => goTo.current(i)} />
           ))}
         </nav>
-        {at < TOUR.length - 1 && (
-          <button className="tour-down" onClick={() => goTo.current(at + 1)}>
-            <ArrowDown size={16} /> {L(TX.scroll)}
-          </button>
-        )}
+        <button className="tour-down" onClick={() => goTo.current(at + 1)}>
+          <ArrowDown size={16} /> {L(TX.scroll)}
+        </button>
       </div>
     </>
   )

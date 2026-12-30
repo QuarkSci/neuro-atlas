@@ -2018,3 +2018,12 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Safari:** SVG ichidagi filtr chizilmaydi (soya `svg` elementida); qutidan chiqib turgan panel iz qoldiradi (`will-change` bilan alohida qatlam).
 - **Tekshiruv:** `NA_URL=… scripts/or-lock.sh node scripts/shot-tour.mjs <papka> desktop|phone uz|en|ru|kaa`; iPad simulyatorida Safari.
 - **Qoldi:** haqiqiy telefonda sinalmagan; qoraqalpoqcha matnni til biladigan odam ko'rmagan; ruschani mutaxassis ko'rmagan. O'choq bo'limida kadr tezligi yo'lda 30 atrofida (dars modeli almashayotganda).
+
+## TOUR-2 — tanishuv atlasning hamma qismidan (2026-12-30, `quark/tour`)
+
+- **Sabab (foydalanuvchi):** TOUR-1 da O'rganish qismidan deyarli hech narsa yo'q edi. Endi 14 bo'lim. Atlas: qidiruv, qismlar, qatlamlar, po'stloq xaritalari, kesim va MRI, jarrohlik yo'lagi, insult. O'rganish: likvor darsi, kesim plastinkalari, kortikospinal yo'l, o'choq, viktorina. Oxirida AI. Sarlavha ustida bo'lim nomi (Atlas yoki O'rganish) turadi.
+- **Shakllar:** har bo'limniki boshqa, 14 ta (`shapes.ts`).
+- **Oxiri:** "Pastga" oxirgi oynada ham bor, bosilsa atlas ochiladi; yana surilsa ham (`PULL`). Oxirgi oynaga olib kelgan surishning o'zi atlasni ochib yubormaydi, sahifa avval to'xtashi kerak (`resting`).
+- **Qidiruv haqiqiy:** odam o'zi yozib topishi mumkin; sensorli ekranda klaviatura oynani yopmasligi uchun faqat ko'rsatiladi.
+- **Uzoq bo'limga sakraganda** oradagilar yuklanmaydi (`passing`).
+- **Sinov:** `shot-tour.mjs` bo'limlarni uchta brauzerga bo'ladi, shuning uchun undagi kadr tezligi band kompyuterniki.

@@ -42,21 +42,24 @@
 .tour-scene.flip { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 .tour-scene.flip .tour-slot { order: 0; }
 .tour-slot { order: 1; justify-self: center; width: 100%; height: min(72dvh, 680px); }
-.tour-scene:is(.circle, .drop, .cookie, .hexagon) .tour-slot { width: auto; height: auto; aspect-ratio: 1; inline-size: min(100%, 74dvh); }
+.tour-scene:is(.circle, .drop, .cookie, .hexagon, .clover, .flower, .leaf, .octagon) .tour-slot { width: auto; height: auto; aspect-ratio: 1; inline-size: min(100%, 74dvh); }
 .tour-scene.hexagon .tour-slot { aspect-ratio: 1.12; inline-size: min(100%, 78dvh); }
-.tour-scene.arch .tour-slot { inline-size: min(100%, 72dvh); }
+.tour-scene:is(.arch, .shield) .tour-slot { inline-size: min(100%, 72dvh); }
+.tour-scene.squircle .tour-slot { inline-size: min(100%, 76dvh); }
+.tour-scene.pill .tour-slot { height: min(62dvh, 560px); }
 
 .tour-text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; max-width: 520px; }
+.tour-tab { margin-bottom: -10px; font-size: 13px; font-weight: 600; color: var(--quark); }
 .tour-text h2 { margin: 0; font-family: 'Source Serif 4 Variable', Georgia, serif; font-optical-sizing: auto; font-weight: 340; font-size: clamp(38px, 5.2vw, 78px); line-height: 1.02; letter-spacing: -0.032em; text-wrap: balance; color: var(--foreground); }
 .tour-text h2 span { display: inline-block; white-space: pre; opacity: 0; filter: blur(14px); transform: translateY(0.42em); transition: opacity 0.35s, filter 0.35s, transform 0.35s; }
-.tour-text p, .tour-open { opacity: 0; transform: translateY(16px); transition: opacity 0.3s, transform 0.3s; }
+.tour-text p, .tour-tab, .tour-open { opacity: 0; transform: translateY(16px); transition: opacity 0.3s, transform 0.3s; }
 .tour-text p { margin: 0; font-size: 17px; line-height: 1.55; color: color-mix(in oklab, var(--ink) 74%, transparent); }
 .tour-text .tour-deep { font-size: 14.5px; padding-left: 14px; border-left: 2px solid color-mix(in oklab, var(--quark) 60%, transparent); }
 .tour-open { --quark: #0f766e; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 20px; border-radius: 999px; font-size: 15px; font-weight: 550; color: #fff; background: #0f766e; }
 .tour-open:hover { background: #115e59; }
 .tour-scene.past .tour-text h2 span { transform: translateY(-0.35em); }
 .tour-scene.here .tour-text h2 span { opacity: 1; filter: none; transform: none; transition: opacity 0.8s, filter 0.9s, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(0.12s + var(--i) * 0.09s); }
-.tour-scene.here .tour-text :is(p, .tour-open) { opacity: 1; transform: none; transition: opacity 0.7s 0.55s, transform 0.8s 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tour-scene.here .tour-text :is(p, .tour-tab, .tour-open) { opacity: 1; transform: none; transition: opacity 0.7s 0.55s, transform 0.8s 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .tour-scene.here .tour-text .tour-open { transition: opacity 0.7s 0.75s, transform 0.8s 0.75s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.15s; }
 
 .tour-top { --quark: #0f766e; --you: #1d4ed8; position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
@@ -74,7 +77,23 @@
 .tour-wait b { font-variant-numeric: tabular-nums; color: var(--foreground); }
 .tour-control { display: flex; align-items: center; gap: 12px; margin-bottom: -20px; height: 44px; padding: 0 16px; max-width: calc(100% - 32px); border-radius: 999px; font-size: 13px; color: var(--foreground); background: color-mix(in oklab, var(--popover) 96%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 9%, transparent), 0 8px 24px color-mix(in oklab, #1d2a44 20%, transparent); animation: tour-in 0.5s 0.3s both; }
 .tour-control.wide { padding-right: 6px; }
+.tour-control.bare { padding: 0 5px; }
+.tour-control.bare .tour-seg { margin: 0; padding: 0; background: none; }
+.tour-control.bare .tour-seg button { height: 34px; padding: 0 16px; }
+.tour-name { min-width: 11em; font-weight: 550; }
+.tour-find { color: var(--fa-muted); }
+.tour-find input { min-width: 0; height: 26px; border: 0; outline: none; background: none; font-size: 15px; color: var(--foreground); }
+.tour-hits { display: grid; gap: 4px; }
+.tour-control .tour-hits button { display: block; width: 100%; height: auto; padding: 7px 11px; border-radius: 11px; font-size: 13.5px; text-align: left; color: var(--foreground); background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.tour-control .tour-hits button:first-child { color: #fff; background: #0f766e; }
 .tour-control.card { flex-direction: column; align-items: stretch; gap: 9px; width: min(440px, 100%); max-width: 100%; height: auto; padding: 12px 14px; border-radius: 22px; }
+.tour-control.plates { flex-direction: row; align-items: center; gap: 14px; }
+.tour-control.plates figure { flex: none; width: 42%; margin: 0; }
+.tour-control.plates img { display: block; width: 100%; height: 104px; object-fit: contain; border-radius: 10px; background: #fff; }
+.tour-control.plates figcaption { margin-top: 3px; font-size: 10px; color: var(--fa-muted); }
+.tour-control.plates > div { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.tour-control.plates .tour-seg { margin: 0; }
+.tour-control.plates strong { font-size: 13px; }
 .tour-control p { margin: 0; font-size: 13px; line-height: 1.4; }
 .tour-control strong { font-size: 14px; line-height: 1.35; font-weight: 600; }
 .tour-row { display: flex; align-items: center; gap: 12px; }
@@ -91,15 +110,16 @@
 .tour-control .tour-options button.wrong { color: #fff; background: #b42335; }
 .tour-control .tour-options button.dim { opacity: 0.5; }
 .tour-answer { display: grid; gap: 5px; padding-bottom: 9px; border-bottom: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); animation: tour-in 0.5s both; }
+.tour-answer.last { padding-bottom: 0; border-bottom: 0; }
 .tour-answer span { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--quark); }
 .tour-control.chat button:disabled { opacity: 0.4; }
 .typing::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: var(--quark); }
 .tour-control > b { font-variant-numeric: tabular-nums; color: var(--quark); }
 .tour-control button { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #fff; background: #0f766e; }
 .tour-step { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: tour-in 0.4s both; }
-.tour-control input { appearance: none; width: clamp(110px, 17vw, 230px); height: 22px; margin: 0; background: linear-gradient(var(--quark), var(--quark)) 11px 50% / calc(var(--v) * (100% - 22px)) 4px no-repeat, linear-gradient(color-mix(in oklab, var(--ink) 18%, transparent) 0 0) 50% / calc(100% - 22px) 4px no-repeat; }
-.tour-control input::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px color-mix(in oklab, #000 32%, transparent); }
-.tour-control input::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px color-mix(in oklab, #000 32%, transparent); }
+.tour-control input[type='range'] { appearance: none; width: clamp(110px, 17vw, 230px); height: 22px; margin: 0; background: linear-gradient(var(--quark), var(--quark)) 11px 50% / calc(var(--v) * (100% - 22px)) 4px no-repeat, linear-gradient(color-mix(in oklab, var(--ink) 18%, transparent) 0 0) 50% / calc(100% - 22px) 4px no-repeat; }
+.tour-control input[type='range']::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px color-mix(in oklab, #000 32%, transparent); }
+.tour-control input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px color-mix(in oklab, #000 32%, transparent); }
 
 .tour-pointer { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
 .tour-top.ready .demo { opacity: 1; }
@@ -145,7 +165,8 @@
 @media (max-width: 767px) {
   .tour-scene, .tour-scene.flip { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); align-items: start; gap: 22px; padding: 72px 20px 56px; }
   .tour-slot, .tour-scene.flip .tour-slot { order: 0; height: 45dvh; }
-  .tour-scene:is(.circle, .drop, .cookie, .hexagon, .arch) .tour-slot { inline-size: min(100%, 45dvh); }
+  .tour-scene:is(.circle, .drop, .cookie, .hexagon, .arch, .clover, .flower, .leaf, .octagon, .shield) .tour-slot { inline-size: min(100%, 45dvh); }
+  .tour-scene.pill .tour-slot { height: 40dvh; }
   .tour-scene:not(.hold) .tour-text { padding-top: 16px; }
   .tour-text { gap: 12px; }
   .tour-text h2 { font-size: clamp(32px, 9.6vw, 44px); }
@@ -162,3 +183,9 @@
 @media (prefers-reduced-motion: reduce) {
   .tour *, .tour-top * { transition-duration: 0.01s !important; transition-delay: 0s !important; animation: none !important; }
 }
+/* The level's name is said in the controls. */
+.studio.touring .section-marker span { display: none; }
+.tour-control > b { white-space: nowrap; }
+@media (max-width: 767px) { .tour-name { min-width: 8em; } }
+/* The window is small: names whole rather than cut short. */
+@media (max-width: 767px) { .studio.touring .lesson-label { max-width: 200px; padding: 3px 7px; font-size: 9.5px; } }
