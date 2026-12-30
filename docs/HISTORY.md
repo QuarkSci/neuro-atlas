@@ -2027,3 +2027,11 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Qidiruv haqiqiy:** odam o'zi yozib topishi mumkin; sensorli ekranda klaviatura oynani yopmasligi uchun faqat ko'rsatiladi.
 - **Uzoq bo'limga sakraganda** oradagilar yuklanmaydi (`passing`).
 - **Sinov:** `shot-tour.mjs` bo'limlarni uchta brauzerga bo'ladi, shuning uchun undagi kadr tezligi band kompyuterniki.
+
+## NET-1 — yuklash foizda qotib qolardi (2026-12-30, `quark/tour`)
+
+- **Belgi:** foydalanuvchining telefonida sayt 19 daqiqadan keyin ham 33% da turgan. Fayllar va server joyida edi.
+- **Sabab:** model ~500 alohida fayldan yig'iladi. So'rovda kutish chegarasi ham, qayta urinish ham yo'q edi: mobil aloqa uzilmasdan jim qolsa, `fetch` abadiy kutadi, 12 ta "ishchi" birin-ketin osiladi. Uzilgan yoki 503 qaytargan fayl esa indamay tashlab ketilardi (modelda teshik).
+- **Tuzatish:** `src/scene/steady.ts` `fetchSteady()`: 6 s (keyin 12, 25, 45 s) davomida bitta ham bayt kelmasa uzib qayta so'raydi; uzilish va 5xx da ham. Faqat 404 kabi javob xato hisoblanadi. Draco dekoderi ham shu orqali olinadi.
+- **Sinov:** siqilgan modellar va nosoz server (50 ta fayl: javobsiz, yarmida to'xtagan, uzilgan, 503). Eski kod 20% da qotdi, yangisi 32 s da ochildi, yo'qolgan qism 0. Sog'lom aloqada ~2 s.
+- **QOLDI:** birinchi ochilish og'ir: ~1 MB asosiy fayl va ~500 so'rov. Modellarni bir nechta to'plamga yig'ish kerak.

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Part } from '@/data/types'
+import { fetchSteady } from './steady'
 
 /**
  * MNI152 is RAS (+X right, +Y anterior, +Z superior); three.js scenes are
@@ -16,14 +17,20 @@ export const MNI_TO_SCENE = new T.Matrix4().set(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0
 const rawMeshBase = (import.meta.env.VITE_MESH_BASE as string | undefined)?.trim()
 export const MESHES_URL = rawMeshBase ? (rawMeshBase.endsWith('/') ? rawMeshBase : `${rawMeshBase}/`) : `${import.meta.env.BASE_URL}meshes/`
 
-let sharedDracoLoader: DRACOLoader | null = null
+let sharedDracoLoader: Promise<DRACOLoader> | null = null
 
-function getDracoLoader(): DRACOLoader {
-  if (!sharedDracoLoader) {
-    sharedDracoLoader = new DRACOLoader()
-    sharedDracoLoader.setDecoderPath(`${import.meta.env.BASE_URL}draco/`)
-  }
-  return sharedDracoLoader
+function getDracoLoader(): Promise<DRACOLoader> {
+  return (sharedDracoLoader ??= (async () => {
+    const path = `${import.meta.env.BASE_URL}draco/`
+    const files = await Promise.all(['draco_wasm_wrapper.js', 'draco_decoder.wasm'].map((f) => fetchSteady(path + f)))
+    const urls = files.map((f) => URL.createObjectURL(new Blob([f])))
+    // The decoder asks for its files by name; it gets the ones already here, so nothing of it is left to the line.
+    const manager = new T.LoadingManager().setURLModifier((u) => (u.endsWith('wrapper.js') ? urls[0] : u.endsWith('.wasm') ? urls[1] : u))
+    return new DRACOLoader(manager).setDecoderPath(path)
+  })().catch((e) => {
+    sharedDracoLoader = null
+    throw e
+  }))
 }
 
 export interface LoadedGeometry {
@@ -38,7 +45,7 @@ export interface LoadedGeometry {
  */
 export async function loadGeometries(parts: Part[], onProgress: (done: number, total: number) => void, concurrency = 12): Promise<LoadedGeometry[]> {
   const loader = new GLTFLoader()
-  loader.setDRACOLoader(getDracoLoader())
+  loader.setDRACOLoader(await getDracoLoader())
   const out: LoadedGeometry[] = []
   let next = 0
   let done = 0
@@ -46,7 +53,7 @@ export async function loadGeometries(parts: Part[], onProgress: (done: number, t
     while (next < parts.length) {
       const part = parts[next++]
       try {
-        const gltf = await loader.loadAsync(MESHES_URL + part.mesh)
+        const gltf = await loader.parseAsync(await fetchSteady(MESHES_URL + part.mesh), '')
         let geometry: T.BufferGeometry | null = null
         gltf.scene.traverse((o) => {
           if (!geometry && o instanceof T.Mesh) geometry = o.geometry as T.BufferGeometry
