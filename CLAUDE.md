@@ -215,7 +215,7 @@ tanlov kapsulasi bosilganda shaffof linzaga aylanib barmoq ortidan sirg'aladi).
     `SideRail`, `SystemsPanel`, gauge, rejim tablari olib tashlandi. `Mode` o'zgarmagan (`explode|peel|learn`).
     Menyular shisha guruhning BOLASI emas, qo'shnisi (ichma-ich shisha sahnani ko'rmaydi).
     Uslublar: `index.css` oxirida "Layout II"; `--free-x`/`--free-r` — panel ochiq bo'lsa markazni suradi.
-  - **UI-2** ✅ yorug' rejim: store `theme` (`dark` standart; "boshqa" menyusida almashtirgich), `<html>`da `dark`
+  - **UI-2** ✅ yorug' rejim: store `theme` (2026-12-30 dan `light` standart; "boshqa" menyusida almashtirgich), `<html>`da `dark`
     sinfi + `data-theme`. CSS: `--ink` (qorada oq, yorug'da to'q) — barcha "N% oq" tuslar endi `var(--ink)`dan;
     tokenlar `index.css` oxirida "Themes" (`:root` = yorug', `.dark` = qora). `.dark` sinfi istalgan elementda
     ishlaydi → qora uchun chizilgan panellar yorug' rejimda "qora orol" bo'lib qoladi: HOZIRCHA dars kartasi

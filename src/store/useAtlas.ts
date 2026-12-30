@@ -189,12 +189,14 @@ const applyTheme = (theme: Theme) => {
   if (typeof document === 'undefined') return
   document.documentElement.classList.toggle('dark', theme === 'dark')
   document.documentElement.dataset.theme = theme
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b0e14' : '#e9edf3')
 }
 
+/** Light unless the reader chose dark; index.html reads the same key before the first paint. */
 const initialTheme = (): Theme => {
-  let theme: Theme = 'dark'
+  let theme: Theme = 'light'
   try {
-    if (localStorage.getItem('na:theme') === 'light') theme = 'light'
+    if (localStorage.getItem('na:theme') === 'dark') theme = 'dark'
   } catch {}
   applyTheme(theme)
   return theme

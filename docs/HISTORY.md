@@ -1,4 +1,4 @@
-# Neuro Atlas — to'liq tarix arxivi (2026-11-14 gacha CLAUDE.md)
+# Quark Neuro (avvalgi Neuro Atlas) — to'liq tarix arxivi (2026-11-14 gacha CLAUDE.md)
 
 > Bu fayl avtomatik yuklanmaydi. Qisqa qo'llanma — ildizdagi `CLAUDE.md`.
 > Bu yerdagi "keyingi vazifa" bandlari eskirgan bo'lishi mumkin — CLAUDE.md ustun.
@@ -1997,3 +1997,9 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Tekshiruv:** `check-locale.mjs` har tugma va xabarni, 2016 yil alifbosini tekshiradi. So'z ildizlari darslik matni bilan solishtirildi (bitta xato: bárqulla); darslikda yo'q ildizlar (brauzer, akkaunt, kabi) solishtirilmagan. Shriftda yo'q ǵ `pipeline/tools/geist_gacute.py` bilan yasalgan.
 - **Faqat havola bilan ochiladi:** `quarkneuro.com/?til=qaraqalpaqsha` (`src/i18n/invite.ts`). Boshqalar menyusida avvalgidek "tayyorlanmoqda". Qulf emas, matn ochiq kodda turadi. Hammaga ochish: `LINKS` dan olib tashlash.
 - **Qoldi:** qoraqalpoq tilini biladigan o'quvchi ko'rmagan (jadval: `glossary/review/`, gitignore); shubhali: "oshaq" (o'choq), "qarıq aralıǵı" (pushta), "nerv jolı"; AI'ning qoraqalpoqcha javobi sinalmagan (pullik).
+
+## UI-LIGHT — standart ko'rinish yorug' (2026-12-30, `quark/kaa`)
+
+- **Qaror (foydalanuvchi):** sayt birinchi ochilganda yorug' rejimda. Qorani o'zi tanlagan odamda (`na:theme` = `dark`) qora qoladi, menyudagi almashtirgich o'zgarmagan.
+- **Qayerda:** `initialTheme` (`src/store/useAtlas.ts`), `index.html` (yuklanish ekrani, saqlangan tanlov birinchi chizilishdan oldin o'qiladi, `theme-color`), matnli sahifalar (`scripts/page-shell.mjs`: endi tizim rejimiga emas, shu tanlovga qaraydi).
+- **Nom:** saytda ko'rinadigan "Neuro Atlas" qolmagan. "NeuroAtlas" faqat JSON-LD `alternateName` da, QUARK-1 qarori bo'yicha.
