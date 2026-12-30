@@ -4,6 +4,7 @@ import { putVars } from '@/data/l10n'
 import { reindex } from '@/data/search'
 import type { L10n, Part } from '@/data/types'
 import type { ExtraLang, UiLang } from '@/store/useAtlas'
+import type { RawQuestion } from '@/quiz/engine'
 import type { STRINGS } from './strings'
 
 /**
@@ -17,6 +18,11 @@ export type LocaleStrings = Widen<(typeof STRINGS)['en']>
 
 /** Grammatical gender of a name (plural: 'p'), which the word for its side has to follow. */
 export type Gender = 'm' | 'f' | 'n' | 'p'
+export interface QuizText {
+  q: string
+  options: string[]
+  why: string
+}
 export type ContentText = Partial<Record<'description' | 'role' | 'clinical' | 'expert', string>>
 
 export interface Locale {
@@ -26,6 +32,8 @@ export interface Locale {
   /** Structure names by concept, without a side, in lower case unless a proper name comes first. */
   names: Record<string, [name: string, gender: Gender]>
   content: Record<string, ContentText>
+  /** Questions of one topic by id; a topic is fetched when its quiz is opened. */
+  quiz?: Record<string, () => Promise<Record<string, QuizText>>>
   sided: (name: string, gender: Gender, side: 'left' | 'right') => string
 }
 
@@ -69,6 +77,21 @@ function merge(lang: ExtraLang, loc: Locale) {
     if (!entry) continue
     for (const k of ['description', 'role', 'clinical', 'expert'] as const) if (entry[k] && text[k]) entry[k][lang] = text[k]
   }
+}
+
+/** Put a language's texts onto the questions of a topic. A question without one stays in English. */
+export async function translateQuiz(bank: RawQuestion[], topic: string, lang: UiLang): Promise<RawQuestion[]> {
+  if (!isExtraLang(lang)) return bank
+  const texts = await loaded.get(lang)?.quiz?.[topic]?.()
+  if (!texts) return bank
+  for (const r of bank) {
+    const t = texts[r.id]
+    if (!t) continue
+    r.q[lang] = t.q
+    r.why[lang] = t.why
+    r.options.forEach((o, i) => (o[lang] = t.options[i]))
+  }
+  return bank.slice() // a new list, so the open quiz redraws
 }
 
 export async function loadLocale(lang: ExtraLang): Promise<void> {

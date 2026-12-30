@@ -919,6 +919,9 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .lang-trail { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .lang-trail svg { transition: rotate 0.25s; }
 .lang-trail svg.flip { rotate: 180deg; }
+.lang-trial { display: inline-block; margin-left: 7px; padding: 1px 6px; border: 1px solid var(--fa-line); border-radius: 99px; font-size: 10.5px; font-weight: 500; line-height: 1.35; letter-spacing: 0; color: var(--fa-muted); vertical-align: middle; white-space: nowrap; }
+.lang-note { margin: 2px 12px 8px 38px; max-width: 230px; font-size: 12px; line-height: 1.4; color: var(--fa-muted); }
+.lang-note a { color: var(--fa-accent-ink); }
 .menu-sep { height: 1px; background: var(--fa-line); margin: 5px 12px; }
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 0 6px 0 12px; }
 .menu-label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; white-space: nowrap; }

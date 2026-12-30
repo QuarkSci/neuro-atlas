@@ -95,6 +95,8 @@ export const strings: LocaleStrings = {
   language: 'Язык',
   otherLanguages: 'Другие языки',
   langSoon: 'готовится',
+  langTrial: 'тест',
+  langTrialNote: 'Перевод в тестовом режиме. Заметили ошибку? Напишите нам:',
   about: 'Об атласе',
   aboutEyebrow: 'ИСТОЧНИКИ И НАЗНАЧЕНИЕ',
   aboutTitle: 'Мозг, структура за структурой.',

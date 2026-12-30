@@ -7,7 +7,7 @@
  * that differs from glossary/terms.json or has no line in glossary/<lang>-names.json; a text with a part missing.
  * Not errors, only counted: atlas names and texts still without a translation (they read in English). --todo lists them.
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { createServer } from 'vite'
 import { codePhrases, structureTexts } from './locale-texts.mjs'
 
@@ -96,6 +96,21 @@ try {
       if (!entry) bad(`text ${id}: no such entry`)
       else for (const k of parts) if (!!entry[k] !== !!text[k]?.trim()) bad(`text ${id}.${k}: ${entry[k] ? 'missing' : 'has no English original'}`)
     }
+    // Quiz: every question of every topic, with as many options as the original.
+    let asked = 0
+    for (const f of readdirSync('src/data/quiz')) {
+      const texts = (await loc.quiz?.[f.replace('.json', '')]?.()) ?? {}
+      const bank = JSON.parse(readFileSync(`src/data/quiz/${f}`, 'utf8'))
+      for (const r of bank) {
+        const t = texts[r.id]
+        if (!t) bad(`question ${r.id}: missing`)
+        else if (t.options.length !== r.options.length || [t.q, t.why].some((x) => !rule.script.test(x)) || t.options.some((x) => !x.trim()))
+          bad(`question ${r.id}: a part is missing or in English`)
+        else asked++
+      }
+      for (const id of Object.keys(texts)) if (!bank.some((r) => r.id === id)) bad(`question ${id}: no such question`)
+    }
+    console.log(`${lang}: ${asked} quiz questions`)
     const flip = (id) => id.replace(/\b(left|right)\b/g, (m) => (m === 'left' ? 'right' : 'left'))
     const noName = CONCEPTS.filter((c) => !loc.names[c.id] && !loc.names[flip(c.id)])
     const noText = CONCEPTS.filter((c) => contentEntry(c.id) && !loc.content[c.id])

@@ -30,6 +30,8 @@ const SCREENS = {
     'plate-level': run(() => document.querySelectorAll('.sv-tabs [role="tab"]')[1]?.click()),
     'plate-lesion': run(() => document.querySelectorAll('.sv-tabs [role="tab"]')[2]?.click()),
     quiz: run(() => (__atlas.getState().openSection(null), __atlas.getState().openQuiz('brainstem'))),
+    'quiz-question': run(() => document.querySelector('.qz-primary')?.click()),
+    'quiz-answer': run(() => document.querySelector('.qz-opt')?.click()),
   },
   clinic: {
     stroke: run(() => __atlas.getState().setMode('stroke')),

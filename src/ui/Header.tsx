@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { LEAF_PARTS } from '@/data'
 import { useT } from '@/i18n'
+import { isExtraLang } from '@/i18n/locale'
 import { useAtlas, type ExtraLang } from '@/store/useAtlas'
 import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
@@ -41,6 +42,17 @@ const OTHER_LANGS: { id?: ExtraLang; name: string }[] = [{ id: 'ru', name: 'Ру
 
 const BASES: ColorBasis[] = ['structure', 'system', 'lobe', 'supply']
 
+/** A small mark beside the wordmark while the site is read in a language that is still on trial. */
+export function TrialMark() {
+  const t = useT()
+  const lang = useAtlas((s) => s.lang)
+  return isExtraLang(lang) ? (
+    <small className="lang-trial" title={t.langTrialNote}>
+      {t.langTrial}
+    </small>
+  ) : null
+}
+
 /** Wordmark in the top-left corner while the sidebar (which carries its own) is closed. */
 export function Identity() {
   const t = useT()
@@ -55,6 +67,7 @@ export function Identity() {
       <div className="identity-text">
         <h1>
           <QuarkWordmark />
+          <TrialMark />
         </h1>
         <div className="identity-meta">
           {t.title} <span>·</span> {t.metaPieces(LEAF_PARTS.length)}
@@ -385,9 +398,14 @@ export function ViewGroup() {
               >
                 <span className="menu-check">{id === lang && <Check size={15} />}</span>
                 {name}
-                {!id && <small className="menu-trail">{t.langSoon}</small>}
+                <small className={id ? 'lang-trial' : 'menu-trail'}>{id ? t.langTrial : t.langSoon}</small>
               </button>
             ))}
+            {isExtraLang(lang) && (
+              <p className="lang-note">
+                {t.langTrialNote} <a href="mailto:contact@quarkneuro.com">contact@quarkneuro.com</a>
+              </p>
+            )}
           </div>
         )}
         <div className="menu-sep" />

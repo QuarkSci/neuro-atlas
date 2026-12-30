@@ -1,6 +1,7 @@
 import type { Gender, Locale } from '../locale'
 import { content, names } from './content'
 import { phrases } from './phrases'
+import { quiz } from './quiz'
 import { strings } from './strings'
 
 const SIDE: Record<'left' | 'right', Record<Gender, string>> = {
@@ -14,6 +15,7 @@ const ru: Locale = {
   phrases,
   names,
   content,
+  quiz,
   sided: (name, gender, side) => (/^[a-z]/.test(name) ? `${name} (${side === 'left' ? 'слева' : 'справа'})` : `${SIDE[side][gender]} ${name}`),
 }
 export default ru

@@ -6,6 +6,7 @@ import { SECTION_BY_ID, STRUCTURE_BY_ID } from '@/data/sections'
 import { TOPIC_BY_ID } from '@/data/topics'
 import type { L10n } from '@/data/types'
 import { useL } from '@/i18n'
+import { translateQuiz } from '@/i18n/locale'
 import { downloadAnki, type AnkiCard } from '@/quiz/anki'
 import {
   LEVELS,
@@ -98,6 +99,7 @@ type Phase = 'setup' | 'ask' | 'done'
 
 function Quiz({ topicId, open, onGone }: { topicId: string; open: boolean; onGone: () => void }) {
   const l = useL()
+  const lang = useAtlas((s) => s.lang)
   const { openQuiz, openSection, selectParts } = useAtlas()
   const topic = TOPIC_BY_ID.get(topicId)
   const [bank, setBank] = useState<RawQuestion[] | null>(null)
@@ -115,11 +117,13 @@ function Quiz({ topicId, open, onGone }: { topicId: string; open: boolean; onGon
 
   useEffect(() => {
     let live = true
-    loadBank(topicId).then((b) => live && setBank(b))
+    loadBank(topicId)
+      .then((b) => translateQuiz(b, topicId, lang).catch(() => b))
+      .then((b) => live && setBank(b))
     return () => {
       live = false
     }
-  }, [topicId])
+  }, [topicId, lang])
 
   const prog = useMemo(() => (bank ? progress(bank, stats) : null), [bank, stats])
   const levelCount = useCallback((lv: Level | 'all') => (bank ?? []).filter((q) => lv === 'all' || q.level === lv).length, [bank])

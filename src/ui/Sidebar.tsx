@@ -13,6 +13,7 @@ import { swatch, systemColors } from '@/data/colours'
 import { ColourKey, useColorLook } from './ColourKey'
 import { useAtlas } from '@/store/useAtlas'
 import { QuarkMark, QuarkWordmark } from './Brand'
+import { TrialMark } from './Header'
 import { useLens } from './useLens'
 import { MorphPanel } from './MorphPanel'
 
@@ -198,7 +199,10 @@ export function Sidebar() {
           <QuarkMark size={27} />
         </button>
         <div className="side-brand">
-          <QuarkWordmark />
+          <div>
+            <QuarkWordmark />
+            <TrialMark />
+          </div>
           <span>
             {t.title} · {t.metaPieces(LEAF_PARTS.length)}
           </span>

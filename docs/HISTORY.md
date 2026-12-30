@@ -1979,4 +1979,12 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Mutaxassis jadvali:** `node scripts/locale-texts.mjs /tmp/texts.json ru`, so'ng `python3 scripts/specialist_table.py /tmp/texts.json ru glossary/review/quark-neuro-ru.xlsx` (gitignore). Birinchi varaq: 174 ta shubhali nom.
 - **Tekshiruv:** `check-locale.mjs` endi koddagi har bir ibora, kesim lug'ati va insult gaplarini ham talab qiladi; `shot-lang.mjs <papka> ru <ekran> study|clinic` dars, kesim, insult, AI oynalarini oladi.
 - **TNA jadvali ishlatilmadi:** CC BY-ND.
-- **Qoldi:** mutaxassis ko'rmagan, shuning uchun saytga chiqmaydi; AI'ning ruscha javobi sinalmagan (pullik).
+- **Qoldi:** mutaxassis ko'rmagan; AI'ning ruscha javobi sinalmagan (pullik).
+
+## LANG-4 — ruscha versiya saytda, "sinov" belgisi bilan (2026-12-30, `quark/ru-beta`)
+
+- **Topildi:** LANG-3 "to'liq" deyilgan edi, lekin viktorinaning 200 savoli o'girilmagan, tekshiruv ham buni ko'rmagan. Endi savollar `src/i18n/ru/quiz/<mavzu>.json` da (id bo'yicha: savol, 4 variant, izoh), mavzu ochilganda yuklanadi (`translateQuiz`, `src/i18n/locale.ts`). `check-locale.mjs` har savolni talab qiladi.
+- **Sinov belgisi:** qo'shimcha til tanlanganda logo yonida va menyuda kichik "sinov" belgisi (`TrialMark`), menyuda xato haqida yozish uchun contact@quarkneuro.com. Foydalanuvchi qarori: mutaxassis ko'rmasdan, sinov sifatida chiqadi.
+- **Solishtirish:** 4205 juft matnda raqam, chap/o'ng, old/orqa inglizchasi bilan avtomatik solishtirildi; bitta rod xatosi tuzatildi (верхний мозговой парус).
+- **Qaraqalpaqsha:** menyuda "tayyorlanmoqda". Namunasi (316 yozuvdan 140 tasi) `quark-rename` worktree'ida, commit qilinmagan.
+- **Google:** ruscha sahifalar yaratilmaydi, sitemap 29 manzilligicha.
