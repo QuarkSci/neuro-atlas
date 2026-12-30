@@ -226,7 +226,8 @@ function PlatesControl() {
   return (
     <div className="tour-control card plates">
       <figure>
-        <img src={realSliceUrl(real)} alt="" />
+        {/* A new element for each level: the last picture must not stand under the next one's name while that loads. */}
+        <img key={cut} src={realSliceUrl(real)} alt="" />
         <figcaption>BigBrain, CC BY-NC-SA 4.0</figcaption>
       </figure>
       <div>
