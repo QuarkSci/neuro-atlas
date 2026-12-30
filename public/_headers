@@ -1,0 +1,10 @@
+# Read by Cloudflare Pages; other hosts ignore it. Names in these two folders change with their content.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/packs/*
+  Cache-Control: public, max-age=31536000, immutable
+# The temporary address is not for search engines: the site's own is quarkneuro.com.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
