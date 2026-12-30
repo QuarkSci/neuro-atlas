@@ -8,6 +8,7 @@ import type { LayerId, SystemId } from '@/data/types'
 import type { ColorBasis, ColorMode } from '@/data/colours'
 import { ALL_SYSTEM_IDS, LAYER_BY_ID } from '@/data'
 import { isExtraLang, loadLocale } from '@/i18n/locale'
+import { linkLang } from '@/i18n/invite'
 
 /** The languages every string in the code is written in. */
 export type Lang = 'en' | 'uz'
@@ -175,6 +176,7 @@ export interface AtlasState {
 let langAsked: UiLang | undefined
 
 const initialLang = (): UiLang => {
+  if (linkLang) return linkLang
   try {
     const saved = localStorage.getItem('na:lang')
     if (saved === 'uz' || saved === 'en' || isExtraLang(saved)) return saved

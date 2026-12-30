@@ -11,7 +11,8 @@ import puppeteer from 'puppeteer-core'
 
 const [dir = 'shots', lang = 'ru', only, more] = process.argv.slice(2)
 const NAME = { ru: 'Русский', kaa: 'Qaraqalpaqsha' }[lang]
-const url = process.env.NA_URL ?? 'http://localhost:3019/'
+// Karakalpak opens only from its link (src/i18n/invite.ts).
+const url = (process.env.NA_URL ?? 'http://localhost:3019/') + (lang === 'kaa' ? '?til=qaraqalpaqsha' : '')
 mkdirSync(dir, { recursive: true })
 const SIZES = { desktop: [1280, 800], tablet: [820, 1180], phone: [390, 844] }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))

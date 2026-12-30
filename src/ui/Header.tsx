@@ -23,6 +23,7 @@ import {
 import { LEAF_PARTS } from '@/data'
 import { useT } from '@/i18n'
 import { isExtraLang } from '@/i18n/locale'
+import { isOpen } from '@/i18n/invite'
 import { useAtlas, type ExtraLang, pagesRoot } from '@/store/useAtlas'
 import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
@@ -37,8 +38,8 @@ import { useEscape } from '@/ui/useEscape'
 import { isLowPhone, isPhone, usePhone, useSheet } from './phone'
 import { setSnap } from './SheetGrip'
 
-/** Languages behind the "Other languages" row; one without an id is not ready yet. */
-const OTHER_LANGS: { id?: ExtraLang; name: string }[] = [
+/** Languages behind the "Other languages" row; one that is not open to this reader is shown as in preparation. */
+const OTHER_LANGS: { id: ExtraLang; name: string }[] = [
   { id: 'ru', name: 'Русский' },
   { id: 'kaa', name: 'Qaraqalpaqsha' },
 ]
@@ -390,18 +391,10 @@ export function ViewGroup() {
         {langs && (
           <div id="other-languages" role="group" aria-label={t.otherLanguages}>
             {OTHER_LANGS.map(({ id, name }) => (
-              <button
-                key={name}
-                role="menuitemradio"
-                aria-checked={id === lang}
-                lang={id ?? 'kaa'}
-                className="menu-item lang-item"
-                disabled={!id}
-                onClick={() => id && setLang(id)}
-              >
+              <button key={name} role="menuitemradio" aria-checked={id === lang} lang={id} className="menu-item lang-item" disabled={!isOpen(id)} onClick={() => setLang(id)}>
                 <span className="menu-check">{id === lang && <Check size={15} />}</span>
                 {name}
-                <small className={id ? 'lang-trial' : 'menu-trail'}>{id ? t.langTrial : t.langSoon}</small>
+                <small className={isOpen(id) ? 'lang-trial' : 'menu-trail'}>{isOpen(id) ? t.langTrial : t.langSoon}</small>
               </button>
             ))}
             {isExtraLang(lang) && (
