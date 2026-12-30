@@ -2003,3 +2003,5 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Qaror (foydalanuvchi):** sayt birinchi ochilganda yorug' rejimda. Qorani o'zi tanlagan odamda (`na:theme` = `dark`) qora qoladi, menyudagi almashtirgich o'zgarmagan.
 - **Qayerda:** `initialTheme` (`src/store/useAtlas.ts`), `index.html` (yuklanish ekrani, saqlangan tanlov birinchi chizilishdan oldin o'qiladi, `theme-color`), matnli sahifalar (`scripts/page-shell.mjs`: endi tizim rejimiga emas, shu tanlovga qaraydi).
 - **Nom:** saytda ko'rinadigan "Neuro Atlas" qolmagan. "NeuroAtlas" faqat JSON-LD `alternateName` da, QUARK-1 qarori bo'yicha.
+- **Rasmlar:** tuzilma sahifalaridagi 24 ta rasm yorug' fonda (`scripts/render-structures.mjs`). Kadr qora fonda o'lchanadi, rasm yorug'da olinadi; miyacha va uzunchoq miyaga faqat rasmda shisha tusi beriladi. `og.jpg` hali qora.
+- **Qoldi:** atlasning o'zida yorug' rejimda shaffof miya ichidagi miyacha va uzunchoq miya oqish (`ShellGhost`, `src/scene/outline.ts`).
