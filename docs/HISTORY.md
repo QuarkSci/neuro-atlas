@@ -1986,5 +1986,13 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Topildi:** LANG-3 "to'liq" deyilgan edi, lekin viktorinaning 200 savoli o'girilmagan, tekshiruv ham buni ko'rmagan. Endi savollar `src/i18n/ru/quiz/<mavzu>.json` da (id bo'yicha: savol, 4 variant, izoh), mavzu ochilganda yuklanadi (`translateQuiz`, `src/i18n/locale.ts`). `check-locale.mjs` har savolni talab qiladi.
 - **Sinov belgisi:** qo'shimcha til tanlanganda logo yonida va menyuda kichik "sinov" belgisi (`TrialMark`), menyuda xato haqida yozish uchun contact@quarkneuro.com. Foydalanuvchi qarori: mutaxassis ko'rmasdan, sinov sifatida chiqadi.
 - **Solishtirish:** 4205 juft matnda raqam, chap/o'ng, old/orqa inglizchasi bilan avtomatik solishtirildi; bitta rod xatosi tuzatildi (верхний мозговой парус).
-- **Qaraqalpaqsha:** menyuda "tayyorlanmoqda". Namunasi (316 yozuvdan 140 tasi) `quark-rename` worktree'ida, commit qilinmagan.
+- **Qaraqalpaqsha:** shu bosqichda menyuda "tayyorlanmoqda" edi, keyingisi LANG-5.
 - **Google:** ruscha sahifalar yaratilmaydi, sitemap 29 manzilligicha.
+
+## LANG-5 — qoraqalpoqcha interfeys (2026-12-30, `quark/kaa`)
+
+- **Nima:** hamma tugma, menyu va xabar qoraqalpoqcha (318 interfeys yozuvi, 463 ibora: AI paneli, MRT, insult, shikastlanish, viktorina tugmalari), 22 tuzilma nomi, 5 tuzilma matni. Menyuda "sinov" belgisi bilan.
+- **Qolgani o'zbekcha ko'rinadi:** dars, kesim, sindrom, viktorina savollari, qolgan nomlar (`uzbekRest`, `src/i18n/locale.ts`). Yig'ma gapning bitta bo'lagi o'girilmagan bo'lsa, gap butunlay o'zbekcha chiqadi, ikki til aralashmaydi.
+- **Nega to'liq emas:** rasmiy darslikda (2019) mayda tuzilmalar nomi yo'q, o'ylab topilgan atama saytga tushmasligi kerak.
+- **Tekshiruv:** `check-locale.mjs` har tugma va xabarni, 2016 yil alifbosini tekshiradi. So'z ildizlari darslik matni bilan solishtirildi (bitta xato: bárqulla); darslikda yo'q ildizlar (brauzer, akkaunt, kabi) solishtirilmagan. Shriftda yo'q ǵ `pipeline/tools/geist_gacute.py` bilan yasalgan.
+- **Qoldi:** qoraqalpoq tilini biladigan o'quvchi ko'rmagan (jadval: `glossary/review/`, gitignore); shubhali: "oshaq" (o'choq), "qarıq aralıǵı" (pushta), "nerv jolı"; AI'ning qoraqalpoqcha javobi sinalmagan (pullik).

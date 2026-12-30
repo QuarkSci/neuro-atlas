@@ -10,7 +10,7 @@ import { mkdirSync } from 'node:fs'
 import puppeteer from 'puppeteer-core'
 
 const [dir = 'shots', lang = 'ru', only, more] = process.argv.slice(2)
-const NAME = { ru: 'Русский' }[lang]
+const NAME = { ru: 'Русский', kaa: 'Qaraqalpaqsha' }[lang]
 const url = process.env.NA_URL ?? 'http://localhost:3019/'
 mkdirSync(dir, { recursive: true })
 const SIZES = { desktop: [1280, 800], tablet: [820, 1180], phone: [390, 844] }
@@ -125,8 +125,13 @@ try {
     await wait(1200)
     await page.evaluate(() => document.fonts.ready)
     // Without the site's own font the widths below would mean nothing.
-    if (!(await page.evaluate(() => [...document.fonts].some((f) => f.family.includes('Geist') && f.unicodeRange.includes('U+301') && f.status === 'loaded'))))
-      (bad++, console.error(size, 'Geist Cyrillic did not load'))
+    if (
+      !(await page.evaluate(
+        (r) => [...document.fonts].some((f) => f.family.includes('Geist') && f.unicodeRange.includes(r) && f.status === 'loaded'),
+        lang === 'kaa' ? 'U+1F4' : 'U+301',
+      ))
+    )
+      (bad++, console.error(size, 'Geist did not load the letters of this language'))
     if ((await page.evaluate(() => document.documentElement.lang)) !== lang) (bad++, console.error(size, 'language lost after a reload'))
     await shot('home')
     for (const id of size === 'desktop' ? ['precentral-gyrus', 'thalamus', 'amygdala', 'putamen', 'cerebellum'] : ['thalamus']) {

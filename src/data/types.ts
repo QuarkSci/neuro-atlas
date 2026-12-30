@@ -8,6 +8,7 @@ export interface L10n {
   uz?: string
   la?: string
   ru?: string
+  kaa?: string
   /** What the text was put together from (data/l10n.ts), for the languages kept outside the code. */
   parts?: (L10n | string)[]
   vars?: Record<string, string | number>

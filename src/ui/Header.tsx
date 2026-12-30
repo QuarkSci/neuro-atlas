@@ -23,7 +23,7 @@ import {
 import { LEAF_PARTS } from '@/data'
 import { useT } from '@/i18n'
 import { isExtraLang } from '@/i18n/locale'
-import { useAtlas, type ExtraLang } from '@/store/useAtlas'
+import { useAtlas, type ExtraLang, pagesRoot } from '@/store/useAtlas'
 import { QuarkMark, QuarkWordmark } from './Brand'
 import { useLens } from './useLens'
 import { Switch } from '@/components/ui/switch'
@@ -38,7 +38,10 @@ import { isLowPhone, isPhone, usePhone, useSheet } from './phone'
 import { setSnap } from './SheetGrip'
 
 /** Languages behind the "Other languages" row; one without an id is not ready yet. */
-const OTHER_LANGS: { id?: ExtraLang; name: string }[] = [{ id: 'ru', name: 'Русский' }, { name: 'Qaraqalpaqsha' }]
+const OTHER_LANGS: { id?: ExtraLang; name: string }[] = [
+  { id: 'ru', name: 'Русский' },
+  { id: 'kaa', name: 'Qaraqalpaqsha' },
+]
 
 const BASES: ColorBasis[] = ['structure', 'system', 'lobe', 'supply']
 
@@ -421,7 +424,7 @@ export function ViewGroup() {
           {t.about}
           <Info size={16} className="menu-trail" />
         </button>
-        <a role="menuitem" className="menu-item" href={lang === 'uz' ? '/uz/privacy/' : '/privacy/'} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>
+        <a role="menuitem" className="menu-item" href={`${pagesRoot(lang)}/privacy/`} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>
           <span className="menu-check" />
           {t.privacy}
           <ShieldCheck size={16} className="menu-trail" />

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 import { LAYERS } from '@/data'
 import { useT } from '@/i18n'
-import { useAtlas } from '@/store/useAtlas'
+import { useAtlas, pagesRoot } from '@/store/useAtlas'
 import { QuarkSciSeal } from './Brand'
 import { pressedSide } from './morph'
 import { MorphDialog } from './MorphPanel'
@@ -32,10 +32,10 @@ export function About() {
       <div className="about-copy">
         <p>{t.aboutBody1}</p>
         <p>{t.aboutBody2}</p>
-        <a href={lang === 'uz' ? '/uz/structures/' : '/structures/'}>
+        <a href={`${pagesRoot(lang)}/structures/`}>
           {t.textPages} <ArrowUpRight size={14} />
         </a>
-        <a href={lang === 'uz' ? '/uz/privacy/' : '/privacy/'}>
+        <a href={`${pagesRoot(lang)}/privacy/`}>
           {t.privacy} <ArrowUpRight size={14} />
         </a>
         <h3>{t.aboutSources}</h3>

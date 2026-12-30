@@ -9,7 +9,7 @@ import { MODELS, TIERS, modelOf, questionCost, tierOf, type Tier } from '@/ai/at
 import { left, questionsLeft, type Quota } from '@/ai/atlas/server'
 import { REAL } from '@/ai/atlas/provider'
 import { useAI } from '@/ai/useAI'
-import { useAtlas } from '@/store/useAtlas'
+import { useAtlas, pagesRoot } from '@/store/useAtlas'
 import { MorphPanel } from './MorphPanel'
 import { useEscape } from '@/ui/useEscape'
 
@@ -103,7 +103,7 @@ export function PrivacyLink() {
   const t = useT()
   const lang = useAtlas((s) => s.lang)
   return (
-    <a className="ai-privacy" href={lang === 'uz' ? '/uz/privacy/' : '/privacy/'} target="_blank" rel="noreferrer">
+    <a className="ai-privacy" href={`${pagesRoot(lang)}/privacy/`} target="_blank" rel="noreferrer">
       {t.privacy}
     </a>
   )
@@ -167,7 +167,9 @@ export function BrainLimit() {
 /** When the day turns, in the reader's own clock. */
 function useResetTime(quota: Quota | null) {
   const lang = useAtlas((s) => s.lang)
-  return quota ? new Date(quota.resetAt).toLocaleTimeString({ uz: 'uz-Latn-UZ', en: 'en-GB', ru: 'ru-RU' }[lang], { hour: '2-digit', minute: '2-digit', hour12: false }) : ''
+  return quota
+    ? new Date(quota.resetAt).toLocaleTimeString({ uz: 'uz-Latn-UZ', en: 'en-GB', ru: 'ru-RU', kaa: 'uz-Latn-UZ' }[lang], { hour: '2-digit', minute: '2-digit', hour12: false })
+    : ''
 }
 
 function Resets({ quota }: { quota: Quota }) {

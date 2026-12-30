@@ -11,7 +11,11 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { createServer } from 'vite'
 import { codePhrases, structureTexts } from './locale-texts.mjs'
 
-const LANGS = { ru: { script: /[а-яё]/i, glossary: 'ru' } }
+const LANGS = {
+  ru: { script: /[а-яё]/i, glossary: 'ru' },
+  // Latin script, so English cannot be told by its letters. sample: the lessons, plates and quiz are not translated yet (they read in Uzbek): counted, not an error.
+  kaa: { script: /./, letters: /^[^A-Za-zÀ-ɏ]*(?:[A-Za-záǵıńóúÁǴÍŃÓÚ][^A-Za-zÀ-ɏ]*)*$/, sample: true },
+}
 /** Interface strings that are the same in every language. */
 const SAME = new Set([])
 
@@ -53,6 +57,7 @@ try {
     const loc = (await load(`/src/i18n/${lang}/index.ts`)).default
     const bad = (m) => errors.push(`${lang}: ${m}`)
     let strings = 0
+    let english = 0
     const compare = (en, tr, path) => {
       if (typeof en === 'object') {
         for (const k of new Set([...Object.keys(en), ...Object.keys(tr ?? {})])) {
@@ -67,26 +72,37 @@ try {
       if (typeof en !== typeof tr) return bad(`${name}: ${tr === undefined ? 'missing' : 'text and function mixed up'}`)
       if (!said?.trim()) bad(`${name}: empty`)
       else if (!SAME.has(name) && !rule.script.test(said)) bad(`${name}: still in English? "${said}"`)
+      else if (rule.letters && said !== en && !rule.letters.test(said.replace('Jülich', ''))) bad(`${name}: a letter outside the alphabet in "${said}"`)
+      if (rule.sample && said === (typeof en === 'function' ? en(/^(showOnly|show|lsWrong|supplyShared|coAt)$/.test(name) ? 'x' : 3) : en)) english++
     }
     compare(STRINGS.en, loc.strings, '')
 
-    const composed = JSON.parse(readFileSync(`src/i18n/${lang}/phrases/composed.json`, 'utf8'))
+    const composed = rule.sample ? {} : JSON.parse(readFileSync(`src/i18n/${lang}/phrases/composed.json`, 'utf8'))
+    // Every button and message of the app has to be there even in a sample: the same list as in Russian.
+    if (rule.sample)
+      for (const g of ['ui', 'ai'])
+        for (const en of Object.keys(JSON.parse(readFileSync(`src/i18n/ru/phrases/${g}.json`, 'utf8')))) if (!(en in loc.phrases)) bad(`label "${en}": missing`)
     for (const [en, tr] of Object.entries(loc.phrases)) {
       if (!needed.has(en) && !(en in composed)) bad(`phrase "${en}": no such text in the code`)
       if (!tr.trim()) bad(`phrase "${en}": empty`)
       else if (!rule.script.test(tr) && !ALIKE.has(en)) bad(`phrase "${en}": still in English? "${tr}"`)
+      if (rule.letters && !rule.letters.test(tr)) bad(`phrase "${en}": a letter outside the alphabet in "${tr}"`)
       const vars = (x) => (x.match(/\{\w+\}/g) ?? []).sort().join()
       if (vars(en) !== vars(tr)) bad(`phrase "${en}": {placeholders} differ`)
     }
-    for (const [en, from] of needed) if (!(en in loc.phrases) && !ALIKE.has(en)) bad(`phrase "${en}" (${from}): missing`)
+    if (!rule.sample) for (const [en, from] of needed) if (!(en in loc.phrases) && !ALIKE.has(en)) bad(`phrase "${en}" (${from}): missing`)
     const sources = JSON.parse(readFileSync(`glossary/${lang}-names.json`, 'utf8'))
+    if (rule.sample)
+      console.log(`${lang}: a sample, ${english} interface strings and ${[...needed.keys()].filter((en) => !(en in loc.phrases)).length} phrases still in English or Uzbek`)
     const terms = new Map(glossary.map((t) => [t.id, t[rule.glossary]]))
     for (const [id, [name, gender]] of Object.entries(loc.names)) {
       if (!concepts.has(id)) bad(`name ${id}: no such structure`)
       if (!/^[mfnp]$/.test(gender)) bad(`name ${id}: gender "${gender}"`)
       const from = sources[id]?.from
       if (!from) bad(`name ${id}: not in glossary/${lang}-names.json, so nobody knows where it comes from`)
-      else if ((from === 'none') === rule.script.test(name) && !/planum polare/.test(name))
+      else if (rule.sample && !{ book: sources[id].page, wiki: sources[id].title, built: sources[id].note, none: true }[from]) bad(`name ${id}: its source is not named`)
+      else if (sources[id].kaa && sources[id].kaa !== name) bad(`name ${id}: "${name}", its source has "${sources[id].kaa}"`)
+      else if (!rule.sample && (from === 'none') === rule.script.test(name) && !/planum polare/.test(name))
         bad(`name ${id}: "${name}": a name without a source stays in Latin, one with a source does not`)
       else if (from === 'terms' && terms.get(id) !== name) bad(`name ${id}: "${name}", glossary has "${terms.get(id)}"`)
     }
@@ -98,7 +114,7 @@ try {
     }
     // Quiz: every question of every topic, with as many options as the original.
     let asked = 0
-    for (const f of readdirSync('src/data/quiz')) {
+    for (const f of rule.sample ? [] : readdirSync('src/data/quiz')) {
       const texts = (await loc.quiz?.[f.replace('.json', '')]?.()) ?? {}
       const bank = JSON.parse(readFileSync(`src/data/quiz/${f}`, 'utf8'))
       for (const r of bank) {

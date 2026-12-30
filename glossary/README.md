@@ -6,10 +6,12 @@ Tarjima shu lug'atdagi nomlar bilan yoziladi. `terms.json` da 34 ta asosiy atama
 `ru-names.json`: atlasdagi qolgan har bir ruscha nom qayerdan olingani. `ifaa` (TA98 kodi va jadvaldagi yozuv), `wiki` (nom uchragan maqola),
 `web` (bitta maqola), `built` (manbali so'zlardan tuzilgan), `map` (atlas sohasining kodi va tavsifi), `none` (manba yo'q: saytda lotincha, taklif `suggested` da).
 
+`kaa-names.json`: qoraqalpoqcha nomlar manbasi: `book` (rasmiy darslik, 2019, beti bilan), `wiki`, `built`, `none`.
+
 ## Qoidalar
 
 - **Ruscha nom faqat manbadan.** Ikkala manbada ham topilmasa `ru` bo'sh qoladi, lotinchasi ko'rsatiladi, `note` ga sababi yoziladi.
-- **`checkedBy` bo'sh = mutaxassis ko'rmagan.** Ikki manbada borligi tekshirilgan degani emas. Mutaxassis ko'rmagan til saytga chiqmaydi.
+- **`checkedBy` bo'sh = mutaxassis ko'rmagan.** Ikki manbada borligi tekshirilgan degani emas. Mutaxassis ko'rmagan til saytda faqat "sinov" belgisi bilan turadi (2026-12-30).
 - **Lotincha nom yetarli emas:** bir nom ikki tuzilmada uchraydi (nucleus arcuatus gipotalamusda ham, uzunchoq miyada ham bor). Shuning uchun har atama TA98 kodi bilan bog'lanadi.
 - `la` va `uz` atlasdagi (`src/data/content/`) nomga aynan teng.
 

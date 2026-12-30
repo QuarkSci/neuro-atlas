@@ -12,9 +12,11 @@ import { isExtraLang, loadLocale } from '@/i18n/locale'
 /** The languages every string in the code is written in. */
 export type Lang = 'en' | 'uz'
 /** Languages kept in their own files and fetched when chosen (src/i18n/locale.ts). */
-export type ExtraLang = 'ru'
+export type ExtraLang = 'ru' | 'kaa'
 export type UiLang = Lang | ExtraLang
 
+/** The text pages exist in English and Uzbek; Karakalpak readers get the Uzbek ones. */
+export const pagesRoot = (l: UiLang) => (l === 'uz' || l === 'kaa' ? '/uz' : '')
 /** For the parts that exist only in English and Uzbek (the surgery simulator): anything else reads English. */
 export const baseLang = (l: UiLang): Lang => (l === 'uz' ? 'uz' : 'en')
 export type Theme = 'dark' | 'light'

@@ -198,7 +198,9 @@ function systemPrompt() {
       ? 'Answer in Uzbek (Latin script) unless the user writes in another language; keep Latin anatomical terms in parentheses where useful.'
       : lang === 'ru'
         ? 'Answer in Russian unless the user writes in another language; use standard Russian anatomical terms and add the Latin term in parentheses where useful.'
-        : 'Answer in English unless the user writes in another language.',
+        : lang === 'kaa'
+          ? 'Answer in Karakalpak (Latin alphabet of 2016: á ǵ ı ń ó ú) unless the user writes in another language; it is not Uzbek or Kazakh. Where you do not know the Karakalpak anatomical term, give the Latin one.'
+          : 'Answer in English unless the user writes in another language.',
     'Be concise and precise. Use short paragraphs, lists and **bold** key terms (Markdown). If you are not sure, say so instead of guessing; do not invent references.',
     'This is education, not medical advice: do not diagnose or treat real patients, and remind the user to keep patient data out of the chat if they share any.',
     'You can drive the app with tools: select structures in 3D, open cross-section plates, place lesions and read the simulator, trace tracts, open lessons, turn the view. Use them when the user asks to show, open, place or find something, or when one or two actions make your explanation clearly better — not for every answer. Never invent ids: get them from find_structure or open_plate. After acting, say briefly what is now on screen and explain the result (e.g. why those signs appear).',

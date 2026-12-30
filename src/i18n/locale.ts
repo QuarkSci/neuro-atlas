@@ -10,7 +10,7 @@ import type { STRINGS } from './strings'
 /**
  * Languages beyond English and Uzbek. Each lives in its own folder and is
  * fetched only when a reader picks it, so nobody else downloads it. A text
- * with no translation yet reads in English.
+ * with no translation yet reads in English (in Uzbek for a language with uzbekRest).
  */
 
 type Widen<T> = T extends string ? string : T extends (...a: infer A) => string ? (...a: A) => string : { [K in keyof T]: Widen<T[K]> }
@@ -35,26 +35,38 @@ export interface Locale {
   /** Questions of one topic by id; a topic is fetched when its quiz is opened. */
   quiz?: Record<string, () => Promise<Record<string, QuizText>>>
   sided: (name: string, gender: Gender, side: 'left' | 'right') => string
+  /** What is not translated yet reads in Uzbek, which its readers know, instead of English. */
+  uzbekRest?: boolean
+  /** Small letters, where the language has its own pairs. */
+  lower?: (s: string) => string
 }
 
 const LOADERS: Record<ExtraLang, () => Promise<{ default: Locale }>> = {
   ru: () => import('./ru'),
+  kaa: () => import('./kaa'),
 }
 const loaded = new Map<ExtraLang, Locale>()
 
 export const isExtraLang = (l: string | null | undefined): l is ExtraLang => !!l && Object.hasOwn(LOADERS, l)
 export const localeStrings = (l: ExtraLang) => loaded.get(l)?.strings
 
+/** Its own words for a text, if the language has them. */
+const own = (text: L10n, lang: ExtraLang) => text[lang] ?? loaded.get(lang)?.phrases[text.en]
+const whole = (text: L10n, lang: ExtraLang): boolean => (text.parts ? text.parts.every((p) => typeof p === 'string' || whole(p, lang)) : own(text, lang) !== undefined)
+
 export function inLang(text: L10n, lang: UiLang): string {
+  // A sentence with a piece missing is shown in Uzbek as a whole, not in two languages mixed.
+  if (isExtraLang(lang) && loaded.get(lang)?.uzbekRest && !whole(text, lang)) return text.uz ?? text.en
   if (text.parts && isExtraLang(lang)) {
     const s = text.parts.map((p) => (typeof p === 'string' ? p : inLang(p, lang))).join('')
     const filled = text.vars ? putVars(s, text.vars) : s
-    return text.lower ? filled.toLowerCase() : filled
+    return text.lower ? (loaded.get(lang)?.lower ?? ((x: string) => x.toLowerCase()))(filled) : filled
   }
-  return text[lang] ?? (isExtraLang(lang) ? loaded.get(lang)?.phrases[text.en] : undefined) ?? text.en
+  return (isExtraLang(lang) ? own(text, lang) : text[lang]) ?? text.en
 }
 
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+/** The capital of the dotless ı (Karakalpak) is Í. */
+const capital = (s: string) => (s.charAt(0) === 'ı' ? 'Í' : s.charAt(0).toUpperCase()) + s.slice(1)
 const otherSide = (concept: string) => concept.replace(/\b(left|right)\b/g, (m) => (m === 'left' ? 'right' : 'left'))
 
 /** Write a language's names and texts onto the catalogue, next to the English ones. */

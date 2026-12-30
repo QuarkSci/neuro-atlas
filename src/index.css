@@ -3,6 +3,18 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+/* Ǵ ǵ of Karakalpak, which Geist lacks (pipeline/tools/geist_gacute.py). */
+@font-face {
+  font-family: 'Geist Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./assets/fonts/geist-gacute.woff2) format('woff2-variations');
+  unicode-range: U+01F4-01F5;
+}
+/* Browsers write the capital of ı as I; in Karakalpak it is Í, so nothing is turned into capitals there. */
+html:lang(kaa) * { text-transform: none !important; }
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

@@ -15,6 +15,7 @@ export const normalise = (s: string) =>
     .replace(/o'/g, 'o')
     .replace(/g'/g, 'g')
     .replace(/ё/g, 'е')
+    .replace(/[áǵıíńóú]/g, (c) => 'agiinou'['áǵıíńóú'.indexOf(c)]) // Karakalpak, typed without its accents
     .replace(/[^a-zа-я0-9\s-]/g, ' ')
     .trim()
 
@@ -24,7 +25,7 @@ interface Indexed {
   primary: string[]
 }
 
-const names = (n: L10n) => [n.en, n.uz ?? '', n.la ?? '', n.ru ?? ''].filter(Boolean)
+const names = (n: L10n) => [n.en, n.uz ?? '', n.la ?? '', n.ru ?? '', n.kaa ?? ''].filter(Boolean)
 
 function buildIndex(): Indexed[] {
   const out: Indexed[] = []
