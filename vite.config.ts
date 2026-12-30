@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { meshPacks } from './scripts/mesh-packs.mjs'
 
 const src = path.resolve(import.meta.dirname, './src')
 
@@ -46,7 +47,7 @@ export default defineConfig({
   // GitHub Pages serves the site under /<repo>/; the deploy workflow sets
   // this, local dev and any root-hosted deploy stay at '/'.
   base: process.env.VITE_BASE ?? '/',
-  plugins: [react(), tailwindcss(), devPrivacy, ...(publicSite ? [dropSimulatorFiles] : [])],
+  plugins: [react(), tailwindcss(), devPrivacy, meshPacks(), ...(publicSite ? [dropSimulatorFiles] : [])],
   resolve: {
     alias: [...(publicSite ? [{ find: '@/ui/simulator', replacement: `${src}/ui/simulator.none.tsx` }] : []), { find: '@', replacement: src }],
   },

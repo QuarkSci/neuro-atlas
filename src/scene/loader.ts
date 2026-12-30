@@ -2,6 +2,7 @@ import * as T from 'three'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Part } from '@/data/types'
+import { fromPacks } from './packs'
 import { fetchSteady } from './steady'
 
 /**
@@ -39,40 +40,46 @@ export interface LoadedGeometry {
 }
 
 /**
- * Fetch every leaf mesh with bounded concurrency, reporting progress as a
+ * Every model asked for, from the packs or else one by one with bounded concurrency, reporting progress as a
  * fraction. A missing file is logged and skipped rather than failing the
  * whole atlas, so a partial mesh set still renders.
  */
 export async function loadGeometries(parts: Part[], onProgress: (done: number, total: number) => void, concurrency = 12): Promise<LoadedGeometry[]> {
   const loader = new GLTFLoader()
-  loader.setDRACOLoader(await getDracoLoader())
+  const decoder = getDracoLoader()
   const out: LoadedGeometry[] = []
-  let next = 0
   let done = 0
+  const read = async (part: Part, glb: ArrayBuffer | Promise<ArrayBuffer>) => {
+    try {
+      loader.setDRACOLoader(await decoder)
+      const gltf = await loader.parseAsync(await glb, '')
+      let geometry: T.BufferGeometry | null = null
+      gltf.scene.traverse((o) => {
+        if (!geometry && o instanceof T.Mesh) geometry = o.geometry as T.BufferGeometry
+      })
+      if (geometry) {
+        const g = geometry as T.BufferGeometry
+        g.applyMatrix4(MNI_TO_SCENE)
+        if (!g.attributes.normal) g.computeVertexNormals()
+        g.computeBoundingBox()
+        g.computeBoundingSphere()
+        out.push({ part, geometry: g })
+      } else console.warn(`No mesh inside ${part.mesh}`)
+    } catch (e) {
+      console.warn(`Could not load ${part.mesh}`, e)
+    }
+    done++
+    onProgress(done, parts.length)
+  }
+  const reading: Promise<void>[] = []
+  const rest = await fromPacks(parts, (part, glb) => reading.push(read(part, glb)))
+  let next = 0
   const worker = async () => {
-    while (next < parts.length) {
-      const part = parts[next++]
-      try {
-        const gltf = await loader.parseAsync(await fetchSteady(MESHES_URL + part.mesh), '')
-        let geometry: T.BufferGeometry | null = null
-        gltf.scene.traverse((o) => {
-          if (!geometry && o instanceof T.Mesh) geometry = o.geometry as T.BufferGeometry
-        })
-        if (geometry) {
-          const g = geometry as T.BufferGeometry
-          g.applyMatrix4(MNI_TO_SCENE)
-          if (!g.attributes.normal) g.computeVertexNormals()
-          g.computeBoundingBox()
-          g.computeBoundingSphere()
-          out.push({ part, geometry: g })
-        } else console.warn(`No mesh inside ${part.mesh}`)
-      } catch (e) {
-        console.warn(`Could not load ${part.mesh}`, e)
-      }
-      done++
-      onProgress(done, parts.length)
+    while (next < rest.length) {
+      const part = rest[next++]
+      await read(part, fetchSteady(MESHES_URL + part.mesh))
     }
   }
-  await Promise.all(Array.from({ length: Math.min(concurrency, parts.length) }, worker))
+  await Promise.all([...reading, decoder, ...Array.from({ length: Math.min(concurrency, rest.length) }, worker)])
   return out
 }

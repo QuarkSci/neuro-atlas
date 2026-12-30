@@ -10,6 +10,7 @@ import { registerSnapshot } from './capture'
 import { setActiveScene } from './sceneRef'
 import { BrainScene, type SceneSnapshot } from './BrainScene'
 import { loadGeometries } from './loader'
+import { comesFirst } from './packs'
 import { linkCorridor } from './corridorLink'
 import { linkStroke } from './strokeLink'
 import { inLang } from '@/i18n/locale'
@@ -65,6 +66,9 @@ const snapshot = (s: AtlasState): SceneSnapshot => ({
 const sectionNamesFor = (lang: UiLang) => Object.fromEntries(SECTIONS.map((s) => [s.id, inLang(s.title, lang)]))
 
 const labelsFor = (lang: UiLang, ids?: Set<string>) => Object.fromEntries(LEAF_PARTS.filter((p) => !ids || ids.has(p.id)).map((p) => [p.id, inLang(p.name, lang)]))
+
+/** Models added to the running scene at a time. */
+const PORTION = 60
 
 /**
  * Mounts the Three.js scene once the gross anatomy is in and streams store
@@ -133,7 +137,24 @@ export function SceneView() {
     el.addEventListener('pointerdown', touchModel, true)
     const initial = store.getState()
     const firstLayers = [...neededLayers(initial)]
-    const firstParts = LEAF_PARTS.filter((p) => firstLayers.includes(p.layer))
+    const wanted = LEAF_PARTS.filter((p) => firstLayers.includes(p.layer))
+    // The atlas opens with the brain itself; its vessels, nerves, skull and covers come in behind it.
+    const firstParts = wanted.filter(comesFirst)
+    const later = wanted.filter((p) => !comesFirst(p))
+    /** Until everything is in, nothing may be measured on the model: a vessel still on its way would be missed. */
+    const complete = async (brain: BrainScene) => {
+      const more = await loadGeometries(later, () => {})
+      // In portions, so that the picture does not stop.
+      for (let i = 0; i < more.length && !cancelled; i += PORTION) {
+        brain.addGeometries(more.slice(i, i + PORTION))
+        brain.setLabelsFor(labelsFor(store.getState().lang, new Set(more.slice(i, i + PORTION).map((g) => g.part.id))))
+        await new Promise((r) => setTimeout(r, 30))
+      }
+      if (cancelled) return
+      const offs = [linkCorridor(brain), linkStroke(brain)]
+      unlink = () => offs.forEach((off) => off())
+      useMri.setState((m) => ({ layers: m.layers + 1 }))
+    }
     loadGeometries(firstParts, progress)
       .then((geometries) => {
         if (cancelled) return
@@ -169,10 +190,9 @@ export function SceneView() {
         scene.setState(snapshot(store.getState()))
         registerSnapshot((max) => scene!.snapshot(max))
         setActiveScene(scene)
-        const offs = [linkCorridor(scene), linkStroke(scene)]
-        unlink = () => offs.forEach((off) => off())
         if (import.meta.env.DEV) (window as unknown as { __scene: BrainScene }).__scene = scene
         setProgress(100)
+        void complete(scene).catch((e) => console.error(e))
         for (const l of neededLayers(store.getState())) void loadLayer(l)
       })
       .catch((e) => {

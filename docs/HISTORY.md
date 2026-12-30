@@ -2035,3 +2035,16 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Tuzatish:** `src/scene/steady.ts` `fetchSteady()`: 6 s (keyin 12, 25, 45 s) davomida bitta ham bayt kelmasa uzib qayta so'raydi; uzilish va 5xx da ham. Faqat 404 kabi javob xato hisoblanadi. Draco dekoderi ham shu orqali olinadi.
 - **Sinov:** siqilgan modellar va nosoz server (50 ta fayl: javobsiz, yarmida to'xtagan, uzilgan, 503). Eski kod 20% da qotdi, yangisi 32 s da ochildi, yo'qolgan qism 0. Sog'lom aloqada ~2 s.
 - **QOLDI:** birinchi ochilish og'ir: ~1 MB asosiy fayl va ~500 so'rov. Modellarni bir nechta to'plamga yig'ish kerak.
+
+## NET-2 — birinchi ochilish 2–3 barobar tez, tanishuv toza atlas bilan yopiladi (2026-12-31, `quark/tour`)
+
+- **Belgi:** foydalanuvchi: "hali ham kechikish juda katta"; tanishuvdan keyin atlas bodomsimon tana tanlangan holda ochilgan.
+- **Sabab 1:** ochilishda 492 ta kichik fayl so'ralardi (6 MB). Har javob ~0.33 s kutadi, 12 tadan: tez internetda ham 14.7 s faqat kutish.
+- **Tuzatish 1:** `scripts/mesh-packs.mjs` (Vite plugini) build paytida modellarni qatlam bo'yicha to'plamga yig'adi (`packs/<nom>-<hash>.bin`, gzip). `gross` ikkiga bo'lingan: `gross-1` miyaning o'zi (2.4 MB, atlas shu bilan ochiladi), `gross-2` tomir, nerv, suyak, pardalar (3.1 MB, orqadan qo'shiladi).
+  - Birinchi to'plam `index.html` dagi kichik skript bilan asosiy fayldan oldin so'raladi (`__firstPack`).
+  - `src/scene/packs.ts`: kelgan sari ochadi, Cache Storage'da saqlaydi (`na-packs`), eski versiyalarni o'chiradi. To'plam yo'q yoki brauzer eski bo'lsa, fayllar avvalgidek bittadan olinadi. Dev'da to'plam yo'q.
+  - `steadyStream()` (`steady.ts`): uzilsa boshidan emas, to'xtagan joyidan davom etadi (Range).
+  - QOIDA: `linkCorridor` va `linkStroke` faqat hamma qism kelgach ulanadi, aks holda yo'lda tomir "yo'q" deb o'lchanardi. `FIRST` ro'yxati `packs.ts` va `mesh-packs.mjs` da bir xil bo'lsin; `check-site.mjs` to'plamlarni bayt darajasida tekshiradi.
+- **Sabab 2:** oxirgi bo'limdagi AI namunasi bodomsimon tanani tanlaydi, "Pastga" esa oynadagi holatni saqlab ochardi. Endi oxiridan toza atlas ochiladi ("Atlasda ochish" tugmasi avvalgidek).
+- **O'lchov** (telefon o'lchami, protsessor 4 barobar sekin, 330 ms kechikish): 6 Mbit/s 22.5 → 7.4 s; 1.5 Mbit/s 45.4 → 23.2 s; ikkinchi kirish 6.7 va 10.5 s. Uzilishli aloqada 492 qismning hammasi keldi.
+- **QOLDI:** asosiy fayl ~1 MB (siqilgan).

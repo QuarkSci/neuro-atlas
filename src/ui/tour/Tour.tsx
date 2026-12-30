@@ -536,7 +536,7 @@ function TourStage() {
         raw = END
       }
       const over = unit((raw - END) / PULL)
-      if (over === 1) open.current(true)
+      if (over === 1) open.current(false)
       const p = Math.min(END, Math.max(0, raw))
       const i = Math.min(slots.length - 2, Math.floor(p))
       win = mixWin(slots[i], slots[i + 1], smooth(unit((p - i - 0.12) / 0.76)))
@@ -656,7 +656,7 @@ function TourStage() {
     }
 
     goTo.current = (i) => {
-      if (i > END) return open.current(true)
+      if (i > END) return open.current(false)
       from = i
       const to = i * el.clientHeight * STEP
       if (still) el.scrollTop = to
@@ -668,7 +668,8 @@ function TourStage() {
       stop()
       clearTimeout(resume)
       setOpening(true)
-      if (!keep) TOUR[0].enter()
+      // The last window's example has a structure chosen: it goes with the introduction, unless its own button was pressed.
+      if (!keep || (!land && now === TOUR.length - 1)) TOUR[0].enter()
       // The model starts for its place among the panels while the window grows; the panels are measured once they are drawn.
       requestAnimationFrame(() => requestAnimationFrame(() => activeScene()?.setStage(null)))
       window.setTimeout(

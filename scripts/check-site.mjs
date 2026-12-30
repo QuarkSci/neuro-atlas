@@ -5,6 +5,7 @@
 // any part of the operating room or the camera features is in the bundle.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { packName, readPack } from './mesh-packs.mjs'
 
 const dist = process.argv[2] ?? 'dist'
 const bad = []
@@ -28,6 +29,26 @@ for (const m of meshes) {
   if (existsSync(p) && readFileSync(p).subarray(0, 4).toString() !== 'glTF') bad.push(`not a model: ${m}`)
 }
 need('meshes/volume/tissue.bin.gz', 100_000)
+
+// The packs the atlas opens from hold every model, byte for byte, each in the pack the app looks in.
+const packed = new Map()
+const packDir = path.join(dist, 'packs')
+for (const f of existsSync(packDir) ? readdirSync(packDir) : [])
+  for (const { mesh, data } of readPack(path.join(packDir, f))) packed.set(mesh, { data, pack: f.replace(/-[0-9a-f]{10}\.bin$/, '') })
+const leaf = (o) => {
+  if (!o || typeof o !== 'object') return
+  if (typeof o.mesh === 'string' && o.layer) {
+    const p = path.join(dist, 'meshes', o.mesh)
+    const got = packed.get(o.mesh)
+    if (!got) bad.push(`not in a pack: ${o.mesh}`)
+    else if (got.pack !== packName(o)) bad.push(`in the wrong pack: ${o.mesh}`)
+    else if (existsSync(p) && !got.data.equals(readFileSync(p))) bad.push(`differs in its pack: ${o.mesh}`)
+  }
+  Object.values(o).forEach(leaf)
+}
+leaf(JSON.parse(readFileSync('src/data/parts.json', 'utf8')))
+for (const f of existsSync(packDir) ? readdirSync(packDir) : [])
+  if (f.startsWith('gross-1-') && !readFileSync(path.join(dist, 'index.html'), 'utf8').includes(f)) bad.push('index.html does not start the first pack')
 
 // Everything tracked in public/ except what is left out on purpose.
 const LEFT_OUT = ['or', 'models', 'meshes']
