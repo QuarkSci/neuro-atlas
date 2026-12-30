@@ -1,4 +1,5 @@
 import data from './phrases/data.json'
+import tour from './phrases/tour.json'
 import ui from './phrases/ui.json'
 
 /**
@@ -7,6 +8,7 @@ import ui from './phrases/ui.json'
  */
 export const phrases: Record<string, string> = {
   ...ui,
+  ...tour,
   ...data,
 
   // Systems

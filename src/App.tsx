@@ -21,12 +21,15 @@ import { SimulatorLayers } from '@/ui/simulator'
 import { keepRoom } from '@/ui/room'
 import { watchKeyboard } from '@/ui/phone'
 import { isExtraLang } from '@/i18n/locale'
+import { Tour } from '@/ui/tour/Tour'
+import { useTour } from '@/ui/tour/useTour'
 import { TextIndex } from '@/ui/TextIndex'
 import { CONCEPT_BY_ID, conceptLeafIds } from '@/data'
 import { completeGoogleLogin, completeOpenRouterLogin, useAI } from '@/ai/useAI'
 
 export default function App() {
   const t = useT()
+  const touring = useTour((s) => s.on)
   const { lang, panel, setPanel, cutaway } = useAtlas()
 
   useEffect(() => {
@@ -36,6 +39,7 @@ export default function App() {
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (useTour.getState().on) return
       const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
       // ⌘/ (Ctrl+/): the AI panel, from anywhere.
       if (e.key === '/' && (e.metaKey || e.ctrlKey)) {
@@ -76,7 +80,7 @@ export default function App() {
   }, [])
 
   return (
-    <main className="studio">
+    <main className={touring ? 'studio touring' : 'studio'}>
       <TextIndex />
       <SceneView />
       <div className="vignette" />
@@ -101,6 +105,7 @@ export default function App() {
       <LessonPanel />
       <AIPanel />
       <SimulatorLayers />
+      <Tour />
     </main>
   )
 }

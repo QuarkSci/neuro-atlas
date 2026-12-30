@@ -5,6 +5,7 @@ import {
   Brain,
   Check,
   ChevronDown,
+  Compass,
   Ellipsis,
   Eye,
   GraduationCap,
@@ -21,7 +22,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { LEAF_PARTS } from '@/data'
-import { useT } from '@/i18n'
+import { useL, useT } from '@/i18n'
 import { isExtraLang } from '@/i18n/locale'
 import { isOpen } from '@/i18n/invite'
 import { useAtlas, type ExtraLang, pagesRoot } from '@/store/useAtlas'
@@ -35,6 +36,7 @@ import type { ColorBasis } from '@/data/colours'
 import { useAI } from '@/ai/useAI'
 import { HandsMenuItem, OrButton } from '@/ui/simulator'
 import { useEscape } from '@/ui/useEscape'
+import { openTour } from './tour/scenes'
 import { isLowPhone, isPhone, usePhone, useSheet } from './phone'
 import { setSnap } from './SheetGrip'
 
@@ -196,6 +198,7 @@ function WideTabs() {
  */
 export function ViewGroup() {
   const t = useT()
+  const l = useL()
   const {
     setView,
     explode,
@@ -416,6 +419,18 @@ export function ViewGroup() {
           <span className="menu-check" />
           {t.about}
           <Info size={16} className="menu-trail" />
+        </button>
+        <button
+          role="menuitem"
+          className="menu-item"
+          onClick={() => {
+            setOpen(null)
+            openTour()
+          }}
+        >
+          <span className="menu-check" />
+          {l({ en: 'Introduction', uz: 'Atlas bilan tanishuv' })}
+          <Compass size={16} className="menu-trail" />
         </button>
         <a role="menuitem" className="menu-item" href={`${pagesRoot(lang)}/privacy/`} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>
           <span className="menu-check" />

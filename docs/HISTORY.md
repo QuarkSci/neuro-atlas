@@ -2005,3 +2005,16 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Nom:** saytda ko'rinadigan "Neuro Atlas" qolmagan. "NeuroAtlas" faqat JSON-LD `alternateName` da, QUARK-1 qarori bo'yicha.
 - **Rasmlar:** tuzilma sahifalaridagi 24 ta rasm yorug' fonda (`scripts/render-structures.mjs`). Kadr qora fonda o'lchanadi, rasm yorug'da olinadi; miyacha va uzunchoq miyaga faqat rasmda shisha tusi beriladi. `og.jpg` hali qora.
 - **Qoldi:** atlasning o'zida yorug' rejimda shaffof miya ichidagi miyacha va uzunchoq miya oqish (`ShellGhost`, `src/scene/outline.ts`).
+
+## TOUR-1 — birinchi kirganda tanishuv (2026-12-30, `quark/tour`)
+
+- **Nima:** saytga birinchi kirgan odam yetti bo'limli tanishuvni ko'radi: aylantirish, qismlarga ajratish, kesim va MRI, o'choq, insult, viktorina, AI yordamchi. "O'tkazib yuborish" darrov atlasga olib o'tadi. Keyingi kirishda chiqmaydi (`na:tour`), tuzilma havolasi bilan kirganda ham. Qayta ochish: "boshqa" menyusi → "Atlas bilan tanishuv" yoki `?tour`.
+- **Oyna ichida haqiqiy atlas:** alohida sahna yo'q. `.scene` sahifa ustiga chiqariladi va `clip-path: polygon()` bilan kesiladi; atlasni ochish = oynaning kengayishi, holat saqlanadi. Model oynaning o'rtasida turishi uchun `BrainScene.setStage`.
+- **Shakllar:** `src/ui/tour/shapes.ts`, har shakl 240 burchakdagi masofa, shuning uchun biri ikkinchisiga silliq o'tadi: doira, olti burchak, ark, quti, tomchi, to'lqinli doira, xabar pufagi.
+- **Ko'rsatkichlar:** "Quark" o'zi yuradi (`scenes.ts`, `play`), odam oynaga kirsa to'xtaydi va "You" chiqadi.
+- **Har bo'limda** mutaxassis uchun alohida satr bor.
+- **AI bo'limi tayyor misol:** so'rov yuborilmaydi, javob atlasning o'z matni; bu oynada yozib qo'yilgan.
+- **Tillar:** uz, en, ru, kaa (`phrases/tour.json`). Source Serif 4 da ǵ yo'q, g va urg'udan yig'iladi. Qoraqalpoqcha avvalgidek faqat havola bilan.
+- **Safari:** SVG ichidagi filtr chizilmaydi (soya `svg` elementida); qutidan chiqib turgan panel iz qoldiradi (`will-change` bilan alohida qatlam).
+- **Tekshiruv:** `NA_URL=… scripts/or-lock.sh node scripts/shot-tour.mjs <papka> desktop|phone uz|en|ru|kaa`; iPad simulyatorida Safari.
+- **Qoldi:** haqiqiy telefonda sinalmagan; qoraqalpoqcha matnni til biladigan odam ko'rmagan; ruschani mutaxassis ko'rmagan. O'choq bo'limida kadr tezligi yo'lda 30 atrofida (dars modeli almashayotganda).

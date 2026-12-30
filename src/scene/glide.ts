@@ -60,6 +60,17 @@ export class Glide {
     return this.t >= this.time
   }
 
+  /** Move the frame at once (the window the picture stands in moves with the page) and scale the distance, without breaking the turn. */
+  reframe([x, y]: [number, number], k: number) {
+    for (const [i, v] of [[6, x], [7, y]] as const) {
+      this.from[i] = v
+      this.delta[i] = this.speed[i] = 0
+    }
+    this.from[2] += Math.log(k)
+    this.goal.offset = [x, y]
+    this.goal.distance *= k
+  }
+
   /** x(s) = v s + a s³ + b s⁴ + c s⁵ over s = 0…1, at rest at the end. */
   private curve(i: number) {
     const v = this.speed[i] * this.time

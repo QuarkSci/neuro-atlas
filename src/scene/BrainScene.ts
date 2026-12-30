@@ -306,6 +306,7 @@ export class BrainScene {
   private see = 0
   private seeing = false
   private seeKey = ''
+  private stage: Insets | null = null
   private seeView: { key: string; outer: ShellGhost; inner: ShellGhost } | null = null
   /** Shortest depth below the brain surface by structure, mm; null until loaded. */
   private buriedAt: Record<string, { d: number }> | null = null
@@ -955,6 +956,7 @@ export class BrainScene {
    * actually happen to be open, at any window size.
    */
   private insets(): Insets {
+    if (this.stage) return this.stage
     const mobile = this.isMobile()
     // Panels still pouring out of their buttons count where they will come to rest.
     const hostRect = this.host.getBoundingClientRect()
@@ -1166,6 +1168,41 @@ export class BrainScene {
     if (Math.abs(scale - 1) < 0.01 && Math.abs(now[0] - offset[0]) < 2 && Math.abs(now[1] - offset[1]) < 2) return
     this.glide = new Glide(this.pose(), { ...goal, distance: goal.distance * scale, offset }, this.glide)
     this.fly = null
+    this.dirty = true
+  }
+
+  /** The tour (ui/tour) shows the scene through a window of its own: the picture is centred and sized there. Null: between the panels again. */
+  setStage(stage: Insets | null) {
+    this.stage = stage
+    if (!this.framedOnce) return
+    const insets = this.insets()
+    const zoom = this.zoomFor(insets)
+    const k = this.roomZoom ? zoom / this.roomZoom : 1
+    this.roomZoom = zoom
+    const offset: [number, number] = [(insets.right - insets.left) / 2, (insets.bottom - insets.top) / 2]
+    if (!stage) {
+      const goal = this.glide && !this.glide.released ? this.glide.goal : this.pose()
+      this.glide = new Glide(this.pose(), { ...goal, distance: goal.distance * k, offset }, this.glide)
+      this.fly = null
+    } else {
+      const { x, y } = { x: this.camera.view?.offsetX ?? 0, y: this.camera.view?.offsetY ?? 0 }
+      if (Math.abs(k - 1) < 1e-4 && Math.abs(x - offset[0]) < 0.1 && Math.abs(y - offset[1]) < 0.1) return
+      this.glide?.reframe(offset, k)
+      this.camera.position.sub(this.controls.target).multiplyScalar(k).add(this.controls.target)
+      this.shiftFrame(offset)
+    }
+    this.lastFit.distance *= k
+    this.dirty = true
+  }
+
+  /** Turn the model as a drag of the mouse does, radians. */
+  turn(across: number, up: number) {
+    this.letGo()
+    const s = new T.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target))
+    s.theta += across
+    s.phi = T.MathUtils.clamp(s.phi + up, 0.2, Math.PI - 0.2)
+    this.camera.position.setFromSpherical(s).add(this.controls.target)
+    this.controls.update()
     this.dirty = true
   }
 

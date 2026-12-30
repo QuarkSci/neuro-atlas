@@ -80,7 +80,7 @@ try {
     const composed = rule.sample ? {} : JSON.parse(readFileSync(`src/i18n/${lang}/phrases/composed.json`, 'utf8'))
     // Every button and message of the app has to be there even in a sample: the same list as in Russian.
     if (rule.sample)
-      for (const g of ['ui', 'ai'])
+      for (const g of ['ui', 'ai', 'tour'])
         for (const en of Object.keys(JSON.parse(readFileSync(`src/i18n/ru/phrases/${g}.json`, 'utf8')))) if (!(en in loc.phrases)) bad(`label "${en}": missing`)
     for (const [en, tr] of Object.entries(loc.phrases)) {
       if (!needed.has(en) && !(en in composed)) bad(`phrase "${en}": no such text in the code`)
