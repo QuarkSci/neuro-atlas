@@ -10,7 +10,7 @@ import { systemColors, type ColorBasis, type ColorMode } from '@/data/colours'
 import type { ClipAxis, CutFace, ClipState, View } from '@/store/useAtlas'
 import { ShellGhost } from './outline'
 import { loadSurroundings } from '@/data/neighbours'
-import { morphs, restRect } from '@/ui/morph'
+import { liquids, morphs, restRect } from '@/ui/morph'
 import { inventoryLayout, separationVector } from './explode'
 import { createGround } from './ground'
 import type { LoadedGeometry } from './loader'
@@ -200,7 +200,7 @@ const WHITE_TINT: Partial<Record<SystemId, number>> = { 'white-matter': 1, brain
 const SPLIT = 0.5
 
 /** A panel is on its way (the bump that rests on the phone's bar does not count). */
-const morphsMoving = () => [...morphs.values()].some((m) => !m.sink)
+const morphsMoving = () => [...morphs.values()].some((m) => !m.sink) || [...liquids].some((l) => l.moving)
 
 /** Camera layer of the back-face copies that fill a cut (addGeometries). */
 const CAPS = 1

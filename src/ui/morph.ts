@@ -19,7 +19,7 @@ interface Box {
   h: number
 }
 
-interface Spring {
+export interface Spring {
   at: number
   v: number
 }
@@ -36,7 +36,26 @@ export interface Morph {
 /** Panels on the move, by element. */
 export const morphs = new Map<HTMLElement, Morph>()
 
+/** One body of liquid glass made of several rounded shapes that flow together wherever they come near each other. */
+export interface Liquid {
+  /** Window coordinates, CSS px. A shape without a radius is not there. */
+  drops: { x: number; y: number; w: number; h: number; r: number }[]
+  /** How far apart two shapes still reach for each other, CSS px. */
+  neck: number
+  moving: boolean
+}
+
+/** Bodies the scene draws besides the `.glass` elements. */
+export const liquids = new Set<Liquid>()
+
 const steppers = new Set<(dt: number) => void>()
+
+/** Run `step` once per frame, before the glass is measured, until the returned function is called. */
+export function everyFrame(step: (dt: number) => void) {
+  steppers.add(step)
+  if (!raf) raf = requestAnimationFrame(loop)
+  return () => void steppers.delete(step)
+}
 let last = 0
 let raf = 0
 let held = false
@@ -56,7 +75,7 @@ function loop(now: number) {
 }
 
 /** Exact step of a damped spring towards `goal` (closed form, so it does not depend on the frame rate). `response`: seconds per swing. */
-function swing(s: Spring, goal: number, response: number, damping: number, dt: number) {
+export function swing(s: Spring, goal: number, response: number, damping: number, dt: number) {
   const w = (2 * Math.PI) / response
   const x = s.at - goal
   if (damping >= 1) {
@@ -75,12 +94,12 @@ function swing(s: Spring, goal: number, response: number, damping: number, dt: n
   s.v = e * ((b * wd - damping * w * x) * cos - (x * wd + damping * w * b) * sin)
 }
 
-const clamp = (v: number) => Math.min(1, Math.max(0, v))
-const ease = (a: number, b: number, v: number) => {
+export const clamp = (v: number) => Math.min(1, Math.max(0, v))
+export const ease = (a: number, b: number, v: number) => {
   const t = clamp((v - a) / (b - a))
   return t * t * (3 - 2 * t)
 }
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 /** Distance over which two bodies attract, CSS px. */
 const NECK = 40

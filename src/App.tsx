@@ -15,6 +15,7 @@ import { CorridorPanel } from '@/ui/CorridorPanel'
 import { MriViewer } from '@/ui/MriViewer'
 import { StrokePanel } from '@/ui/StrokePanel'
 import { About } from '@/ui/About'
+import { Maker } from '@/ui/Maker'
 import { Credit, Footer, HoverLabel, Loading } from '@/ui/Overlays'
 import { AIPanel } from '@/ui/AIPanel'
 import { SimulatorLayers } from '@/ui/simulator'
@@ -99,6 +100,7 @@ export default function App() {
       <StrokePanel />
       <Inspector />
       <About />
+      <Maker />
       <QuizPanel />
       <SectionViewer />
       <MriViewer />

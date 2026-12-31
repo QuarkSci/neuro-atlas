@@ -1,4 +1,4 @@
-import { QuarkSciSeal } from './Brand'
+import { QuarkSciSeal } from './Maker'
 import { useEffect, useRef } from 'react'
 import { Activity, ArrowUpRight } from 'lucide-react'
 import { PART_BY_ID, SYSTEM_BY_ID } from '@/data'

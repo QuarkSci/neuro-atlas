@@ -58,13 +58,17 @@ export function QuarkWordmark() {
   )
 }
 
-/** QuarkSci, the maker's seal shared by all of the author's projects: the light or the dark artwork by theme. */
-export function QuarkSciSeal({ className = '' }: { className?: string }) {
+/** Brand kit artwork that comes as two files: the light or the dark one by theme. */
+export function KitArt({ light, dark, size }: { light: string; dark: string; size: number }) {
   return (
-    <a className={`quarksci ${className}`} href="https://github.com/QuarkSci" target="_blank" rel="noreferrer" title="QuarkSci · MuhammadYusuf · est. 2024">
-      <img src={sealLight} alt="" className="on-light" width={26} height={26} />
-      <img src={sealDark} alt="" className="on-dark" width={26} height={26} />
-      <span>QuarkSci</span>
-    </a>
+    <>
+      <img src={light} alt="" className="on-light" width={size} height={size} />
+      <img src={dark} alt="" className="on-dark" width={size} height={size} />
+    </>
   )
+}
+
+/** QuarkSci, the seal shared by all of the maker's projects. */
+export function SealArt({ size }: { size: number }) {
+  return <KitArt light={sealLight} dark={sealDark} size={size} />
 }

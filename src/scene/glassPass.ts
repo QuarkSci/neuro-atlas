@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js'
-import { morphs, stepMorphs } from '@/ui/morph'
+import { liquids, morphs, stepMorphs } from '@/ui/morph'
 import { isPhone } from '@/ui/phone'
 
 /**
@@ -62,6 +62,10 @@ uniform vec4 uRect2; uniform float uRadius2, uNeck; uniform vec4 uTone2;
 uniform vec4 uTone;    // pull, lift, chroma, rim light
 uniform vec4 uLine;    // hairline just outside the outline: colour and strength
 
+#ifdef DROPS
+uniform vec4 uDrop[DROPS]; uniform float uDropR[DROPS];
+#endif
+
 const float IOR = 1.5;
 const float BODY = 0.9;
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
@@ -99,6 +103,18 @@ void main() {
   float half_ = min(uRect.z, uRect.w);
   float deep = uDeep;
   vec4 tone = uTone;
+#ifdef DROPS
+  // Several shapes in one body, joined one after another.
+  for (int i = 0; i < DROPS; i++) {
+    if (uDropR[i] < 0.5) continue;
+    vec3 two = slab(px - uDrop[i].xy, uDrop[i].zw, uDropR[i]);
+    float h = clamp(0.5 + 0.5 * (two.x - sd) / uNeck, 0.0, 1.0);
+    sd = mix(two.x, sd, h) - uNeck * h * (1.0 - h);
+    n = mix(two.yz, n, h);
+    half_ = mix(min(uDrop[i].z, uDrop[i].w), half_, h);
+  }
+  n /= max(length(n), 0.15);
+#else
   if (uNeck > 0.0) {
     // Smooth union: where both surfaces are near, they bulge towards each other and meet in a neck.
     vec3 two = slab(px - uRect2.xy, uRect2.zw, uRadius2);
@@ -110,6 +126,7 @@ void main() {
     deep *= h;
     tone = mix(uTone2, uTone, h);
   }
+#endif
   if (sd > 1.0) {
     if (uLine.a <= 0.0 || sd > 1.0 + uDpr) discard;
     gl_FragColor = vec4(mix(frame(px), uLine.rgb, uLine.a * uOpacity * clamp(0.5 + 0.75 * uDpr - sd, 0.0, 1.0)), 1.0);
@@ -187,7 +204,11 @@ interface Pane {
   neck?: number
   /** Draw the hairline around the outline that a single element gets from CSS. */
   line?: boolean
+  /** The other shapes of a liquid body; the pane itself is the first. */
+  drops?: { x: number; y: number; w: number; h: number; r: number }[]
 }
+/** The most shapes a liquid body has besides its first. */
+const DROPS = 6
 
 export class GlassPass {
   private frame: T.FramebufferTexture | null = null
@@ -208,6 +229,7 @@ export class GlassPass {
   private small = new T.WebGLRenderTarget(1, 1, { depthBuffer: false })
   private copy: T.ShaderMaterial
   private lens: T.ShaderMaterial
+  private pool: T.ShaderMaterial
   private quad: FullScreenQuad
 
   private renderer: T.WebGLRenderer
@@ -252,6 +274,13 @@ export class GlassPass {
         uLine: { value: new T.Vector4() },
       },
     })
+    // The same glass for a body of many shapes; every other uniform is shared with the lens.
+    this.pool = new T.ShaderMaterial({ ...flat, defines: { ...this.lens.defines, DROPS }, fragmentShader: LENS })
+    this.pool.uniforms = {
+      ...this.lens.uniforms,
+      uDrop: { value: Array.from({ length: DROPS }, () => new T.Vector4()) },
+      uDropR: { value: Array.from({ length: DROPS }, () => 0) },
+    }
     this.quad = new FullScreenQuad(this.lens)
     this.watch = new MutationObserver(() => (this.stale = true))
     this.watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
@@ -318,10 +347,14 @@ export class GlassPass {
       pane.source = from
       this.panes.splice(this.panes.indexOf(from), 1)
     }
+    for (const l of off ? [] : liquids) {
+      const drops = l.drops.map((d) => ({ ...d, x: d.x - at.left, y: d.y - at.top })).filter((d) => d.r > 0.5)
+      if (drops.length) this.panes.push({ ...drops[0], o: 1, deep: true, neck: l.neck, line: true, drops: drops.slice(1, DROPS + 1) })
+    }
     // One body has one outline, and the glass draws it: the rims of the two elements would show as a seam.
     for (const { node } of found) if (node.classList.contains('joined') !== joined.has(node)) node.classList.toggle('joined', joined.has(node))
     this.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-    const key = this.theme + this.panes.map((p) => [p.x, p.y, p.w, p.h, p.r, p.o, p.neck ?? 0].map((v) => v.toFixed(2)).join()).join('|')
+    const key = this.theme + this.panes.map((p) => [p.x, p.y, p.w, p.h, p.r, p.o, p.neck ?? 0, ...(p.drops ?? []).flatMap((d) => [d.x, d.y, d.w, d.h, d.r])].map((v) => v.toFixed(2)).join()).join('|')
     if (key === this.key) return false
     this.key = key
     this.clipLabels(at.width, at.height)
@@ -330,7 +363,7 @@ export class GlassPass {
 
   /** Scene labels are HTML above the canvas: cut them away under the glass, or they would show through it sharp and unbent. */
   private clipLabels(w: number, h: number) {
-    const holes = this.panes.map((p) => {
+    const holes = this.panes.flatMap((p) => [p, ...(p.drops ?? [])]).map((p) => {
       const a = (x: number, y: number) => `A${p.r} ${p.r} 0 0 1 ${x} ${y}`
       const [x1, y1] = [p.x + p.w, p.y + p.h]
       return `M${p.x + p.r} ${p.y}H${x1 - p.r}${a(x1, p.y + p.r)}V${y1 - p.r}${a(x1 - p.r, y1)}H${p.x + p.r}${a(p.x, y1 - p.r)}V${p.y + p.r}${a(p.x + p.r, p.y)}Z`
@@ -339,7 +372,7 @@ export class GlassPass {
     const mark = document.querySelector<HTMLElement>('.quarksci:not(.glass *)')
     if (mark) {
       const [m, at] = [mark.getBoundingClientRect(), this.host.getBoundingClientRect()]
-      const covered = this.panes.some((p) => p.x + at.left < m.right && m.left < p.x + at.left + p.w && p.y + at.top < m.bottom && m.top < p.y + at.top + p.h)
+      const covered = this.panes.some((p) => !p.drops && p.x + at.left < m.right && m.left < p.x + at.left + p.w && p.y + at.top < m.bottom && m.top < p.y + at.top + p.h)
       mark.style.visibility = covered ? 'hidden' : ''
     }
     for (const layer of this.host.querySelectorAll<HTMLElement>(LABELS)) layer.style.clipPath = clip
@@ -373,6 +406,11 @@ export class GlassPass {
         this.quad.material = this.copy
         this.quad.render(r)
         this.makeFrost()
+        r.setScissorTest(true)
+        r.setScissor(0, 0, 1, 1)
+        this.quad.material = this.pool
+        this.quad.render(r)
+        r.setScissorTest(false)
       }
     } else {
       this.quad.material = this.copy
@@ -400,10 +438,18 @@ export class GlassPass {
       u.uRadius2.value = s.r * k
       u.uTone2.value.fromArray(TONE[s.deep ? (`${this.theme}-deep` as const) : this.theme])
       const pad = 1 + (p.neck ?? 0) / 4
-      const x = Math.min(p.x, s.x) - pad
-      const y = Math.min(p.y, s.y) - pad
-      const right = Math.max(p.x + p.w, s.x + s.w) + pad
-      const low = Math.max(p.y + p.h, s.y + s.h) + pad
+      const all = [p, s, ...(p.drops ?? [])]
+      const x = Math.min(...all.map((d) => d.x)) - pad
+      const y = Math.min(...all.map((d) => d.y)) - pad
+      const right = Math.max(...all.map((d) => d.x + d.w)) + pad
+      const low = Math.max(...all.map((d) => d.y + d.h)) + pad
+      this.quad.material = p.drops ? this.pool : this.lens
+      if (p.drops)
+        for (let i = 0; i < DROPS; i++) {
+          const d = p.drops[i]
+          this.pool.uniforms.uDropR.value[i] = d ? d.r * k : 0
+          if (d) (this.pool.uniforms.uDrop.value[i] as T.Vector4).set((d.x + d.w / 2) * k, (H - d.y - d.h / 2) * k, (d.w / 2) * k, (d.h / 2) * k)
+        }
       // setScissor takes CSS px measured from the bottom left.
       r.setScissor(x, H - low, right - x, low - y)
       this.quad.render(r)
@@ -451,6 +497,7 @@ export class GlassPass {
     this.blur.dispose()
     this.copy.dispose()
     this.lens.dispose()
+    this.pool.dispose()
     this.quad.dispose()
   }
 }

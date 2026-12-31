@@ -2059,3 +2059,14 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Kompyuter (≥1100 px):** nuqtalar pastdagi 14 nomli qatorga aylanadi (`TourScene.short`), birinchi bo'limda atlas raqamlari (`COUNTS`, ma'lumotdan sanaladi).
 - **Qoraqalpoqcha:** yangi so'zlar faqat saytda bor shakllardan; ro'yxat `glossary/review/quark-neuro-tanishuv-kaa.csv` oxirida.
 - **QOIDA:** telefon sinovi 390×664 da. `scripts/audit-tour.mjs` — 4 til × 12 o'lcham: matn, tugmalar, tepa va bo'limlar qatori sig'ishi (0 xato bo'lsin).
+
+## MAKER-1 — QuarkSci logosi ortida asoschi kartasi (2027-01-01, `quark/tour`)
+
+- **Belgi (foydalanuvchi):** pastdagi QuarkSci logosi odamni GitHub'ga otib yuborardi. Endi u asoschi haqidagi kichik kartani ochadi.
+- **Ko'rinish:** rasm doirasi va ism kapsulasi qutidan alohida, unga faqat pastdan suyuq bo'yin bilan ulangan. Logodan tomchi chiqadi → quti → ism → teal doira → rasm to'lqin bilan tealni tepaga surib chiqaradi (~1.5 s).
+- **Kod:** `src/ui/Maker.tsx` (`useMaker`, `QuarkSciSeal`, `useDrops`), `morph.ts` `liquids`/`everyFrame`, `glassPass.ts` `pool` materiali (`DROPS` ta shakl bitta shishada), `BrainScene` `morphsMoving`.
+- **Brand kitlar:** Falcon Atlas va Visus belgilari o'z kitidan (`src/assets/brand/*.svg`, yorug'/qora), havolalar ularning saytiga. Quark Neuro faylida chet bo'shlig'i yo'q, shuning uchun qatorda `padding: 3px`.
+- **Gap foydalanuvchiniki:** "miya", "2D/3D" atayin aytilmagan, o'quvchi o'zi topadi. Kelishmasdan o'zgartirilmasin.
+- **LinkedIn:** kompaniya sahifasi ochilgach tugma va `sameAs` qo'shiladi.
+- **Qoraqalpoqcha:** 9 ta ibora do'st tekshiruvini kutmoqda (`glossary/review/quark-neuro-asoschi-kaa.csv`, faqat diskda).
+- **Tekshiruv:** `scripts/audit-maker.mjs` — 4 til × 10 o'lcham (0 xato bo'lsin). Haqiqiy telefonda ko'rilmagan.

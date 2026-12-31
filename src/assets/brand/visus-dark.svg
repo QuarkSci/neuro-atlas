@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0F766E"/></linearGradient>
+    <mask id="m-eye" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#fff"/>
+      <path d="M 19 27 L 43 58 C 46.5 62.5, 53.5 62.5, 57 58 L 74 36" fill="none" stroke="#000" stroke-width="11" stroke-linecap="butt"/>
+      <path d="M 39 44 C 45 36, 55 36, 61 44 L 83 72" fill="none" stroke="#000" stroke-width="11" stroke-linecap="butt"/>
+    </mask>
+    <mask id="m-teal" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#fff"/>
+      <path d="M 39 44 C 45 36, 55 36, 61 44 L 83 72" fill="none" stroke="#000" stroke-width="11" stroke-linecap="butt"/>
+    </mask>
+  </defs>
+    <path d="M 19 27 L 43 58 C 46.5 62.5, 53.5 62.5, 57 58 L 74 36" fill="none" stroke="url(#teal)" stroke-width="6.4" stroke-linecap="butt" stroke-linejoin="round" mask="url(#m-teal)"/>
+    <path d="M 12 50 C 24 25, 76 25, 88 50 C 76 75, 24 75, 12 50 Z" fill="none" stroke="#FFFFFF" stroke-width="6.4" stroke-linejoin="round" mask="url(#m-eye)"/>
+    <path d="M 39 44 C 45 36, 55 36, 61 44 L 83 72" fill="none" stroke="#FFFFFF" stroke-width="6.4" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="50" cy="50" r="4.6" fill="#2DD4BF"/>
+</svg>

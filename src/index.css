@@ -491,11 +491,57 @@ html.lg-gl .glass.lg-over { background: color-mix(in oklab, var(--popover) 90%, 
 .dark .quark-word i { color: #94b5b2; }
 .quarksci { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; letter-spacing: -0.2px; color: var(--foreground); opacity: 0.82; transition: opacity 0.18s; }
 .quarksci:hover, .quarksci:focus-visible { opacity: 1; }
+/* The seal never stands in a frame, not even with the keyboard on it. */
+button.quarksci:focus-visible { outline: none; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; }
 .quarksci img { width: 26px; height: 26px; }
-.quarksci .on-dark, .dark .quarksci .on-light { display: none; }
-.dark .quarksci .on-dark { display: block; }
+:is(.quarksci, .maker-row) .on-dark, .dark :is(.quarksci, .maker-row) .on-light { display: none; }
+.dark :is(.quarksci, .maker-row) .on-dark { display: block; }
 .studio-footer { right: 200px; }
 .about-credit { margin-top: 18px; }
+
+/* Who makes the atlas: drops of liquid glass out of the seal in the corner. The canvas draws the glass (ui/Maker.tsx), these are the words on it. */
+.maker { --quark: #0f766e; position: absolute; inset: 0; z-index: 27; }
+.dark .maker { --quark: #2dd4bf; }
+.maker.closing { pointer-events: none; }
+.maker-card { position: absolute; right: calc(var(--edge) + 2px); bottom: 54px; width: min(340px, calc(100% - 2 * var(--edge) - 4px)); }
+.maker-who { display: flex; align-items: center; gap: 26px; padding-left: 10px; margin-bottom: 13px; }
+.maker-photo, .maker-name, .maker-box { will-change: transform, opacity; opacity: 0; }
+.maker-photo { flex: none; width: 112px; height: 112px; padding: 7px; border-radius: 50%; }
+.maker-photo > span { display: block; width: 100%; height: 100%; padding: 2.5px; border-radius: 50%; overflow: hidden; background: linear-gradient(to top, #0f766e, #14b8a6 60%, #5eead4); }
+.maker-picture { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; color: var(--fa-muted); background: var(--popover); }
+.maker-picture > * { translate: 0 var(--rise, 0); }
+.maker-picture img { width: 100%; height: 100%; object-fit: cover; }
+.maker-name { align-self: flex-end; margin-bottom: 15px; padding: 9px 22px 10px; border-radius: 999px; white-space: nowrap; }
+.maker-name h2 { margin: 0; font-size: 17px; font-weight: 620; letter-spacing: -0.02em; line-height: 1.25; }
+.maker-name p { margin: 0; font-size: 12.5px; line-height: 1.3; color: color-mix(in oklab, var(--ink) 74%, transparent); }
+.maker-box { position: relative; padding: 18px 20px; border-radius: 26px; }
+.maker-box .maker-x { position: absolute; top: 9px; right: 9px; }
+.maker-about { margin: 0; padding-right: 26px; font-size: 13.5px; line-height: 1.55; }
+.maker-box h3 { margin: 15px 0 3px; font-size: 12px; font-weight: 550; color: color-mix(in oklab, var(--ink) 70%, transparent); }
+.maker-row { display: flex; align-items: center; gap: 11px; min-height: 46px; color: var(--foreground); text-decoration: none; }
+.maker-row > :is(.quark-mark, .on-light, .on-dark) { width: 32px; height: 32px; flex: none; }
+/* The Quark Neuro file has no margin around the mark, the other two do. */
+.maker-row > .quark-mark { padding: 3px; }
+.maker-row > span { display: flex; flex-direction: column; margin-right: auto; }
+.maker-row b { font-size: 13.5px; font-weight: 600; }
+.maker-row small { font-size: 12px; color: color-mix(in oklab, var(--ink) 70%, transparent); }
+.maker-row em { font-size: 11.5px; font-style: normal; color: var(--quark); }
+.maker-links { display: flex; gap: 8px; margin-top: 11px; }
+.maker-links a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border-radius: 999px; font-size: 13px; font-weight: 550; color: var(--foreground); text-decoration: none; background: color-mix(in oklab, var(--ink) 9%, transparent); }
+@media (hover: hover) { .maker-row:is(a):hover b, .maker-links a:hover { color: var(--quark); } }
+html:not(.lg-gl) :is(.maker-photo, .maker-name, .maker-box) { background: var(--popover); }
+/* Its words lie on the canvas's glass, so nothing else may stand in the same place. */
+@media (max-width: 1099px) { html.maker-on :is(.bottom-dock, .phone-tabs) { visibility: hidden; } }
+@media (max-width: 767px) {
+  .maker-card { left: calc(var(--edge) + 4px); right: calc(var(--edge) + 4px); bottom: max(calc(var(--edge) + 4px), env(safe-area-inset-bottom)); width: auto; }
+  .maker-row { min-height: 48px; }
+  .maker-links a { height: 44px; font-size: 14px; }
+}
+@media (max-width: 350px) {
+  .maker-who { gap: 22px; padding-left: 8px; }
+  .maker-photo { width: 84px; height: 84px; padding: 6px; }
+  .maker-name { padding-inline: 16px; }
+}
 .inherited-note { font-size: 11px; color: var(--fa-muted); margin: 0 0 8px; padding: 6px 9px; border-radius: 8px; background: var(--fa-fill); }
 .structure-latin { font-style: italic; font-size: 12.5px; color: var(--fa-muted); margin-top: 4px; }
 @media (max-width: 640px) {
