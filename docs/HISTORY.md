@@ -2070,3 +2070,5 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **LinkedIn:** kompaniya sahifasi ochilgach tugma va `sameAs` qo'shiladi.
 - **Qoraqalpoqcha:** 9 ta ibora do'st tekshiruvini kutmoqda (`glossary/review/quark-neuro-asoschi-kaa.csv`, faqat diskda).
 - **Tekshiruv:** `scripts/audit-maker.mjs` — 4 til × 10 o'lcham (0 xato bo'lsin). Haqiqiy telefonda ko'rilmagan.
+- **Telefonda qayerda (MAKER-2):** uch nuqta menyusida "Atlas haqida" ostida oddiy "Founder" qatori (rasm va ismsiz, faqat telefonda: `usePhone`). Rad etilgan joylar: About matni orasi, asosiy ekran, logoning o'zi (atlas haqidagi ma'lumot muhimroq).
+- **Yonbosh telefon:** karta 540 px kenglikda, loyihalar uch ustunda; avval rasm va ism tepadan chiqib ketardi. `audit-maker.mjs` endi 12 o'lcham.

@@ -20,6 +20,7 @@ import {
   Search,
   Slice,
   Sparkles,
+  UserRound,
 } from 'lucide-react'
 import { LEAF_PARTS } from '@/data'
 import { useL, useT } from '@/i18n'
@@ -27,6 +28,7 @@ import { isExtraLang } from '@/i18n/locale'
 import { isOpen } from '@/i18n/invite'
 import { useAtlas, type ExtraLang, pagesRoot } from '@/store/useAtlas'
 import { QuarkMark, QuarkWordmark } from './Brand'
+import { toggleMaker } from './Maker'
 import { useLens } from './useLens'
 import { Switch } from '@/components/ui/switch'
 import { ColourKey } from './ColourKey'
@@ -230,6 +232,7 @@ export function ViewGroup() {
   const viewBtn = useRef<HTMLButtonElement>(null)
   const moreBtn = useRef<HTMLButtonElement>(null)
   const frontOnly = explode > 0.8
+  const phone = usePhone()
 
   useEffect(() => {
     if (!open) return
@@ -420,6 +423,22 @@ export function ViewGroup() {
           {t.about}
           <Info size={16} className="menu-trail" />
         </button>
+        {/* A phone has no room for the seal that opens this card on a computer. */}
+        {phone && (
+          <button
+            role="menuitem"
+            className="menu-item"
+            onClick={() => {
+              const b = moreBtn.current!.getBoundingClientRect()
+              setOpen(null)
+              toggleMaker(b.left + b.width / 2, b.top + b.height / 2)
+            }}
+          >
+            <span className="menu-check" />
+            {l({ en: 'Founder', uz: 'Founder' })}
+            <UserRound size={16} className="menu-trail" />
+          </button>
+        )}
         <button
           role="menuitem"
           className="menu-item"

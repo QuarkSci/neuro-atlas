@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The founder's card in four languages at ten sizes: everything inside the screen, the portrait and the name apart, no line spilled.
+ * The founder's card in four languages at twelve sizes: everything inside the screen, the portrait and the name apart, no line spilled.
  *   NA_URL=http://localhost:3031/ bash scripts/or-lock.sh node scripts/audit-maker.mjs [folder for pictures]
  */
 import puppeteer from 'puppeteer-core'
@@ -20,6 +20,8 @@ const SIZES = [
   [375, 560],
   [360, 600],
   [320, 568],
+  [844, 390],
+  [667, 331],
 ]
 let bad = 0
 async function one(lang) {

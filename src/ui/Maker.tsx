@@ -30,6 +30,9 @@ const TX = {
   mail: { en: 'Email', uz: 'Pochta' },
 } satisfies Record<string, L10n>
 
+/** Opens or closes the card; its first drop leaves from this point of the window. */
+export const toggleMaker = (x: number, y: number) => useMaker.setState((s) => ({ open: !s.open, from: { x, y } }))
+
 /** The other QuarkSci projects, each with the mark from its own brand kit. */
 const SISTERS = [
   { name: 'Falcon Atlas', what: TX.falcon, href: 'https://quarksci.github.io/falcon-atlas/', light: falconLight, dark: falconDark },
@@ -43,7 +46,7 @@ export function QuarkSciSeal({ className = '' }: { className?: string }) {
   const open = () => {
     const b = seal.current!.getBoundingClientRect()
     useAtlas.getState().setAboutOpen(false)
-    useMaker.setState((s) => ({ open: !s.open, from: { x: b.left + 13, y: b.top + b.height / 2 } }))
+    toggleMaker(b.left + 13, b.top + b.height / 2)
   }
   return (
     <button ref={seal} className={`quarksci ${className}`} data-opens="maker" onClick={open} title={L(TX.title)} aria-haspopup="dialog">

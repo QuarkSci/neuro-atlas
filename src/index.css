@@ -542,6 +542,16 @@ html:not(.lg-gl) :is(.maker-photo, .maker-name, .maker-box) { background: var(--
   .maker-photo { width: 84px; height: 84px; padding: 6px; }
   .maker-name { padding-inline: 16px; }
 }
+/* A phone on its side has little height: a wider card, the projects next to each other. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .maker-card { width: min(540px, calc(100% - 2 * var(--edge) - 4px)); bottom: 12px; }
+  .maker-photo { width: 96px; height: 96px; }
+  .maker-box { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 14px; padding-block: 14px; }
+  .maker-box > :is(p, h3, .maker-links) { grid-column: 1 / -1; }
+  .maker-box h3 { margin-top: 9px; }
+  .maker-row em { display: none; }
+  .maker-links { margin-top: 7px; }
+}
 .inherited-note { font-size: 11px; color: var(--fa-muted); margin: 0 0 8px; padding: 6px 9px; border-radius: 8px; background: var(--fa-fill); }
 .structure-latin { font-style: italic; font-size: 12.5px; color: var(--fa-muted); margin-top: 4px; }
 @media (max-width: 640px) {
