@@ -1,7 +1,7 @@
 {
   "Skip": "Пропустить",
   "Open in the atlas": "Открыть в атласе",
-  "Scroll": "Листайте вниз",
+  "Scroll": "Дальше",
   "click to open": "нажмите, чтобы открыть",
   "Whole": "Целый",
   "Apart": "По частям",
@@ -49,5 +49,16 @@
   "The command to move runs from the cortex to the spinal cord. See what it passes and where it crosses to the other side.": "Команда к движению идёт от коры к спинному мозгу. Посмотрите, через что она проходит и где переходит на другую сторону.",
   "For neurologists: four long tracts (motor, touch, pain, face), traced on the sections as well.": "Неврологам: четыре длинных пути (движение, осязание, боль, лицо), они прослежены и на срезах.",
   "Test yourself": "Проверьте себя",
-  "Every topic has its quiz. The right answer lights up on the model and is explained.": "У каждой темы свой тест. Правильный ответ загорается на модели и объясняется."
+  "Every topic has its quiz. The right answer lights up on the model and is explained.": "У каждой темы свой тест. Правильный ответ загорается на модели и объясняется.",
+  "Turn": "Вращение",
+  "Layers": "Слои",
+  "Maps": "Карты",
+  "Slice": "Разрез",
+  "Surgery": "Хирургия",
+  "Lessons": "Уроки",
+  "Sections": "Срезы",
+  "Pathways": "Пути",
+  "structures": "структур",
+  "atlas layers": "слоёв атласа",
+  "section plates": "срезов"
 }

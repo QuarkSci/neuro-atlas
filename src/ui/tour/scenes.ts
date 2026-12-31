@@ -41,6 +41,8 @@ export interface TourScene {
   inset?: number
   /** What the button beside the window opens on top of what stands in it. */
   land?: () => void
+  /** One or two words for the row of chapters. */
+  short: L10n
   title: L10n
   text: L10n
   /** The capability behind the simple one, for researchers and surgeons. */
@@ -151,6 +153,7 @@ const drag = async (h: Hand, from: [number, number], to: [number, number], ms: n
 export const TOUR: TourScene[] = [
   {
     id: 'hold',
+    short: { en: 'Turn', uz: 'Aylantirish' },
     shape: 'circle',
     enter: plain,
     play: async (h) => {
@@ -171,6 +174,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'find',
+    short: { en: 'Search', uz: 'Qidiruv' },
     tab: 'atlas',
     shape: 'pill',
     enter: () => {
@@ -201,6 +205,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'apart',
+    short: { en: 'Apart', uz: 'Ajratish' },
     tab: 'atlas',
     shape: 'hexagon',
     // The pieces rise more than they sink.
@@ -227,6 +232,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'depth',
+    short: { en: 'Layers', uz: 'Qatlamlar' },
     tab: 'atlas',
     shape: 'clover',
     enter: () => {
@@ -258,6 +264,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'maps',
+    short: { en: 'Maps', uz: 'Xaritalar' },
     tab: 'atlas',
     shape: 'flower',
     enter: () => {
@@ -288,6 +295,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'cut',
+    short: { en: 'Slice', uz: 'Kesish' },
     tab: 'atlas',
     shape: 'arch',
     enter: () => {
@@ -322,6 +330,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'corridor',
+    short: { en: 'Surgery', uz: 'Jarrohlik' },
     tab: 'atlas',
     shape: 'shield',
     enter: () => {
@@ -352,6 +361,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'stroke',
+    short: { en: 'Stroke', uz: 'Insult' },
     tab: 'atlas',
     shape: 'drop',
     enter: () => {
@@ -386,6 +396,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'lesson',
+    short: { en: 'Lessons', uz: 'Darslar' },
     tab: 'learn',
     shape: 'leaf',
     inset: 0.06,
@@ -422,6 +433,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'plates',
+    short: { en: 'Sections', uz: 'Kesimlar' },
     tab: 'learn',
     shape: 'box',
     // The cut is looked at from above and stands high.
@@ -456,6 +468,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'path',
+    short: { en: 'Pathways', uz: 'Yo‘llar' },
     tab: 'learn',
     shape: 'squircle',
     inset: 0.08,
@@ -483,6 +496,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'lesion',
+    short: { en: 'Lesions', uz: 'O‘choqlar' },
     tab: 'learn',
     shape: 'octagon',
     inset: 0.05,
@@ -506,6 +520,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'quiz',
+    short: { en: 'Quiz', uz: 'Viktorina' },
     tab: 'learn',
     shape: 'cookie',
     enter: () => {
@@ -536,6 +551,7 @@ export const TOUR: TourScene[] = [
   },
   {
     id: 'ai',
+    short: { en: 'AI tutor', uz: 'AI ustoz' },
     shape: 'bubble',
     // The model turns about the chosen structure, which lies low in the brain.
     lower: () => (useDesk.getState().answered ? 0.1 : 0),

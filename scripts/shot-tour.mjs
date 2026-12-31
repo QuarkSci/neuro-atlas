@@ -9,7 +9,8 @@ import puppeteer from 'puppeteer-core'
 const [dir, size = 'desktop', lang = 'uz'] = process.argv.slice(2)
 mkdirSync(dir, { recursive: true })
 const phone = size === 'phone'
-const [W, H] = phone ? [390, 844] : [1360, 800]
+// 390 x 664 is what Safari's bars leave of an 844 px tall phone.
+const [W, H] = phone ? [390, 664] : [1360, 800]
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 let bad = 0
 const check = (ok, what, more = '') => (ok || bad++, console.log(ok ? 'ok  ' : 'FAIL', what, more))
@@ -75,7 +76,7 @@ async function visit(from, to, after) {
       const w = await state()
       check(done(w.s, w), name, `${moving} fps on the way`)
       const c = w.control
-      if (c) check(c[0] >= 0 && c[0] + c[2] <= W && c[1] + c[3] <= (phone ? w.text[1] + 24 : H), `     ${name}: controls on the screen`, c.join())
+      if (c) check(c[0] >= 0 && c[0] + c[2] <= W && c[1] + c[3] <= (phone ? w.text[1] + 32 : H), `     ${name}: controls on the screen`, c.join())
       check(w.text[1] > 50 && w.text[1] + w.text[3] <= H, `     ${name}: text fits`, w.text.join())
     }
     await after({ p, go, state, shot })
@@ -116,7 +117,7 @@ await Promise.all([
   visit(5, 10, async () => {}),
   visit(10, 14, async (v) => {
     // The end of the page: the same button goes on into the atlas, and so does scrolling on.
-    await v.p.evaluate(() => document.querySelector('.tour-down').click())
+    await v.p.evaluate(() => document.querySelector('.tour-scene.here .tour-down').click())
     await opened(v, '"down" on the last window opens the atlas')
     if (phone) return
     await v.p.goto(`${process.env.NA_URL}?tour`)

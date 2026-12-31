@@ -2048,3 +2048,14 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Sabab 2:** oxirgi bo'limdagi AI namunasi bodomsimon tanani tanlaydi, "Pastga" esa oynadagi holatni saqlab ochardi. Endi oxiridan toza atlas ochiladi ("Atlasda ochish" tugmasi avvalgidek).
 - **O'lchov** (telefon o'lchami, protsessor 4 barobar sekin, 330 ms kechikish): 6 Mbit/s 22.5 → 7.4 s; 1.5 Mbit/s 45.4 → 23.2 s; ikkinchi kirish 6.7 va 10.5 s. Uzilishli aloqada 492 qismning hammasi keldi.
 - **QOLDI:** asosiy fayl ~1 MB (siqilgan).
+
+## TOUR-3 — tanishuv haqiqiy telefonga sig'adi, logo, kompyuterda bo'limlar qatori (2026-12-31, `quark/tour`)
+
+- **Belgi (foydalanuvchi):** kompyuterda bo'shroq, telefonda zo'rg'a sig'yapti, pastdagi tugma noto'g'ri joyda, logo yo'q.
+- **Sabab:** sinov 390×844 da edi, brauzer panellari bilan esa sahifaga ~664 px qoladi. 14 bo'limdan 10 tasida matn ekrandan chiqqan, "Pastga" 12 tasida boshqa narsaning ustida turgan.
+- **Telefon:** matn kerakli joyni oladi, oyna qolganini (`grid-template: minmax(0, 1fr) auto`); teng tomonli shakllar `measure()` da o'rtaga qo'yiladi (`EVEN`). Balandlik 740 px dan kam bo'lsa ikkinchi (mutaxassislar uchun) xatboshi yashirinadi. Nuqtalar o'rniga "3 / 14".
+- **"Pastga"** endi har bo'limda "Atlasda ochish" yonida (`.tour-go`). Ruscha "Листайте вниз" → "Дальше" (sig'masdi).
+- **Logo:** `QuarkMark` + `QuarkWordmark`.
+- **Kompyuter (≥1100 px):** nuqtalar pastdagi 14 nomli qatorga aylanadi (`TourScene.short`), birinchi bo'limda atlas raqamlari (`COUNTS`, ma'lumotdan sanaladi).
+- **Qoraqalpoqcha:** yangi so'zlar faqat saytda bor shakllardan; ro'yxat `glossary/review/quark-neuro-tanishuv-kaa.csv` oxirida.
+- **QOIDA:** telefon sinovi 390×664 da. `scripts/audit-tour.mjs` — 4 til × 12 o'lcham: matn, tugmalar, tepa va bo'limlar qatori sig'ishi (0 xato bo'lsin).

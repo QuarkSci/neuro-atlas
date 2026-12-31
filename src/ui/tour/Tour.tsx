@@ -5,12 +5,13 @@ import { LESSON_BY_ID } from '@/data/lessons'
 import { MRI_TEXT } from '@/data/mriVolume'
 import { effect, place as clot, STROKE_TEXT } from '@/data/stroke'
 import { code } from '@/data/l10n'
-import { CONCEPT_BY_ID, DEPTH_LEVELS, LAYER_BY_ID, PART_BY_ID } from '@/data'
+import { CONCEPT_BY_ID, DEPTH_LEVELS, LAYER_BY_ID, LAYERS, LEAF_PARTS, PART_BY_ID } from '@/data'
 import { UNIT } from '@/data/l10n'
 import { resultLeaves, searchAtlas } from '@/data/search'
-import { SECTION_BY_ID } from '@/data/sections'
+import { SECTION_BY_ID, SECTIONS } from '@/data/sections'
 import { REAL_SLICES, realSliceUrl } from '@/data/sections/real'
 import { useCorridor } from '@/store/useCorridor'
+import { QuarkMark, QuarkWordmark } from '../Brand'
 import { useTissueName } from '../CorridorPanel'
 import { mainRuns, runAt } from '@/scene/corridor'
 import type { L10n } from '@/data/types'
@@ -54,6 +55,15 @@ const END = TOUR.length - 1
 const PULL = 0.2
 const STOP = Symbol('stop')
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** What the atlas holds, counted from its own data. */
+const COUNTS: [number, L10n][] = [
+  [LEAF_PARTS.length, { en: 'structures', uz: 'tuzilma' }],
+  [LAYERS.length, { en: 'atlas layers', uz: 'atlas qatlami' }],
+  [SECTIONS.length, { en: 'section plates', uz: 'kesim plastinkasi' }],
+]
+/** The outlines that keep equal sides however much room the page has. */
+const EVEN = new Set(['circle', 'drop', 'cookie', 'hexagon', 'clover', 'flower', 'leaf', 'octagon', 'arch', 'shield', 'squircle'])
 
 const LANGS: [UiLang, string][] = [
   ['uz', 'O‘zbekcha'],
@@ -432,7 +442,9 @@ function TourStage() {
     const measure = () => {
       slots = [...el.querySelectorAll<HTMLElement>('.tour-slot')].map((s, i) => {
         const b = s.getBoundingClientRect()
-        return outline(TOUR[i].shape, b.left, b.top, b.width, b.height)
+        const even = EVEN.has(TOUR[i].shape) ? Math.min(b.width, b.height) : 0
+        const [w, h] = even ? [Math.min(b.width, even * (TOUR[i].shape === 'hexagon' ? 1.12 : 1)), even] : [b.width, b.height]
+        return outline(TOUR[i].shape, b.left + (b.width - w) / 2, b.top + (b.height - h) / 2, w, h)
       })
       staged = ''
     }
@@ -689,6 +701,9 @@ function TourStage() {
     }
     const ro = new ResizeObserver(resize)
     ro.observe(el)
+    // On a phone the window takes what the words leave, and they change with the language.
+    const room = new ResizeObserver(measure)
+    el.querySelectorAll('.tour-slot').forEach((s) => room.observe(s))
     measure()
     raf = requestAnimationFrame(tick)
     window.addEventListener('pointermove', onMove, true)
@@ -708,6 +723,7 @@ function TourStage() {
       clearTimeout(resume)
       clearTimeout(settle)
       ro.disconnect()
+      room.disconnect()
       window.removeEventListener('pointermove', onMove, true)
       document.removeEventListener('pointerout', onOut)
       window.removeEventListener('pointerdown', onDown, true)
@@ -743,9 +759,27 @@ function TourStage() {
                 </h2>
                 <p>{L(s.text)}</p>
                 {s.deep && <p className="tour-deep">{L(s.deep)}</p>}
-                <button className="tour-open" onClick={() => open.current(true, true)}>
-                  {L(TX.open)} <ArrowUpRight size={17} />
-                </button>
+                <div className="tour-go">
+                  <button className="tour-open" onClick={() => open.current(true, true)}>
+                    {L(TX.open)} <ArrowUpRight size={17} />
+                  </button>
+                  <button className="tour-down" onClick={() => goTo.current(i + 1)}>
+                    {L(TX.scroll)} <ArrowDown size={17} />
+                  </button>
+                  <span className="tour-count">
+                    {i + 1} / {TOUR.length}
+                  </span>
+                </div>
+                {i === 0 && (
+                  <dl className="tour-counts">
+                    {COUNTS.map(([n, name]) => (
+                      <div key={name.en}>
+                        <dt>{L(name)}</dt>
+                        <dd>{n}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </div>
             </section>
           ))}
@@ -786,7 +820,8 @@ function TourStage() {
         </Pointer>
         <header className="tour-head">
           <strong>
-            Quark <span>Neuro</span>
+            <QuarkMark size={32} />
+            <QuarkWordmark />
           </strong>
           <label className="tour-lang">
             <Languages size={16} />
@@ -804,12 +839,11 @@ function TourStage() {
         </header>
         <nav className="tour-dots">
           {TOUR.map((s, i) => (
-            <button key={s.id} aria-label={L(s.title)} aria-current={i === at} onClick={() => goTo.current(i)} />
+            <button key={s.id} aria-label={L(s.title)} aria-current={i === at} onClick={() => goTo.current(i)}>
+              <span>{L(s.short)}</span>
+            </button>
           ))}
         </nav>
-        <button className="tour-down" onClick={() => goTo.current(at + 1)}>
-          <ArrowDown size={16} /> {L(TX.scroll)}
-        </button>
       </div>
     </>
   )
