@@ -1,15 +1,18 @@
 import data from './phrases/data.json'
+import lessons from './phrases/lessons.json'
 import tour from './phrases/tour.json'
 import ui from './phrases/ui.json'
 
 /**
  * Labels written inline in the code, keyed by their English text: every button and message (ui.json), the scan, stroke
- * and layer labels (data.json), the systems and topics (here). Lessons, plates and syndromes read in Uzbek for now.
+ * and layer labels (data.json), the systems and topics (here). The ventricles lesson is in lessons.json;
+ * the other lessons, the plates and the syndromes read in Uzbek for now.
  */
 export const phrases: Record<string, string> = {
   ...ui,
   ...tour,
   ...data,
+  ...lessons,
 
   // Systems
   Telencephalon: 'Úlken yarımsharlar',

@@ -2072,3 +2072,10 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Tekshiruv:** `scripts/audit-maker.mjs` — 4 til × 10 o'lcham (0 xato bo'lsin). Haqiqiy telefonda ko'rilmagan.
 - **Telefonda qayerda (MAKER-2):** uch nuqta menyusida "Atlas haqida" ostida oddiy "Founder" qatori (rasm va ismsiz, faqat telefonda: `usePhone`). Rad etilgan joylar: About matni orasi, asosiy ekran, logoning o'zi (atlas haqidagi ma'lumot muhimroq).
 - **Yonbosh telefon:** karta 540 px kenglikda, loyihalar uch ustunda; avval rasm va ism tepadan chiqib ketardi. `audit-maker.mjs` endi 12 o'lcham.
+
+## KAA-1 — birinchi qoraqalpoqcha dars (2027-01-01, `quark/tour`)
+
+- **Nima:** "Qorinchalar va likvor" darsi to'liq qoraqalpoqcha (`src/i18n/kaa/phrases/lessons.json`): matn, klinika, modeldagi yorliqlar, savollar.
+- **Qoida:** oddiy so'z 8-sinf darsligidan; darslikda yo'q atama lotincha qoladi, o'ylab topilmaydi.
+- **Ochiq savol:** ona tilida so'zlashuvchi talaba "miy paǵanası" dedi, darslikda esa ustun "baǵana" ("omırtqa baǵanası", 51 marta; "paǵana" yo'q). Hozir talabaniki turibdi.
+- **Qoldi:** darsni hali hech kim o'qib tasdiqlamagan; 6-qadamda bitta tuzilma nomi va kesim nomlari o'zbekcha; telefonda uzun yorliqlar qisqaradi.
