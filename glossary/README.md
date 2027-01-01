@@ -8,6 +8,8 @@ Tarjima shu lug'atdagi nomlar bilan yoziladi. `terms.json` da 34 ta asosiy atama
 
 `kaa-names.json`: qoraqalpoqcha nomlar manbasi: `book` (rasmiy darslik, 2019, beti bilan), `wiki`, `built`, `none`.
 
+Ona tili qoraqalpoqcha bo'lgan tibbiyot talabasi saytni ko'rib chiqdi (2027-01-01): "miy baǵanası" emas, **"miy paǵanası"**; miyacha = **"kishi miy"** (sinonimi "miyshe"). Qolgan qoraqalpoqcha gaplarni to'g'ri dedi.
+
 ## Qoidalar
 
 - **Ruscha nom faqat manbadan.** Ikkala manbada ham topilmasa `ru` bo'sh qoladi, lotinchasi ko'rsatiladi, `note` ga sababi yoziladi.

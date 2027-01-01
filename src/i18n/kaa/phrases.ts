@@ -19,8 +19,8 @@ export const phrases: Record<string, string> = {
   'Basal ganglia': 'Bazal yadrolar',
   Diencephalon: 'Aralıq miy',
   'Thalamus, hypothalamus, epithalamus and subthalamus, between the hemispheres and the brainstem.':
-    'Yarımsharlar menen miy baǵanası aralıǵındaǵı talamus, gipotalamus, epitalamus hám subtalamus.',
-  Brainstem: 'Miy baǵanası',
+    'Yarımsharlar menen miy paǵanası aralıǵındaǵı talamus, gipotalamus, epitalamus hám subtalamus.',
+  Brainstem: 'Miy paǵanası',
   'Midbrain, pons and medulla oblongata.': 'Orta miy, miy kópiri hám uzınsha miy.',
   Cerebellum: 'Kishi miy',
   'Cerebellar hemispheres, vermis and deep nuclei.': 'Kishi miy yarımsharları, vermis hám tereń yadrolar.',
@@ -43,7 +43,7 @@ export const phrases: Record<string, string> = {
   'Julich-Brain cytoarchitecture': 'Julich-Brain — citoarxitektonika',
   'Brodmann areas': 'Brodmann maydanları',
   'JHU white-matter tracts': 'JHU — aq zat jolları',
-  'Brainstem subdivisions & nuclei': 'Miy baǵanası bólimleri hám yadroları',
+  'Brainstem subdivisions & nuclei': 'Miy paǵanası bólimleri hám yadroları',
   'Cerebellar lobules (SUIT)': 'Kishi miy bóleksheleri (SUIT)',
 
   // Lobes and arteries

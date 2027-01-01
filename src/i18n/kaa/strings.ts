@@ -243,7 +243,7 @@ export const strings: LocaleStrings = {
   svTiltAxial: 'Aksial tegislikten qıyalıǵı',
   svTiltCoronal: 'Koronal tegislikten qıyalıǵı',
   svPlaneNoteAxis:
-    'AC–PC sızıǵına emes, usı atlasta ólshengen miy baǵanasınıń boylama kósherine (Meynert kósheri) perpendikulyar. MRT da tákirarlaw ushın usı normal menen qıya qayta kesiń (oblique reslice).',
+    'AC–PC sızıǵına emes, usı atlasta ólshengen miy paǵanasınıń boylama kósherine (Meynert kósheri) perpendikulyar. MRT da tákirarlaw ushın usı normal menen qıya qayta kesiń (oblique reslice).',
   svPlaneNoteCoronal: 'Usı MNI y daǵı haqıyqıy koronal tegislik (AC–PC boyınsha tuwrılanǵan).',
   asHint: 'Kursordı maydan ústine alıp barıń: atı, qaysı atlastan alınǵanı hám maydanı shıǵadı; kursor MNI koordinatasın kórsetedi.',
   asUnder: 'Oshaq astında (atlas):',

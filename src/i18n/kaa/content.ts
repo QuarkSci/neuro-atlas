@@ -19,7 +19,7 @@ export const content: Record<string, ContentText> = {
   amygdala: {
     description:
       'Sheke bóliminiń aldıńǵı jaǵında, tereńde jaylasqan badam tárizli yadrolar toplamı. Gippokamptıń tikkeley aldında, uncus astında turadı. Bazolateral, oraylıq hám qabıqlıq yadrolar toparlarınan ibarat.',
-    role: 'Adam bastan keshirgen waqıyalarǵa sezimlik mánis beredi, eń aldı menen qorqıw menen baylanıslı. Qaysı tásirlerdiń qáwipli ekenin este saqlaydı hám gipotalamus penen miy baǵanası arqalı deneniń qorqıw reakciyasın iske túsiredi.',
+    role: 'Adam bastan keshirgen waqıyalarǵa sezimlik mánis beredi, eń aldı menen qorqıw menen baylanıslı. Qaysı tásirlerdiń qáwipli ekenin este saqlaydı hám gipotalamus penen miy paǵanası arqalı deneniń qorqıw reakciyasın iske túsiredi.',
     clinical:
       'Eki tárepi de zıyanlansa, Klyuver — Byusi sindromı payda boladı (qorqıwdıń joǵalıwı, giperorallıq, giperseksuallıq). Sheke bólimi epilepsiyasında tutqanaqlar kóbinese usı jerden baslanadı; táshwish buzılıwlarında hám PTSD da iskerligi artadı.',
   },
@@ -32,9 +32,9 @@ export const content: Record<string, ContentText> = {
   },
   cerebellum: {
     description:
-      'Bas súyeginiń artqı shuqırında, miy kópiri menen uzınsha miydiń arqasında, tentorium cerebelli astında jaylasqan. Eki yarımsharı ortadaǵı vermis cerebellidiń eki tárepinde turadı; beti juqa japıraqshalarǵa búrmelengen, tereńinde nucleus dentatus, nuclei interpositi hám nucleus fastigii jaylasqan. Miy baǵanası menen úsh jup ayaqsha arqalı tutasadı.',
+      'Bas súyeginiń artqı shuqırında, miy kópiri menen uzınsha miydiń arqasında, tentorium cerebelli astında jaylasqan. Eki yarımsharı ortadaǵı vermis cerebellidiń eki tárepinde turadı; beti juqa japıraqshalarǵa búrmelengen, tereńinde nucleus dentatus, nuclei interpositi hám nucleus fastigii jaylasqan. Miy paǵanası menen úsh jup ayaqsha arqalı tutasadı.',
     role: 'Háreketlerdi tegis hám anıq etedi: oylanǵan háreketti seziw organlarınan kelgen maǵlıwmat penen salıstırıp, qáteni dárhal dúzetedi. Teńsalmaqlıqtı (vestibulocerebellum), dene halatın hám júristi (spinocerebellum), qol-ayaqtıń názik háreketlerin jobalastırıwdı (cerebrocerebellum) basqaradı. Háreketlerdi úyreniwge hám waqıttı shamalawǵa da qatnasadı.',
     clinical:
-      'Zıyanlansa, deneniń zıyanlanǵan tárepinde ataksiya, intencion tremor hám dismetriya, sonday-aq nistagm hám bólip-bólip sóylew payda boladı, biraq bulshıq etler kúshi saqlanadı. Kishi miyge qan quyılıwı yaki isinetuǵın infarkt tórtinshi qarınshanı (gidrocefaliya) hám miy baǵanasın qısıp qoyıwı múmkin — bul shuǵıl neyroxirurgiyalıq járdemdi talap etedi.',
+      'Zıyanlansa, deneniń zıyanlanǵan tárepinde ataksiya, intencion tremor hám dismetriya, sonday-aq nistagm hám bólip-bólip sóylew payda boladı, biraq bulshıq etler kúshi saqlanadı. Kishi miyge qan quyılıwı yaki isinetuǵın infarkt tórtinshi qarınshanı (gidrocefaliya) hám miy paǵanasın qısıp qoyıwı múmkin — bul shuǵıl neyroxirurgiyalıq járdemdi talap etedi.',
   },
 }
