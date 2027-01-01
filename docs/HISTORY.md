@@ -2079,3 +2079,10 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Qoida:** oddiy so'z 8-sinf darsligidan; darslikda yo'q atama lotincha qoladi, o'ylab topilmaydi.
 - **Ochiq savol:** ona tilida so'zlashuvchi talaba "miy paǵanası" dedi, darslikda esa ustun "baǵana" ("omırtqa baǵanası", 51 marta; "paǵana" yo'q). Hozir talabaniki turibdi.
 - **Qoldi:** darsni hali hech kim o'qib tasdiqlamagan; 6-qadamda bitta tuzilma nomi va kesim nomlari o'zbekcha; telefonda uzun yorliqlar qisqaradi.
+
+## KAA-2 — uchala asosiy dars va kesim nomlari qoraqalpoqcha (2027-01-01, `quark/tour`)
+
+- **Nima:** "Shúyel tárizli dene hám komissuralar" (7 qadam) va "Gippokamp, fornix hám yad sheńberi" (6 qadam) — `phrases/lessons.json`; kesimlarning nomlari — `phrases/data.json`.
+- **KAA-1 savoliga javob:** ona tilida so'zlashuvchi talaba birinchi darsga "zo'r chiqibdi" dedi va "omırtqa paǵanası" deb yozdi. Darslikda "baǵana", saytda "paǵana" qoladi. Lotincha atamalar haqidagi savolga javob bermagan.
+- **Tekshirildi:** har bir qadam telefon va kompyuter o'lchamida ochildi, matn sig'adi; kompyuterda yorliqlar butun, telefonda 7 tasi qisqaradi.
+- **Qoldi:** bu ikki darsni ona tilida so'zlashuvchi hali o'qimagan; nerv yo'llari darslari, testlar va kesimlarning ichki matni o'zbekcha.

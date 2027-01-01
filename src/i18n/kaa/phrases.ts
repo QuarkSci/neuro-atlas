@@ -5,8 +5,8 @@ import ui from './phrases/ui.json'
 
 /**
  * Labels written inline in the code, keyed by their English text: every button and message (ui.json), the scan, stroke
- * and layer labels (data.json), the systems and topics (here). The ventricles lesson is in lessons.json;
- * the other lessons, the plates and the syndromes read in Uzbek for now.
+ * and layer labels (data.json), the systems and topics (here). Three lessons are in lessons.json
+ * and the names of the plates in data.json; the pathways, the plates' texts and the syndromes read in Uzbek for now.
  */
 export const phrases: Record<string, string> = {
   ...ui,
