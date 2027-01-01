@@ -100,7 +100,7 @@ try {
       if (!/^[mfnp]$/.test(gender)) bad(`name ${id}: gender "${gender}"`)
       const from = sources[id]?.from
       if (!from) bad(`name ${id}: not in glossary/${lang}-names.json, so nobody knows where it comes from`)
-      else if (rule.sample && !{ book: sources[id].page, wiki: sources[id].title, built: sources[id].note, none: true }[from]) bad(`name ${id}: its source is not named`)
+      else if (rule.sample && !{ book: sources[id].page, wiki: sources[id].title, built: sources[id].note, native: sources[id].note, none: true }[from]) bad(`name ${id}: its source is not named`)
       else if (sources[id].kaa && sources[id].kaa !== name) bad(`name ${id}: "${name}", its source has "${sources[id].kaa}"`)
       else if (!rule.sample && (from === 'none') === rule.script.test(name) && !/planum polare/.test(name))
         bad(`name ${id}: "${name}": a name without a source stays in Latin, one with a source does not`)

@@ -6,7 +6,7 @@ Tarjima shu lug'atdagi nomlar bilan yoziladi. `terms.json` da 34 ta asosiy atama
 `ru-names.json`: atlasdagi qolgan har bir ruscha nom qayerdan olingani. `ifaa` (TA98 kodi va jadvaldagi yozuv), `wiki` (nom uchragan maqola),
 `web` (bitta maqola), `built` (manbali so'zlardan tuzilgan), `map` (atlas sohasining kodi va tavsifi), `none` (manba yo'q: saytda lotincha, taklif `suggested` da).
 
-`kaa-names.json`: qoraqalpoqcha nomlar manbasi: `book` (rasmiy darslik, 2019, beti bilan), `wiki`, `built`, `none`.
+`kaa-names.json`: qoraqalpoqcha nomlar manbasi: `book` (rasmiy darslik, 2019, beti bilan), `wiki`, `built`, `native` (ona tilida so'zlashuvchi aytgan, sanasi bilan), `none`.
 
 Ona tili qoraqalpoqcha bo'lgan tibbiyot talabasi saytni ko'rib chiqdi (2027-01-01): "miy baǵanası" emas, **"miy paǵanası"**; miyacha = **"kishi miy"** (sinonimi "miyshe"). Qolgan qoraqalpoqcha gaplarni to'g'ri dedi.
 

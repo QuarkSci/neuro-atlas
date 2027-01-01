@@ -25,7 +25,7 @@ export const content: Record<string, ContentText> = {
   },
   putamen: {
     description:
-      'Nucleus lentiformistiń lateral bólegi. Globus pallidus hám capsula internadan lateral, capsula externa hám claustrumnan medial jaylasqan. Nucleus caudatus penen birge corpus striatumdı payda etedi.',
+      'Nucleus lentiformistiń lateral bólegi. Globus pallidus hám capsula internadan lateral, capsula externa hám claustrumnan medial jaylasqan. Quyrıqlı yadro (nucleus caudatus) menen birge corpus striatumdı payda etedi.',
     role: 'Corpus striatumnıń háreketke tiyisli bólegi: háreket hám seziw qabıǵınan signallar aladı, kerekli háreketti tańlawǵa, onıń kólemin basqarıwǵa hám ádetke aylandırıwǵa járdem beredi.',
     clinical:
       'Gipertoniyada miy ishine qan quyılıwı eń kóp ushırasatuǵın orın (lentikulostriar arteriyalar). Dofamin jetispewi parkinsonizmdegi háreketlerdiń ástelesiwine (bradikineziya) sebep boladı. Vilson keselliginde bul jerde mıs toplanadı.',

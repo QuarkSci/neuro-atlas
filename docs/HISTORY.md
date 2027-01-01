@@ -2085,4 +2085,5 @@ Tekshirish: `NA_URL=http://localhost:3025/ scripts/or-lock.sh node scripts/shot-
 - **Nima:** "Shúyel tárizli dene hám komissuralar" (7 qadam) va "Gippokamp, fornix hám yad sheńberi" (6 qadam) — `phrases/lessons.json`; kesimlarning nomlari — `phrases/data.json`.
 - **KAA-1 savoliga javob:** ona tilida so'zlashuvchi talaba birinchi darsga "zo'r chiqibdi" dedi va "omırtqa paǵanası" deb yozdi. Darslikda "baǵana", saytda "paǵana" qoladi. Lotincha atamalar haqidagi savolga javob bermagan.
 - **Tekshirildi:** har bir qadam telefon va kompyuter o'lchamida ochildi, matn sig'adi; kompyuterda yorliqlar butun, telefonda 7 tasi qisqaradi.
-- **Qoldi:** bu ikki darsni ona tilida so'zlashuvchi hali o'qimagan; nerv yo'llari darslari, testlar va kesimlarning ichki matni o'zbekcha.
+- **Ona tilida so'zlashuvchining javobi (2027-01-01):** "yad", "teńiz atı", "qoshqar múyizi", "gúbelek", "nawqas", "isik", "tutqanaq" to'g'ri. So'rg'ichsimon tana = "sorǵısh sıyaqlı dene", dumli yadro = "quyrıqlı yadro" — darslar, kesim nomi va atlas nomlariga kiritildi. "Doǵa" (ravoq) va tishsimon pushtaga javob hali yo'q: birinchisi o'zgarmadi, ikkinchisi lotincha.
+- **Qoldi:** bu ikki darsni ona tilida so'zlashuvchi to'liq o'qimagan; nerv yo'llari darslari, testlar va kesimlarning ichki matni o'zbekcha.

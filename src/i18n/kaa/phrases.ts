@@ -62,7 +62,7 @@ export const phrases: Record<string, string> = {
   'Corpus callosum and commissures': 'Shúyel tárizli dene hám komissuralar',
   'The bridge between the hemispheres, the septum beneath it, the split brain.': 'Yarımsharlardı tutastırıwshı talshıqlar, astındaǵı septum, «bólingen miy».',
   'Limbic system and memory': 'Limbikalıq sistema hám yad',
-  'Hippocampus, fornix, mammillary bodies, the Papez circuit.': 'Gippokamp, fornix, corpora mamillaria, Papez sheńberi.',
+  'Hippocampus, fornix, mammillary bodies, the Papez circuit.': 'Gippokamp, fornix, sorǵısh sıyaqlı deneler, Papez sheńberi.',
   'Striatum, pallidum, STN and SN to scale; DBS targets.': 'Striatum, pallidum, STN hám SN haqıyqıy ólsheminde; DBS nıshanaları.',
   'Thalamus and hypothalamus': 'Talamus hám gipotalamus',
   'Thalamic nuclei and hypothalamic levels and zones.': 'Talamus yadroları, gipotalamus dárejeleri hám zonaları.',
